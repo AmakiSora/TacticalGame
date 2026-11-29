@@ -1,15 +1,19 @@
 // tests/engine/fog-vision.test.ts
 // 迷雾引擎验收：各兵种半径、blocker/水/地图外遮挡、共享视野、总部/据点视野、
 // 1 轮残影过期、终局/揭雾轮揭晓、淘汰清空、旧档 normalize 幂等。
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { EventBus } from '../../src/events/bus.js';
-import { addLobbyPlayer, createLobby, createLobbyWithConfig } from '../../src/state/store.js';
+import { addLobbyPlayer, createLobby, createLobbyWithConfig, GameStore } from '../../src/state/store.js';
 import { loadMaps } from '../../src/config/loader.js';
 import { startGame, eliminatePlayer, endGame } from '../../src/engine/engine.js';
 import {
   FOG_VISION_DEFAULTS, createFogState, fogProjectionFor, isCellVisible, isFogRevealed,
-  normalizeFogState, recordFogContact, unitsForViewer, updateFogMemory, visibleCellsFor, visionRadius,
+  normalizeFogState, projectEventForViewer, projectFogHistoryForViewer, recordFogContact,
+  unitsForViewer, updateFogMemory, visibleCellsFor, visionByPlayer, visionRadius,
 } from '../../src/engine/fog.js';
+import { appendEvent } from '../../src/engine/events.js';
 import { hexRange } from '../../src/engine/hex.js';
 import type { GameState, MapConfig, PlayerId, SpawnSlotConfig, Unit, UnitType } from '../../src/types.js';
 import type { MapConfig as LoaderMapConfig, UnitSpec } from '../../src/config/loader.js';
@@ -110,6 +114,27 @@ function setRound(game: GameState, round: number): void {
   game.turn.roundNumber = round;
   game.turn.turnNumber = round;
   bump(game);
+}
+
+/** 读档往返用的隔离存档目录（仓库内 temp/，gitignored；用完即删，不碰真实 runtime/）。 */
+let roundTripDir: string | null = null;
+afterEach(() => {
+  if (roundTripDir) rmSync(roundTripDir, { recursive: true, force: true });
+  roundTripDir = null;
+});
+
+/** 真实持久化往返：写盘 → 全新 GameStore 读回，得到与原对象无任何共享的新 GameState（WeakMap 必空）。 */
+async function reloadThroughDisk(game: GameState): Promise<GameState> {
+  roundTripDir = mkdtempSync(resolve('temp', 'fog-vision-reload-'));
+  const file = join(roundTripDir, 'games.json');
+  const writer = new GameStore({ persistenceFile: file });
+  await writer.save(game);
+  const reader = new GameStore({ persistenceFile: file });
+  await reader.loadFromDisk();
+  const loaded = reader.get(game.id);
+  expect(loaded).toBeDefined();
+  expect(loaded).not.toBe(game);
+  return loaded!;
 }
 
 describe('fog vision radii', () => {
@@ -402,5 +427,191 @@ describe('fog line of sight symmetry', () => {
     expect(northwestCells).toEqual(sorted(eastCells.map(rot120Key)));
     expect(southCells).toEqual(sorted(northwestCells.map(rot120Key)));
     expect(eastCells).toEqual(sorted(southCells.map(rot120Key)));
+  });
+});
+
+// 观战视野（4.0.4）：visionByPlayer 的每座位当前视野，以及事件上的增量固化。
+// 观战页/回放只消费这些数据，不在前端重算视野。
+describe('spectator vision (visionByPlayer + event freeze)', () => {
+  function sortedCells(cells: Iterable<string>): string[] {
+    return [...cells].sort((a, b) => {
+      const [aq, ar] = a.split(',').map(Number);
+      const [bq, br] = b.split(',').map(Number);
+      return aq - bq || ar - br;
+    });
+  }
+
+  it('returns sorted per-seat cells matching visibleCellsFor', () => {
+    const { game } = makeGame({}, 3);
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3], ['player_c', -3, 0]]);
+    const vision = visionByPlayer(game);
+    expect(vision).not.toBeNull();
+    expect(Object.keys(vision!).sort()).toEqual(['player_a', 'player_b', 'player_c']);
+    for (const id of ['player_a', 'player_b', 'player_c'] as PlayerId[]) {
+      expect(vision![id]).toEqual(sortedCells(visibleCellsFor(game, id)));
+      expect(vision![id]).toContain(`${unitOf(game, id).q},${unitOf(game, id).r}`);
+    }
+    // 三个座位位置不同，视野集合必须互不相同（否则前端切换无意义）。
+    expect(vision!.player_a).not.toEqual(vision!.player_b);
+    expect(vision!.player_b).not.toEqual(vision!.player_c);
+  });
+
+  it('only lists seated players', () => {
+    const { game } = makeGame();
+    expect(Object.keys(visionByPlayer(game)!).sort()).toEqual(['player_a', 'player_b']);
+  });
+
+  it('reuses the vision cache and recomputes after a unit moves', () => {
+    const { game } = makeGame();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    const before = visionByPlayer(game)!;
+    expect(visionByPlayer(game)!.player_a).toEqual(before.player_a);
+    const scout = unitOf(game, 'player_a');
+    scout.q = 2;
+    scout.r = 2;
+    bump(game);
+    const after = visionByPlayer(game)!;
+    expect(after.player_a).not.toEqual(before.player_a);
+    expect(after.player_a).toContain('2,2');
+  });
+
+  it('returns null once revealed or outside fog mode', () => {
+    const revealed = makeGame({ fog: { vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: 2 } });
+    placeUnits(revealed.game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    expect(visionByPlayer(revealed.game)).not.toBeNull();
+    setRound(revealed.game, 2);
+    expect(visionByPlayer(revealed.game)).toBeNull();
+
+    const over = makeGame();
+    placeUnits(over.game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    endGame(over.game, new EventBus(), 'player_a', 'last_player_standing');
+    expect(visionByPlayer(over.game)).toBeNull();
+
+    const standard = makeGame({ mode: 'standard' } as ConfigOverrides);
+    expect(visionByPlayer(standard.game)).toBeNull();
+    expect(standard.game.events.find(event => event.type === 'game_start')?.vision).toBeUndefined();
+  });
+
+  it('freezes a full baseline on game_start', () => {
+    const { game } = makeGame({}, 3);
+    const start = game.events.find(event => event.type === 'game_start');
+    expect(start?.vision).toEqual(visionByPlayer(game));
+    expect(Object.keys(start!.vision!).sort()).toEqual(['player_a', 'player_b', 'player_c']);
+  });
+
+  it('freezes a delta on a move: only the mover, and it is the post-move state', () => {
+    const { game } = makeGame();
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    // 先发一条事件，把“直接摆位后”的视野固化成新基线；随后只移动 A，增量应只有 A。
+    const baseline = appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    expect(baseline.vision).toBeTruthy();
+    const scout = unitOf(game, 'player_a');
+    scout.q = 2;
+    scout.r = 1;
+    const move = appendEvent(game, bus, 'move', {
+      owner: 'player_a', unitId: scout.id, fromQ: 0, fromR: 0, toQ: 2, toR: 1,
+    });
+    expect(Object.keys(move.vision!)).toEqual(['player_a']);
+    // 固化发生在状态变更之后：目的地已在可见格内。
+    expect(move.vision!.player_a).toContain('2,1');
+    expect(move.vision!.player_a).toEqual(visionByPlayer(game)!.player_a);
+
+    // 视野没变的事件不携带 vision（前端沿用上一条）。
+    const quiet = appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    expect(quiet.vision).toBeUndefined();
+  });
+
+  it('declares all visible (null) at the reveal round, without repeating afterwards', () => {
+    const { game } = makeGame({ fog: { vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: 2 } });
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    game.turn.roundNumber = 2;
+    game.turn.turnNumber = 2;
+    const reveal = appendEvent(game, bus, 'round_start', { roundNumber: 2 });
+    expect(reveal.vision).toBeNull();
+    const after = appendEvent(game, bus, 'income', { amount: 10 });
+    expect(after.vision).toBeUndefined();
+  });
+
+  it('freezes null on game_over and exposes it to terminal public only', () => {
+    const { game } = makeGame();
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    endGame(game, bus, 'player_a', 'last_player_standing');
+    const over = [...game.events].reverse().find(event => event.type === 'game_over')!;
+    expect(over.vision).toBeNull();
+    expect(projectEventForViewer(game, over, null)?.vision).toBeNull();
+  });
+
+  it('keeps vision out of player and in-progress public projections', () => {
+    const { game } = makeGame();
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3]]);
+    const event = appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    expect(event.vision).toBeTruthy();
+    expect(projectEventForViewer(game, event, 'player_a')).not.toHaveProperty('vision');
+    expect(projectEventForViewer(game, event, null)).not.toHaveProperty('vision');
+    for (const projected of projectFogHistoryForViewer(game, 'player_a', 0)) {
+      expect(projected).not.toHaveProperty('vision');
+    }
+  });
+
+  // ---------------------------------------------------------------- 读档后基线自愈
+  // recordFogVision 用 WeakMap<GameState, …> 记上一条事件的视野做增量；服务重启 / 从
+  // runtime/store/<gameId>.json 读档后是新对象，WeakMap 为空 → 读档后第一条事件走
+  // hadBaseline === false 分支发**全量快照**重建基线。这是设计允许的冗余，用测试写死。
+
+  it('reloads from disk: the first event after reload re-broadcasts a full baseline that matches the pre-reload accumulation', async () => {
+    const { game } = makeGame({}, 3);
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3], ['player_c', -3, 0]]);
+    const first = appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    expect(Object.keys(first.vision!).sort()).toEqual(['player_a', 'player_b', 'player_c']);
+    // 第 2 条：只移动 A，增量仅含 A（观战者累加后的全量 = first ∪ delta）。
+    const scout = unitOf(game, 'player_a');
+    scout.q = 2;
+    scout.r = 1;
+    const second = appendEvent(game, bus, 'move', {
+      owner: 'player_a', unitId: scout.id, fromQ: 0, fromR: 0, toQ: 2, toR: 1,
+    });
+    expect(Object.keys(second.vision!)).toEqual(['player_a']);
+    const accumulated: Record<string, string[]> = { ...first.vision!, ...second.vision };
+    expect(accumulated.player_a).not.toEqual(first.vision!.player_a);
+    const visionBeforeReload = visionByPlayer(game)!;
+
+    const reloaded = await reloadThroughDisk(game);
+    expect(reloaded.events.length).toBe(game.events.length);
+    // 读档后第 3 条：WeakMap 为空 → 全量快照（含所有座位，而不是只含“变化”的座位）。
+    const thirdBus = new EventBus();
+    const third = appendEvent(reloaded, thirdBus, 'round_start', { roundNumber: 1 });
+    expect(third.vision).not.toBeNull();
+    expect(Object.keys(third.vision!).sort()).toEqual(['player_a', 'player_b', 'player_c']);
+    // 基线重建正确：全量里每个座位都与读档前累加结果完全一致（没有因 WeakMap 丢失而漏座位/用旧格）。
+    for (const id of ['player_a', 'player_b', 'player_c'] as PlayerId[]) {
+      expect(third.vision![id]).toEqual(accumulated[id]);
+      expect(third.vision![id]).toEqual(visionBeforeReload[id]);
+    }
+    // 原对象上 WeakMap 仍有基线（同一局、不同对象互不影响）。
+    const originalNext = appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    expect(originalNext.vision).toBeUndefined();
+  });
+
+  it('reloads from disk: an event with no vision change still re-broadcasts the full baseline (hadBaseline === false)', async () => {
+    const { game } = makeGame({}, 3);
+    const bus = new EventBus();
+    placeUnits(game, [['player_a', 0, 0], ['player_b', 0, 3], ['player_c', -3, 0]]);
+    appendEvent(game, bus, 'round_start', { roundNumber: 1 });
+    const visionBeforeReload = visionByPlayer(game);
+    const reloaded = await reloadThroughDisk(game);
+    expect(visionByPlayer(reloaded)).toEqual(visionBeforeReload);
+    // 不动任何单位：视野与读档前完全相同，但读档后第一条仍发全量（设计允许的冗余，勿被“优化”掉）。
+    const third = appendEvent(reloaded, new EventBus(), 'income', { roundNumber: 1 });
+    expect(third.vision).toEqual(visionBeforeReload);
+    expect(Object.keys(third.vision!).sort()).toEqual(['player_a', 'player_b', 'player_c']);
+    // 之后的无变化事件恢复为省略（基线已重建）。
+    const fourth = appendEvent(reloaded, new EventBus(), 'income', { roundNumber: 1 });
+    expect(fourth.vision).toBeUndefined();
   });
 });

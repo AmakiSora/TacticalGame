@@ -1244,6 +1244,15 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
   font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
 }
 #detail-content .ev-empty { color: #668495; }
+/* 代入视角下的「原始数据」占位：与折叠态同位置，只给提示不给 payload。 */
+#detail-content .ev-raw-masked {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-top: 1px solid #223341;
+  color: #7d93a5;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
 #detail-content .ev-raw { margin-top: 10px; padding-top: 8px; border-top: 1px solid #223341; }
 #detail-content .ev-raw summary {
   cursor: pointer;
@@ -1458,6 +1467,62 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
 .fog-lock-card strong { display: block; font-size: 15px; letter-spacing: .08em; color: #eaf3fb; }
 .fog-lock-card p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #a9bccc; }
 .fog-lock-hint { color: #7d93a5 !important; font-size: 12px !important; }
+
+/* 迷雾观战视野切换（侧栏）：全图 | 玩家A | 玩家B …，按钮色点与资源卡 / 回合卡同一套玩家色。 */
+.vision-switch[hidden] { display: none; }
+.vision-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vision-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #2a3a4a;
+  background: #0f1820;
+  color: #c5d4de;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.vision-btn:hover { border-color: #3a5a7a; color: #e8f4ff; }
+.vision-btn.active { background: #1e2e3e; border-color: #5a7a9a; color: #eaf6ff; }
+.vision-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.35) inset;
+  flex: none;
+}
+.vision-dot.all { background: linear-gradient(135deg, #66ccff 0 50%, #ff9966 50% 100%); }
+.vision-btn.player-a .vision-dot, .vision-dot.player-a { color: #66ccff; }
+.vision-btn.player-b .vision-dot, .vision-dot.player-b { color: #ff9966; }
+.vision-btn.player-c .vision-dot, .vision-dot.player-c { color: #9fdf6f; }
+.vision-btn.player-d .vision-dot, .vision-dot.player-d { color: #d98cff; }
+.vision-btn.player-e .vision-dot, .vision-dot.player-e { color: #ffd166; }
+.vision-btn.player-f .vision-dot, .vision-dot.player-f { color: #72e0d1; }
+.vision-btn.player-g .vision-dot, .vision-dot.player-g { color: #f27a9a; }
+.vision-btn.player-h .vision-dot, .vision-dot.player-h { color: #a7b7ff; }
+.vision-btn.player-a.active { border-color: #66ccff; }
+.vision-btn.player-b.active { border-color: #ff9966; }
+.vision-btn.player-c.active { border-color: #9fdf6f; }
+.vision-btn.player-d.active { border-color: #d98cff; }
+.vision-btn.player-e.active { border-color: #ffd166; }
+.vision-btn.player-f.active { border-color: #72e0d1; }
+.vision-btn.player-g.active { border-color: #f27a9a; }
+.vision-btn.player-h.active { border-color: #a7b7ff; }
+.vision-hint {
+  margin-top: 8px;
+  color: #7d93a5;
+  font-size: 11px;
+  line-height: 1.45;
+}
 
 @media (max-width: 1180px) {
   main {

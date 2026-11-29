@@ -40,8 +40,12 @@ const CONTROL_POINT_SHORT_NAMES = { supply: '给', forward_base: '前', repair: 
 function entityShortName(type) {
   return UNIT_SHORT_NAMES[type] || CONTROL_POINT_SHORT_NAMES[type] || '?';
 }
+// 进 class="..." 的类型片段：白名单清洗，回放里的 type 带 HTML 也进不了 class。
+function typeClass(type) {
+  return String(type ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+}
 function entityTokenClass(type) {
-  return type || '';
+  return typeClass(type);
 }
 function entityTokenMarkup(type, ownerClass, title) {
   const cls = entityTokenClass(type);
@@ -131,6 +135,12 @@ const boardAnimation = window.BoardAnimation.create({
   unitSpec: type => gameConfig?.units?.[type],
   render: drawBoard,
 });
+// 迷雾观战多玩家视野：数据全部来自服务端（状态 fog.viewerVision / 事件 ev.vision），前端只消费不重算。
+// visionMode = 'all'（全图 + 各玩家视野边界叠加）或某个 playerId（代入该玩家视角）。
+const VISION_MODE_ALL = 'all';
+const visionResolver = window.FogView.createVisionResolver();
+let visionMode = VISION_MODE_ALL;
+let stateVision = null;
 const gameSelect = document.getElementById('game-select');
 const pickerCurrentBtn = document.getElementById('picker-current');
 const pickerCurrentBody = document.getElementById('picker-current-body');
@@ -241,11 +251,17 @@ function replayActionUsageText() {
 }
 
 function playerNameControl(owner) {
-  return `<button class="player-name ${ownerClass(owner)}" data-rename-player="${owner}" title="更改玩家名字">${esc(playerName(owner))}</button>`;
+  // owner 来自 state / 回放（units[].owner 任意字符串），进属性同样要转义：
+  return `<button class="player-name ${ownerClass(owner)}" data-rename-player="${esc(owner)}" title="更改玩家名字">${esc(playerName(owner))}</button>`;
 }
 
+// 玩家 id → CSS 类名片段。白名单清洗：只保留 [A-Za-z0-9-]，其余全部去掉——
+// 所有 innerHTML 拼接（资源卡 / 回合卡 / 视野按钮 / 提交标签…）都从这里取类名，一次覆盖全部调用点，
+// 回放 / 事件里的 owner 字段即便带 HTML 也不可能进 class="..."。非座位 id（neutral 等）原样透传清洗。
 function ownerClass(owner) {
-  return owner ? String(owner).replace(/_/g, '-') : 'neutral';
+  if (!owner) return 'neutral';
+  const cleaned = String(owner).replace(/_/g, '-').replace(/[^A-Za-z0-9-]/g, '');
+  return cleaned || 'neutral';
 }
 
 function ownerColor(owner) {
@@ -370,8 +386,111 @@ function createEmptyState() {
   };
 }
 
+// ---- 迷雾观战视野（桌面 / 移动同构）：当前回放步的视野、代入视角与叠加层 ----
+/** 当前回放步每个座位的可见格；无数据（非迷雾 / 旧回放 / 锁定页）返回 null。 */
+function currentVisionMap() {
+  if (fogLockedView || gameConfig?.mode !== 'fog') return null;
+  return visionResolver.at(allEvents, currentStep, stateVision);
+}
+
+/** 有视野数据的座位（保持服务端给出的顺序）。 */
+function visionSeats() {
+  return window.FogView.visionPlayers(currentVisionMap());
+}
+
+/** 本局是否提供视野切换：仅迷雾局、非锁定页、且至少一个座位有视野数据。 */
+function visionSwitchAvailable() {
+  return !fogLockedView && gameConfig?.mode === 'fog' && visionSeats().length >= 1;
+}
+
+/** 当前代入视角的座位；全图模式返回 null。切局 / 换回放后座位失效自动回落全图。 */
+function visionViewer() {
+  if (visionMode === VISION_MODE_ALL) return null;
+  return visionSeats().includes(visionMode) ? visionMode : null;
+}
+
+function setVisionMode(mode) {
+  visionMode = mode === VISION_MODE_ALL || visionSeats().includes(mode) ? mode : VISION_MODE_ALL;
+  hoverCell = null;
+  // 切视角后上一视角下选中的单位卡不能留着（全图选了敌军再代入 A，卡片会泄露类型 / HP / 坐标）。
+  clearSelection();
+  renderSidebar();
+  renderDetail();
+  drawBoard();
+}
+
+/** 清掉选中态：单位卡回默认文案、坐标提示清空。 */
+function clearSelection() {
+  if (cellInfoEl) cellInfoEl.textContent = '';
+  if (selDetailEl) selDetailEl.textContent = '点击或悬停棋盘查看单位、总部或据点信息';
+}
+
+/** 重置视野状态：换局 / 载入回放 / 回到锁定页时调用。 */
+function resetVision() {
+  visionMode = VISION_MODE_ALL;
+  stateVision = null;
+}
+
+/** 代入视角下该单位是否对该玩家不可见（本人单位恒可见，总部位置公开不隐藏）。 */
+function unitHiddenForViewer(unit) {
+  const viewer = visionViewer();
+  return viewer ? window.FogView.unitHiddenFor(currentVisionMap(), viewer, unit) : false;
+}
+
+/** 代入视角下的事件日志：按「该事件发生时刻」该玩家的视野判断是否可见（不是按当前步）。 */
+function eventVisibleInViewer(ev, index, viewer) {
+  const mapAtEvent = visionResolver.at(allEvents, index);
+  if (!mapAtEvent) return true;
+  return window.FogView.eventVisibleToViewer(mapAtEvent, viewer, ev, unitId => unitPositions.positionAt(allEvents, index, unitId));
+}
+
+// 事件前缀里的单位最后已知格（只带 unitId 的事件反查用）；按事件数组自动重置，不算视野。
+const unitPositions = window.FogView.createUnitPositionTracker();
+
+/** 叠加层是否需要画：全图模式且至少一个座位视野未覆盖全图。 */
+function visionOverlayCells() {
+  if (visionViewer()) return null;
+  const map = currentVisionMap();
+  if (!map || !state?.cells?.length) return null;
+  const owners = window.FogView.visionPlayers(map).filter(owner => !window.FogView.visionCoversAll(map, owner, state.cells));
+  return owners.length ? { map, owners } : null;
+}
+
+/** 视野切换按钮：全图 | 玩家A | 玩家B …（与资源卡 / 回合卡同一套玩家色与改名）。 */
+function renderVisionSwitch() {
+  const panel = document.getElementById('vision-switch');
+  if (!panel) return;
+  if (!visionSwitchAvailable()) {
+    panel.hidden = true;
+    panel.innerHTML = '';
+    return;
+  }
+  panel.hidden = false;
+  const active = visionViewer() || VISION_MODE_ALL;
+  const buttons = [`<button type="button" class="vision-btn${active === VISION_MODE_ALL ? ' active' : ''}" data-vision="${VISION_MODE_ALL}" aria-pressed="${active === VISION_MODE_ALL}" title="显示全图与各玩家视野叠加" aria-label="显示全图与各玩家视野叠加"><i class="vision-dot all" aria-hidden="true"></i>全图</button>`];
+  for (const owner of visionSeats()) {
+    const cls = ownerClass(owner);
+    const isActive = active === owner;
+    buttons.push(`<button type="button" class="vision-btn ${cls}${isActive ? ' active' : ''}" data-vision="${esc(owner)}" aria-pressed="${isActive}" title="代入 ${esc(playerName(owner))} 的视野" aria-label="代入 ${esc(playerName(owner))} 的视野"><i class="vision-dot ${cls}" aria-hidden="true"></i>${esc(playerLabel(owner))}</button>`);
+  }
+  const hint = visionViewer()
+    ? `<div class="vision-hint">正在代入 ${esc(playerName(visionViewer()))} 的视野：视野外变暗，看不到的敌军已隐藏</div>`
+    : '<div class="vision-hint">彩色轮廓为各玩家当前视野边界，重叠区叠色</div>';
+  panel.innerHTML = `<h3>视野</h3><div class="vision-switch-row" role="group" aria-label="视野切换">${buttons.join('')}</div>${hint}`;
+}
+
+function bindVisionSwitch() {
+  document.addEventListener('click', event => {
+    const button = event.target?.closest?.('[data-vision]');
+    if (!button || !visionSwitchAvailable()) return;
+    setVisionMode(button.dataset.vision);
+  });
+}
+
 function entityAt(q, r) {
-  for (const u of state.units.values()) if (u.alive && u.q === q && u.r === r) return u;
+  for (const u of state.units.values()) {
+    if (u.alive && u.q === q && u.r === r && !unitHiddenForViewer(u)) return u;
+  }
   for (const h of state.headquarters.values()) if (h.alive && h.q === q && h.r === r) return h;
   return null;
 }
@@ -889,7 +1008,7 @@ function drawControlPointMarker(cp) {
 // —— 悬停看射程：观战端无交互模式，悬停任意存活单位即淡显其攻击/治疗覆盖范围 ——
 function hoverRangeHint() {
   if (!state || !state.cells?.length || !hoverCell) return null;
-  const unit = [...(state.units?.values?.() || [])].find(u => u.alive && u.q === hoverCell.q && u.r === hoverCell.r);
+  const unit = [...(state.units?.values?.() || [])].find(u => u.alive && u.q === hoverCell.q && u.r === hoverCell.r && !unitHiddenForViewer(u));
   if (!unit) return null;
   const hint = window.BoardInspect?.rangeHintFor(unit, state.cells, gameConfig);
   return hint ? { ...hint, unit } : null;
@@ -913,6 +1032,63 @@ function drawHoverRangeHints() {
   ctx.restore();
 }
 
+/** 全图模式：各玩家当前视野的淡色叠加 + 边界轮廓（描在格子外侧，重叠区自然叠色）。 */
+function drawVisionOverlay() {
+  const overlay = visionOverlayCells();
+  if (!overlay) return;
+  const { map, owners } = overlay;
+  ctx.save();
+  for (const owner of owners) {
+    const color = visionColor(owner);
+    ctx.fillStyle = window.FogView.visionRgba(color, .10);
+    for (const key of map.get(owner)) {
+      const [q, r] = key.split(',').map(Number);
+      pathHex(q, r, 1);
+      ctx.fill();
+    }
+  }
+  // 边界只描外沿：逐边判断邻格是否不在该玩家视野内，避免整片轮廓叠成实心框。
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  for (const owner of owners) {
+    ctx.strokeStyle = window.FogView.visionRgba(visionColor(owner), .95);
+    const set = map.get(owner);
+    for (const cell of window.FogView.visionBoundary(map, owner)) {
+      const pts = hexCorners(cell.q, cell.r, 1.5);
+      for (let i = 0; i < 6; i++) {
+        const dir = HEX_EDGE_NEIGHBORS[i];
+        if (set.has(window.FogView.cellKey(cell.q + dir[0], cell.r + dir[1]))) continue;
+        const a = pts[i], b = pts[(i + 1) % 6];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+// hexCorners 的顶点 i→i+1 的边正对哪个轴向邻居（pointy-top，顶点角度 -30° 起）：
+// 右竖边(1,0) → 右下(0,1) → 左下(-1,1) → 左竖边(-1,0) → 左上(0,-1) → 右上(1,-1)。
+const HEX_EDGE_NEIGHBORS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+function visionColor(owner) { return ownerColor(owner); }
+
+/** 代入视角：视野外格子变暗（地形仍可辨认），与玩家页 drawFogLayer 同一暗度。 */
+function drawVisionMask() {
+  const viewer = visionViewer();
+  if (!viewer) return;
+  const map = currentVisionMap();
+  if (!map || window.FogView.visionCoversAll(map, viewer, state.cells)) return;
+  ctx.save();
+  for (const cell of state.cells) {
+    if (!window.FogView.visionHidden(map, viewer, cell.q, cell.r)) continue;
+    pathHex(cell.q, cell.r, 1);
+    ctx.fillStyle = 'rgba(3, 7, 11, .64)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawBoard(now = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#0a0e14';
@@ -929,6 +1105,8 @@ function drawBoard(now = performance.now()) {
       context.stroke();
     }
   });
+
+  drawVisionOverlay();
 
   for (const cell of state.artillery?.warningCells || []) {
     pathHex(cell.q, cell.r, 2);
@@ -955,13 +1133,43 @@ function drawBoard(now = performance.now()) {
     ctx.fill();
   }
 
+  drawVisionMask();
+
   for (const cp of state.controlPoints.values()) {
     drawControlPointMarker(cp);
   }
 
   boardAnimation.forEachHeadquarters((hq, view) => drawHeadquartersMarker(hq, view));
-  boardAnimation.forEachUnit((u, view) => drawUnitMarker(u, view));
-  boardAnimation.drawEffects(ctx, now);
+  // 代入视角：该玩家看不到的敌军不画（与玩家页投影一致；总部位置公开，不隐藏）。
+  boardAnimation.forEachUnit((u, view) => { if (!unitHiddenForViewer(u)) drawUnitMarker(u, unitViewForViewer(u, view)); });
+  boardAnimation.drawEffects(ctx, now, visionViewer() ? effectVisibleForViewer : null);
+}
+
+/** 代入视角下某个像素点所在格是否对该玩家可见。 */
+function pointVisibleForViewer(map, viewer, x, y) {
+  const h = pixelToHex(x, y);
+  return !window.FogView.visionHidden(map, viewer, h.q, h.r);
+}
+
+/** 代入视角下一条特效覆盖的**全部**点（起点、光束终点与连线采样、pierce / slash / healWave 覆盖格）
+ *  是否都在视野内；有一点看不见整条特效就不画（可见攻击者射向隐藏目标的光束不会把隐藏格标出来）。 */
+function effectVisibleForViewer(points) {
+  const viewer = visionViewer();
+  if (!viewer) return true;
+  const map = currentVisionMap();
+  if (!map) return true;
+  return points.every(pt => pointVisibleForViewer(map, viewer, pt.x, pt.y));
+}
+
+/** 代入视角下的单位迁移动画：若插值起点格对该玩家隐藏，就不从隐藏起点插值，直接落在终点格。 */
+function unitViewForViewer(u, view) {
+  const viewer = visionViewer();
+  if (!viewer || !view) return view;
+  const map = currentVisionMap();
+  if (!map) return view;
+  if (pointVisibleForViewer(map, viewer, view.x, view.y)) return view;
+  const target = Number.isFinite(view.tx) && Number.isFinite(view.ty) ? { x: view.tx, y: view.ty } : hexToPixel(u.q, u.r);
+  return { ...view, x: target.x, y: target.y };
 }
 
 function unitLabel(type) {
@@ -1025,11 +1233,11 @@ function renderEntityCard(ent) {
       </div>
     </div>
     <div class="sel-hp-row">
-      <div class="sel-hp-label"><span>生命</span><strong>${Math.max(0, ent.hp)} / ${ent.maxHp}</strong></div>
+      <div class="sel-hp-label"><span>生命</span><strong>${esc(Math.max(0, Number(ent.hp) || 0))} / ${esc(Number(ent.maxHp) || 0)}</strong></div>
       <div class="sel-hp-bar"><span class="sel-hp-fill ${hpClass(ent)}" style="width:${hpPct}%"></span></div>
     </div>
     ${stats ? `<div class="sel-stat-grid">${stats}</div>` : '<div class="sel-note">部署源</div>'}
-    <div class="sel-coord">坐标 (${ent.q}, ${ent.r})</div>
+    <div class="sel-coord">坐标 (${esc(ent.q)}, ${esc(ent.r)})</div>
   </div>`;
 }
 
@@ -1047,7 +1255,7 @@ function renderControlPointCard(cp) {
     <div class="sel-stat-grid">
       ${controlPointStats(cp)}
     </div>
-    <div class="sel-coord">坐标 (${cp.q}, ${cp.r})</div>
+    <div class="sel-coord">坐标 (${esc(cp.q)}, ${esc(cp.r)})</div>
   </div>`;
 }
 
@@ -1453,13 +1661,19 @@ function renderSidebar() {
     </div>`;
 
   renderEventLog();
+  renderVisionSwitch();
 }
 
 function createEventLogRenderer(container, afterSelect = () => {}) {
   let source = null;
+  // rows 按事件下标存放（稀疏数组）：代入某玩家视角时看不见的敌军事件不建行（rows[i] = null），
+  // 但下标仍是 allEvents 的真实位置，data-step / rows[currentStep] / 点击跳转全部不变。
   let rows = [];
+  let renderedCount = 0;
   let activeRow = null;
   let textKey = '';
+  // 视角（全图 / 某玩家）变了就整表重建：allEvents 引用没变也要重算每行的可见性。
+  let visionKey = null;
   container.addEventListener('click', event => {
     const row = event.target.closest('li[data-step]');
     if (!row || row.parentElement !== container) return;
@@ -1469,29 +1683,40 @@ function createEventLogRenderer(container, afterSelect = () => {}) {
     afterSelect();
   });
   return () => {
-    if (source !== allEvents) {
+    const nextVisionKey = visionViewer() || VISION_MODE_ALL;
+    if (source !== allEvents || nextVisionKey !== visionKey) {
       container.replaceChildren();
       rows = [];
+      renderedCount = 0;
       activeRow = null;
       textKey = '';
       source = allEvents;
+      visionKey = nextVisionKey;
     }
     const nextTextKey = JSON.stringify(playerNames) + maxTurnsLabel();
     if (nextTextKey !== textKey) {
-      rows.forEach((row, i) => { row.textContent = `#${allEvents[i].seq} ${formatEventShort(allEvents[i])}`; });
+      rows.forEach(row => {
+        if (!row) return;
+        const ev = allEvents[Number(row.dataset.step)];
+        row.textContent = `#${ev.seq} ${formatEventShort(ev)}`;
+      });
       textKey = nextTextKey;
     }
-    if (rows.length < allEvents.length) {
+    if (renderedCount < allEvents.length) {
+      const viewer = visionViewer();
       const fragment = document.createDocumentFragment();
-      for (let i = rows.length; i < allEvents.length; i++) {
+      for (let i = renderedCount; i < allEvents.length; i++) {
         const ev = allEvents[i];
+        // 代入视角：按该事件发生时刻该玩家的视野过滤（本人与公开事件恒显示），行号仍是真实下标。
+        if (viewer && !eventVisibleInViewer(ev, i, viewer)) { rows[i] = null; continue; }
         const li = document.createElement('li');
         li.dataset.type = ev.type;
         li.dataset.step = i;
         li.textContent = `#${ev.seq} ${formatEventShort(ev)}`;
-        rows.push(li);
+        rows[i] = li;
         fragment.prepend(li);
       }
+      renderedCount = allEvents.length;
       container.prepend(fragment);
     }
     const nextActive = rows[currentStep];
@@ -1526,9 +1751,25 @@ function resultText(result) {
   return `胜者: ${playerName(result.winner)}`;
 }
 
+/** 代入视角下该步是否对该玩家不可见（按事件发生时刻的视野）。全图模式恒可见。 */
+function eventHiddenInViewer() {
+  const viewer = visionViewer();
+  if (!viewer || currentStep < 0 || currentStep >= allEvents.length) return false;
+  return !eventVisibleInViewer(allEvents[currentStep], currentStep, viewer);
+}
+
+/** 代入视角下「原始数据」的占位：payload 含服务端对该玩家会剥掉的字段（fromQ/fromR、攻击者身份、他人结算…），
+ *  客户端不复制一份字段级投影（服务端是唯一规范源，复制会漂移），只在全图模式展示。 */
+const VISION_RAW_HINT = '<div class="ev-raw ev-raw-masked">代入视角下不显示原始数据；切换到「全图」查看完整 payload</div>';
+const VISION_HIDDEN_STEP = '<div class="ev-empty">该步在代入视野下不可见</div>';
+
 function renderDetail() {
   if (!state || currentStep < 0 || currentStep >= allEvents.length) {
     detailEl.innerHTML = '<div class="ev-empty">回放尚未开始，用时间轴选择一步</div>';
+    return;
+  }
+  if (visionViewer() && eventHiddenInViewer()) {
+    detailEl.innerHTML = VISION_HIDDEN_STEP;
     return;
   }
   const ev = allEvents[currentStep];
@@ -1536,16 +1777,15 @@ function renderDetail() {
   const summary = formatEventShort(ev);
   detailEl.innerHTML = `
     <div class="ev-detail-head">
-      <span class="ev-type ${ev.type}">${esc(label)}</span>
+      <span class="ev-type ${typeClass(ev.type)}">${esc(label)}</span>
       ${summary === label ? '' : `<span class="ev-summary">${esc(summary)}</span>`}
-      <span class="ev-meta"><span class="ev-seq">#${ev.seq}</span><span class="ev-type-raw">${esc(ev.type)}</span></span>
+      <span class="ev-meta"><span class="ev-seq">#${esc(ev.seq)}</span><span class="ev-type-raw">${esc(ev.type)}</span></span>
     </div>
-    <details class="ev-raw">
+    ${visionViewer() ? VISION_RAW_HINT : `<details class="ev-raw">
       <summary>原始数据</summary>
       <span class="ev-payload">${esc(JSON.stringify(ev.payload, null, 2))}</span>
-    </details>`;
+    </details>`}`;
 }
-
 function updateControls() {
   const total = allEvents.length;
   stepInfo.textContent = currentStep < 0 ? `开始前 / ${total}` : `${currentStep + 1} / ${total}`;
@@ -1978,6 +2218,7 @@ function resetLoadedGame(message = '请选择在线对局') {
   liveFogGame = false;
   fogPublicTerminal = false;
   clearFogLock();
+  renderVisionSwitch();
   if (liveSse) liveSse.close();
   liveSse = null;
   pinnedReplayStep = false;
@@ -2165,11 +2406,16 @@ function setFogLock(message) {
 function clearFogLock() {
   fogLockedView = false;
   document.getElementById('fog-lock')?.classList.add('hidden');
+  // 离开迷雾锁定态 = 换局 / 解锁 / 载入回放：视野代入与状态视野一并归零。
+  resetVision();
+  visionResolver.reset();
 }
 
 /** 迷雾局无令牌：只画公开地图（服务端公开字段），不用被投影过的半量事件重建棋局。 */
 function showFogLocked(data, unauthorized) {
   fogLockedView = true;
+  resetVision();
+  visionResolver.reset();
   gameConfig = data?.config || null;
   playerNames = defaultPlayerNames();
   for (const [pid, player] of Object.entries(data?.players || {})) {
@@ -2221,6 +2467,10 @@ async function loadGameState(id, isCurrent = () => true) {
     return false;
   }
   clearFogLock();
+  // 观战者 / 终局 public 的状态响应带每个座位的当前视野（玩家与进行中 public 视角没有这个字段）。
+  // 这里只用赋值（不调新助手）：事件流数组换新后 visionResolver 会自行按数组重置。
+  stateVision = meta.fogGame ? (meta.data?.fog?.viewerVision ?? null) : null;
+  visionMode = 'all';
   const token = readSpectatorTokenFor(id);
   const headers = meta.fogGame && token && !fogPublicTerminal ? { 'X-Spectator-Token': token } : {};
   const res = await fetch(`/api/games/${id}/events`, { headers });
@@ -2383,6 +2633,14 @@ function replayExportStamp() {
   return REPLAY_SCHEMA_VERSION;
 }
 
+// 导出的回放不携带观战视野增量：docs/API.md 规定 vision 只出现在观战响应里，
+// 归档回放保持旧格式（体积稳定，导入端也不需要按增量重放）。
+function replayEventForExport(event) {
+  if (!event || typeof event !== 'object' || event.vision === undefined) return event;
+  const { vision, ...rest } = event;
+  return rest;
+}
+
 function buildReplayExport() {
   return {
     format: REPLAY_EXPORT_FORMAT,
@@ -2393,7 +2651,7 @@ function buildReplayExport() {
     exportedAt: new Date().toISOString(),
     eventCount: allEvents.length,
     finalResult: importedReplayMeta?.finalResult ?? latestGameOverResult(),
-    events: allEvents,
+    events: allEvents.map(replayEventForExport),
   };
 }
 
@@ -2447,6 +2705,9 @@ function loadImportedReplay(replay) {
   stopFogUnlockPoll();
   liveFogGame = false;
   fogPublicTerminal = false;
+  // 回放离线：视野状态归零（只用赋值，不调新助手，保持函数可被单独切出执行）。
+  visionMode = 'all';
+  stateVision = null;
   // 回放不是在线对局：清掉上次选择，避免改名/删除等管理操作仍发往旧对局。
   activeRecordId = null;
   gameSelect.value = '';
@@ -2674,13 +2935,15 @@ document.addEventListener('click', e => {
   renamePlayer(target.dataset.renamePlayer);
 });
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  // 焦点在表单控件 / 按钮上时不抢快捷键：视野按钮、播放按钮等聚焦时按 Space 应是点击按钮本身。
+  if (e.target.closest?.('input, select, textarea, button, a, [role="button"]')) return;
   if (e.key === ' ') { e.preventDefault(); playing ? pausePlayback() : startPlayback(); }
   if (e.key === 'ArrowRight') { e.preventDefault(); pausePlayback(); stepForward(); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); pausePlayback(); stepBackward(); }
 });
 
 async function initializeApp() {
+  bindVisionSwitch();
   const games = await fetchGameList();
   // 回放数量在页签上直接可见，进页面就后台拉一次，免得「回放 0」误导。
   fetchRecordList();

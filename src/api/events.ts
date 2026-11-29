@@ -4,8 +4,9 @@ import { globalStore } from '../state/store.js';
 import { globalEventBus } from '../events/bus.js';
 import type { GameEvent } from '../types.js';
 import { inc, setGauge } from '../utils/metrics.js';
-import { isFogGame, resolveViewer, stripFogEventInternals } from './auth.js';
-import { fogViewerSeqOf, projectEventForViewer, projectFogHistoryForViewer } from '../engine/fog.js';
+import { isFogGame, resolveViewer } from './auth.js';
+import { fogViewerSeqOf, isFogPublicRevealed, projectEventForViewer, projectFogHistoryForViewer } from '../engine/fog.js';
+import { projectSpectatorEvent, projectSpectatorEvents } from './fog-vision.js';
 
 const MAX_SSE_PER_GAME = 20;
 const MAX_SSE_PER_IP = 10;
@@ -69,12 +70,16 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
         Number.isFinite(headerAfter) ? headerAfter : 0,
       );
       const viewerId = viewer.kind === 'player' ? viewer.player : null;
+      // 观战与终局 public 的事件：全量 + 剥离固化表 + 引擎固化的增量 vision。
+      // 终局 player 仍按自己的观者序号与固化投影（vision 绝不给玩家）。
+      const spectatorLike = fog && viewer.kind !== 'player'
+        && (viewer.kind === 'spectator' || isFogPublicRevealed(game));
       // 进行中 fog 玩家/匿名的 seq 是观者序号（隐藏事件不占号）；观战、旧模式与终局 public
       // 保留全局 seq。
       const filtered = !fog
         ? game.events.filter(e => e.seq > after)
-        : viewer.kind === 'spectator'
-          ? game.events.filter(e => e.seq > after).map(stripFogEventInternals)
+        : spectatorLike
+          ? projectSpectatorEvents(game, game.events.filter(e => e.seq > after))
           : projectFogHistoryForViewer(game, viewerId, after);
 
       if (!wantsSse) {
@@ -192,8 +197,9 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
         // 观者序号，终局 public 用原始全量 + 全局 seq。
         let visible: GameEvent | null = ev;
         if (fog) {
-          if (viewer.kind === 'spectator') {
-            visible = stripFogEventInternals(ev);
+          if (spectatorLike) {
+            // 实时帧：frozen=true 跳过旧档补种子，只透传引擎固化的 vision。
+            visible = projectSpectatorEvent(game, ev, true);
           } else {
             const seq = fogViewerSeqOf(game, ev, viewerId);
             const projected = seq === null ? null : projectEventForViewer(game, ev, viewerId);

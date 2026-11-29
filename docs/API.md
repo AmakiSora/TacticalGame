@@ -103,7 +103,7 @@
 | 字段 | player | spectator | public |
 |---|---|---|---|
 | `units` | 本人全部单位 + 视野内敌军；`revealFromRound` 到达后全量 | 全量 | `[]` |
-| `fog` | `{ enabled: true, revealed, visibleCells, lastSeen }`（`lastSeen` 只含本人记忆） | `{ enabled: true, revealed: true, visibleCells: 全部可用格, lastSeen: [] }` | `{ enabled: true, revealed: false, visibleCells: [], lastSeen: [] }` |
+| `fog` | `{ enabled: true, revealed, visibleCells, lastSeen }`（`lastSeen` 只含本人记忆；**不带** `viewerVision`） | `{ enabled: true, revealed: true, visibleCells: 全部可用格, lastSeen: [], viewerVision }`（`viewerVision` 见下；揭雾 / 终局为 `null`） | `{ enabled: true, revealed: false, visibleCells: [], lastSeen: [] }`（**不带** `viewerVision`；终局 public 同 spectator，带 `viewerVision: null`） |
 | `events` | 逐条按**发生时刻固化**的披露投影；`seq` 为观者序号 | 全量；全局 `seq` | 公开事件；`seq` 为 public 观者序号 |
 | `adjudication` | 本人完整；他人 `{ playerId, total, rank, hidden: true }` | 全量 | `{ hidden: true }` 整体或省略分项 |
 | `result` | 终局后按裁决投影：本人分数完整；他人只有 `{ total, hidden: true }`（`rankings` 保留 `playerId` / `rank` / 状态，仅得分被投影） | 全量 | 所有人只有 `{ total }` 与排名，无分项 |
@@ -122,6 +122,14 @@
 - 非 fog 模式响应字节不变（状态读取仍需玩家 token；事件补拉保持原有的匿名行为）。
 - **fog 的游标进行中是观者序号（`stateVersion` 大厅期除外）**：fog 对局开始后，玩家与 `public` 的 `seq`、`lastEventSeq`、`wait` 的 `afterSeq` / `seq`、SSE `id` 与 `Last-Event-ID`、`stateVersion` 以及 ETag 的版本段，统一使用该观者的连续序号（只对**该观者可见**的事件递增，从 1 起；没有可见事件时为 0）。大厅期没有隐藏单位，`stateVersion` 与 ETag 版本段仍用全局变更计数（`host/max-players`、`host/seats` 不发事件也改状态，用观者序号会让条件 GET 错误 304）。观战视角与非 fog 局沿用全局序号。**`phase === "game_over"` 后 public 改用全局序号**：`seq`、`lastEventSeq`、SSE `id` / `Last-Event-ID`、`stateVersion` 与 ETag 版本段都回到全局值（与观战一致）；玩家视角仍用自己的观者序号。不得把观者序号当全局进度，也不得用两个观者的序号差或 `lastEventSeq` 跳变推断隐藏事件的数量与时机。
 - fog 局 ETag 为 `"<id>-<stateVersion>-<planQueueTag>-<includeKey>-<viewerTag>"`（`viewerTag ∈ player:<id> | spectator | anon`），版本段按上一条规则取值（大厅期全局，开局后观者序号，`game_over` 后 public 全局），并带 `Vary: X-Player-Token, X-Spectator-Token`；304 不得跨观者复用。非 fog 局 ETag 与 `stateVersion` 的旧语义不变。
+
+#### 各玩家视野叠加（`fog.viewerVision` / 事件 `vision`，4.0.4 起）
+
+观战页要同时画出「每个座位此刻能看见哪里」并支持代入某个玩家的视角回放，服务端为此在**观战视角**额外下发各座位的可见格。可见格一律由服务端按 [skill/fog.md](../skill/fog.md) 的视野口径计算（本人全部存活单位 + 存活总部 + 本人据点各 1 格，`fog.vision[type]` 半径，`blocker` 挡视线），**客户端只消费、绝不重算**。
+
+- **状态接口** `GET /api/games/:id`：`fog.viewerVision: Record<PlayerId, string[]> | null`，键为已入座的 `player_a` … `player_h`，值为该玩家**此刻**可见的格（已排序 `"q,r"`，与 `fog.visibleCells` 同格式）；`null` 表示全图可见（揭雾 `revealFromRound` 到达或 `game_over`），前端可直接按 `fog.revealed` 跳过叠加。只出现在 **spectator** 与 **终局 public** 的 `fog` 对象里；**player 视角与进行中 public 视角一律不带该键**——玩家视角绝不能多拿到别人的视野，进行中的匿名视角也不行。
+- **事件流 / SSE**（仅观战视角，含终局 public）：观战者收到的事件可带 `vision`，表示**事件发生时刻**的各座位可见格，与固化披露（`event.fogViews`）在同一时刻定稿，不随后续移动或揭雾回填。**增量语义**：键缺省 = 相对上一条带 `vision` 的事件无变化，前端沿用；对象 = **只列出视野有变化的座位**（值是该座位此刻的完整可见格，不是差集）；`null` = 从这一步起全体全可见（揭雾 / 终局）。观战流 / 回放按事件顺序累加（对象逐键覆盖、`null` 清空）即可还原任意时刻的全量视野；回放拖到第 N 步时，取「≤ N 的最近一条带 `vision` 的事件」为起点、把它之后的增量依次累加到 N。增量基准是服务端全局固化，与客户端从哪个 `after` 续传无关，所以 `Last-Event-ID` 续传不会丢失或重复增量；一条 SSE 连接内的历史帧与实时帧是同一序列。非 SSE 的 `GET /events?after=` 与状态响应内嵌的 `events` 同口径、逐条一致。player / 进行中 public 的事件**永远不带 `vision`**（终局 player 也不带）。
+- 服务端在 `appendEvent` 内把增量视野固化到原始事件（与 `fogViews` / `fogSeqs` 同时），只随对局持久化，**不出现在任何非观战响应、非观战 SSE 帧或导出的回放里**；对外只以 `vision` 出现在观战视角。旧存档（4.0.4 之前写入、整局没有任何事件带固化视野，含 4.0.1–4.0.3 已有 `fogViews` 的局）的观战历史在**末条**按**当前状态**补一份视野（揭雾后 `null`）作为累加基准，中间事件不回填；这类回放的视野只保证最新一步准确。
 
 ### 长轮询等待
 

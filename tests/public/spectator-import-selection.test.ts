@@ -47,6 +47,9 @@ function loadReplayHarness(file: string) {
     let currentStep = -1;
     let state = {};
     let playerNames = {};
+    // 迷雾观战视野状态（loadImportedReplay 只做赋值）
+    let stateVision = null;
+    let visionMode = 'all';
     ${fn(source, 'loadImportedReplay')}
   `);
   return { run, gameSelect, sync };

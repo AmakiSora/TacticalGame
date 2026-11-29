@@ -1398,6 +1398,77 @@ body.spectator-m-shell .zoom-btn {
   cursor: pointer;
 }
 
+/* 迷雾观战视野切换：棋盘左上角悬浮胶囊行（不挡右下角缩放键），横向可滚动。 */
+body.spectator-m-shell .vision-switch {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  right: 8px;
+  z-index: 29;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+body.spectator-m-shell .vision-switch[hidden] { display: none; }
+body.spectator-m-shell .vision-switch-row {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  pointer-events: auto;
+  background: rgba(12, 18, 26, .82);
+  border: 1px solid #243545;
+  border-radius: 999px;
+}
+body.spectator-m-shell .vision-switch-row::-webkit-scrollbar { display: none; }
+body.spectator-m-shell .vision-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #2a3a4a;
+  background: #0f1820;
+  color: #c5d4de;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+body.spectator-m-shell .vision-btn.active { background: #1e2e3e; color: #eaf6ff; }
+body.spectator-m-shell .vision-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+body.spectator-m-shell .vision-dot.all { background: linear-gradient(135deg, #66ccff 0 50%, #ff9966 50% 100%); }
+body.spectator-m-shell .vision-dot.player-a, body.spectator-m-shell .vision-btn.player-a.active { color: #66ccff; border-color: #66ccff; }
+body.spectator-m-shell .vision-dot.player-b, body.spectator-m-shell .vision-btn.player-b.active { color: #ff9966; border-color: #ff9966; }
+body.spectator-m-shell .vision-dot.player-c, body.spectator-m-shell .vision-btn.player-c.active { color: #9fdf6f; border-color: #9fdf6f; }
+body.spectator-m-shell .vision-dot.player-d, body.spectator-m-shell .vision-btn.player-d.active { color: #d98cff; border-color: #d98cff; }
+body.spectator-m-shell .vision-dot.player-e, body.spectator-m-shell .vision-btn.player-e.active { color: #ffd166; border-color: #ffd166; }
+body.spectator-m-shell .vision-dot.player-f, body.spectator-m-shell .vision-btn.player-f.active { color: #72e0d1; border-color: #72e0d1; }
+body.spectator-m-shell .vision-dot.player-g, body.spectator-m-shell .vision-btn.player-g.active { color: #f27a9a; border-color: #f27a9a; }
+body.spectator-m-shell .vision-dot.player-h, body.spectator-m-shell .vision-btn.player-h.active { color: #a7b7ff; border-color: #a7b7ff; }
+body.spectator-m-shell .vision-hint {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(12, 18, 26, .82);
+  border: 1px solid #243545;
+  color: #9fb4c4;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 /* compact selection / event summary — same language as player */
 body.spectator-m-shell .selection-summary {
   display: block;

@@ -312,6 +312,217 @@ test('invalidates cached terrain on demolition and restores it when seeking back
   expect(await terrain()).toBe(restored);
 });
 
+test('shows per-player fog vision on the spectator board and follows replay steps', async ({ page, request }) => {
+  const response = await request.post('/api/games', {
+    data: { mapId: 'fog-harbor', playerName: 'E2E 雾主', participate: true, maxPlayers: 2 },
+  });
+  expect(response.ok()).toBe(true);
+  const room: Room & { spectatorToken: string } = await response.json();
+  createdIds.push(room.gameId);
+  expect(room.spectatorToken).toBeTruthy();
+  const joined = await request.post(`/api/games/${room.gameId}/join`, { data: { name: 'E2E 雾客' } });
+  expect(joined.ok()).toBe(true);
+  const guest = (await joined.json()) as { player: { id: string; token: string } };
+  expect((await request.post(`/api/games/${room.gameId}/start`, { headers: { 'x-host-token': room.hostToken } })).ok()).toBe(true);
+
+  // 走一步并结算，制造一条只列一个座位的增量 vision（未被列出的座位必须沿用）。
+  // 玩家视角的 units 会隐藏迷雾中的敌军，占位与总部判断改用观战全量状态；
+  // 同时结算要求目标格是 plain，撞上总部 / 未见的单位都会变成 action_failed、不会产生 move 事件。
+  const before = await (await request.get(`/api/games/${room.gameId}`, { headers: { 'x-player-token': room.player.token } })).json();
+  const truth = await (await request.get(`/api/games/${room.gameId}`, { headers: { 'x-spectator-token': room.spectatorToken } })).json();
+  const cellKeys = new Set(truth.cells.map((cell: { q: number; r: number }) => `${cell.q},${cell.r}`));
+  const terrainAt = new Map(truth.cells.map((cell: { q: number; r: number; terrain: string }) => [`${cell.q},${cell.r}`, cell.terrain]));
+  const occupied = new Set([
+    ...truth.units.map((unit: { q: number; r: number }) => `${unit.q},${unit.r}`),
+    ...Object.values(truth.headquarters ?? {}).map((hq: any) => `${hq.q},${hq.r}`),
+    ...(truth.controlPoints ?? []).map((point: { q: number; r: number }) => `${point.q},${point.r}`),
+  ]);
+  const unit = before.units[0];
+  const target = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]
+    .map(([dq, dr]) => ({ q: unit.q + dq, r: unit.r + dr }))
+    .find(cell => cellKeys.has(`${cell.q},${cell.r}`)
+      && terrainAt.get(`${cell.q},${cell.r}`) === 'plain'
+      && !occupied.has(`${cell.q},${cell.r}`));
+  expect(target).toBeTruthy();
+  expect((await request.post(`/api/games/${room.gameId}/move`, {
+    headers: { 'x-player-token': room.player.token }, data: { unitId: unit.id, q: target!.q, r: target!.r },
+  })).ok()).toBe(true);
+  expect((await request.post(`/api/games/${room.gameId}/end-turn`, { headers: { 'x-player-token': room.player.token }, data: {} })).ok()).toBe(true);
+  expect((await request.post(`/api/games/${room.gameId}/end-turn`, { headers: { 'x-player-token': guest.player.token }, data: {} })).ok()).toBe(true);
+
+  const events = (await (await request.get(`/api/games/${room.gameId}/events`, {
+    headers: { 'x-spectator-token': room.spectatorToken },
+  })).json()).events;
+  expect(events.some((event: any) => event.type === 'move')).toBe(true);
+  const deltaIndex = events.findIndex((event: any, index: number) =>
+    index > 0 && event.vision && typeof event.vision === 'object' && Object.keys(event.vision).length === 1);
+  expect(deltaIndex).toBeGreaterThan(0);
+
+  await page.goto(`/spectator.html?gameId=${room.gameId}&spectatorToken=${room.spectatorToken}`);
+  const visionSwitch = page.locator('#vision-switch');
+  await expect(visionSwitch).toBeVisible();
+  await expect(visionSwitch.locator('[data-vision]')).toHaveCount(3);
+  await expect(visionSwitch.locator('[data-vision="all"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // 代入某座位：按钮状态切换，棋盘遮罩 / 叠加随之变化。
+  const boardImage = () => page.locator('#board').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const fullBoard = await boardImage();
+  await visionSwitch.locator('[data-vision="player_a"]').click();
+  await expect(visionSwitch.locator('[data-vision="player_a"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(visionSwitch.locator('[data-vision="all"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(boardImage).not.toBe(fullBoard);
+
+  // 回放到「只有 A 变化」的增量事件：B 的按钮仍在（增量只覆盖变化的座位）。
+  await page.locator('#timeline').evaluate((element: HTMLInputElement, value: string) => {
+    element.value = value;
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  }, String(deltaIndex));
+  await expect(visionSwitch.locator('[data-vision]')).toHaveCount(3);
+  await expect(visionSwitch.locator('[data-vision="player_b"]')).toBeVisible();
+  // 回到 game_start：仍是两侧座位，代入状态保持。
+  await page.locator('#timeline').evaluate((element: HTMLInputElement) => {
+    element.value = '1';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(visionSwitch.locator('[data-vision]')).toHaveCount(3);
+  await expect(visionSwitch.locator('[data-vision="player_a"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // 终局公开：全图可见，不再提供视野切换。强制结算走控制接口（x-control-token），房主令牌无效。
+  expect((await request.post(`/api/games/${room.gameId}/force-adjudicate`, {
+    headers: { 'x-control-token': 'isolated-browser-control' },
+  })).ok()).toBe(true);
+  await page.reload();
+  await expect(page.locator('#board')).toBeVisible();
+  await expect(visionSwitch).toBeHidden();
+});
+
+/**
+ * 代入视角收口（审查项 2 / 3）：移动端点按 A 视野外 B 的单位不出现在选中卡 / 坐标提示里；
+ * 时间轴拖到代入视角下看不见的那一步时，「当前事件」只给占位不给 payload；切回全图恢复。
+ */
+test('player view: tapping an unseen enemy reveals nothing and hidden steps show no payload', async ({ page, request }) => {
+  const response = await request.post('/api/games', {
+    data: { mapId: 'fog-harbor', playerName: 'E2E 视野房主', participate: true, maxPlayers: 2 },
+  });
+  expect(response.ok()).toBe(true);
+  const room: Room & { spectatorToken: string } = await response.json();
+  createdIds.push(room.gameId);
+  const joined = await request.post(`/api/games/${room.gameId}/join`, { data: { name: 'E2E 视野客人' } });
+  expect(joined.ok()).toBe(true);
+  const guest = (await joined.json()) as { player: { id: string; token: string } };
+  expect((await request.post(`/api/games/${room.gameId}/start`, { headers: { 'x-host-token': room.hostToken } })).ok()).toBe(true);
+
+  // B 挪一步：开局 A 在左角、B 在右角，互不在视野内 → 这条 move 在代入 A 时必须被过滤。
+  const truth = await (await request.get(`/api/games/${room.gameId}`, { headers: { 'x-spectator-token': room.spectatorToken } })).json();
+  const cellKeys = new Set<string>(truth.cells.map((cell: { q: number; r: number }) => `${cell.q},${cell.r}`));
+  const terrainAt = new Map<string, string>(truth.cells.map((cell: { q: number; r: number; terrain: string }) => [`${cell.q},${cell.r}`, cell.terrain]));
+  const occupied = new Set<string>([
+    ...truth.units.map((unit: { q: number; r: number }) => `${unit.q},${unit.r}`),
+    ...Object.values(truth.headquarters ?? {}).map((hq: any) => `${hq.q},${hq.r}`),
+    ...(truth.controlPoints ?? []).map((point: { q: number; r: number }) => `${point.q},${point.r}`),
+  ]);
+  const enemyUnit = truth.units.find((unit: { owner: string }) => unit.owner === guest.player.id);
+  const visionOfA = new Set<string>(truth.fog.viewerVision[room.player.id]);
+  const target = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]
+    .map(([dq, dr]) => ({ q: enemyUnit.q + dq, r: enemyUnit.r + dr }))
+    .find(cell => cellKeys.has(`${cell.q},${cell.r}`)
+      && terrainAt.get(`${cell.q},${cell.r}`) === 'plain'
+      && !occupied.has(`${cell.q},${cell.r}`)
+      && !visionOfA.has(`${cell.q},${cell.r}`));
+  expect(target).toBeTruthy();
+  expect((await request.post(`/api/games/${room.gameId}/move`, {
+    headers: { 'x-player-token': guest.player.token }, data: { unitId: enemyUnit.id, q: target!.q, r: target!.r },
+  })).ok()).toBe(true);
+  expect((await request.post(`/api/games/${room.gameId}/end-turn`, { headers: { 'x-player-token': room.player.token }, data: {} })).ok()).toBe(true);
+  expect((await request.post(`/api/games/${room.gameId}/end-turn`, { headers: { 'x-player-token': guest.player.token }, data: {} })).ok()).toBe(true);
+  const events = (await (await request.get(`/api/games/${room.gameId}/events`, {
+    headers: { 'x-spectator-token': room.spectatorToken },
+  })).json()).events as Array<{ seq: number; type: string; payload: any }>;
+  const hiddenMoveIndex = events.findIndex(event => event.type === 'move' && event.payload.owner === guest.player.id);
+  expect(hiddenMoveIndex).toBeGreaterThan(0);
+  const after = await (await request.get(`/api/games/${room.gameId}`, { headers: { 'x-spectator-token': room.spectatorToken } })).json();
+  const movedUnit = after.units.find((unit: { id: string }) => unit.id === enemyUnit.id);
+
+  await page.goto(`/spectator.html?gameId=${room.gameId}&spectatorToken=${room.spectatorToken}`);
+  const visionSwitch = page.locator('#vision-switch');
+  await expect(visionSwitch).toBeVisible();
+  await visionSwitch.locator('[data-vision="player_a"]').click();
+  await expect(visionSwitch.locator('[data-vision="player_a"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // 3) 时间轴拖到 B 的那条 move：代入 A 下「当前事件」只给占位，不给 payload；切回全图恢复。
+  const seek = async (index: number) => {
+    await page.locator('#timeline').evaluate((element: HTMLInputElement, value: string) => {
+      element.value = value;
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+    }, String(index));
+  };
+  await seek(hiddenMoveIndex);
+  await expect(page.locator('#detail-content')).toContainText('该步在代入视野下不可见');
+  await expect(page.locator('#detail-content')).not.toContainText('原始数据');
+  await expect(page.locator('#detail-content')).not.toContainText('unitId');
+  await expect(page.locator('#events li[data-step="' + hiddenMoveIndex + '"]')).toHaveCount(0);
+  // 可见的步（开局事件）也不显示原始数据，只给提示：桌面在「当前事件」卡片，移动端在事件抽屉（顶部条只放紧凑摘要）。
+  await seek(1);
+  const mobileProject = test.info().project.name.includes('mobile');
+  if (mobileProject) await page.locator('.bar-btn[data-drawer="events"]').click();
+  const detailPane = mobileProject ? '#drawer-event-detail' : '#detail-content';
+  await expect(page.locator(detailPane)).toContainText('代入视角下不显示原始数据');
+  await expect(page.locator(detailPane)).not.toContainText('unitId');
+  if (mobileProject) await page.locator('#drawer-close').click();
+  await visionSwitch.locator('[data-vision="all"]').click();
+  await seek(hiddenMoveIndex);
+  if (mobileProject) {
+    await page.locator('.bar-btn[data-drawer="events"]').click();
+    await expect(page.locator(detailPane)).toContainText('unitId');
+    await page.locator('#drawer-close').click();
+  } else {
+    await expect(page.locator(detailPane).locator('details')).toHaveCount(1);
+    await expect(page.locator(detailPane)).toContainText('unitId');
+  }
+  await expect(page.locator('#events li[data-step="' + hiddenMoveIndex + '"]')).toHaveCount(1);
+
+  // 2) 移动端点按（仅 mobile 项目）：代入 A 后点 B 单位所在格，选中卡 / 坐标提示不得出现它的类型 / HP。
+  if (test.info().project.name.includes('mobile')) {
+    await page.goto(`/spectator-m.html?gameId=${room.gameId}&spectatorToken=${room.spectatorToken}`);
+    await expect(page.locator('#vision-switch')).toBeVisible();
+    await page.locator('#vision-switch [data-vision="player_a"]').click();
+    await expect(page.locator('#vision-switch [data-vision="player_a"]')).toHaveAttribute('aria-pressed', 'true');
+    // 屏幕坐标：按页面同口径复算布局（HEX_SIZE 28 / PAD 42，minX/minY 取地图格六角顶点极值），
+    // 再叠加 #board-world 的 transform（translate + scale）与 #board-viewport 的位置。
+    const screen = await page.evaluate(({ q, r, cells }) => {
+      const HEX = 28, SQ = Math.sqrt(3), PAD = 42;
+      const raw = (cq: number, cr: number) => ({ x: HEX * SQ * (cq + cr / 2), y: HEX * 1.5 * cr });
+      const corners = (cq: number, cr: number) => {
+        const c = raw(cq, cr);
+        return [0, 1, 2, 3, 4, 5].map(i => {
+          const angle = Math.PI / 180 * (60 * i - 30);
+          return { x: c.x + HEX * Math.cos(angle), y: c.y + HEX * Math.sin(angle) };
+        });
+      };
+      const pts = (cells as Array<{ q: number; r: number }>).flatMap(cell => corners(cell.q, cell.r));
+      const minX = Math.min(...pts.map(p => p.x));
+      const minY = Math.min(...pts.map(p => p.y));
+      const center = raw(q, r);
+      const matrix = new DOMMatrix(getComputedStyle(document.querySelector('#board-world')!).transform);
+      const viewport = document.querySelector('#board-viewport')!.getBoundingClientRect();
+      return {
+        x: viewport.left + matrix.e + (center.x - minX + PAD) * matrix.a,
+        y: viewport.top + matrix.f + (center.y - minY + PAD) * matrix.a,
+      };
+    }, { q: movedUnit.q, r: movedUnit.r, cells: truth.cells });
+    await page.mouse.click(screen.x, screen.y);
+    await expect(page.locator('#cell-info')).not.toContainText('侦察兵');
+    await expect(page.locator('#cell-info')).not.toContainText(`/${movedUnit.maxHp}`);
+    // 两个容器各自断言：多元素定位器在 strict mode 下必报错，而且任一元素含文本都会让整体判定失败。
+    await expect(page.locator('#selection-detail')).not.toContainText('侦察兵');
+    await expect(page.locator('#drawer-selection')).not.toContainText('侦察兵');
+    // 全图：同一格点按能看到敌军。
+    await page.locator('#vision-switch [data-vision="all"]').click();
+    await page.mouse.click(screen.x, screen.y);
+    await expect(page.locator('#cell-info')).toContainText(`/${movedUnit.maxHp}`);
+  }
+});
+
 test('keeps an idle board asleep and wakes it after a game event', async ({ page, request }) => {
   await page.addInitScript(() => {
     const original = window.requestAnimationFrame.bind(window);

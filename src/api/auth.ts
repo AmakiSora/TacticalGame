@@ -11,6 +11,7 @@ import {
   projectFogHistoryForViewer, unitsForViewer,
 } from '../engine/fog.js';
 import type { GameEvent } from '../types.js';
+import { projectSpectatorEvents, shouldExposeViewerVision, viewerVisionFor } from './fog-vision.js';
 
 const errorStatus: Record<string, number> = {
   game_not_found: 404,
@@ -308,6 +309,11 @@ export function sanitizeGameForResponse(
       : (viewer.kind === 'spectator' || publicRevealed)
         ? fullViewFogProjection(game)
         : emptyFogProjection();
+    // 4.0.4 各玩家视野叠加：只给观战与终局 public；player 与进行中 public 绝不带，
+    // 否则玩家会多拿到别人的视野。揭雾 / 终局时 viewerVision 为 null（全图）。
+    if (shouldExposeViewerVision(viewer.kind, publicRevealed)) {
+      (body.fog as Record<string, unknown>).viewerVision = viewerVisionFor(game);
+    }
     // 大厅期 stateVersion 仍用全局版本：host/max-players、host/seats 等不发事件却改状态，
     // 若提前切到观者序号会让条件 GET 错误命中 304。进行中 player/public 与观者事件流对齐；
     // 终局 public 走全局号（与观战同权），旧锁定视图 ETag 不再命中。
@@ -320,10 +326,13 @@ export function sanitizeGameForResponse(
     if (!fog) {
       body.events = structuredClone(events);
     } else if (viewer.kind === 'spectator') {
-      body.events = events.map(stripFogEventInternals);
+      // 观战内嵌事件：全量 + 剥离固化表 + 引擎固化的增量 vision（与 /events、SSE 逐条一致）。
+      body.events = projectSpectatorEvents(game, events);
     } else {
       // 进行中历史按观者序号（seq 已改写）；终局 public 由 engine 返回原始全量 + 全局 seq。
-      body.events = projectFogHistoryForViewer(game, fogViewerId, 0);
+      body.events = publicRevealed
+        ? projectSpectatorEvents(game, events)
+        : projectFogHistoryForViewer(game, fogViewerId, 0);
     }
   }
   if (projection.config !== false) body.config = structuredClone(config);

@@ -278,6 +278,13 @@ export interface GameEvent {
   fogViews?: Record<string, Record<string, unknown> | null>;
   /** 迷雾局：该事件在各观者事件流中的序号（1 起）；隐藏的观者没有条目。 */
   fogSeqs?: Record<string, number>;
+  /**
+   * 迷雾局观战视角：事件发生时刻各座位的可见格（"q,r"，已排序），供观战页回放
+   * 逐事件还原视野。增量语义：缺省 = 相对上一条带 vision 的事件无变化；
+   * 对象 = 只列出视野变化的座位；null = 从此刻起全图可见（揭雾轮/终局）。
+   * 只在原始事件上保存；玩家与进行中的公开投影不会携带该字段。
+   */
+  vision?: Record<string, string[]> | null;
 }
 
 /** 已成功动作的幂等回放记录；按（玩家, 键）隔离，每局保留最近 N 条。 */

@@ -15,8 +15,12 @@
 // 载荷与观者序号固化到 event.fogViews / event.fogSeqs。读取只认固化结果，后续
 // 状态变化（单位走到旧格、揭雾）都不回填历史；只有 4.0.1 之前的旧存档没有固化
 // 数据时才回落到“按当前状态重算”。
+//
+// 4.0.4 观战视野：visionByPlayer 给出每个座位的当前可见格（揭雾/终局为 null=全图）；
+// recordFogEventViews 在固化观者载荷的同一时机把视野增量写进 event.vision（只给观战/
+// 终局公开视角消费，玩家与进行中的公开投影不携带）。
 import type {
-  FogSighting, FogState, GameEvent, GameState, PlayerId, Position,
+  FogSighting, FogState, GameEvent, GameState, PlayerId, PlayerRecord, Position,
   TerrainType, Unit, UnitType,
 } from '../types.js';
 import { PLAYER_IDS, isFogMode } from '../types.js';
@@ -247,6 +251,21 @@ export function visibleCellsFor(game: GameState, viewer: PlayerId): Set<string> 
 export function isCellVisible(game: GameState, viewer: PlayerId, q: number, r: number): boolean {
   return visibleCellsFor(game, viewer).has(`${q},${r}`);
 }
+/**
+ * 观战视角：每个座位当前可见格（"q,r"，已按 q、r 排序）。
+ * 返回 null 表示“全图可见”（非迷雾局、揭雾轮或终局），调用方按全图处理即可，
+ * 不必为每个座位展开 200+ 格；未入座的座位不出现键。
+ * 只读，不写 stateVersion，也不影响任何读取投影。
+ */
+export function visionByPlayer(game: GameState): PlayerRecord<string[]> | null {
+  if (!isFogMode(game.config.mode) || isFogRevealed(game)) return null;
+  const vision: PlayerRecord<string[]> = {};
+  for (const id of PLAYER_IDS) {
+    if (!game.players[id]) continue;
+    vision[id] = sortCellKeys(visibleCellsFor(game, id));
+  }
+  return vision;
+}
 
 /** 该观者能看到的全部单位：自己的全部 + 视野内敌军。 */
 export function unitsForViewer(game: GameState, viewer: PlayerId): Unit[] {
@@ -307,7 +326,9 @@ export function updateFogMemory(game: GameState): void {
       if (round > sighting.seenRound + 1) delete memory[unitId];
     }
     if (isFogRevealed(game)) continue;
-    const visible = computeVisibleCells(sourcesForViewer(game, id), currentLookup(game));
+    // 与 visibleCellsFor 共用同一份缓存：紧接着的 recordFogEventViews 还要按观战视角
+    // 取一次可见格，这样每条事件每个座位只真正计算一次视野。
+    const visible = visibleCellsFor(game, id);
     for (const unit of game.units) {
       if (unit.owner === id || !unit.alive) continue;
       if (!visible.has(hexKey(unit))) continue;
@@ -902,6 +923,57 @@ export function recordFogEventViews(game: GameState, event: GameEvent): void {
   }
   event.fogViews = views;
   event.fogSeqs = seqs;
+  recordFogVision(game, event);
+}
+
+// 最近一次固化到事件上的完整观战视野。WeakMap 不改变 GameState 结构（读档自然重置）；
+// 读档后的第一条事件没有可比基线，直接附带全量快照。
+const lastFrozenVision = new WeakMap<GameState, PlayerRecord<string[]> | null>();
+
+function sameCells(a: string[] | undefined, b: string[] | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * 把“事件发生时刻的观战视野”以增量形式固化到 event.vision（仅 fog 局、开局后）。
+ *
+ * 时序：appendEvent 在状态变更、stateVersion 递增、updateFogMemory 之后调用
+ * recordFogEventViews，因此这里读到的是事件后的状态；可见格缓存与 updateFogMemory
+ * 共用，每条事件每个座位只计算一次。
+ *
+ * 增量语义：缺省 = 相对上一条带 vision 的事件无变化；对象 = 只列出变化座位；
+ * null = 从此刻起全图可见（揭雾轮/终局的 round_start、game_over）。观战流/回放
+ * 按事件顺序累加即可还原任意时刻的全量视野，避免每条事件重复 200+ 格。
+ */
+function recordFogVision(game: GameState, event: GameEvent): void {
+  if (game.phase === 'lobby') return;
+  const current = visionByPlayer(game);
+  const hadBaseline = lastFrozenVision.has(game);
+  const previous = lastFrozenVision.get(game);
+  lastFrozenVision.set(game, current);
+  if (!hadBaseline) {
+    event.vision = current;
+    return;
+  }
+  if (current === null || !previous) {
+    // 进入揭雾/终局时明确广播“全图可见”；两侧都已全图则无需重复携带。
+    if (current !== previous) event.vision = current;
+    return;
+  }
+  const delta: Record<string, string[]> = {};
+  let changed = false;
+  for (const [id, cells] of Object.entries(current)) {
+    if (!sameCells(previous[id as PlayerId], cells)) {
+      delta[id] = cells;
+      changed = true;
+    }
+  }
+  if (changed) event.vision = delta;
 }
 
 /**

@@ -280,6 +280,9 @@ for (const file of SPECTATORS) describe(`${file} spectator lifecycle`, () => {
       let pinnedReplayStep = false;
       let liveFogGame = false;
       let settingsSpectatorToken = null;
+      // 迷雾观战视野状态（loadGameState 只做赋值）
+      let stateVision = null;
+      let visionMode = 'all';
       function readSpectatorTokenFor() { return ''; }
       function pausePlayback() {}
       function buildTimelineMarkers() {}

@@ -773,9 +773,29 @@
       context.restore();
     }
 
-    function drawEffects(context, now) {
+    // 一条特效在棋盘上覆盖的全部像素点：起点、光束终点、pierce / slash / healWave 的覆盖格，
+    // 以及光束连线上的采样点（每半个格子一点，避免漏掉线穿过的格）。
+    function coveredPoints(effect) {
+      const points = [{ x: effect.x, y: effect.y }];
+      for (const cell of effect.cells || []) {
+        if (Number.isFinite(cell?.x) && Number.isFinite(cell?.y)) points.push({ x: cell.x, y: cell.y });
+      }
+      if (Number.isFinite(effect.x2) && Number.isFinite(effect.y2)) {
+        points.push({ x: effect.x2, y: effect.y2 });
+        const dx = effect.x2 - effect.x, dy = effect.y2 - effect.y;
+        const length = Math.hypot(dx, dy);
+        const samples = Math.max(1, Math.ceil(length / 14));
+        for (let i = 1; i < samples; i++) points.push({ x: effect.x + dx * i / samples, y: effect.y + dy * i / samples });
+      }
+      return points;
+    }
+
+    // visibleAt(points) 接收一条特效覆盖的全部点；只有全部在代入视野内才画，否则整条不画
+    //（可见攻击者射向隐藏目标时光束不会把隐藏格标出来）。
+    function drawEffects(context, now, visibleAt = null) {
       flushPendingHeals(now);
       for (const effect of effects) {
+        if (visibleAt && !visibleAt(coveredPoints(effect))) continue;
         drawEffect(context, effect, (now - effect.start) / effect.duration);
       }
     }

@@ -178,6 +178,11 @@ let mapDialogPreviewTimer = null;
 let mapDialogReturnFocus = null;
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+/** 数值清洗：接口 / 回放里的数值字段可能是任意字符串，进入运算或 innerHTML 前统一收成有限数。 */
+function finiteNumber(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
 function defaultPlayerNames() { return Object.fromEntries(PLAYER_IDS.map((id, index) => [id, `玩家 ${String.fromCharCode(65 + index)}`])); }
 function playerName(owner) { return playerNames[owner] || defaultPlayerNames()[owner] || owner || '未知玩家'; }
 function playerClass(owner) { return owner ? owner.replace('_', '-') : 'neutral'; }
@@ -1103,7 +1108,8 @@ function createEmptyState() {
     controlPoints: new Map(),
     headquarters: new Map(),
     units: new Map(),
-    resources: {},
+    // 无原型容器：未知 owner（尤其 __proto__）不能借普通对象写到 Object.prototype。
+    resources: Object.create(null),
     turn: { roundNumber: 1, turnNumber: 1, currentPlayerId: null, currentOwner: null, turnOrder: [], actionsUsed: 0 },
     plan: { committed: [], myQueue: [] },
     winner: null,
@@ -1114,9 +1120,14 @@ function createEmptyState() {
     eventLog: [],
   };
 }
+/** 座位字段只认白名单里的真实玩家：未知 owner（尤其 __proto__）不能读写玩家 / 资源表。 */
+function isKnownSeat(s, owner) {
+  return typeof owner === 'string' && PLAYER_IDS.includes(owner) && Object.hasOwn(s.players || {}, owner);
+}
+
 function recordActionPoint(s, owner, payload) {
-  if (!owner || typeof payload.actionsUsed !== 'number') return;
-  const player = s.players?.[owner];
+  if (!isKnownSeat(s, owner) || typeof payload.actionsUsed !== 'number') return;
+  const player = s.players[owner];
   if (!player) return;
   if (!player.stats) player.stats = { headquartersDamage: 0, unitsDestroyed: 0, playersEliminated: 0, actionPointsUsed: 0, actionMerit: 0 };
   // 顺序模式沿用全局 actionsUsed（每个座位回合重置）；同时模式每个玩家有自己的步序。
@@ -1135,6 +1146,18 @@ function ensureStats(player) {
   if (!player.stats) player.stats = { headquartersDamage: 0, unitsDestroyed: 0, playersEliminated: 0, actionPointsUsed: 0, actionMerit: 0 };
   return player.stats;
 }
+// game_start 的资源表：只保留已知座位，补给量强制为有限数值，避免字符串进入加减运算或资源卡 innerHTML。
+function normalizeResources(resources, fallback = {}) {
+  const source = resources && typeof resources === 'object' && !Array.isArray(resources) ? resources : fallback;
+  const out = Object.create(null);
+  for (const owner of PLAYER_IDS) {
+    const resource = source?.[owner];
+    if (!resource || typeof resource !== 'object' || Array.isArray(resource)) continue;
+    out[owner] = { ...resource, supplies: finiteNumber(resource.supplies) };
+  }
+  return out;
+}
+
 function applyEvent(s, ev) {
   if (s.eventLog.some(existing => existing.seq === ev.seq)) return;
   s.eventLog.push(ev);
@@ -1152,21 +1175,23 @@ function applyEvent(s, ev) {
       s.controlPoints = new Map((p.controlPoints || []).map(cp => [cp.id, { ...cp }]));
       s.headquarters = new Map(Object.values(p.headquarters || {}).map(h => [h.id, { ...h }]));
       s.units = new Map((p.units || []).map(u => [u.id, { ...u }]));
-      s.resources = JSON.parse(JSON.stringify(p.resources || s.resources));
+      s.resources = normalizeResources(p.resources, s.resources);
       s.artillery = p.artillery ? JSON.parse(JSON.stringify(p.artillery)) : null;
       computeLayout(s.cells);
       break;
     case 'deploy':
       recordActionPoint(s, p.owner, p);
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies -= p.cost || 0;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies -= finiteNumber(p.cost);
+      }
       s.units.set(p.unitId, { id: p.unitId, owner: p.owner, type: p.unitType, q: p.q, r: p.r, hp: p.hp, maxHp: p.hp, attack: p.attack, defense: p.defense, moveRange: p.moveRange, attackRange: p.attackRange, alive: true, hasMoved: true, hasActed: false, actionSpent: true, canCapture: !!p.canCapture, healPower: p.healPower, cost: p.unitCost ?? p.cost });
       if (typeof p.actionsUsed === 'number') s.turn.actionsUsed = p.actionsUsed;
       break;
     case 'move': { const u = s.units.get(p.unitId); recordActionPoint(s, p.owner || u?.owner, p); if (u) { u.q = p.toQ; u.r = p.toR; u.hasMoved = true; u.actionSpent = true; } if (typeof p.actionsUsed === 'number') s.turn.actionsUsed = p.actionsUsed; break; }
     case 'attack': { const t = s.units.get(p.targetId) || s.headquarters.get(p.targetId); const previousHp = t ? t.hp : null; if (t) t.hp = p.targetHp; const a = s.units.get(p.attackerId); recordActionPoint(s, p.owner || a?.owner, p); if (a) { a.hasActed = true; a.actionSpent = true; }
       // 击杀入账：把活着的单位打到 0 血才是凶手（与服务器"最后一击归属"同口径，同一轮内打在尸体上的过量击杀不再重复记账）；炮火等环境击杀无归属。
-      if (t && previousHp > 0 && p.targetHp === 0 && a && s.units.has(p.targetId)) { const pl = s.players[a.owner]; if (pl) { ensureStats(pl); pl.stats.killValue = (pl.stats.killValue ?? 0) + (t.cost || 0); } }
+      if (t && previousHp > 0 && p.targetHp === 0 && a && s.units.has(p.targetId)) { const pl = isKnownSeat(s, a.owner) ? s.players[a.owner] : null; if (pl) { ensureStats(pl); pl.stats.killValue = (pl.stats.killValue ?? 0) + (t.cost || 0); } }
       if (typeof p.actionsUsed === 'number') s.turn.actionsUsed = p.actionsUsed; break; }
     case 'heal': { const t = s.units.get(p.targetId); if (t) t.hp = p.targetHp; const u = s.units.get(p.supportId); recordActionPoint(s, p.owner || u?.owner, p); if (u) { u.hasActed = true; u.actionSpent = true; } if (typeof p.actionsUsed === 'number') s.turn.actionsUsed = p.actionsUsed; break; }
     case 'wait': { recordActionPoint(s, p.owner, p); if (typeof p.actionsUsed === 'number') s.turn.actionsUsed = p.actionsUsed; break; }
@@ -1175,12 +1200,16 @@ function applyEvent(s, ev) {
     case 'control_point_captured': { const cp = s.controlPoints.get(p.pointId); if (cp) cp.owner = p.owner; break; }
     case 'control_point_repair': { const u = s.units.get(p.unitId); if (u) u.hp = p.unitHp; break; }
     case 'income':
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies += p.amount;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies += finiteNumber(p.amount);
+      }
       break;
     case 'comeback_supply':
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies += p.amount;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies += finiteNumber(p.amount);
+      }
       break;
     case 'artillery_warning':
       s.artillery = { ...(s.artillery || {}), safeRadius: p.safeRadius, warningCells: p.warningCells || [], nextShrinkRound: p.nextShrinkRound };
@@ -1205,7 +1234,7 @@ function applyEvent(s, ev) {
       s.turn.actionsUsed = 0;
       break;
     case 'player_eliminated':
-      if (s.players[p.playerId]) {
+      if (isKnownSeat(s, p.playerId)) {
         s.players[p.playerId].status = 'eliminated';
         if (p.score && typeof p.score === 'object') s.players[p.playerId].adjudicationScore = p.score;
       }
@@ -2501,14 +2530,14 @@ function renderScorePanel() {
 function nextTurnIncomeFor(owner) {
   if (state?.players?.[owner]?.status !== 'active') return null;
   const balance = gameConfig?.balance || {};
-  const fallback = balance.controlPointIncome ?? 0;
+  const fallback = finiteNumber(balance.controlPointIncome);
   const control = [...(state.controlPoints?.values() ?? [])]
     .filter(point => point.owner === owner)
     .reduce((sum, point) => {
       const spec = point.kind ? balance.controlPointTypes?.[point.kind] : null;
-      return sum + (spec ? spec.income ?? fallback : fallback);
+      return sum + finiteNumber(spec ? spec.income ?? fallback : fallback);
     }, 0);
-  const income = (balance.baseIncome ?? 0) + control;
+  const income = finiteNumber(balance.baseIncome) + control;
   // 镜像引擎 advanceTurn 的贴目分支：顺序局第 1 回合里，排在当前行动者之后且非先手的座位，
   // 第一次行动前直接拿 komi.supplies 点补给（缺省字段 = 旧口径的一次收入）；本轮已行动过的座位，下一笔回到普通收入。
   const order = state.turn?.turnOrder || [];
@@ -2516,7 +2545,7 @@ function nextTurnIncomeFor(owner) {
   const currentSeat = order.indexOf(state.turn?.currentPlayerId);
   const pendingKomi = (gameConfig?.mode === 'standard' || gameConfig?.mode === 'annihilation')
     && state.turn?.roundNumber === 1 && ownerSeat > 0 && ownerSeat > currentSeat;
-  return pendingKomi ? (balance.komi ? balance.komi.supplies : income) : income;
+  return pendingKomi ? finiteNumber(balance.komi?.supplies, income) : income;
 }
 
 function renderActionHint() {
@@ -2534,12 +2563,13 @@ function renderSidebar() {
   els.turnBadge.classList.toggle('my-turn', simultaneous ? (!iCommitted() && !state.winner && !replaying) : owner === myPlayer);
   const resourceRows = joinedPlayerIds().map(id => {
     const color = OWNER_COLOR[id] || '#9aa7b2';
-    const supplies = state.resources?.[id]?.supplies ?? 0;
+    const supplies = finiteNumber(state.resources?.[id]?.supplies);
     const planFlag = simultaneous && committedList().includes(id) ? '<em class="res-committed" title="已确认本回合计划">✓</em>' : '';
     const nextIncome = nextTurnIncomeFor(id);
-    const nextIncomeHtml = nextIncome == null
+    const incomeText = nextIncome == null ? null : esc(finiteNumber(nextIncome));
+    const nextIncomeHtml = incomeText == null
       ? ''
-      : `<em class="resource-next" title="下回合补给收入" aria-label="下回合补给收入 +${nextIncome}">+${nextIncome}</em>`;
+      : `<em class="resource-next" title="下回合补给收入" aria-label="下回合补给收入 +${incomeText}">+${incomeText}</em>`;
     // 大数字按位数缩字号，数字行永不换行溢出。
     const digitCount = String(supplies).length;
     const lenClass = digitCount > 6 ? ` len-${Math.min(digitCount, 9)}` : '';

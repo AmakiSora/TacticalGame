@@ -104,8 +104,8 @@
       if (!isPlayerId(owner) || !Array.isArray(cells)) continue;
       const keys = new Set();
       for (const key of cells) if (typeof key === 'string' && CELL_KEY_RE.test(key)) keys.add(key);
-      // 没有任何可见格的座位（已出局 / 无视野源）不进 map：它不是一个可代入的视角，也不画叠加。
-      if (keys.size) map.set(owner, keys);
+      // 空数组 = 该座位此刻没有任何可见格（已出局 / 无视野源），仍保留为可代入的视角：棋盘全暗。
+      map.set(owner, keys);
     }
     return map.size ? map : null;
   }
@@ -160,7 +160,8 @@
   // 键缺省 = 相对上一条带 vision 的事件无变化（调用方沿用 previous，不进这里）；
   // 对象 = 只列出视野有变化的座位，值是该座位此刻的完整可见格（直接覆盖该键，不是差集）；
   // null = 从这一步起全体全可见（揭雾 / 终局），清空叠加。
-  // 座位给出空数组 = 该座位不再有任何可见格（出局等），从叠加中移除。
+  // 座位给出空数组 = 该座位此刻没有任何可见格（出局等）：保留为空 Set（仍可代入，棋盘全暗），
+  // 不能删除——删掉会让「代入该座位」回落成全图，反而看到更多。
   function mergeVision(previous, vision) {
     if (vision === null) return null;
     if (!vision || typeof vision !== 'object' || Array.isArray(vision)) return previous ?? null;
@@ -169,8 +170,7 @@
       if (!isPlayerId(owner) || !Array.isArray(cells)) continue;
       const keys = new Set();
       for (const key of cells) if (typeof key === 'string' && CELL_KEY_RE.test(key)) keys.add(key);
-      if (keys.size) merged.set(owner, keys);
-      else merged.delete(owner);
+      merged.set(owner, keys);
     }
     return merged.size ? merged : null;
   }
@@ -182,29 +182,45 @@
   // 实时局最新一步（事件流从未带 vision，例如旧存档 / 旧版服务端）；中间步骤绝不拿当前视野去冒充历史。
   // 扫描结果按事件数组缓存（增量），rebuildToStep / stepForward 都走这里。
   // 缓存值：Map | null（已明确全图可见）| undefined（该步之前还没有任何 vision 数据）。
+  // `at()` 的 null 因此有两种含义（揭雾 vs 缺数据）；调用方要区分时用 `revealedAt()`：
+  // 只有事件显式带 `vision: null` 才把该步之后视为「全体全可见」，缺数据不算。
   function createVisionResolver() {
     let source = null;
     let prefix = [];
+    let revealed = [];
     const fallbackMap = fallback => (fallback ? normalizeVisionMap(fallback) : null);
+    function ensure(events) {
+      if (source !== events) {
+        source = events;
+        prefix = [];
+        revealed = [];
+      }
+      for (let i = prefix.length; i < events.length; i++) {
+        const event = events[i] || {};
+        const previous = i ? prefix[i - 1] : undefined;
+        const hasVision = Object.prototype.hasOwnProperty.call(event, 'vision');
+        prefix.push(hasVision ? mergeVision(previous, event.vision) : previous);
+        const priorRevealed = i ? revealed[i - 1] : undefined;
+        revealed.push(hasVision ? event.vision === null : priorRevealed);
+      }
+    }
+    function revealedAtStep(step) {
+      if (!revealed.length || step < 0) return false;
+      return (step >= revealed.length ? revealed.at(-1) : revealed[step]) === true;
+    }
     return {
-      reset() { source = null; prefix = []; },
+      reset() { source = null; prefix = []; revealed = []; },
       at(events, step, fallback = null) {
-        if (source !== events) {
-          source = events;
-          prefix = [];
-        }
-        for (let i = prefix.length; i < events.length; i++) {
-          const event = events[i] || {};
-          const previous = i ? prefix[i - 1] : undefined;
-          prefix.push(Object.prototype.hasOwnProperty.call(event, 'vision')
-            ? mergeVision(previous, event.vision)
-            : previous);
-        }
+        ensure(events);
         if (step < 0) return fallbackMap(fallback);
         const settled = step >= events.length ? prefix.at(-1) : prefix[step];
         // null 是「已揭雾 / 终局，全体全可见」的确定结果，不能被状态兜底覆盖。
         if (settled !== undefined) return settled;
         return step >= events.length - 1 ? fallbackMap(fallback) : null;
+      },
+      revealedAt(events, step) {
+        ensure(events);
+        return revealedAtStep(step);
       },
     };
   }
@@ -224,6 +240,7 @@
   //   heal 看治疗目标格 q,r（缺坐标则反查 targetId）；control_point_repair 反查 unitId 所在格（事件不带坐标）。
   // - 事件带坐标时以坐标为准；只有不带坐标的（旧事件 / unit_death 旧格式）才用 positionOf 反查最后已知格。
   // - 开火落空（hit === false）按规范只给开火者，第三方即使看得见那格也收不到 → 代入视角同样不显示。
+  // - 命中总部的攻击是公开结果（与 headquarters_destroyed 同口径）：HQ 位置公开，不按格可见性隐藏。
   // - action_failed 的失败原因可能泄露隐藏单位 → 只给行动者本人。
   // - unit_death：本人单位、或自己是凶手、或该单位当时所在格可见（payload 自带 q,r；旧事件缺坐标时用 positionOf 反查最后已知格）。
   // - 事件只带 unitId 不带坐标且反查不到时（残缺/旧事件）回落为可见，避免把公开信息误藏；口径在测试里固定。
@@ -264,7 +281,12 @@
       case 'deploy':
       case 'demolish':
       case 'attack':
-        if (type === 'attack' && payload.hit === false) return false;
+        if (type === 'attack') {
+          if (payload.hit === false) return false;
+          // 总部命中是公开结果（与 headquarters_destroyed 同口径，见 engine/fog.ts）：
+          // 总部位置 / HP 公开，第三方与匿名即使视野未覆盖也应收到，不按格可见性隐藏。
+          if (payload.targetKind === 'headquarters') return true;
+        }
         return hasCell ? cellVisible(q, r) : true;
       case 'heal':
         if (hasCell) return cellVisible(q, r);

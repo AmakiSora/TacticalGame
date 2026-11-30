@@ -19,8 +19,9 @@ const FN_NAMES = [
   // recordActionPoint 还会读回放的 isSimultaneousReplay，三者都取真实源码。
   'isSimultaneousMode', 'isAnnihilationMode', 'isSimultaneousReplay',
   'esc', 'playerLabel', 'defaultPlayerNames', 'isAnnihilationRules', 'joinedPlayerIds',
-  'createEmptyState', 'cloneMapPayload',
-  'setCellTerrain', 'recordActionPoint', 'ensureStats', 'scoringEraFromVersion',
+  'createEmptyState', 'cloneMapPayload', 'finiteNumber', 'normalizeResources',
+  // 4.0.4 起记分入口先过座位白名单（防 __proto__ 写入），PLAYER_IDS 在文件头常量切片里。
+  'isKnownSeat', 'setCellTerrain', 'recordActionPoint', 'ensureStats', 'scoringEraFromVersion',
   'scoringEraFromScores', 'replayScoringEra', 'usesLegacyAdjudication', 'recordActionMerit',
   'applyEvent', 'compareSemver', 'normalizeVersion', 'playerScore',
   'computeAdjudicationScores', 'liveAdjudicationScores',

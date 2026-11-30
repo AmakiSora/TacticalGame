@@ -202,3 +202,85 @@ describe('fog config normalization', () => {
     expect(fog.normalizeFogConfig({ revealFromRound: 18 }).revealFromRound).toBe(18);
   });
 });
+
+describe('viewer-side event visibility', () => {
+  it('keeps a headquarters hit public even when the HQ cell is outside the viewer vision', () => {
+    const fog = loadFogView() as FogView & {
+      normalizeVisionMap: (vision: unknown) => Map<string, Set<string>> | null;
+      eventVisibleToViewer: (map: Map<string, Set<string>> | null, viewer: string, ev: any) => boolean;
+    };
+    const map = fog.normalizeVisionMap({ player_a: ['0,0'], player_b: ['5,5'] })!;
+    const payload = { owner: 'player_b', targetId: 'hq_b', q: 5, r: 5, damage: 3 };
+    // 服务端口径（engine/fog.ts）：HQ 位置 / 命中伤害公开，第三方不按格可见性隐藏。
+    expect(fog.eventVisibleToViewer(map, 'player_a', { type: 'attack', payload: { ...payload, targetKind: 'headquarters', hit: true } })).toBe(true);
+    // 普通单位命中仍按目标格可见性隐藏。
+    expect(fog.eventVisibleToViewer(map, 'player_a', { type: 'attack', payload: { ...payload, targetKind: 'unit', hit: true } })).toBe(false);
+    // 落空只给攻击者：HQ 公开口径不能用来泄露落空。
+    expect(fog.eventVisibleToViewer(map, 'player_a', { type: 'attack', payload: { ...payload, targetKind: 'headquarters', hit: false } })).toBe(false);
+    // 全图 / 无视野数据：不干预。
+    expect(fog.eventVisibleToViewer(null, 'player_a', { type: 'attack', payload: { ...payload, targetKind: 'unit', hit: true } })).toBe(true);
+  });
+});
+
+describe('fog vision map keeps empty seats and distinguishes reveal from missing data', () => {
+  it('retains a seat whose visible-cell list is empty instead of deleting it', () => {
+    const fog = loadFogView() as FogView & {
+      normalizeVisionMap: (vision: unknown) => Map<string, Set<string>> | null;
+      createVisionResolver: () => { at: (events: any[], step: number) => Map<string, Set<string>> | null };
+      visionPlayers: (map: Map<string, Set<string>> | null) => string[];
+      visionCovers: (map: Map<string, Set<string>> | null, owner: string, q: number, r: number) => boolean;
+    };
+    // 只给一个空数组座位：整张 Map 仍成立（不能被当成「无视野数据」返回 null）。
+    const onlyEmpty = fog.normalizeVisionMap({ player_a: [] })!;
+    expect(onlyEmpty).not.toBeNull();
+    expect(fog.visionPlayers(onlyEmpty)).toEqual(['player_a']);
+    expect(onlyEmpty.get('player_a')!.size).toBe(0);
+    expect(fog.visionCovers(onlyEmpty, 'player_a', 0, 0)).toBe(false);
+
+    const map = fog.normalizeVisionMap({ player_a: [], player_b: ['1,0'] })!;
+    expect(fog.visionPlayers(map)).toEqual(['player_a', 'player_b']);
+    expect(fog.visionCovers(map, 'player_a', 0, 0)).toBe(false);
+    expect(fog.visionCovers(map, 'player_b', 1, 0)).toBe(true);
+
+    // 增量里的空数组同样保留座位（覆盖为空 Set，不能 delete 后回落全图）。
+    const resolver = fog.createVisionResolver();
+    const merged = resolver.at([
+      { seq: 1, type: 'game_start', vision: { player_a: [], player_b: ['1,0'] } },
+      { seq: 2, type: 'move', vision: { player_b: [] } },
+    ], 1)!;
+    expect(fog.visionPlayers(merged)).toEqual(['player_a', 'player_b']);
+    expect(merged.get('player_b')!.size).toBe(0);
+    expect(fog.visionCovers(merged, 'player_b', 1, 0)).toBe(false);
+  });
+
+  it('reports an explicit vision:null reveal separately from missing vision data', () => {
+    const fog = loadFogView() as FogView & {
+      createVisionResolver: () => {
+        at: (events: any[], step: number, fallback?: unknown) => Map<string, Set<string>> | null;
+        revealedAt: (events: any[], step: number) => boolean;
+      };
+    };
+    const resolver = fog.createVisionResolver();
+    const events: any[] = [
+      { seq: 1, type: 'game_start', vision: { player_a: ['0,0'] } },
+      { seq: 2, type: 'move' },
+    ];
+    expect(resolver.at(events, 1)).not.toBeNull();
+    expect(resolver.revealedAt(events, 1)).toBe(false);
+
+    // 旧回放 / 该步之前还没有任何 vision：null 是「缺数据」，不是揭雾。
+    const legacy = [{ seq: 1, type: 'game_start' }, { seq: 2, type: 'move' }];
+    expect(resolver.at(legacy, 1)).toBeNull();
+    expect(resolver.revealedAt(legacy, 1)).toBe(false);
+
+    events.push({ seq: 3, type: 'round_start', vision: null });
+    expect(resolver.at(events, 2)).toBeNull();
+    expect(resolver.revealedAt(events, 2)).toBe(true);
+    // 揭雾只影响它之后：之前步骤仍按当时的视野还原。
+    expect(resolver.revealedAt(events, 0)).toBe(false);
+    expect(resolver.at(events, 0)).not.toBeNull();
+    // 揭雾后继续追加事件：不再需要 vision 数据也保持全可见。
+    events.push({ seq: 4, type: 'move' });
+    expect(resolver.revealedAt(events, 3)).toBe(true);
+  });
+});

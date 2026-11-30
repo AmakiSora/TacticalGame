@@ -456,11 +456,19 @@ test('player view: tapping an unseen enemy reveals nothing and hidden steps show
       element.dispatchEvent(new Event('input', { bubbles: true }));
     }, String(index));
   };
+  // 代入视角的时间轴只按可见事件序列分槽：隐藏步没有槽位（拖到该值只会落到它之前的可见步），
+  // 因此「当前事件」不可能停到隐藏步，也不会出现「该步不可见」这种暴露存在性的占位。
   await seek(hiddenMoveIndex);
-  await expect(page.locator('#detail-content')).toContainText('该步在代入视野下不可见');
-  await expect(page.locator('#detail-content')).not.toContainText('原始数据');
+  await expect(page.locator('#detail-content')).not.toContainText('该步在代入视野下不可见');
+  await expect(page.locator('#detail-content').locator('details')).toHaveCount(0);
   await expect(page.locator('#detail-content')).not.toContainText('unitId');
   await expect(page.locator('#events li[data-step="' + hiddenMoveIndex + '"]')).toHaveCount(0);
+  const activeHidden = await page.locator('#events li.active').getAttribute('data-step');
+  expect(activeHidden).not.toBe(String(hiddenMoveIndex));
+  // 时间轴步数与标记数都等于可见事件数，不泄露隐藏事件的数量。
+  const visibleCount = await page.locator('#events li').count();
+  await expect(page.locator('#timeline-markers .marker')).toHaveCount(visibleCount);
+  await expect(page.locator('#step-info')).toContainText(`/ ${visibleCount}`);
   // 可见的步（开局事件）也不显示原始数据，只给提示：桌面在「当前事件」卡片，移动端在事件抽屉（顶部条只放紧凑摘要）。
   await seek(1);
   const mobileProject = test.info().project.name.includes('mobile');
@@ -480,6 +488,12 @@ test('player view: tapping an unseen enemy reveals nothing and hidden steps show
     await expect(page.locator(detailPane)).toContainText('unitId');
   }
   await expect(page.locator('#events li[data-step="' + hiddenMoveIndex + '"]')).toHaveCount(1);
+
+  // 在全图的隐藏步切回 A：夹取重建后标记数也必须按可见序列重建，不能留下全图标记。
+  await visionSwitch.locator('[data-vision="player_a"]').click();
+  const clampedVisible = await page.locator('#events li').count();
+  await expect(page.locator('#timeline-markers .marker')).toHaveCount(clampedVisible);
+  await expect(page.locator('#step-info')).toContainText(`/ ${clampedVisible}`);
 
   // 2) 移动端点按（仅 mobile 项目）：代入 A 后点 B 单位所在格，选中卡 / 坐标提示不得出现它的类型 / HP。
   if (test.info().project.name.includes('mobile')) {

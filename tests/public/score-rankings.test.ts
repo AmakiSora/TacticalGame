@@ -24,6 +24,8 @@ function loadScorePanel(file: string) {
     }),
     renderScoreRow: (owner: string, _score: unknown, rank: number) => `${owner}:#${rank}`,
     scoreRank,
+    // renderScorePanel 现在经 scoreForViewer 投影；本用例断言排名/空行，不进入代入视角。
+    visionViewer: () => null,
   });
   const run = (code: string) => new Script(code).runInContext(context);
   run(`
@@ -34,6 +36,7 @@ function loadScorePanel(file: string) {
       },
     };
     ${fn(source, 'liveAdjudicationRankings')}
+    ${fn(source, 'scoreForViewer')}
     ${fn(source, 'renderScorePanel')}
   `);
   return { run, scorePanelEl, scoreRank };

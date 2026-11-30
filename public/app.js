@@ -193,6 +193,12 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** 数值清洗：回放 / 接口里的数值字段可能是任意字符串，进入运算或 innerHTML 前统一收成有限数。 */
+function finiteNumber(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 function playerLabel(owner) {
   const index = PLAYER_IDS.indexOf(owner);
   return index >= 0 ? String.fromCharCode(65 + index) : String(owner || '?').replace(/^player_/, '').toUpperCase();
@@ -367,7 +373,8 @@ function createEmptyState() {
     controlPoints: new Map(),
     headquarters: new Map(),
     units: new Map(),
-    resources: {},
+    // 无原型容器：回放里的未知 owner（尤其 __proto__）不能借普通对象写到 Object.prototype。
+    resources: Object.create(null),
     turn: {
       roundNumber: 1,
       turnNumber: 1,
@@ -387,36 +394,82 @@ function createEmptyState() {
 }
 
 // ---- 迷雾观战视野（桌面 / 移动同构）：当前回放步的视野、代入视角与叠加层 ----
+// 空 Map：已选座位但该步没有任何视野数据。棋盘全暗、事件只留本人与公开事件——绝不回落全图。
+const EMPTY_VISION_MAP = new Map();
+
 /** 当前回放步每个座位的可见格；无数据（非迷雾 / 旧回放 / 锁定页）返回 null。 */
 function currentVisionMap() {
   if (fogLockedView || gameConfig?.mode !== 'fog') return null;
   return visionResolver.at(allEvents, currentStep, stateVision);
 }
 
-/** 有视野数据的座位（保持服务端给出的顺序）。 */
+/** 该步是否已明确揭雾 / 终局（事件显式带 vision: null）：此时 null 视野才代表全体全可见。 */
+function currentVisionRevealed() {
+  if (fogLockedView || gameConfig?.mode !== 'fog') return false;
+  return visionResolver.revealedAt(allEvents, currentStep);
+}
+
+/** 代入视角用的视野 Map：缺数据时返回空 Map（棋盘全暗），揭雾步返回 null（全可见）。 */
+function viewerVisionMap() {
+  const map = currentVisionMap();
+  if (map) return map;
+  return currentVisionRevealed() ? null : EMPTY_VISION_MAP;
+}
+
+/** 有视野数据的座位（保持服务端给出的顺序；空数组座位也算，可代入但棋盘全暗）。 */
 function visionSeats() {
   return window.FogView.visionPlayers(currentVisionMap());
 }
 
-/** 本局是否提供视野切换：仅迷雾局、非锁定页、且至少一个座位有视野数据。 */
+/** 本局是否提供视野切换：仅迷雾局、非锁定页，且至少一个座位有视野数据，或已选座位仍有历史视野可代入。
+ *  显式 vision:null（揭雾 / 终局）时全体全可见，切换自动收起。 */
 function visionSwitchAvailable() {
-  return !fogLockedView && gameConfig?.mode === 'fog' && visionSeats().length >= 1;
+  return !fogLockedView && gameConfig?.mode === 'fog'
+    && (visionSeats().length >= 1 || (Boolean(visionViewer()) && !currentVisionRevealed()));
 }
 
-/** 当前代入视角的座位；全图模式返回 null。切局 / 换回放后座位失效自动回落全图。 */
+/** 当前代入视角的座位；全图模式返回 null。视野数据缺失时仍保持该座位（零视野），不回落全图。 */
 function visionViewer() {
   if (visionMode === VISION_MODE_ALL) return null;
-  return visionSeats().includes(visionMode) ? visionMode : null;
+  if (fogLockedView || gameConfig?.mode !== 'fog') return null;
+  // 只有座位真正不在本局玩家表里（换局 / 失效座位）才过滤；开局前玩家表未建立，不据此否定。
+  const players = state?.players || {};
+  if (Object.keys(players).length && !Object.hasOwn(players, visionMode)) return null;
+  return visionMode;
+}
+
+/** 当前代入座位在这一步是否完全没有可见格（棋盘全暗，事件只剩本人与公开事件）。 */
+function viewerHasNoVision() {
+  const viewer = visionViewer();
+  if (!viewer) return false;
+  const map = currentVisionMap();
+  if (!map) return !currentVisionRevealed();
+  return (map.get(viewer)?.size ?? 0) === 0;
 }
 
 function setVisionMode(mode) {
   visionMode = mode === VISION_MODE_ALL || visionSeats().includes(mode) ? mode : VISION_MODE_ALL;
   hoverCell = null;
+  // 切到某座位后当前步可能落在隐藏事件上：夹到「该视角下 ≤ 当前步的最后一个可见步」，
+  // 没有则取第一个可见步并整步重建——step-info / 时间轴槽位 / 详情必须指向同一个可见步。
+  if (visionMode !== VISION_MODE_ALL) {
+    const steps = visibleStepsForTimeline();
+    if (steps) {
+      const target = steps.filter(step => step <= currentStep).at(-1) ?? steps[0] ?? -1;
+      if (target !== currentStep) {
+        rebuildToStep(target);
+        return;
+      }
+    }
+  }
   // 切视角后上一视角下选中的单位卡不能留着（全图选了敌军再代入 A，卡片会泄露类型 / HP / 坐标）。
   clearSelection();
+  // 时间轴标记与总步数按新视角的可见事件序列重建。
+  buildTimelineMarkers();
   renderSidebar();
   renderDetail();
   drawBoard();
+  updateControls();
 }
 
 /** 清掉选中态：单位卡回默认文案、坐标提示清空。 */
@@ -434,14 +487,51 @@ function resetVision() {
 /** 代入视角下该单位是否对该玩家不可见（本人单位恒可见，总部位置公开不隐藏）。 */
 function unitHiddenForViewer(unit) {
   const viewer = visionViewer();
-  return viewer ? window.FogView.unitHiddenFor(currentVisionMap(), viewer, unit) : false;
+  return viewer ? window.FogView.unitHiddenFor(viewerVisionMap(), viewer, unit) : false;
 }
 
 /** 代入视角下的事件日志：按「该事件发生时刻」该玩家的视野判断是否可见（不是按当前步）。 */
 function eventVisibleInViewer(ev, index, viewer) {
-  const mapAtEvent = visionResolver.at(allEvents, index);
+  // 揭雾 / 终局后全体全可见；缺视野数据时按零可见格投影（只留本人与公开事件），不回落全图。
+  const mapAtEvent = visionResolver.at(allEvents, index) ?? (visionResolver.revealedAt(allEvents, index) ? null : EMPTY_VISION_MAP);
   if (!mapAtEvent) return true;
   return window.FogView.eventVisibleToViewer(mapAtEvent, viewer, ev, unitId => unitPositions.positionAt(allEvents, index, unitId));
+}
+
+// 时间轴 / 日志 / 详情在代入视角下只投影「该座位看得见的事件序列」：标记、总步数、序号全按可见序列，
+// 不泄露隐藏事件的存在、类型与数量。全图模式返回 null（沿用真实下标与全局 seq）。
+let timelineViewCache = null;
+
+function visibleStepsForTimeline() {
+  const viewer = visionViewer();
+  if (!viewer) return null;
+  if (timelineViewCache?.events === allEvents && timelineViewCache.viewer === viewer && timelineViewCache.count === allEvents.length) {
+    return timelineViewCache.steps;
+  }
+  const steps = [];
+  allEvents.forEach((ev, i) => {
+    if (eventVisibleInViewer(ev, i, viewer)) steps.push(i);
+  });
+  timelineViewCache = { events: allEvents, viewer, count: allEvents.length, steps };
+  return steps;
+}
+
+/** 真实步 → 可见序列序号（1 起）；全图模式用事件自带的全局 seq。隐藏步返回 null。 */
+function eventDisplaySeq(index) {
+  const steps = visibleStepsForTimeline();
+  if (!steps) return allEvents[index]?.seq ?? index + 1;
+  const slot = steps.indexOf(index);
+  return slot >= 0 ? slot + 1 : null;
+}
+
+/** 真实步 → 时间轴槽位；隐藏步落到它之前最近一条可见事件（不产生空槽）。 */
+function timelineSlotOf(step) {
+  const steps = visibleStepsForTimeline();
+  if (!steps) return step;
+  if (!steps.length) return 0;
+  let slot = 0;
+  for (let i = 0; i < steps.length && steps[i] <= step; i++) slot = i;
+  return slot;
 }
 
 // 事件前缀里的单位最后已知格（只带 unitId 的事件反查用）；按事件数组自动重置，不算视野。
@@ -474,7 +564,7 @@ function renderVisionSwitch() {
     buttons.push(`<button type="button" class="vision-btn ${cls}${isActive ? ' active' : ''}" data-vision="${esc(owner)}" aria-pressed="${isActive}" title="代入 ${esc(playerName(owner))} 的视野" aria-label="代入 ${esc(playerName(owner))} 的视野"><i class="vision-dot ${cls}" aria-hidden="true"></i>${esc(playerLabel(owner))}</button>`);
   }
   const hint = visionViewer()
-    ? `<div class="vision-hint">正在代入 ${esc(playerName(visionViewer()))} 的视野：视野外变暗，看不到的敌军已隐藏</div>`
+    ? `<div class="vision-hint">正在代入 ${esc(playerName(visionViewer()))} 的视野：视野外变暗，看不到的敌军已隐藏${viewerHasNoVision() ? '；该玩家当前无可见视野' : ''}</div>`
     : '<div class="vision-hint">彩色轮廓为各玩家当前视野边界，重叠区叠色</div>';
   panel.innerHTML = `<h3>视野</h3><div class="vision-switch-row" role="group" aria-label="视野切换">${buttons.join('')}</div>${hint}`;
 }
@@ -511,9 +601,14 @@ function cloneMapPayload(map = {}) {
   };
 }
 
+/** 座位字段只认白名单里的真实玩家：回放里的未知 owner（尤其 __proto__）不能读写玩家 / 资源表。 */
+function isKnownSeat(s, owner) {
+  return typeof owner === 'string' && PLAYER_IDS.includes(owner) && Object.hasOwn(s.players || {}, owner);
+}
+
 function recordActionPoint(s, owner, payload) {
-  if (!owner || typeof payload.actionsUsed !== 'number') return;
-  const player = s.players?.[owner];
+  if (!isKnownSeat(s, owner) || typeof payload.actionsUsed !== 'number') return;
+  const player = s.players[owner];
   if (!player) return;
   if (!player.stats) player.stats = { headquartersDamage: 0, unitsDestroyed: 0, playersEliminated: 0, actionPointsUsed: 0, actionMerit: 0 };
   if (isSimultaneousReplay()) {
@@ -573,10 +668,23 @@ function recordActionMerit(s, owner, type, payload) {
   const amount = type === 'attack' ? payload.actualDamage ?? payload.damage : type === 'heal' ? payload.amount : 0;
   const bucket = type === 'attack' && fineBucket ? 10 : 20;
   const merit = fixed || (typeof amount === 'number' && amount > 0 ? Math.ceil(amount / bucket) : 0);
-  const player = owner ? s.players?.[owner] : null;
+  const player = isKnownSeat(s, owner) ? s.players[owner] : null;
   if (!player || merit <= 0) return;
   ensureStats(player);
   player.stats.actionMerit = (player.stats.actionMerit ?? 0) + merit;
+}
+
+// game_start 的资源表来自回放文件：只保留已知座位，补给量强制为有限数值，
+// 避免字符串进入加减运算或资源卡 innerHTML（回放不可注入可执行内容）。
+function normalizeResources(resources, fallback = {}) {
+  const source = resources && typeof resources === 'object' && !Array.isArray(resources) ? resources : fallback;
+  const out = Object.create(null);
+  for (const owner of PLAYER_IDS) {
+    const resource = source?.[owner];
+    if (!resource || typeof resource !== 'object' || Array.isArray(resource)) continue;
+    out[owner] = { ...resource, supplies: finiteNumber(resource.supplies) };
+  }
+  return out;
 }
 
 function applyEvent(s, ev) {
@@ -605,15 +713,17 @@ function applyEvent(s, ev) {
       s.controlPoints = new Map((p.controlPoints || []).map(cp => [cp.id, { ...cp }]));
       s.headquarters = new Map(Object.values(p.headquarters || {}).map(h => [h.id, { ...h }]));
       s.units = new Map((p.units || []).map(u => [u.id, { ...u }]));
-      s.resources = JSON.parse(JSON.stringify(p.resources || s.resources));
+      s.resources = normalizeResources(p.resources, s.resources);
       s.artillery = p.artillery ? JSON.parse(JSON.stringify(p.artillery)) : null;
       computeLayout(s.cells);
       break;
     case 'deploy':
       recordActionPoint(s, p.owner, p);
       recordActionMerit(s, p.owner, ev.type, p);
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies -= p.cost || 0;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies -= finiteNumber(p.cost);
+      }
       s.units.set(p.unitId, {
         id: p.unitId, owner: p.owner, type: p.unitType, q: p.q, r: p.r,
         hp: p.hp, maxHp: p.hp, attack: p.attack, defense: p.defense,
@@ -640,7 +750,7 @@ function applyEvent(s, ev) {
       if (a) { a.hasActed = true; a.actionSpent = true; }
       // Track cumulative HQ damage for adjudication scoring (matches server stats).
       if (target && previousHp != null && (p.targetKind === 'headquarters' || s.headquarters.has(p.targetId)) && a) {
-        const player = s.players[a.owner];
+        const player = isKnownSeat(s, a.owner) ? s.players[a.owner] : null;
         if (player) {
           ensureStats(player);
           const actualDamage = Math.max(0, previousHp - (Number(p.targetHp) || 0));
@@ -651,7 +761,7 @@ function applyEvent(s, ev) {
       // 同一轮内后续打在尸体上的过量击杀 targetHp 仍是 0，不能再记一次。炮火等环境击杀没有 attack 事件，自然无归属。
       // 旧回放（3.6.0 前）没有击杀分项，功绩已在上面按旧口径记账。
       if (!usesLegacyAdjudication() && target && previousHp > 0 && p.targetHp === 0 && a && s.units.has(p.targetId)) {
-        const player = s.players[a.owner];
+        const player = isKnownSeat(s, a.owner) ? s.players[a.owner] : null;
         if (player) {
           ensureStats(player);
           player.stats.killValue = (player.stats.killValue ?? 0) + (target.cost || 0);
@@ -698,12 +808,16 @@ function applyEvent(s, ev) {
       break;
     }
     case 'income':
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies += p.amount;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies += finiteNumber(p.amount);
+      }
       break;
     case 'comeback_supply':
-      if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
-      s.resources[p.owner].supplies += p.amount;
+      if (isKnownSeat(s, p.owner)) {
+        if (!s.resources[p.owner]) s.resources[p.owner] = { supplies: 0 };
+        s.resources[p.owner].supplies += finiteNumber(p.amount);
+      }
       break;
     case 'artillery_warning':
       s.artillery = { ...(s.artillery || {}), safeRadius: p.safeRadius, warningCells: p.warningCells || [], nextShrinkRound: p.nextShrinkRound };
@@ -771,7 +885,7 @@ function applyEvent(s, ev) {
     case 'turn_skipped':
       break;
     case 'player_eliminated':
-      if (s.players[p.playerId]) {
+      if (isKnownSeat(s, p.playerId)) {
         s.players[p.playerId].status = 'eliminated';
         if (p.score && typeof p.score === 'object') s.players[p.playerId].adjudicationScore = p.score;
       }
@@ -798,7 +912,7 @@ function applyEvent(s, ev) {
       s.result = { winner: p.winner ?? null, reason: p.reason || 'headquarters_destroyed', scores: p.scores, rankings: p.rankings };
       break;
     case 'name_rename':
-      playerNames[p.playerId] = p.name;
+      if (PLAYER_IDS.includes(p.playerId)) playerNames[p.playerId] = p.name;
       break;
     case 'demolish': {
       setCellTerrain(s, p.q, p.r, p.toTerrain || 'plain');
@@ -816,7 +930,8 @@ function rebuildToStep(step) {
   gameConfig = null;
   playerNames = defaultPlayerNames();
   hoverCell = null;
-  cellInfoEl.textContent = '';
+  // 拖到单位不可见的步时，上一位置的选中卡（类型 / HP / 坐标）不能残留。
+  clearSelection();
   state = createEmptyState();
   for (let i = 0; i <= step && i < allEvents.length; i++) applyEvent(state, allEvents[i]);
   currentStep = step;
@@ -826,6 +941,8 @@ function rebuildToStep(step) {
   renderSidebar();
   renderDetail();
   updateControls();
+  // 夹取 / 跳步可能同时改变了可见事件序列（切视角），标记必须与日志、步数同源重建。
+  buildTimelineMarkers();
 }
 
 function drawHpBar(x, y, width, hp, maxHp) {
@@ -1077,7 +1194,8 @@ function visionColor(owner) { return ownerColor(owner); }
 function drawVisionMask() {
   const viewer = visionViewer();
   if (!viewer) return;
-  const map = currentVisionMap();
+  // 缺视野数据时用空 Map：整张棋盘变暗，而不是回落到全图。
+  const map = viewerVisionMap();
   if (!map || window.FogView.visionCoversAll(map, viewer, state.cells)) return;
   ctx.save();
   for (const cell of state.cells) {
@@ -1156,7 +1274,8 @@ function pointVisibleForViewer(map, viewer, x, y) {
 function effectVisibleForViewer(points) {
   const viewer = visionViewer();
   if (!viewer) return true;
-  const map = currentVisionMap();
+  // 缺视野数据的步：空 Map 让所有特效都不可见（与全暗棋盘一致）。
+  const map = viewerVisionMap();
   if (!map) return true;
   return points.every(pt => pointVisibleForViewer(map, viewer, pt.x, pt.y));
 }
@@ -1165,7 +1284,7 @@ function effectVisibleForViewer(points) {
 function unitViewForViewer(u, view) {
   const viewer = visionViewer();
   if (!viewer || !view) return view;
-  const map = currentVisionMap();
+  const map = viewerVisionMap();
   if (!map) return view;
   if (pointVisibleForViewer(map, viewer, view.x, view.y)) return view;
   const target = Number.isFinite(view.tx) && Number.isFinite(view.ty) ? { x: view.tx, y: view.ty } : hexToPixel(u.q, u.r);
@@ -1536,6 +1655,14 @@ function scoreBreakdown(score) {
   }).join('')}</div>`;
 }
 
+/** 代入视角下非本人座位的裁决分只给总分与名次（与服务端 projectScoresForViewer 的 { total, hidden: true } 同形状）：
+ *  分项来自全量 state.units / stats，展示出去会把看不见的兵力与击杀暴露给代入者。 */
+function scoreForViewer(owner, score) {
+  const viewer = visionViewer();
+  if (!viewer || owner === viewer || score?.hidden) return score;
+  return { total: score?.total ?? 0, hidden: true };
+}
+
 function renderScorePanel() {
   if (!scorePanelEl) return;
   bindScoreToggles();
@@ -1558,7 +1685,7 @@ function renderScorePanel() {
     return (scoreB.total ?? 0) - (scoreA.total ?? 0);
   });
   scorePanelEl.innerHTML = `<h3>分数排行榜</h3>
-    ${rows.map(([owner, score], index) => renderScoreRow(owner, score, resultRanks.get(owner) ?? scoreRank(rows, index))).join('')}`;
+    ${rows.map(([owner, score], index) => renderScoreRow(owner, scoreForViewer(owner, score), resultRanks.get(owner) ?? scoreRank(rows, index))).join('')}`;
 }
 
 function scoreRank(rows, index) {
@@ -1570,8 +1697,12 @@ function scoreRank(rows, index) {
 function renderScoreRow(owner, score, rank) {
   const cls = ownerClass(owner);
   const eliminated = state?.players?.[owner]?.status === 'eliminated';
-  const open = isScoreRowOpen(owner, rank === 1);
-  const chip = `<button class="score-toggle${open ? ' open' : ''}" type="button" aria-expanded="${open}" title="${open ? '收起裁决分算式' : '展开裁决分算式'}">公式<i>${open ? '▴' : '▾'}</i></button>`;
+  // 分项被遮罩（代入视角下的对手）不可展开：连「公式」按钮都不给，避免点开一个空壳。
+  const masked = Boolean(score?.hidden);
+  const open = !masked && isScoreRowOpen(owner, rank === 1);
+  const chip = masked
+    ? ''
+    : `<button class="score-toggle${open ? ' open' : ''}" type="button" aria-expanded="${open}" title="${open ? '收起裁决分算式' : '展开裁决分算式'}">公式<i>${open ? '▴' : '▾'}</i></button>`;
   return `<div class="score-row ${cls}${eliminated ? ' eliminated' : ''}${open ? ' expanded' : ''}" data-score-owner="${esc(owner)}" data-score-open="${open}" style="--tint:${scoreTint(owner)}">
     <div class="score-row-head"><span><em class="score-rank">#${rank}</em>${playerNameControl(owner)}${eliminated ? ' <em class="score-status">已淘汰</em>' : ''}${chip}</span><strong>${formatScore(score.total)}</strong></div>
     ${open ? scoreBreakdown(score) : ''}
@@ -1604,14 +1735,14 @@ function bindScoreToggles() {
 function nextTurnIncomeFor(owner) {
   if (state?.players?.[owner]?.status !== 'active') return null;
   const balance = gameConfig?.balance || {};
-  const fallback = balance.controlPointIncome ?? 0;
+  const fallback = finiteNumber(balance.controlPointIncome);
   const control = [...(state.controlPoints?.values() ?? [])]
     .filter(point => point.owner === owner)
     .reduce((sum, point) => {
       const spec = point.kind ? balance.controlPointTypes?.[point.kind] : null;
-      return sum + (spec ? spec.income ?? fallback : fallback);
+      return sum + finiteNumber(spec ? spec.income ?? fallback : fallback);
     }, 0);
-  const income = (balance.baseIncome ?? 0) + control;
+  const income = finiteNumber(balance.baseIncome) + control;
   // 镜像引擎 advanceTurn 的贴目分支：顺序局第 1 回合里，排在当前行动者之后且非先手的座位，
   // 第一次行动前直接拿 komi.supplies 点补给（缺省字段 = 旧口径的一次收入）；本轮已行动过的座位，下一笔回到普通收入。
   const order = state.turn?.turnOrder || [];
@@ -1619,7 +1750,7 @@ function nextTurnIncomeFor(owner) {
   const currentSeat = order.indexOf(state.turn?.currentPlayerId);
   const pendingKomi = (gameConfig?.mode === 'standard' || gameConfig?.mode === 'annihilation')
     && state.turn?.roundNumber === 1 && ownerSeat > 0 && ownerSeat > currentSeat;
-  return pendingKomi ? (balance.komi ? balance.komi.supplies : income) : income;
+  return pendingKomi ? finiteNumber(balance.komi?.supplies, income) : income;
 }
 
 function renderSidebar() {
@@ -1628,13 +1759,15 @@ function renderSidebar() {
     .filter(([owner]) => PLAYER_IDS.includes(owner))
     .map(([owner, resource]) => {
       const nextIncome = nextTurnIncomeFor(owner);
-      const nextIncomeHtml = nextIncome == null
+      const incomeText = nextIncome == null ? null : esc(finiteNumber(nextIncome));
+      const nextIncomeHtml = incomeText == null
         ? ''
-        : `<em class="resource-next" title="下回合补给收入" aria-label="下回合补给收入 +${nextIncome}">+${nextIncome}</em>`;
-      // 大数字按位数缩字号，数字行永不换行溢出。
-      const digitCount = String(resource.supplies ?? 0).length;
+        : `<em class="resource-next" title="下回合补给收入" aria-label="下回合补给收入 +${incomeText}">+${incomeText}</em>`;
+      // 大数字按位数缩字号，数字行永不换行溢出。补给量来自回放：先收成有限数再进模板。
+      const supplies = finiteNumber(resource.supplies);
+      const digitCount = String(supplies).length;
       const lenClass = digitCount > 6 ? ` len-${Math.min(digitCount, 9)}` : '';
-      return `<div class="resource-card ${ownerClass(owner)}${lenClass}"><div class="resource-head">${playerNameControl(owner)}${nextIncomeHtml}</div><div class="resource-amount"><strong>${resource.supplies ?? 0}</strong><em>补给</em></div></div>`;
+      return `<div class="resource-card ${ownerClass(owner)}${lenClass}"><div class="resource-head">${playerNameControl(owner)}${nextIncomeHtml}</div><div class="resource-amount"><strong>${supplies}</strong><em>补给</em></div></div>`;
     })
     .join('');
   resourcesEl.innerHTML = `<h3>资源</h3>
@@ -1678,7 +1811,8 @@ function createEventLogRenderer(container, afterSelect = () => {}) {
     const row = event.target.closest('li[data-step]');
     if (!row || row.parentElement !== container) return;
     pausePlayback();
-    pinnedReplayStep = Number(row.dataset.step) < allEvents.length - 1;
+    // 「最新」在代入视角下是最后一条可见事件；拿真实尾部比较会把最后一条可见行误判为固定回放。
+    pinnedReplayStep = Number(row.dataset.step) < (visibleStepsForTimeline()?.at(-1) ?? allEvents.length - 1);
     rebuildToStep(Number(row.dataset.step));
     afterSelect();
   });
@@ -1698,7 +1832,7 @@ function createEventLogRenderer(container, afterSelect = () => {}) {
       rows.forEach(row => {
         if (!row) return;
         const ev = allEvents[Number(row.dataset.step)];
-        row.textContent = `#${ev.seq} ${formatEventShort(ev)}`;
+        row.textContent = `#${eventDisplaySeq(Number(row.dataset.step))} ${formatEventShort(ev)}`;
       });
       textKey = nextTextKey;
     }
@@ -1712,7 +1846,7 @@ function createEventLogRenderer(container, afterSelect = () => {}) {
         const li = document.createElement('li');
         li.dataset.type = ev.type;
         li.dataset.step = i;
-        li.textContent = `#${ev.seq} ${formatEventShort(ev)}`;
+        li.textContent = `#${eventDisplaySeq(i)} ${formatEventShort(ev)}`;
         rows[i] = li;
         fragment.prepend(li);
       }
@@ -1775,11 +1909,13 @@ function renderDetail() {
   const ev = allEvents[currentStep];
   const label = eventLabel(ev.type);
   const summary = formatEventShort(ev);
+  // 代入视角下序号按可见序列重编：全局 seq 的缺口会暴露隐藏事件的存在与数量。
+  const displaySeq = eventDisplaySeq(currentStep) ?? ev.seq;
   detailEl.innerHTML = `
     <div class="ev-detail-head">
       <span class="ev-type ${typeClass(ev.type)}">${esc(label)}</span>
       ${summary === label ? '' : `<span class="ev-summary">${esc(summary)}</span>`}
-      <span class="ev-meta"><span class="ev-seq">#${esc(ev.seq)}</span><span class="ev-type-raw">${esc(ev.type)}</span></span>
+      <span class="ev-meta"><span class="ev-seq">#${esc(displaySeq)}</span><span class="ev-type-raw">${esc(ev.type)}</span></span>
     </div>
     ${visionViewer() ? VISION_RAW_HINT : `<details class="ev-raw">
       <summary>原始数据</summary>
@@ -1787,11 +1923,16 @@ function renderDetail() {
     </details>`}`;
 }
 function updateControls() {
-  const total = allEvents.length;
-  stepInfo.textContent = currentStep < 0 ? `开始前 / ${total}` : `${currentStep + 1} / ${total}`;
+  // 代入视角只按可见事件序列计步：隐藏事件不占槽位、不计入总步数。
+  const steps = visibleStepsForTimeline();
+  const total = steps ? steps.length : allEvents.length;
+  const slot = steps ? timelineSlotOf(currentStep) : Math.max(0, currentStep);
+  stepInfo.textContent = total === 0 || currentStep < 0
+    ? `开始前 / ${total}`
+    : `${slot + 1} / ${total}`;
   timeline.min = 0;
   timeline.max = Math.max(0, total - 1);
-  timeline.value = Math.max(0, currentStep);
+  timeline.value = Math.max(0, Math.min(slot, Math.max(0, total - 1)));
   const playIcon = btnPlay.querySelector('.ui-icon');
   playIcon?.classList.toggle('icon-play', !playing);
   playIcon?.classList.toggle('icon-pause', playing);
@@ -1823,32 +1964,63 @@ function turnStartSteps() {
 }
 
 function stepForward() {
-  if (currentStep >= allEvents.length - 1) { pausePlayback(); return; }
-  const event = allEvents[currentStep + 1];
+  // 代入视角只停在可见事件上；中间隐藏事件静默应用，保证 state 与事件流一致。
+  const steps = visibleStepsForTimeline();
+  const target = steps
+    ? steps.find(step => step > currentStep)
+    : (currentStep < allEvents.length - 1 ? currentStep + 1 : undefined);
+  if (target === undefined) {
+    // 代入视角下没有下一条可见事件 = 停在最后一条可见事件：尾部隐藏事件一条都不应用，
+    // 也不把 currentStep 推到真实尾部（否则 step-info / 时间轴 / 详情会指向隐藏事件）。
+    pausePlayback();
+    return;
+  }
+  for (let i = currentStep + 1; i < target; i++) applyEvent(state, allEvents[i]);
+  const event = allEvents[target];
   applyEvent(state, event);
-  currentStep++;
+  currentStep = target;
+  // 前进到哪一步都可能让上一位置的选中卡失效（单位移动/阵亡/视野变化），每步前进后清空。
+  clearSelection();
   boardAnimation.recordEvent(event, state);
   boardAnimation.syncState(state, { animate: event.type !== 'game_start' });
   drawBoard(); renderSidebar(); renderDetail(); updateControls();
 }
-function stepBackward() { if (currentStep > 0) rebuildToStep(currentStep - 1); }
+function stepBackward() {
+  const steps = visibleStepsForTimeline();
+  const target = steps
+    ? steps.filter(step => step < currentStep).at(-1)
+    : (currentStep > 0 ? currentStep - 1 : undefined);
+  if (target === undefined) return;
+  rebuildToStep(target);
+}
 function prevTurnStart() {
   const target = turnStartSteps().findLast(step => step < currentStep);
   if (target === undefined) return;
-  pinnedReplayStep = target < allEvents.length - 1;
+  pinnedReplayStep = target < (visibleStepsForTimeline()?.at(-1) ?? allEvents.length - 1);
   rebuildToStep(target);
 }
 function nextTurnStart() {
   const target = turnStartSteps().find(step => step > currentStep);
   if (target === undefined) return;
-  pinnedReplayStep = target < allEvents.length - 1;
+  pinnedReplayStep = target < (visibleStepsForTimeline()?.at(-1) ?? allEvents.length - 1);
   rebuildToStep(target);
 }
-function goToStart() { pausePlayback(); rebuildToStep(allEvents.length ? 0 : -1); }
-function goToEnd() { pausePlayback(); pinnedReplayStep = false; rebuildToStep(allEvents.length - 1); }
+function goToStart() {
+  pausePlayback();
+  const steps = visibleStepsForTimeline();
+  rebuildToStep(steps ? steps[0] ?? -1 : (allEvents.length ? 0 : -1));
+}
+function goToEnd() {
+  pausePlayback();
+  pinnedReplayStep = false;
+  const steps = visibleStepsForTimeline();
+  rebuildToStep(steps ? steps.at(-1) ?? -1 : allEvents.length - 1);
+}
 function startPlayback() {
   if (allEvents.length === 0) return;
-  if (currentStep >= allEvents.length - 1) rebuildToStep(-1);
+  const steps = visibleStepsForTimeline();
+  const last = steps ? steps.at(-1) ?? -1 : allEvents.length - 1;
+  if (currentStep >= last) rebuildToStep(-1);
   pinnedReplayStep = false;
   playing = true; updateControls(); scheduleNext();
 }
@@ -1864,19 +2036,25 @@ function scheduleNext() {
 }
 
 let markerSource = null;
+let markerViewer = null;
 let markerCount = 0;
 
 function buildTimelineMarkers() {
-  if (markerSource !== allEvents) {
+  // 代入视角：只为可见事件建标记，等分槽位也按可见序列（不泄露隐藏事件的存在 / 类型 / 数量）。
+  const steps = visibleStepsForTimeline();
+  const total = steps ? steps.length : allEvents.length;
+  if (markerSource !== allEvents || markerViewer !== visionViewer()) {
     timelineMarkers.replaceChildren();
     markerSource = allEvents;
+    markerViewer = visionViewer();
     markerCount = 0;
   }
-  timelineMarkers.style.setProperty('--steps', Math.max(1, allEvents.length - 1));
+  timelineMarkers.style.setProperty('--steps', Math.max(1, total - 1));
   const fragment = document.createDocumentFragment();
-  for (; markerCount < allEvents.length; markerCount++) {
+  for (; markerCount < total; markerCount++) {
+    const index = steps ? steps[markerCount] : markerCount;
     const marker = document.createElement('div');
-    marker.className = `marker marker-${allEvents[markerCount].type}`;
+    marker.className = `marker marker-${allEvents[index].type}`;
     marker.style.setProperty('--step', markerCount);
     fragment.appendChild(marker);
   }
@@ -2503,7 +2681,10 @@ function subscribeSse(id) {
     if (liveSse !== connection) return;
     const ev = JSON.parse(e.data);
     if (ev.seq <= (allEvents.at(-1)?.seq ?? 0)) return;
-    const wasAtLatest = currentStep >= allEvents.length - 1;
+    // 「跟随最新」在代入视角下指最后一条可见事件：尾部隐藏事件静默应用但不改 UI 位置。
+    const stepsBefore = visibleStepsForTimeline();
+    const latestStep = stepsBefore ? stepsBefore.at(-1) ?? -1 : allEvents.length - 1;
+    const wasAtLatest = currentStep >= latestStep;
     allEvents.push(ev);
     buildTimelineMarkers();
     if (!pinnedReplayStep && wasAtLatest) stepForward();
@@ -2659,6 +2840,36 @@ function exportJson() {
   downloadFile(gameFilename('json'), JSON.stringify(buildReplayExport(), null, 2), 'application/json');
 }
 
+/** 回放里的数值字段必须是真正的有限数；字符串（即使看起来像数字）在导入边界就拒绝。 */
+function assertReplayNumber(value, path) {
+  if (value == null) return;
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`回放数值无效: ${path}`);
+}
+
+// 回放事件里的座位字段只认 8 个合法座位：未知座位（尤其 __proto__）会让状态重建时的玩家 / 资源表
+// 落到 Object.prototype 上，在导入边界直接拒绝。null 合法（如 eliminatedBy 无人可归）。
+const REPLAY_SEAT_KEYS = ['owner', 'playerId', 'nextPlayerId', 'nextOwner', 'eliminatedBy'];
+function assertReplaySeat(value, path) {
+  if (value == null) return;
+  if (!PLAYER_IDS.includes(value)) throw new Error(`回放包含未知座位: ${path}`);
+}
+function assertReplaySeats(events) {
+  events.forEach((ev, index) => {
+    const payload = ev.payload || {};
+    for (const key of REPLAY_SEAT_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(payload, key)) assertReplaySeat(payload[key], `events[${index}].payload.${key}`);
+    }
+    if (ev.type !== 'game_start') return;
+    const players = payload.players;
+    if (players && typeof players === 'object' && !Array.isArray(players)) {
+      for (const owner of Object.keys(players)) assertReplaySeat(owner, `events[${index}].payload.players.${owner}`);
+    }
+    for (const unit of Array.isArray(payload.units) ? payload.units : []) {
+      assertReplaySeat(unit?.owner, `events[${index}].payload.units[].owner`);
+    }
+  });
+}
+
 function normalizeImportedReplay(data) {
   const events = Array.isArray(data) ? data : data.events;
   const schemaVersion = Array.isArray(data) ? '1.0.0' : data.schemaVersion ?? '1.0.0';
@@ -2680,9 +2891,28 @@ function normalizeImportedReplay(data) {
     if (typeof ev.type !== 'string' || !ev.type) throw new Error(`第 ${index + 1} 个事件缺少有效 type`);
     if (!ev.payload || typeof ev.payload !== 'object' || Array.isArray(ev.payload)) throw new Error(`第 ${index + 1} 个事件缺少有效 payload`);
   });
+  assertReplaySeats(events);
   const start = events.find(ev => ev.type === 'game_start');
   if (start && (!start.payload.map || !Array.isArray(start.payload.map.cells) || !start.payload.config || typeof start.payload.config !== 'object')) {
     throw new Error('回放包含不兼容的旧版 game_start 数据');
+  }
+  // 资源 / 收入字段会直接进资源卡 innerHTML 与下回合收入预估：数值类型在入口校验。
+  const resources = start?.payload?.resources;
+  if (resources != null) {
+    if (typeof resources !== 'object' || Array.isArray(resources)) throw new Error('回放资源数据无效');
+    for (const [owner, resource] of Object.entries(resources)) {
+      if (!resource || typeof resource !== 'object' || Array.isArray(resource)) throw new Error(`回放资源数据无效: ${owner}`);
+      assertReplayNumber(resource.supplies, `resources.${owner}.supplies`);
+    }
+  }
+  const balance = start?.payload?.config?.balance;
+  if (balance && typeof balance === 'object' && !Array.isArray(balance)) {
+    assertReplayNumber(balance.baseIncome, 'balance.baseIncome');
+    assertReplayNumber(balance.controlPointIncome, 'balance.controlPointIncome');
+    assertReplayNumber(balance.komi?.supplies, 'balance.komi.supplies');
+    for (const [kind, spec] of Object.entries(balance.controlPointTypes || {})) {
+      assertReplayNumber(spec?.income, `balance.controlPointTypes.${kind}.income`);
+    }
   }
   return {
     format: Array.isArray(data) ? 'legacy-event-array' : data.format || 'legacy-replay-object',
@@ -2859,9 +3089,12 @@ btnNext.addEventListener('click', () => { pausePlayback(); stepForward(); });
 btnNextTurn.addEventListener('click', () => { pausePlayback(); nextTurnStart(); });
 btnEnd.addEventListener('click', goToEnd);
 timeline.addEventListener('input', () => {
-  const step = Number(timeline.value);
+  const slot = Number(timeline.value);
+  // 代入视角下时间轴槽位是可见序列下标：映射回真实事件下标，拖不到隐藏步骤。
+  const steps = visibleStepsForTimeline();
+  const step = steps ? steps[slot] ?? steps.at(-1) ?? -1 : slot;
   pausePlayback();
-  pinnedReplayStep = step < allEvents.length - 1;
+  pinnedReplayStep = step < (steps ? steps.at(-1) ?? -1 : allEvents.length - 1);
   rebuildToStep(step);
 });
 btnExportJson.addEventListener('click', exportJson);

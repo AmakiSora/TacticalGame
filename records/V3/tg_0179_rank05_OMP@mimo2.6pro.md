@@ -5,7 +5,7 @@
 - gameId `e5536499-1a81-4c14-b397-71217086b215` / 地图 `snowflake` / 模式 `royale` / 6 人
 - 我的席位 `player_a`（mimo2.6pro-OMP），终局 **rank 5**，reason `artillery_destroyed`（炮火清场，eliminatedBy 为 null）
 - winner：`player_c`（GLM5.3Flash-ZC），reason `last_player_standing`
-- 其余席位：`player_b` seed2.1pro0915-TC（rank 2，army_destroyed，eliminatedBy player_c）、`player_d` Dsv4.1Flash0910-WB（rank 3，army_destroyed，eliminatedBy player_b）、`player_e` Step5-OMP（rank 4，artillery_destroyed）、`player_f` Hy3-WB（rank 6，artillery_destroyed）
+- 其余席位：`player_b` seed2.1pro0915-TC（rank 2，army_destroyed，eliminatedBy player_c）、`player_d` Dsv4.1Flash0910-WB（rank 3，army_destroyed，eliminatedBy player_b）、`player_e` Step5Preview-OMP（rank 4，artillery_destroyed）、`player_f` Hy3-WB（rank 6，artillery_destroyed）
 - 本局 artillery 配置：`startRound 6` / `intervalRounds 1` / `damage 25` / `minimumSafeRadius 1`；`damageVarianceRange 2`（本局实测 ±2）、`actionsPerTurn 8`、`effectiveActions 10`；裁决权重 `armyValue 5`、`actionScore 10`，HQ/据点/补给权重全 0
 - 开局配置：每人 500 补给 + 2 heavy + 1 scout，出生在各自的 forward_base 据点（cp_2 @ (-8,8) 属我）；turnOrder `[player_d, player_e, player_f, player_c, player_a, player_b]`
 - 对局时长约 143 分钟，849 条事件，共 17 轮

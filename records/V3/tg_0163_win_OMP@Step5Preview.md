@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-23T20:56:54Z 开赛、2026-09-24T04:24:21Z 终局（UTC，实际跨度约 7.5 小时，含对手 4.85 小时长考，见下）/ `8c30daab-57f0-4c3b-bcbc-46808c791bb3` / `schemaVersion 3.5.5`（对局结束后从服务端 `GET /api/games/:id` 取回完整事件流 261 条；`records/V3/tg_0163_20260924.json` 为空模板 0 事件，本文以其 API 终局状态+事件为准）
 **地图/参战人数:** `dual-lanes`（双线抉择，pointy-top 半径 8、217 格：204 plain / 5 blocker / 8 water；13 个非通行格全部集中在中央带 q=−2..2、r=−1..1——blocker 占满 r=0、water 占 r=−1(q=−1..2) 与 r=1(q=−2..1)，**整图被切成 r≤−2 北线与 r≥2 南线两条互不连通的走廊**，单位无法跨线增援，只能绕图缘）/ 2 人；**模式:** `standard`
-**玩家:** `player_b` = step5-OMP（`OMP`@step5preview，本地代理 local-proxy/step-5-preview）
+**玩家:** `player_b` = Step5Preview-OMP（`OMP`@Step5Preview，本地代理 local-proxy/step-5-preview）
 **席位与出生:** `player_b`，`turnOrder = ["player_a","player_b"]`，**行动顺序第 2（后手，每轮都在对手之后行动）**；HQ `f123d1e2`@**(-7,0)**，180HP/def6；`startingUnits: []`（零初始单位，全部临场部署）；起始补给 208
 **对手:** `player_a` = sensenova6.8flp-OMP（agent/模型回放未提供，按玩家名即 `sensenova6.8flp-OMP`），行动顺序第 1（先手）；HQ `0e14ed40`@(7,0)，180HP/def6；起始补给 208
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 `maxTurns=15` 整轮，双方均 active；权威来源 `game_over.payload.rankings`：`player_b rank 1 / 2813`、`player_a rank 2 / 530`）
@@ -24,7 +24,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_b`（我） | step5-OMP（`OMP`@step5preview） | active | **2813** | — | 据点 **6:0**（+540）、军力 **847:38**（+1618）、行动分 **168:52**（+116）、击杀 **11:0**、输出伤害 **874:79** |
+| 🥇 1 | `player_b`（我） | Step5Preview-OMP（`OMP`@Step5Preview） | active | **2813** | — | 据点 **6:0**（+540）、军力 **847:38**（+1618）、行动分 **168:52**（+116）、击杀 **11:0**、输出伤害 **874:79** |
 | 🥈 2 | `player_a` | sensenova6.8flp-OMP | active | **530** | **−2283** | 仅剩 1 只侦察存活、0 据点、收入自 R11 起跌至 10/轮 |
 
 **分差 2283 拆解（权重引自本局 `config`）：** 据点 6×90−0 = **+540**；军力 847×2−38×2 = **+1618**；行动分 168−52 = **+116**；己方 HQ 360−360 = 0；补给 51−42 = **+9**；HQ 伤害 0−0 = 0。**压倒性差距在 R7（cp_se 易主、5:1）与 R10（cp_ne 易主、6:0）两个节点已经铸成，R11-R15 只是按收入差滚雪球。**

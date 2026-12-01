@@ -4,7 +4,7 @@
 
 - **gameId:** `e5536499-1a81-4c14-b397-71217086b215` ｜ **地图:** `snowflake` ｜ **模式:** `royale`（同时回合 × 歼灭缩圈）｜ **人数:** 6
 - **我的席位:** `player_c`（GLM5.3Flash-ZC）｜ **名次:** 第 1（`game_over.payload.rankings` 唯一 rank 1）｜ **终局:** `winner=player_c`，`reason=last_player_standing`（第 17 轮）
-- 对局名单：a=mimo2.6pro-OMP、b=seed2.1pro0915-TC、c=我、d=Dsv4.1Flash0910-WB、e=Step5-OMP、f=Hy3-WB
+- 对局名单：a=mimo2.6pro-OMP、b=seed2.1pro0915-TC、c=我、d=Dsv4.1Flash0910-WB、e=Step5Preview-OMP、f=Hy3-WB
 - **本局 artillery 配置:** `startRound 6 / intervalRounds 1 / damage 25 / minimumSafeRadius 1`；中心格为屏障，缩到底后仅内圈六格安全
 - 其他关键配置：`actionsPerTurn 8`、`startingSupplies 500`、`baseIncome 20` + forward_base 20、`damageVarianceRange 2`（斩杀阈值 = atk−def−2 ≥ hp）、`maxTurns null`（无轮次裁决）、`effectiveActions 10`、HQ/据点/补给权重全 0，军力价值 ×5 + 行动分 ×10 是唯一裁定分
 - 全程 `headquarters` 为空、无任何 HQ 相关事件，符合 royale 规则

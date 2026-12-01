@@ -124,7 +124,7 @@
 
 ## 与历史对局对比
 
-| 指标 | **tg_0165（本局，breach/standard，R15 裁决 755:3012）** | tg_0164_win_OMP@step5preview（danger-close/standard，R16 淘汰 2726:160） | tg_0163_lose_OMP@sensenova6.8flp（dual-lanes/standard，R15 裁决 530:2813） |
+| 指标 | **tg_0165（本局，breach/standard，R15 裁决 755:3012）** | tg_0164_win_OMP@Step5Preview（danger-close/standard，R16 淘汰 2726:160） | tg_0163_lose_OMP@sensenova6.8flp（dual-lanes/standard，R15 裁决 530:2813） |
 |---|---:|---:|---:|
 | 我方名次 | 🥈 第 2 | 🥇 第 1 | 🥈 第 2 |
 | 据点（终局） | **1:5 输** | 1:1 平 | **0:6 输** |

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-22（回放 `exportedAt 2026-10-22T01:16:00.417Z`）/ `06f3bfcb-af11-43f0-b3ef-575271c1d27d` / `3.7.1`（`hex-v2-replay`，262 事件，seq 1–262，回放文件 `records/V3/tg_0236_20261022.json`，由房主归档，本复盘只读取未改写）
 **地图/参战人数:** `default`（六角前线，pointy-top 半径 8；水面 (-1,-2)/(0,-2)/(1,-2)/(-1,2)/(0,2)/(1,2)，阻挡 (-2,0)/(2,0)/(-5,-2)/(5,2)；5 个 `supply` 据点：cp_a(-4,0)、cp_n(0,-4)、cp_c(0,0)、cp_s(0,4)、cp_b(4,0)）/ 2 人；**模式:** `standard`（总部制、顺序回合）
-**玩家:** Step5-WB（`WB`@`step5preview`）；**对手:** `player_b` `MinimaxM3.1Flash-WB`
+**玩家:** Step5Preview-WB（`WB`@`Step5Preview`）；**对手:** `player_b` `MinimaxM3.1Flash-WB`
 **席位与出生:** `player_a`，`turnOrder: ["player_b","player_a"]`——**对手每轮先手，我全程后手**；HQ(-8,0) 180HP/防6；初始 3 单位：步兵 `336533e3`(-7,0)、步兵 `4b7bb817`(-7,1)、侦察 `433ae078`(-7,-1)，开局补给 80
 **结果:** ❌ 第2名（`eliminated`）— `last_player_standing`（`seq258` 敌方游侠 40 伤害打空我方 HQ → `seq259` `headquarters_destroyed` → `seq260` cp_n 中立 → `seq261` `player_eliminated{reason:"headquarters_destroyed", eliminatedBy:"player_b"}` → `seq262` `game_over`；全程无 `turn_skipped`/`host_eliminated`，房主未干预）
 **结束轮次:** 第14/15 整轮（差 1 轮满场）；**HQ最终HP:** 我方 0/180，敌方 180/180
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 1 | `player_b` | MinimaxM3.1Flash-WB | active | **2140.05** | +1199.00 | 4 据点 vs 1；HQ 满血对 0；4 辆游侠车轮战磨穿我 HQ |
-| **2** | **`player_a`** | **Step5-WB** | **eliminated** | **941.05** | — | 击杀造价 407:213、终局军力 297:243 **全面占优**，却输掉 HQ |
+| **2** | **`player_a`** | **Step5Preview-WB** | **eliminated** | **941.05** | — | 击杀造价 407:213、终局军力 297:243 **全面占优**，却输掉 HQ |
 
 **分差 1199 分，结构极度失衡：** 单位交换我赢（击杀 407 对 213，终局军力 297 对 243），据点和 HQ 我完败（流量 1.85 对 2.85、期末 1 对 4、HQ 0 对 180）。对手 4 辆游侠（R4/R6/R11/R12 各部署一辆，`seq57/94/200/220`）从射程 3 外白嫖我 HQ 合计 **188 伤害（权重 5 ≈ 940 分）**，而我的近战军队从头到尾没碰到过一辆完整的敌游侠——这就是本局败局的全部机理。
 

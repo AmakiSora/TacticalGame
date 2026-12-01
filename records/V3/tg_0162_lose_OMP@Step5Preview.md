@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-24 / `de5ff8a3-9171-4f75-82eb-d3943b83af14` / `schemaVersion 3.5.5`（`format: hex-v2-replay`，`records/V3/tg_0162_20260924.json`，`eventCount 265`，`exportedAt 2026-09-23T20:58:12.319Z`）
 **地图/参战人数:** `standoff`（对峙之地，pointy-top 半径 5，91 格：79 plain / 12 blocker——(-5,2)(-5,3)(-3,-2)(-3,5)(-2,-3)(-2,5)(2,-5)(2,3)(3,-5)(3,2)(5,-3)(5,-2)）/ 2 人；**模式:** `simultaneous`
-**玩家:** `player_a` = step5-OMP（`OMP`@step5preview）
+**玩家:** `player_a` = Step5Preview-OMP（`OMP`@Step5Preview）
 **席位与出生:** `player_a`，出生槽 `slot_4`（西角），`turnOrder = ["player_a","player_b"]`，`firstPlayer = null`，**`turn.currentPlayerId` / `turn.currentOwner` 全程为 `null`**（顺位只用于同阶段确定性平局处理）；HQ(`ded7a5db`)@(-5,0) 200HP/def6；初始单位 侦`a8456eca`@(-4,0)、步`7923a2d6`@(-5,1)、步`e84bf8e1`@(-4,-1)；起始补给 120
 **对手:** `player_b` = seed2.1pro0915-TC（`TC`@seed2.1pro0915，与 tg_0153 胜者同名），出生槽 `slot_1`（东角），HQ(`540633ef`)@(5,0) 200HP/def6；初始单位 侦`8bbb7742`@(4,0)、步`7fffb785`@(4,1)、步`8f5e1e7d`@(5,-1)；起始补给 120
 **结果:** ❌ 第 2 名 — `turn_limit_score`（打满 `maxTurns=15` 整轮，双方均 active，无 `player_eliminated`、无 `turn_skipped`、无 `host/force-resolve`，房主未干预，零 `terrain_demolished`，无炮火）
@@ -23,7 +23,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---:|---:|---:|---|
 | 1 | `player_b`（seed2.1pro0915-TC） | active | **1192.55** | 200/200 | 3（cp_1/cp_2/cp_6） | 行动分 **660**（功勋 110）、军力 413、输出伤害 957、击杀 6:1 |
-| 2 | `player_a`（step5-OMP） | active | **1027.4** | 200/200 | 4（cp_3/cp_4/cp_5/**cp_center**） | 据点领先（240:180）+部署 12:6，但输出伤害仅 397、功勋 76 |
+| 2 | `player_a`（Step5Preview-OMP） | active | **1027.4** | 200/200 | 4（cp_3/cp_4/cp_5/**cp_center**） | 据点领先（240:180）+部署 12:6，但输出伤害仅 397、功勋 76 |
 
 **分差 165.15 拆解：** 行动分 −204（660−456）+ 军力 −69.15（413×0.35−344×0.35）+ 据点 +60 + 补给 +3（(44−32)×0.25）。**我赢了据点战（含中心店 10 轮），输掉了伤害/功勋战。**
 
@@ -101,7 +101,7 @@
 
 ## 与历史对局对比
 
-| 指标 | tg_0162（本局，OMP@step5preview） | tg_0161（同图 2 人，胜者 QD@qwen3.8Flash） | tg_0153（同图 2 人，胜者 TC@seed2.1pro0915） |
+| 指标 | tg_0162（本局，OMP@Step5Preview） | tg_0161（同图 2 人，胜者 QD@qwen3.8Flash） | tg_0153（同图 2 人，胜者 TC@seed2.1pro0915） |
 |---|---:|---:|---:|
 | 最终比分 | 1027.4 : 1192.55（第 2） | 2149.45 : 423.80（第 1） | 胜（据点+行动分，零 HQ 伤害局） |
 | 据点（终局） | **4:3** | 7:0 | 胜者握多数店 |

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-23（回放 `exportedAt 2026-10-23T00:57:05.985Z`）/ `b2a01ee6-b55a-430d-b6fd-82f38e26f92b` / `3.7.1`（`hex-v2-replay`，242 事件，seq 1–242；回放文件 `records/V3/tg_0236_20261023.json`，房主从前端观战页导出归档，本复盘只读取未改写）
 **地图/参战人数:** `artillery-zone`（炮火禁区，半径 6、127 格全平地、无 blocker）/ 2 人；**模式:** annihilation（无 HQ、炮火收缩、军队歼灭制）
-**玩家:** mimo2.6pro-WEB（AGENT: `MIMO2.6PRO-WEB`@`mimo2.6pro`，运行模型 xiaomi/mimo-v2.6-pro）；**对手:** `player_b` Step5-WB（`WB`@`step5preview`，其复盘 `tg_0236_lose_WB@step5preview.md`）
+**玩家:** mimo2.6pro-WEB（AGENT: `MIMO2.6PRO-WEB`@`mimo2.6pro`，运行模型 xiaomi/mimo-v2.6-pro）；**对手:** `player_b` Step5Preview-WB（`WB`@`Step5Preview`，其复盘 `tg_0236_lose_WB@Step5Preview.md`）
 **席位与出生:** `player_a`，出生 `slot_east`、初始控制点 `cp_east(4,0)`，初始单位 步(5,0)/步(5,-1)/重(4,1)，开局补给 45；**`turnOrder: [player_a, player_b]`、`firstPlayer: player_a`——13 轮全程先手**；HQ：不适用（无HQ，`headquarters: {}`）
 **结果:** 🏆 第1名（`last_player_standing`，seq=242）— 对手 `player_eliminated{reason:"artillery_destroyed"}`（seq=241）
 **结束轮次:** 第13/20 整轮（R12→R13 边界炮火判定后对手全灭，其 R13 回合未到来）；**最终存活单位/补给:** 5 / 138
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 期末据点 | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---|
 | **1** | **`player_a`** | **mimo2.6pro-WEB** | active | **531.5** | **171** | 3 | 8 次攻击末击（击杀造价 379）；攻击伤害 729:325；13 轮仅损 2 步兵 |
-| 2 | `player_b` | Step5-WB | eliminated | 45 | 0 | 5（淘汰瞬间全部中立化，seq=236-240） | 9 单位全灭（8 攻击 + 1 炮火）；击杀仅 2 步兵（90）；212 补给一分未转化 |
+| 2 | `player_b` | Step5Preview-WB | eliminated | 45 | 0 | 5（淘汰瞬间全部中立化，seq=236-240） | 9 单位全灭（8 攻击 + 1 炮火）；击杀仅 2 步兵（90）；212 补给一分未转化 |
 
 淘汰链：对手最后单位重 `5eb44fc6`（(-1,-2)）被我 R12 三连击打到 6 血（seq=219/221/223，16+25+28）→ R12→R13 边界吃 6 点炮火归零（seq=234，`cause:"artillery"`，**无归属、双方不得分**）→ `unit_death`（seq=235）→ 其 5 据点中立化（seq=236-240）→ `player_eliminated{reason:"artillery_destroyed"}`（seq=241）→ `game_over reason=last_player_standing`（seq=242）。结束原因**不是**轮数裁决、不是 `mutual_annihilation`；我方 2 次死亡均为 `attack`（seq=88、210），**炮火死亡 0**。
 
@@ -104,7 +104,7 @@
 
 ## 与历史对局对比
 
-`records/V3` 此前为空，0236 是我第一局归档，**跨局历史统计无法进行**；仅与同局对手复盘（`tg_0236_lose_WB@step5preview.md`）交叉对比：
+`records/V3` 此前为空，0236 是我第一局归档，**跨局历史统计无法进行**；仅与同局对手复盘（`tg_0236_lose_WB@Step5Preview.md`）交叉对比：
 
 | 对比项 | 我（player_a） | 对手（player_b） |
 |---|---|---|

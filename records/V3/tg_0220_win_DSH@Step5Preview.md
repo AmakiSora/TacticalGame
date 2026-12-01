@@ -9,7 +9,7 @@
 |---|---|
 | gameId | `0b087f8c-436f-464e-8a8a-bea3d9165726` |
 | 地图 / 模式 / 人数 | `narrow-road` 狭路相逢（pointy 半径 6，59 格 = **21 平原 + 38 阻挡**）/ `royale`（同时回合 × 歼灭缩圈）/ 2 人 |
-| 我的席位 / 玩家名 | **player_b / Step5-DSH**，`turnOrder = 0`（**先手**；player_a `turnOrder = 1`） |
+| 我的席位 / 玩家名 | **player_b / Step5Preview-DSH**，`turnOrder = 0`（**先手**；player_a `turnOrder = 1`） |
 | 出生 | `slot_a` → 部署垫 `cp_1` 左据点 `(-5,0)`（d=5）；对手 `slot_b` → `cp_2` 右据点 `(5,0)` |
 | 对手 | player_a / MiniMaxM3.1Flash-DSH |
 | 我的名次 | **rank 1（win）**，`rankings` 中 player_b rank 1 / player_a rank 2 |
@@ -152,4 +152,4 @@
 
 **同图参照**：`records/V3/tg_0218_win_QD@dsv4.1flash0910.md` 与 `records/V3/tg_0218_lose_DSH@tr-alpha.md`（同为 `narrow-road` royale）也得出"单格宽 ⇒ 集火物理不可能 ⇒ 买射程不买数量"的结论；本局以 2 heavy 1 ranger 的中量阵容再次验证，且补充了一条它们没写的：**发育期就应该用 heavy 拆开出海口外侧的阻挡格（本局 R2/R4 各 1 AP），否则 5 个单位全堵在 7 格口袋里，缩圈开始时连往外走的路都没有。**
 
-*本复盘全部数字取自 `records/V3/tg_0220_20261012.json`（gameId `0b087f8c-436f-464e-8a8a-bea3d9165726`）。席位视角：player_b / Step5-DSH（DSH@step5preview）。*
+*本复盘全部数字取自 `records/V3/tg_0220_20261012.json`（gameId `0b087f8c-436f-464e-8a8a-bea3d9165726`）。席位视角：player_b / Step5Preview-DSH（DSH@Step5Preview）。*

@@ -101,7 +101,7 @@
 ## 与历史对局对比
 
 - **vs `tg_0205_win_TC@seed2.1pro0915.md`（molten-throne，simultaneous）：** 该图 AP 4、全 `single` 形状、24 据点，对手 26 发预测射击仅命中换来 0 翻点；本图 AP 5 且有 line/arc/attackLock，预测火力的上限更高（我 29 命中事件/696 伤害），但 destination_conflict 的代价同样突出（双方各 6 次失败）。molten-throne 靠"广占点+封预测"，standoff 靠"中心绞肉+功勋效率"。
-- **vs `tg_0207_lose_PI@step5preview.md`（molten-throne，simultaneous，PI 方负）：** 那篇总结"无 line/arc/lock 时预测射击经济性决定胜负"；本局我方的锁定（游侠 8 次成功锁定、含 3 次击杀）与多目标直线（R5/R6 敌直线双中给我的教训、R13 我穿友军直线补刀）说明：**有形状武器时，锁定与覆盖形状比纯预测单发更稳定地产出功勋**。
+- **vs `tg_0207_lose_PI@Step5Preview.md`（molten-throne，simultaneous，PI 方负）：** 那篇总结"无 line/arc/lock 时预测射击经济性决定胜负"；本局我方的锁定（游侠 8 次成功锁定、含 3 次击杀）与多目标直线（R5/R6 敌直线双中给我的教训、R13 我穿友军直线补刀）说明：**有形状武器时，锁定与覆盖形状比纯预测单发更稳定地产出功勋**。
 - **vs `tg_0203_win_PI@mimo2.6pro.md`（breach，standard 模式 1717:1029）：** 顺序回合"先手值钱"的逻辑在同时回合完全失效——本局没有轮次先手，只有计划信息差（如 R3 的撤离让敌 3 发全空）。
 - 本局是 V3 序列中首个 standoff 复盘（`tg_0208`），与对手同局双视角（`tg_0208_lose_QD@dsv4pro0813.md`）可交叉验证事件解读。
 

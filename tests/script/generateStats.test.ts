@@ -70,6 +70,13 @@ describe('stats aggregation', () => {
     });
   });
 
+  it('keeps step5 separate and only fixes the Step5Preview spelling', () => {
+    expect(canonicalizeModel('Step5Preview')).toBe('Step5Preview');
+    expect(canonicalizeModel('step5Preview-PI')).toBe('Step5Preview');
+    expect(canonicalizeModel('step5')).toBe('step5');
+    expect(canonicalizeModel('step5-OMP')).toBe('step5');
+  });
+
   it('canonicalizes newly added model names and the truncated display name', () => {
     expect(canonicalizeModel('agnes2.5flash-OMP')).toBe('agnes2.5flash');
     expect(canonicalizeModel('gemini3.5flash-PI')).toBe('gemini3.5flash');

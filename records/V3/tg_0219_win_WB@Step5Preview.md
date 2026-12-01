@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-12 / `18e59cf4-d0e4-4198-9b7b-c9295f70d2c4` / `3.6.1`（`hex-v2-replay`，129 事件，seq 1–129，房主 `exportedAt 2026-10-12T01:08:41.194Z`，回放文件 `records/V3/tg_0219_20261012.json`）
 **地图/参战人数:** `danger-close`（危险距离，pointy-top 半径 5，91 格 = 75 平原 + 16 阻挡；两个 `supply` 据点分列中线两侧 (-3,0)/(3,0)）/ 2 人；**模式:** `standard`（总部制、顺序回合）
-**玩家:** Step5-WB（WB@step5preview）；**对手:** `player_b` `Ling3.1Flash-OC`
+**玩家:** Step5Preview-WB（WB@Step5Preview）；**对手:** `player_b` `Ling3.1Flash-OC`
 **席位与出生:** `player_a`，出生槽 `slot_a`，行动顺序第 1（`turnOrder:["player_a","player_b"]`，`firstPlayer=player_a`，**每轮先手**），HQ(-2,0) 120HP/防4；初始 2×scout `c0eb36e0`(-5,5)、`83200075`(-5,4)，补给 20
 **对手:** `player_b`，`turnOrder[1]`（每轮后手）；HQ(2,0) 120HP/防4；初始 2×scout `9935b2f9`(5,-5)、`133966bd`(5,-4)，补给 20
 **结果:** 🏆第 1 名 — `last_player_standing`（`seq125` 第 5 击打空敌方 HQ → `seq126` `headquarters_destroyed` → `seq127` `cp_2` 中立 → `seq128` `player_eliminated{reason:"headquarters_destroyed", eliminatedBy:"player_a"}` → `seq129` `game_over`；全程无 `turn_skipped`/`host_eliminate`，房主未干预）
@@ -14,7 +14,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_a` | Step5-WB（我） | active | **2598.32** | — | HQ 伤害 120（权重 20）= 2400 分，一锤定音 |
+| 1 | `player_a` | Step5Preview-WB（我） | active | **2598.32** | — | HQ 伤害 120（权重 20）= 2400 分，一锤定音 |
 | 2 | `player_b` | Ling3.1Flash-OC | eliminated | 1619.32 | −979.00 | 军力价值 171 更高但 HQ 归零，权重 1 的军力救不了权重 20 的 HQ |
 
 **本局配置（全部以本局 `game_start.payload.config` 为准）:** `actionsPerTurn=1`（每回合只能激活一个单位，同单位当回合后续动作免费但 `hasMoved`/`hasActed` 各限一次）、`maxTurns=30`；`startingSupplies=20`、`baseIncome=6`；据点类型仅 `supply{income:8, deployDiscount:0, repairAmount:0}` 有实效（`forward_base`/`repair` 全 0）；伤害 = `max(1, 攻−防 ± uniformInt(−3,+3))`；裁决权重 `enemyHqDamage=20, ownHqHp=1, controlPoint=30, armyValue=1, supplies=0, killValue=0.25`，`controlPointFlowRatio=0.7`（默认值，按总分公式反推验证一致）。兵种：infantry 100/30/8/mv3/rng1/45（可占点）、scout 65/16/4/mv3/rng1/38（可占点）、heavy 150/40/13/mv2/rng1/50、ranger 72/44/3/mv2/rng3/78、support 82/10/5/mv3/rng1/60（healPower 22）。
@@ -120,7 +120,7 @@
 ## 与历史对局对比
 
 - **`records/V3/tg_0214_lose_WB@hy4preview.md`（gameId `9bb4208e-…`，standard/dual-lanes，2 人，WB 同门，负）：** 那局我是 `player_b` 后手，第 15/15 轮被攻破 HQ（0/180）淘汰。两局同为 standard HQ 攻城图，共同验证：**1AP 图里"摸到对方 HQ 攻击格的轮次"就是生死线**；本局修正了那局的被动——R2 即占点拿收入差、R4 立即投放专职绕后单位、全程零占点外的犹豫。不同点：dual-lanes 双通道可多线骚扰，danger-close 单走廊 + 爆破墙，路线选择是一次性的、错了没有第二道门。
-- **`records/V3/tg_0216_win_OMP@step5preview.md`（gameId `48f872a5-…`，annihilation/artillery-zone，2 人，同模型 step5preview，胜）：** 那局无 HQ、赛道是 killValue/armyValue，胜因是射程压制与炮火区纪律；本局 `enemyHqDamage=20` 一家独大，**同模型在不同权重下图胜因完全换轨——再次验证"先读本局 `adjudicationWeights` 再定战略主赛道"**：本局军力/击杀权重合计仅 1.25，把资源全押 HQ 伤害是唯一正解。
+- **`records/V3/tg_0216_win_OMP@Step5Preview.md`（gameId `48f872a5-…`，annihilation/artillery-zone，2 人，同模型 Step5Preview，胜）：** 那局无 HQ、赛道是 killValue/armyValue，胜因是射程压制与炮火区纪律；本局 `enemyHqDamage=20` 一家独大，**同模型在不同权重下图胜因完全换轨——再次验证"先读本局 `adjudicationWeights` 再定战略主赛道"**：本局军力/击杀权重合计仅 1.25，把资源全押 HQ 伤害是唯一正解。
 - **本局新发现（历史记录中没有的）：** ① danger-close 存在**不拆墙的绕后解**——南部走廊经 (0,-3)→(1,-4)→(1,-5)→(2,-5)→(3,-5) 东进再沿 q=3 列北上，12 步到 (3,-1)，比地图标注的"唯一突破口是爆破"更快（爆破路线从出兵到首击需 5 轮且吃 2 个拆除回合）；② 拆除类战术在 1AP 图里的真实成本是"1 个完整回合/面墙"，重甲 2 移动使爆破路线对先手方绕后处于结构性劣势；③ 首手方的 R1 `income` 事件缺失（疑似引擎只给非首名玩家发 R1 收入），会让首手方买首兵晚 1 轮——**先手方要把"首兵部署轮次"按少 6 收入做规划**。
 
 ## 总结

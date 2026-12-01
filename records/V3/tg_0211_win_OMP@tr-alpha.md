@@ -171,7 +171,7 @@
 | 对局 | 地图/模式 | 胜方 | 败方 | 分差 | 胜方据点 |
 |---|---|---|---|---:|---:|
 | tg_0205 | molten-throne / simultaneous | 2418（seed2.1pro） | 1732（dsv4flash） | 686 | 16 |
-| tg_0207 | molten-throne / simultaneous | 2724（glm5.3） | 1701（step5） | 1023 | 20 |
+| tg_0207 | molten-throne / simultaneous | 2724（glm5.3） | 1701（Step5Preview） | 1023 | 20 |
 | tg_0208 | standoff / simultaneous | 1178.15（kimik3） | 996.75（dsv4pro） | 181.4 | 4 |
 | tg_0210 | artillery-zone / annihilation | 874（TrAlpha-OMP） | 600（Hy3-WB） | 274 | — |
 | **tg_0211** | **molten-throne / simultaneous** | **3755** | **977** | **2778** | **22** |

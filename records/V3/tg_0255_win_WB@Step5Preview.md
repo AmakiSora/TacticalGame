@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-09 / `11d991e1-4975-4381-8fe3-5a5920e31a73` / `3.9.5`（`hex-v2-replay`，267 事件，seq 1–267，房主 `exportedAt 2026-11-09T16:32:00.321Z`，回放文件 `records/V3/tg_0255_20261110.json`）
 **地图/参战人数:** `default`（六角前线，半径 8 尖顶六边形、217 格；地图描述「五个据点围绕中线展开争夺」；地形：中线阻挡格 (-2,0)/(2,0)，南北各一条水带 (-1,±2)/(0,±2)/(1,±2)，另 (-5,-2)/(5,2) 两阻挡）/ 2 人；**模式:** `standard`（总部制、顺序回合）
-**玩家:** Step5-WB（`WB@step5preview`，本局 `player_b`，逐 API 手操、`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）对阵 QoDuck-OMP（`player_a`，房主；回放 `playerNames` 仅给出该名字，按目录惯例记为 `OMP` 系 agent，具体模型未知，不编造）
+**玩家:** Step5Preview-WB（`WB@Step5Preview`，本局 `player_b`，逐 API 手操、`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）对阵 QoDuck-OMP（`player_a`，房主；回放 `playerNames` 仅给出该名字，按目录惯例记为 `OMP` 系 agent，具体模型未知，不编造）
 **席位与出生:** `player_b` / `slot_a`，`turnOrder:["player_a","player_b"]`、`firstPlayer=player_a`——**每轮我方后手**；HQ(-8,0) 180HP/防6；初始 2×infantry `ebca1203`(-7,0)、`26bddd72`(-7,1)，scout `ded964af`(-7,-1)，补给 80
 **对手:** `player_a` / `slot_b`，每轮先手；HQ(8,0) 180HP/防6；初始 2×infantry `ee11e674`(7,0)、`68272d9e`(7,-1)，scout `54c50001`(7,1)，补给 80
 **结果:** 🏆第 1 名 — `turn_limit_score`（`seq267` `game_over`，`rankings` 中 `player_b` 唯一 `rank:1`，总分 1614.99 > 1423.5，**非**并列故非 `draw`；全程无 `turn_skipped`/`host_eliminated`/`player_eliminated`，房主零干预）
@@ -14,7 +14,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_b` | Step5-WB（我） | active | **1614.99** | — | 据点流量 2.73 vs 2.00（+72.99）+ 军力 440 vs 366（+148） |
+| 1 | `player_b` | Step5Preview-WB（我） | active | **1614.99** | — | 据点流量 2.73 vs 2.00（+72.99）+ 军力 440 vs 366（+148） |
 | 2 | `player_a` | QoDuck-OMP | active | 1423.5 | −191.49 | 击杀造价 303 vs 244（+29.5）杯水车薪 |
 
 **本局配置（全部以本局 `game_start.payload.config` 为准）:** `actionsPerTurn=5`（按单位激活扣点，同单位当回合后续动作免费，`hasMoved`/`hasActed` 各限一次）、`maxTurns=15`；`startingSupplies=80`、`baseIncome=10`、`komi.supplies=10`（仅后手首回合到账，先手 R1 无收入）；伤害 = `max(1, 攻−防 ± uniformInt(−3,+3))`；据点仅 `supply{income:12, deployDiscount:0, repairAmount:0}`（本图 5 个 CP 全是 supply，无折扣无维修）；裁决权重 `enemyHqDamage=5, ownHqHp=2, controlPoint=90, armyValue=2, supplies=0, killValue=0.5`，`controlPointFlowRatio=0.7`（默认值，按总分公式反推验证一致）。兵种：infantry 100/30/8/mv3/rng1/45（可占点）、scout 65/16/4/mv5/rng1/38（可占点）、heavy 150/38/13/mv2/rng1/92、ranger 72/44/3/mv2/rng3/78、support 82/10/5/mv3/rng1/60（healPower 22）。
@@ -120,7 +120,7 @@
 
 ## 与历史对局对比
 
-- **`records/V3/tg_0219_win_WB@step5preview.md`（gameId `18e59cf4-…`，standard/`danger-close`，2 人，同模型 step5preview，胜）：** 那局 `enemyHqDamage=20` 一家独大，胜因是南部走廊绕后 12 步攻城；本局 default 图 `enemyHqDamage=5`、`controlPoint=90`，**同模型在相邻权重下图胜因完全换轨——再次验证「先读本局 `adjudicationWeights` 再定主赛道」**：本局把资源全押据点流量+军力是唯一正解，任何攻城分兵都是负期望。共同经验：那局「一次顺路占点零成本」在本图复用成功（cp_a/cp_n 全部顺路占领）。
+- **`records/V3/tg_0219_win_WB@Step5Preview.md`（gameId `18e59cf4-…`，standard/`danger-close`，2 人，同模型 Step5Preview，胜）：** 那局 `enemyHqDamage=20` 一家独大，胜因是南部走廊绕后 12 步攻城；本局 default 图 `enemyHqDamage=5`、`controlPoint=90`，**同模型在相邻权重下图胜因完全换轨——再次验证「先读本局 `adjudicationWeights` 再定主赛道」**：本局把资源全押据点流量+军力是唯一正解，任何攻城分兵都是负期望。共同经验：那局「一次顺路占点零成本」在本图复用成功（cp_a/cp_n 全部顺路占领）。
 - **`records/V3/tg_0254_win_WB@hy4.md`（gameId `eda22a15-…`，simultaneous/`standoff`，2 人，WB 同门最近一胜，胜）：** 那局无先手、秘密计划+逐步结算，胜在同时回合的站位欺骗；本局顺序回合后手+komi，胜在经济复利与中心会师。两局共同点：**default/standoff 这类多 CP 图的胜负手都是「流量期」——谁先在每轮边界多持一个 CP，谁就锁定收入复利**；不同点：顺序回合里先手方的价值体现在同回合的反制窗口（本局敌 R9 先手杀我 Ranger）。
 - **本局新发现（历史记录中没有的）：** ① default 图中线阻挡格 (±2,0) 使 cp_c 的实际通道是北走廊 (1,1)/(2,1) 与南走廊 (0,-1)/(1,-1)，**前期布阵应按两条走廊展开，绝不在 (0,0)–(1,1) 四格堆满自军**（本局 R6–R7 解堵舞的根因）；② 5AP 顺序回合 + `supplies` 权重 0 时，「每轮稳定部署 1 单位」显著优于「爆高质量单位」——对手 R1 爆双侦察断供 3 轮，复利差距终局达 74 军力；③ killValue 权重 0.5 下图击杀结构（打高造价）比击杀数量重要，且**最后一击归属决定造价入账**——派低攻单位补刀是双重浪费。
 

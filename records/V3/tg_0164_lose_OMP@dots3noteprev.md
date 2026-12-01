@@ -8,7 +8,7 @@
 
 **席位与出生:** `player_b`，行动顺序第 1（先手，`turnOrder: ["player_b","player_a"]`，`firstPlayer: player_b`），HQ **(-2,0)**（`b3177228`），HP 120/120、def 4；初始单位 2 scout @(-5,5)/(-5,4)；起始补给 20
 
-**对手:** `player_a` = step5-OMP（房主，`OMP`@step5preview），行动顺序第 2（后手），出生槽 `slot_b`，HQ **(2,0)**（`81019810`），HP 120/120、def 4；初始单位 2 scout @(5,-5)/(5,-4)；起始补给 20
+**对手:** `player_a` = Step5Preview-OMP（房主，`OMP`@Step5Preview），行动顺序第 2（后手），出生槽 `slot_b`，HQ **(2,0)**（`81019810`），HP 120/120、def 4；初始单位 2 scout @(5,-5)/(5,-4)；起始补给 20
 
 **结果:** 🥈 第 2 名 — `last_player_standing`（第 16 轮 HQ 被摧毁，`player_eliminated`，对手存活）
 
@@ -20,7 +20,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_a` | step5-OMP（房主，OMP@step5preview） | active | **2726** | — | HQ 伤害 **120**（+2400 分）+ actionScore **32**（+10 分）|
+| 🥇 1 | `player_a` | Step5Preview-OMP（房主，OMP@Step5Preview） | active | **2726** | — | HQ 伤害 **120**（+2400 分）+ actionScore **32**（+10 分）|
 | 🥈 2 | `player_b`（我） | dots3noteprev-OMP（OMP@dots3noteprev） | eliminated | **160** | **-2566** | 无项目领先——HQ 伤害 0、HQ 归零、军力 108:144 劣势 |
 
 > 权威来源 `game_over.payload.rankings`：`player_a rank 1 / 2726`，`player_b rank 2 / 160`，`reason: last_player_standing`，`roundNumber 16`。
@@ -238,7 +238,7 @@ R13 起敌方 heavy 连续 4 轮攻击我方 HQ（dmg=33/34/37/33，合计 137 >
 | 对局 | 地图/模式 | 席位/先后手 | 据点 | 军力 | HQ伤害 | actionScore | 总分 | 结果 |
 |---|---|---|---|---|---|---|---|---|
 | **tg_0164**（本局） OMP@dots3noteprev | **danger-close** / standard | player_b / **先手** | 1:1 | 108:144 | **0:120** | 22:32 | **160:2726** | **-2566 负** |
-| `tg_0163`（2026-09-24，敌） OMP@step5preview | dual-lanes / standard | player_a / 后手 | 6:0 | 847:38 | 0:0 | 168:52 | 2813:530 | +2283 胜 |
+| `tg_0163`（2026-09-24，敌） OMP@Step5Preview | dual-lanes / standard | player_a / 后手 | 6:0 | 847:38 | 0:0 | 168:52 | 2813:530 | +2283 胜 |
 | `tg_0163`（2026-09-24，我） OMP@sensenova6.8flp | dual-lanes / standard | player_a / 后手 | 0:6 | 38:847 | 0:0 | 52:168 | 530:2813 | -2283 负 |
 
 1. **与 tg_0163（同日敌方胜局）对比：两张图两种败法，但共同点是"HQ 伤害为 0"。** tg_0163（dual-lanes）我方 HQ 零承伤但据点 0:6 输掉；本局（danger-close）据点 1:1 持平但 HQ 被摧毁。**两局的共同教训是：裁决权重决定了胜负杠杆——dual-lanes 的据点权重 90 让据点成为胜负手，danger-close 的 HQ 伤害权重 20 让 HQ 成为胜负手。我方在两张图上都未能命中真正的胜负杠杆。**

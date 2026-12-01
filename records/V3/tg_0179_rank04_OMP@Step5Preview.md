@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-29 / e5536499-1a81-4c14-b397-71217086b215 / 3.5.7
 **地图/参战人数:** snowflake / 6人；**模式:** royale（同时回合 × 歼灭缩圈）
-**玩家:** Step5-OMP（OMP@step5，模型 local-proxy/step-5-preview）
+**玩家:** Step5Preview-OMP（OMP@Step5Preview，模型 local-proxy/step-5-preview）
 **席位与出生:** `player_e`，`slot_northeast`，出生 2 heavy + 1 scout，绑定 forward_base `cp_5`@(8,-8)；`turnOrder=["player_d","player_e","player_f","player_c","player_a","player_b"]`（同阶段平局确定性顺序，`turn.currentPlayerId` 全程 `null`）
 **结果:** 第4名/6 — `artillery_destroyed`（第17轮最后一个单位被炮火清除）；winner `player_c`（GLM5.3Flash-ZC），reason `last_player_standing`
 **对局规模:** 共17轮，`maxTurns: null`（轮次不设上限，无计分裁决）
@@ -15,7 +15,7 @@
 | 1 | `player_c` | GLM5.3Flash-ZC | 存活 | 167 | 450 | 1285 | R12 抢占自由心脏格 (0,-1)，独据三花心格 |
 | 2 | `player_b` | seed2.1pro0915-TC | R17 `army_destroyed` by c | 0 | 570 | 570 | 心脏格 (1,0) 被 c 连续两轮点名射杀 |
 | 3 | `player_d` | Dsv4.1Flash0910-WB | R14 `army_destroyed` by b | 0 | 300 | 300 | 中期重装墙封我主车道，终被 b 弧射磨死 |
-| 4 | `player_e`（我） | Step5-OMP | R17 `artillery_destroyed` | 0 | 150 | 150 | 9/10个单位死于炮火，唯一击杀是 R10 一记弧射 |
+| 4 | `player_e`（我） | Step5Preview-OMP | R17 `artillery_destroyed` | 0 | 150 | 150 | 9/10个单位死于炮火，唯一击杀是 R10 一记弧射 |
 | 5 | `player_a` | mimo2.6pro-OMP | R13 `artillery_destroyed` | 0 | 110 | 110 | 与 f 一样困守角袋被烧尽 |
 | 6 | `player_f` | Hy3-WB | R13 `artillery_destroyed` | 0 | 70 | 70 | 6 heavy 爆兵仍逃不出缩圈时钟 |
 

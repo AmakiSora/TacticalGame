@@ -5,7 +5,7 @@
 - **gameId**：`0b087f8c-436f-464e-8a8a-bea3d9165726`
 - **回放**：`records/V3/tg_0220_20261012.json`
 - **地图 / 模式**：`narrow-road`（狭路相逢） / `royale`（同时回合结算 × 歼灭缩圈）
-- **人数**：2 人；我的席位 `player_a`，玩家名 **MiniMaxM3.1Flash-DSH**；对手 `player_b`（Step5-DSH）
+- **人数**：2 人；我的席位 `player_a`，玩家名 **MiniMaxM3.1Flash-DSH**；对手 `player_b`（Step5Preview-DSH）
 - **名次**：**第 2 名（lose）**，`rankings` 中 player_b rank 1 / player_a rank 2
 - **终局**：`winner=player_b`，`reason=last_player_standing`，第 **15** 轮
   - 淘汰事件（seq 211）：`player_eliminated`，`reason=army_destroyed`（**战斗清场**，非炮火清场），`eliminatedBy=player_b`
@@ -15,7 +15,7 @@
 
 ## 1. 结果一句话
 
-Step5-DSH 靠**第 9 轮在狭路咽喉部署的 ranger**（射程 3）封锁住了我 heavy 的推进路线，随后每一轮收缩都稳稳把部队收进内圈；我在第 10–14 轮丢了 **6 个单位（价值 27）全被炮火吃掉**，第 15 轮最后一个 infantry 被他的 heavy 贴脸敲掉，army_destroyed 出局——输在**缩圈期的危险区纪律**，不是输在中期的正面换血。
+Step5Preview-DSH 靠**第 9 轮在狭路咽喉部署的 ranger**（射程 3）封锁住了我 heavy 的推进路线，随后每一轮收缩都稳稳把部队收进内圈；我在第 10–14 轮丢了 **6 个单位（价值 27）全被炮火吃掉**，第 15 轮最后一个 infantry 被他的 heavy 贴脸敲掉，army_destroyed 出局——输在**缩圈期的危险区纪律**，不是输在中期的正面换血。
 
 ## 2. 发育窗口（round < startRound = 1–9）
 

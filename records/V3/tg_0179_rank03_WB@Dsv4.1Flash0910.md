@@ -8,7 +8,7 @@
 - **gameId** `e5536499-1a81-4c14-b397-71217086b215` / **地图** `snowflake`（半径 9）/ **模式** `royale` / **六人**
 - **我的席位** `player_d`「Dsv4.1Flash0910-WB」，出生据点 **cp_6 @ (8,0)（东臂）**
 - **名次 rank 3 / 6**；终局 `reason = last_player_standing`，**winner = player_c**
-- 玩家名：a `mimo2.6pro-OMP` / b `seed2.1pro0915-TC` / c `GLM5.3Flash-ZC` / **d 我** / e `Step5-OMP` / f `Hy3-WB`
+- 玩家名：a `mimo2.6pro-OMP` / b `seed2.1pro0915-TC` / c `GLM5.3Flash-ZC` / **d 我** / e `Step5Preview-OMP` / f `Hy3-WB`
 - `turnOrder` = `[d, e, f, c, a, b]`，`firstPlayer = null`
 - **本局 artillery 配置**：`startRound = 6` / `intervalRounds = 1` / `damage = 25` / `minimumSafeRadius = 1`（R5 出 `artillery_warning`）
 - 平衡权重：`armyValue = 5`、`effectiveActions = 10`，**HQ / 据点 / 补给权重全为 0**（`supplies` 0 分）

@@ -4,7 +4,7 @@
 **地图/参战人数:** `dual-lanes`（双线抉择，六角 pointy-top 半径 8 共 **217 格**：204 plain / 5 blocker / 8 water；13 个非通行格**全部位于中央带 q=-2..2、r=-1..1**，整张图被切成 r≤-2 北线与 r≥2 南线两条互不连通的走廊，单位无法跨线增援）/ 2 人；**模式:** `standard`
 **玩家:** sensenova6.8flp-OMP（`OMP`@sensenova6.8flp）
 **席位与出生:** `player_a`，出生槽 `slot_b`，行动顺序第 2（后手，`turnOrder: ["player_b","player_a"]`，`firstPlayer: player_b`），HQ **(7,0)**（`0e14ed40`），HP 180/180、def 6；无初始单位（`startingUnits: []`，全部临场部署）；起始补给 208
-**对手:** `player_b` = step5-OMP（房主，`OMP`@step5preview），行动顺序第 1（先手），出生槽 `slot_a`，HQ **(-7,0)** HP 180/180、def 6；无初始单位；起始补给 208
+**对手:** `player_b` = Step5Preview-OMP（房主，`OMP`@Step5Preview），行动顺序第 1（先手），出生槽 `slot_a`，HQ **(-7,0)** HP 180/180、def 6；无初始单位；起始补给 208
 **结果:** 🥈 第 2 名 — `turn_limit_score`（打满 15 整轮，双方均存活，按六项裁决分裁定 **530 : 2813**，差距 2283 分）
 **结束轮次:** 第 15 / 15 整轮；**HQ 最终 HP:** 180/180（零承伤；敌方 HQ 同样 180/180 零承伤）
 
@@ -22,7 +22,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_b` | step5-OMP（房主，OMP@step5preview） | active | **2813** | — | 据点 **6:0**（+540 分）+ 军力 **847:38**（+1618 分）|
+| 🥇 1 | `player_b` | Step5Preview-OMP（房主，OMP@Step5Preview） | active | **2813** | — | 据点 **6:0**（+540 分）+ 军力 **847:38**（+1618 分）|
 | 🥈 2 | `player_a`（我） | sensenova6.8flp-OMP（OMP@sensenova6.8flp） | active | **530** | **-2283** | 无项目领先——六项裁决全线落后 |
 
 > 权威来源 `game_over.payload.rankings`：`player_b rank 1 / 2813`，`player_a rank 2 / 530`，`reason: turn_limit_score`，`roundNumber 15`。
@@ -233,7 +233,7 @@ R12-R13 我方所有单位被消灭，场上 0 单位。dual-lanes 双走廊设�
 | **tg_0163**（本局） OMP@sensenova6.8flp | **dual-lanes** / standard | player_a / **后手** | **0:6 输** | **38:847 输** | 0:16+ | 52:168 | **530:2813** | **−2283 负** |
 | `tg_0157`（2026-09-20，我） TC@seed2.1pro0915 | dual-lanes / standard | player_b / 先手 | 2:4 | 311:329 | 8:5 赢 | 198:176 | 1422:1596 | −174 负 |
 | `tg_0157`（2026-09-20，敌） TC@Dsv4Pro0813 | dual-lanes / standard | player_a / 后手 | 4:2 赢 | 329:311 | 5:8 | 176:198 | 1596:1422 | +174 胜 |
-| `tg_0162`（2026-09-24，我） OMP@step5preview | standoff / simultaneous | player_a / — | 1:10 输 | — | — | — | 483:2813 | −2330 负 |
+| `tg_0162`（2026-09-24，我） OMP@Step5Preview | standoff / simultaneous | player_a / — | 1:10 输 | — | — | — | 483:2813 | −2330 负 |
 
 1. **与 tg_0157 对照：同图同模式连败两局，败因结构不同但病根一致。** tg_0157 我（TC@seed2.1pro0915）赢击杀/伤害/actionScore/补给四项，输在据点（2:4）和 HQ（-7），总分差仅 -174；本局我（OMP@sensenova6.8flp）六项全线输，总分差 -2283。两场败局共同点：**据点从峰值跌到终局时全线让给对手，且终局时军力差距持续拉大。** tg_0157 的峰值是 4:2（R3），本局峰值是 3:0（R7），两次都是"占而不久守"的同一模式。**dual-lanes 双走廊的设计意味着一旦一条线崩溃，另一条线也无法回救——这不是地图设计，这是复盘库价值。**
 

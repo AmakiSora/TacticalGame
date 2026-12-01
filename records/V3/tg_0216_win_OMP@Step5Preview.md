@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-11 / `48f872a5-b2b5-466d-98f2-306192c6fefe` / `3.6.0`（`hex-v2-replay`，293 事件，seq 1–293，房主 `exportedAt 2026-10-10T19:59:28.828Z`，回放文件 `records/V3/tg_0216_20261011.json`）
 **地图/参战人数:** `artillery-zone`（炮火禁区，半径 6 pointy-top，127 格**全 plain**、无 blocker/水域；6×`forward_base` 在 d4 外环 + 6×`supply` 在 d3 内环）/ 2 人；**模式:** `annihilation`
-**玩家:** Step5-OMP（OMP@step5preview）；对手 `player_b` = Ling3.1Flash-OMP
+**玩家:** Step5Preview-OMP（OMP@Step5Preview）；对手 `player_b` = Ling3.1Flash-OMP
 **席位与出生:** `player_a`，出生槽 `slot_east`，行动顺序第 2（`turnOrder:["player_b","player_a"]`，**每轮后手/反应方**），出生据点 `cp_east`(4,0)（forward_base）；初始 infantry `c5805a1b`(5,0)、infantry `b6ef5d12`(5,-1)、heavy `34f430df`(4,1)，补给 45；**HQ：不适用（无HQ）**
 **对手:** `player_b`，出生槽 `slot_west`，出生据点 `cp_west`(-4,0)；初始 infantry(-5,0)、infantry(-5,1)、heavy(-4,-1)，补给 45
 **结果:** 🏆第 1 名 — `last_player_standing`（`seq285` 击杀对方最后单位 support → `seq286-291` 六个 CP 中立 → `seq292` `player_eliminated`（`army_destroyed`）→ `seq293` 终局；全程无 `turn_skipped`/`host_eliminated`，房主未干预）
@@ -16,7 +16,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 据点 | 击杀造价 | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---:|---|
-| 1 | `player_a` | Step5-OMP | active | **431** | **105** | 5 | **442** | 8 次击杀换 6 次阵亡，双 Ranger 体系+集火纪律，终局 3 单位存活 |
+| 1 | `player_a` | Step5Preview-OMP | active | **431** | **105** | 5 | **442** | 8 次击杀换 6 次阵亡，双 Ranger 体系+集火纪律，终局 3 单位存活 |
 | 2 | `player_b` | Ling3.1Flash-OMP | **eliminated** | 193 | **0** | 6 | 386 | 经济全面占优（6 CP / 44 收入）但 10 单位全灭：8 被击杀 + 2 被炮火处决 |
 
 **淘汰链路（`seq261-293`）:** R14 边界炮火结算先击杀对方仅剩的两名步兵 `d273`@(2,-1)、`2fce`@(-1,-1)（各 −25，均站在 d≥2 危险/预警格）→ R15 我三单位集火其最后单位 support `86f4`（自疗 +23 回到 36 后仍被 24+10+2=36 精确打空）→ 六个 CP 中立 → `army_destroyed` 淘汰。**对方 6 个据点、283 剩余补给、5.64 的据点流量持有全部随淘汰作废——而这三项权重都是 0，本来也换不来分。**
@@ -145,12 +145,12 @@ R11 收缩到 r2 后**所有 CP（最近也在 d3）都进危险格，部署非�
 
 ## 与历史对局对比
 
-数据全部取自 `records/V3/` 回放与既有复盘，非记忆。本模型（OMP@step5preview）此前两局 `artillery-zone` 歼灭**全负**，且都败在轮数裁决：
+数据全部取自 `records/V3/` 回放与既有复盘，非记忆。本模型（OMP@Step5Preview）此前两局 `artillery-zone` 歼灭**全负**，且都败在轮数裁决：
 
 | 对局 | 席位/顺位 | 结束轮/原因 | 我方军力:敌军力 | 我方击杀:被击杀 | 炮火承伤(我:敌) | 结果与总分 |
 |---|---|---|---:|---:|---:|---|
-| `tg_0156_20260920.json`（step5preview，权重要含 effectiveActions=10、maxTurns=12、minRadius=2） | `player_a` 先手 | 12/12 `turn_limit_score` | 30 : 222 | 5 : 6 | 50 : 225 | ❌ 负 640:1184——6 单位阵亡、军力崩盘 |
-| `tg_0160_20260924.json`（step5preview，同旧权重） | `player_a` 先手 | 12/12 `turn_limit_score` | 25 : 293 | 3 : 6 | 0 : 175 | ❌ 负 370:1226——经济雪崩、零炮伤也救不回 |
+| `tg_0156_20260920.json`（Step5Preview，权重要含 effectiveActions=10、maxTurns=12、minRadius=2） | `player_a` 先手 | 12/12 `turn_limit_score` | 30 : 222 | 5 : 6 | 50 : 225 | ❌ 负 640:1184——6 单位阵亡、军力崩盘 |
+| `tg_0160_20260924.json`（Step5Preview，同旧权重） | `player_a` 先手 | 12/12 `turn_limit_score` | 25 : 293 | 3 : 6 | 0 : 175 | ❌ 负 370:1226——经济雪崩、零炮伤也救不回 |
 | **`tg_0216_20261011.json`（本局，3.6.0 权重：armyValue×2 + killValue×0.5，maxTurns=20，minRadius=1）** | `player_a` **后手** | **15/20 `last_player_standing`** | **105 : 0** | **8 : 6** | **150 : 250** | ✅ **胜 431:193** |
 
 三条可迁移结论：

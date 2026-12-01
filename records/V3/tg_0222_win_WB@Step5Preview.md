@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-13 / `f7a41ec9-638f-40a2-b124-3079aaefe6ae` / `3.6.1`（`hex-v2-replay`，285 事件）
 **地图/参战人数:** `artillery-zone`（炮火禁区，半径 6、127 格全平地、无 blocker）/ 2人；**模式:** annihilation
-**玩家:** Step5-WB（`WB`@`step5preview`）
+**玩家:** Step5Preview-WB（`WB`@`Step5Preview`）
 **席位与出生:** `player_b`，出生 `slot_east`、初始控制点 `cp_east(4,0)`，初始单位 步(5,0)/步(5,−1)/重(4,1)，开局补给 45；**行动顺序第1（先手，`turnOrder: [player_b, player_a]`）**；HQ：不适用（无HQ）
 **结果:** 🏆第1名 — `game_over reason=last_player_standing`（由 `player_eliminated reason=army_destroyed` 触发，seq=284→285）
 **结束轮次:** 第17/20整轮（未走满轮数，非裁决结束）；**最终存活单位/补给:** 2（步兵 26hp + 重装 85hp）/ 427
@@ -13,7 +13,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 期末据点 | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---|
-| 1 | `player_b` | Step5-WB | active | **354** | 64 | 5 | 4 次部署中塞进 ranger 72 + heavy 92；150hp/def13 重装作交换核心，9 次最后一击（击杀造价 452） |
+| 1 | `player_b` | Step5Preview-WB | active | **354** | 64 | 5 | 4 次部署中塞进 ranger 72 + heavy 92；150hp/def13 重装作交换核心，9 次最后一击（击杀造价 452） |
 | 2 | `player_a` | qwen3.8flash-QD | **淘汰** | **149.5** | 0 | 5（淘汰瞬间冻结，seq=279-283 全部中立化） | 6 次部署全是 45 费步兵（270 补给），无重装/无射程单位；9 个单位被击杀（造价 299）；期末 331 补给已无法转化为军力 |
 
 淘汰链：对手最后单位 `5f172ed7`（步兵，(-1,1)，6→0hp）由我方步兵 `dfbb4144` 于 seq=277（R17）击杀 → `player_eliminated`（seq=284，`removedUnitIds` 共 9 个）→ 对手 5 个据点中立化（seq=279-283：`cp_west`、`cp_southwest`、`supply_northwest`、`supply_west`、`supply_southwest`）→ `last_player_standing` 结束（seq=285）。结束原因是 **`last_player_standing`（由 `army_destroyed` 触发）**，非轮数裁决、非 `mutual_annihilation`。

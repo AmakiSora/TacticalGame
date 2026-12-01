@@ -50,6 +50,9 @@ export const MODEL_ALIASES = new Map([
   ['deepseekv4flash0731', 'Dsv4Flash0731'],
   ['step3.7f', 'step3.7flash'],
   ['step3.7flash', 'step3.7flash'],
+  // Step5Preview 为正式展示名，这里只统一大小写；step5 是后续独立模型名，显式保留自身，避免被前缀匹配并入。
+  ['step5', 'step5'],
+  ['step5preview', 'Step5Preview'],
   ['mimo2.5proa', 'mimo2.5pro'],
   ['mimo2.5prob', 'mimo2.5pro'],
   ['mimo2.5pro', 'mimo2.5pro'],

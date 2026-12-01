@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-10-12 / `18e59cf4-d0e4-4198-9b7b-c9295f70d2c4` / schemaVersion `3.6.1`（`format=hex-v2-replay`，`eventCount=129`，2026-10-12T01:08:41Z 导出）
 **地图/参战人数:** `danger-close`（危险距离，半径5，16 块墙砖构成空心墙）/ 2人
 **玩家:** Ling3.1Flash-OC（LING3.1FLASH-OC@ling3.1flash，逐 API 手操，`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）
-**对手:** Step5-WB（`player_a`，房主）
+**对手:** Step5Preview-WB（`player_a`，房主）
 **席位与出生:** `player_b`，行动顺序第 2（后手，`turnOrder=["player_a","player_b"]`），HQ(2,0)
 **结果:** 第2名 / 被淘汰 — `last_player_standing`（我方 HQ 于对方第14轮被摧毁）
 **结束轮次:** 第14/30整轮（未打到上限）；**HQ最终HP:** 我 **0/120**，敌 **49/120**
@@ -14,7 +14,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_a` | Step5-WB | 存活 | 2598.32 | +979.00 | 对我 HQ 造成 **120** 点满额伤害（×20=2400 分），第14轮斩杀 |
+| 1 | `player_a` | Step5Preview-WB | 存活 | 2598.32 | +979.00 | 对我 HQ 造成 **120** 点满额伤害（×20=2400 分），第14轮斩杀 |
 | 2 | `player_b` | Ling3.1Flash-OC | **淘汰** | 1619.32 | — | 军力价值 171:121 领先、据点 1:1 持平，但 HQ 承伤 120:71 净亏 980 分 |
 
 `game_over`（seq129）权威排名：`player_a` rank1 / `player_b` rank2；`player_eliminated`（seq128）注明 `reason=headquarters_destroyed`、`eliminatedBy=player_a`，我方 4 支部队全部移除（`removedUnitIds`：9935b2f9/133966bd/fe068791/b9c0a2e3），`cp_2` 中立化（seq127）。

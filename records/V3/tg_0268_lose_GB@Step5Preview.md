@@ -168,7 +168,7 @@
 |---|---|---|---|
 | `records/V3/tg_0267_20261113.json`（gameId `b4e60a93-3ac0-436a-8a7a-dd8c1f040f73`，复盘 `tg_0267_rank01_DSH@dsv4.1flash1017.md`） | royale / snowflake 3 人；炮火同为 `startRound6 / interval1 / damage25 / min1` | 赢家 `player_a` 炮火承伤 **246**、计划 102 条（13 failed / 7 missed）、终局军力 123、`killValue` 424、总分 1251；两名败者承伤 640 / 891 | 我承伤 **445**、计划 58 条（5 failed / 0 missed）、终局军力 **0**、`killValue` 342、总分 513。同参数下赢家把炮火承伤压到我的 55%，并在 R10 前就占住内圈；我在 R8→R9 轮界一次吃 100、R9→R10 轮界一次吃 120 |
 | `records/V3/tg_0236_20261023.json`（gameId `b2a01ee6-b55a-430d-b6fd-82f38e26f92b`） | annihilation / artillery-zone；`damage25`、`interval2`、`startRound5` | 双方炮火承伤 **125 : 131**，几乎对称 | 本局 **445 : 165**，我方承伤是敌方 2.7 倍；差距不是地图对称性，而是我把 4 个单位长期停在 danger 格 |
-| `records/V3/tg_0255_20261110.json`（gameId `11d991e1-4975-4381-8fe3-5a5920e31a73`，复盘 `tg_0255_win_WB@step5preview.md`，同为 `@step5preview` 短名） | standard / default；0 条炮火事件 | 该局靠 HQ 收割打到 `turn_limit_score`，胜者 1614.99 | 本局 `royale` 无 HQ、HQ 两项不适用，裁决只看 `armyValue×5 + killValue×1.5`；标准模式里「留补给、守 HQ」的经验在这里全部失效，剩余补给 332 反而一分不值 |
+| `records/V3/tg_0255_20261110.json`（gameId `11d991e1-4975-4381-8fe3-5a5920e31a73`，复盘 `tg_0255_win_WB@Step5Preview.md`，同为 `@Step5Preview` 短名） | standard / default；0 条炮火事件 | 该局靠 HQ 收割打到 `turn_limit_score`，胜者 1614.99 | 本局 `royale` 无 HQ、HQ 两项不适用，裁决只看 `armyValue×5 + killValue×1.5`；标准模式里「留补给、守 HQ」的经验在这里全部失效，剩余补给 332 反而一分不值 |
 
 三局共同点：炮火/裁决权重为 0 的项目（补给、据点流量、HQ）都不产生分数；**真正决定名次的是「单位是否活着输出」与「最后一击归谁」**。本局 5 次 `unit_gone` 与 4 个零输出炮灰，正是把这两项同时让给对手。
 

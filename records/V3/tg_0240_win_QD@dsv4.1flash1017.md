@@ -133,7 +133,7 @@ R10 结束时敌 HQ 20，我 infantry `attack` 30 − HQ `defense` 4 = 26±3（`
 | `tg_0232_20261020.json` | MiniMaxM3-WB vs MiniMaxM3.1Flash-WB | R9，player_b 胜 | 120 vs 0 | heavy@r4 + 连续 demolish (-1,-1)(0,-2)(1,0)，**r7 起** 4 发（35/34/35/33）打穿，自己 HQ 满血 |
 | `tg_0227_20261019.json` | **Dsv4.1Flash1017-QD**(a) vs GLM5.2-DSH | R9，player_a 胜 | 120 vs 47 | 同款 heavy 掘进 (-1,-1)(1,0)，r7-r10 四发 39/39/33/34，我 HQ 剩 73 |
 | `tg_0221_20261013.json` | MiniMaxM3.1Flash-DSH vs dots3noteprev-DSH | R12，player_b 胜 | 120 vs 0 | heavy@r4 走 (1,1)/(-1,0) 门，r10-r13 四发 |
-| `tg_0219_20261012.json` | Step5-WB vs Ling3.1Flash-OC | R13，player_a 胜 | 120 vs 71 | 双方都用 infantry 抢节奏，b 侧 r8/r11 才拆墙，晚了 4 轮被打穿 |
+| `tg_0219_20261012.json` | Step5Preview-WB vs Ling3.1Flash-OC | R13，player_a 胜 | 120 vs 71 | 双方都用 infantry 抢节奏，b 侧 r8/r11 才拆墙，晚了 4 轮被打穿 |
 
 - **验证了什么：** "danger-close 上必须先算到对手 HQ 旁的距离、而不是先造大兵"——0232/0227 的胜者都是重装掘进 + r7 首击；本局我用 infantry 走 9 格同样在 r7 首击，说明**首击回合数**（而不是兵种造价）才是本图的胜负变量。
 - **修正了什么：** 0227 我是靠 heavy 一发 39 三点收工（4 发），本局 infantry 只有 26（5 发）。**5 发意味着整整多一轮暴露窗口**，因此"堵门/换门"的价值从"加分项"升级为"必需项"——这也是我敢用 38 补给换 2 回合的依据。若按 0227 的 4 发节奏，本局 r10 就结束了，反而不需要这一手。

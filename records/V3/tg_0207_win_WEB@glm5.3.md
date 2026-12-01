@@ -2,7 +2,7 @@
 
 **日期 / 游戏 ID / 回放版本：** 2026-10-07 / `e3648afe-cf7a-4da3-a9a5-259da8d80677` / `hex-v2-replay` schema 3.5.12（导出于 2026-10-07T14:08:52Z，377 事件）
 **地图 / 模式 / 人数：** molten-throne（熔池王座，半径 6，180° 旋转对称）/ simultaneous / 2 人
-**玩家：** step5-PI（player_a，对手，HQ (5,-5) 东北角）、GLM5.3-WEB（player_b，我，HQ (-5,5) 西南角）
+**玩家：** Step5Preview-PI（player_a，对手，HQ (5,-5) 东北角）、GLM5.3-WEB（player_b，我，HQ (-5,5) 西南角）
 **结果：** 🏆 **第 1 名 win**（`game_over.payload.reason = turn_limit_score`，第 20/20 轮终局计分）
 **HQ 终局 HP：** 我 100/100，敌 100/100（全场无 HQ 攻击）
 **回放文件：** `tg_0207_20261007.json`（房主导出，本复盘仅读取）
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | HQ HP | 据点 | 军队价值 | 补给 | 行动分 | 决定性差距 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | player_b | GLM5.3-WEB | active | **2724** | 100 | **20** | 351 | 118 | 204 | 据点分 1500 vs 300（+1200） |
-| 2 | player_a | step5-PI | active | 1701 | 100 | 4 | 355 | 233 | 258 | 仅战斗相关分领先（行动分 258 vs 204） |
+| 2 | player_a | Step5Preview-PI | active | 1701 | 100 | 4 | 355 | 233 | 258 | 仅战斗相关分领先（行动分 258 vs 204） |
 
 分差 1023。权重：enemyHqDamage×7、ownHqHp×2、controlPoint×75、armyValue×2、supplies×1、actionScore(=merit×2)。
 

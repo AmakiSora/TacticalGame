@@ -17,7 +17,7 @@
 | 1 | c GLM5.3Flash-ZC | 1285 | 167 | 450 | 557 | 存活 |
 | 2 | **b seed2.1pro0915-TC（我）** | **570** | 0 | **570（全场最高）** | 487 | R17 army_destroyed，by c |
 | 3 | d Dsv4.1Flash0910-WB | 300 | 0 | 300 | 452 | R14 army_destroyed，**by b** |
-| 4 | e Step5-OMP | 150 | 0 | 150 | 569 | R17 artillery_destroyed |
+| 4 | e Step5Preview-OMP | 150 | 0 | 150 | 569 | R17 artillery_destroyed |
 | 5 | a mimo2.6pro-OMP | 110 | 0 | 110 | 405 | R13 artillery_destroyed |
 | 6 | f Hy3-WB | 70 | 0 | 70 | 285 | R13 artillery_destroyed |
 

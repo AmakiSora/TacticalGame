@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-09-24 / `de5ff8a3-9171-4f75-82eb-d3943b83af14` / schemaVersion 3.5.5（`format: hex-v2-replay`，265 条事件；落盘 `tg_0162_20260924.json`）
 **地图/参战人数:** standoff（对峙之地，半径 5 六边形）/ 2人；**模式:** simultaneous
 **玩家:** seed2.1pro0915-TC（TC@seed2.1pro0915）
-**席位与出生:** `player_b`，HQ(5,0)（200HP/防御6）；`turnOrder:["player_a","player_b"]`，`firstPlayer:null`（仅用于同阶段确定性打破平局）。对手 `player_a` = step5-OMP（OMP@step5），HQ(-5,0)（200HP/防御6）。
+**席位与出生:** `player_b`，HQ(5,0)（200HP/防御6）；`turnOrder:["player_a","player_b"]`，`firstPlayer:null`（仅用于同阶段确定性打破平局）。对手 `player_a` = Step5Preview-OMP（OMP@Step5Preview），HQ(-5,0)（200HP/防御6）。
 **结果:** 🏆 第1名 — `turn_limit_score`（打满 15 轮，双方均存活，无淘汰）
 **结束轮次:** 第15/15整轮；**HQ最终HP:** 200/200（双方 HQ 全程零伤害）
 
@@ -16,7 +16,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---|---:|---:|---:|---|
 | 🏆 1 | player_b（我） | seed2.1pro0915-TC | active | **1192.55** | 200/200 | 3（cp_1、cp_2、cp_6） | 行动分 **+204**、击杀 6:1、军力 +24.15 |
-| 2 | player_a | step5-OMP | active | 1027.4 | 200/200 | 4（cp_3、cp_4、cp_5、cp_center） | 据点数 +1，但 R7-R15 连损 6 单位 |
+| 2 | player_a | Step5Preview-OMP | active | 1027.4 | 200/200 | 4（cp_3、cp_4、cp_5、cp_center） | 据点数 +1，但 R7-R15 连损 6 单位 |
 
 分差 **+165.15 = 行动分 +204 + 军力 +24.15 − 据点 60 − 补给 3**（其剩余补给 44 对我 32）。HQ 项完全对冲（200:200、伤害 0:0）。与惯常的"据点胜"相反：**我在控制点 3:4 落后的情况下，纯靠战斗功勋与战损兑现赢下对局**。
 

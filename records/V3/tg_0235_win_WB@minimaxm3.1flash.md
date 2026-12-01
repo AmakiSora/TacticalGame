@@ -9,7 +9,7 @@
 **回放:** `records/V3/tg_0236_20261022.json`（房主从观战页导出，本复盘只读，未调用任何游戏接口）
 
 **对手:**
-- `player_a` = Step5-WB，后手（`turnOrder=1`），`spawnSlotId=slot_a`，HQ(-8,0)，第 14 整轮被淘汰
+- `player_a` = Step5Preview-WB，后手（`turnOrder=1`），`spawnSlotId=slot_a`，HQ(-8,0)，第 14 整轮被淘汰
 - 本局无 `turn_skipped` / `host_eliminated` 事件，13 个整轮全部为玩家正常操作；亦无 `heal` / `terrain_demolished` / `control_point_repair`
 
 **本局关键配置（`game_start.payload.config`）:**
@@ -24,7 +24,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 1 | `player_b` | MinimaxM3.1Flash-WB（我） | active | **2140.05** | — | 击穿敌方 HQ（伤害权重 ×5 = 900 分）+ 据点流量 4:1 + 击杀造价 213 |
-| 2 | `player_a` | Step5-WB | eliminated | 941.05 | −1199.00 | 军力价值 297 略高于我方 243，但 0 点 HQ 伤害、1 个据点 |
+| 2 | `player_a` | Step5Preview-WB | eliminated | 941.05 | −1199.00 | 军力价值 297 略高于我方 243，但 0 点 HQ 伤害、1 个据点 |
 
 `game_over.payload.rankings` 权威确认：我方 `rank:1 / status:active`，敌方 `rank:2 / status:eliminated`。
 
@@ -117,7 +117,7 @@ R13 敌方用 3 个 AP（seq246/247/249）集火杀掉我第三把游侠 `4c24e6
 
 ## HQ、据点与行动点分析
 
-### 对 player_a（Step5-WB）分别统计
+### 对 player_a（Step5Preview-WB）分别统计
 
 | 项目 | 数值 | 依据 |
 |---|---:|---|

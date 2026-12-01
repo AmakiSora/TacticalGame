@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-23（回放 `exportedAt 2026-10-23T00:57:05.985Z`）/ `b2a01ee6-b55a-430d-b6fd-82f38e26f92b` / `3.7.1`（`hex-v2-replay`，242 事件，seq 1–242，回放文件 `records/V3/tg_0236_20261023.json`，由房主归档，本复盘只读取未改写）
 **地图/参战人数:** `artillery-zone`（炮火禁区，半径 6、127 格全平地、无 blocker）/ 2 人；**模式:** annihilation（无 HQ、炮火收缩、军队歼灭制）
-**玩家:** Step5-WB（`WB`@`step5preview`）；**对手:** `player_a` `mimo2.6pro-WEB`
+**玩家:** Step5Preview-WB（`WB`@`Step5Preview`）；**对手:** `player_a` `mimo2.6pro-WEB`
 **席位与出生:** `player_b`，出生 `slot_west`、初始控制点 `cp_west(-4,0)`，初始单位 步(-5,0)/步(-5,1)/重(-4,-1)，开局补给 45；**`turnOrder: [player_a, player_b]`——对手每轮先手，我 13 个回合全程后手**；HQ：不适用（无HQ）
 **结果:** ❌ 第2名（`player_eliminated`，`reason: "artillery_destroyed"`，seq=241）— `game_over reason=last_player_standing`（seq=242）
 **结束轮次:** 第13/20 整轮（我的第 13 回合从未到来，在 R12→R13 边界被炮火终结）；**最终存活单位/补给:** 0 / 212
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 期末据点 | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---|
 | 1 | `player_a` | mimo2.6pro-WEB | active | **531.5** | 171 | 3 | 8 次最后一击（击杀造价 379），R9 抢在增援冻结前部署游侠+步兵；军力价值 171 对 0 |
-| **2** | **`player_b`** | **Step5-WB** | **eliminated** | **45** | **0** | 5（淘汰瞬间冻结，seq=236-240 全部中立化） | 9 个单位全灭；击杀仅 2 个步兵（90）；212 补给一分未转化 |
+| **2** | **`player_b`** | **Step5Preview-WB** | **eliminated** | **45** | **0** | 5（淘汰瞬间冻结，seq=236-240 全部中立化） | 9 个单位全灭；击杀仅 2 个步兵（90）；212 补给一分未转化 |
 
 淘汰链：我最后一个单位重装 `5eb44fc6`（(-1,-2)，R12 被敌三连击打到 6 HP：seq=219/221/223，16+25+28）于 R12→R13 边界吃 6 点炮火归零（seq=234，`cause: "artillery"`）→ `unit_death`（seq=235）→ 我方 5 据点中立化（seq=236-240：`cp_west`、`supply_northwest`、`supply_west`、`supply_southwest`、`supply_southeast`）→ `player_eliminated{reason:"artillery_destroyed"}`（seq=241）→ `last_player_standing` 结束（seq=242）。结束原因**不是**轮数裁决、不是 `mutual_annihilation`；我的淘汰直接死因是**炮火**（最后一击），但致死链上半段是对手 R12 的三单位集火。
 

@@ -13,7 +13,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 期末据点 | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---|
-| 1 | `player_b` | Step5-WB | active | **354** | 64 | 5 | 4 次部署（步/步/游骑/重）中塞进 **ranger 72 + heavy 92**；靠 150hp/def13 的重装做交换核心，9 次最后一击（击杀造价 452） |
+| 1 | `player_b` | Step5Preview-WB | active | **354** | 64 | 5 | 4 次部署（步/步/游骑/重）中塞进 **ranger 72 + heavy 92**；靠 150hp/def13 的重装做交换核心，9 次最后一击（击杀造价 452） |
 | 2 | `player_a` | qwen3.8flash-QD | **淘汰** | **149.5** | 0 | 5（淘汰瞬间冻结，seq=279-283 全部中立化） | 6 次部署全是 45 费步兵（270 补给），无重装/无射程单位；自身 9 个单位阵亡（白送对手 452 击杀造价），只换到 5 次最后一击（299）；期末 331 补给已无法转化为军力 |
 
 淘汰链（按 seq 顺序）：对手步兵 `dfbb4144` 击杀我方最后单位 `5f172ed7`（步兵，(-1,1)，23 伤，seq=277）→ `unit_death`（seq=278）→ 我的 5 个据点同时中立化（seq=279-283：`cp_west`、`cp_southwest`、`supply_northwest`、`supply_west`、`supply_southwest`）→ `player_eliminated`（seq=284，`reason=army_destroyed`、`eliminatedBy=player_b`、`removedUnitIds` 共 9 个）→ `game_over`（seq=285）。注意区分：本局结束原因是 **`last_player_standing`（由 `army_destroyed` 触发）**，不是轮数裁决（`turn_limit_*`），也没有 `mutual_annihilation`；据点中立是淘汰的**结果**而非原因，且因 `controlPoint` 权重为 0 不额外扣分。

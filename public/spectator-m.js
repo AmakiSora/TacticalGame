@@ -193,8 +193,13 @@ function esc(s) {
 
 /** 数值清洗：回放 / 接口里的数值字段可能是任意字符串，进入运算或 innerHTML 前统一收成有限数。 */
 function finiteNumber(value, fallback = 0) {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
+  // 对象 / Symbol 的 Number() 可能直接抛异常（valueOf / toString 不可调用），数值清洗必须先兜住。
+  try {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function playerLabel(owner) {
@@ -450,6 +455,12 @@ function visionSwitchAvailable() {
 function visionViewer() {
   if (visionMode === VISION_MODE_ALL) return null;
   if (fogLockedView || gameConfig?.mode !== 'fog') return null;
+  // 显式 vision:null（揭雾 / 终局）= 全体全可见：真正退出代入态，
+  // 历史日志、原始 payload、事件序号与裁决分都回到全图口径。缺 vision 数据不算揭雾。
+  if (currentVisionRevealed()) {
+    visionMode = VISION_MODE_ALL;
+    return null;
+  }
   // 只有座位真正不在本局玩家表里（换局 / 失效座位）才过滤；开局前玩家表未建立，不据此否定。
   const players = state?.players || {};
   if (Object.keys(players).length && !Object.hasOwn(players, visionMode)) return null;
@@ -706,7 +717,7 @@ function normalizeResources(resources, fallback = {}) {
 }
 
 function applyEvent(s, ev) {
-  if (s.eventLog.some(existing => existing.seq === ev.seq)) return;
+  if (s.eventLog.some(existing => existing.seq === ev.seq || (ev.type === 'game_start' && existing.type === 'game_start'))) return;
   s.eventLog.push(ev);
   const p = ev.payload || {};
   switch (ev.type) {
@@ -867,7 +878,7 @@ function applyEvent(s, ev) {
       // 旧回放（3.6.0 前）据点按期末全额计分，不累计流量。
       if ((p.gameOver !== true || p.controlHoldCounted === true) && !usesLegacyAdjudication()) {
         for (const [pid, pl] of Object.entries(s.players || {})) {
-          if (pl.status === 'eliminated') continue;
+          if (!pl || typeof pl !== 'object' || pl.status === 'eliminated') continue;
           ensureStats(pl);
           const held = [...s.controlPoints.values()].filter(cp => cp.owner === pid).length;
           pl.stats.controlHold = (pl.stats.controlHold ?? 0) + held;
@@ -1559,7 +1570,7 @@ function playerScore(owner) {
     return score;
   }
   const killValue = state.players?.[owner]?.stats?.killValue ?? 0;
-  const flowRatio = Number(weights.controlPointFlowRatio ?? 0.7);
+  const flowRatio = finiteNumber(weights.controlPointFlowRatio ?? 0.7);
   const holdRounds = Math.max(1, state.players?.[owner]?.stats?.controlHoldRounds ?? 0);
   const controlHold = Math.round(((state.players?.[owner]?.stats?.controlHold ?? 0) / holdRounds) * 100) / 100;
   const controlScore = weights.controlPoint * (flowRatio * controlHold + (1 - flowRatio) * controlPoints);
@@ -1612,7 +1623,7 @@ const SCORE_TERM_DEFS = [
 ];
 
 function formatScore(value) {
-  const n = Math.round((Number(value) || 0) * 10) / 10;
+  const n = Math.round(finiteNumber(value) * 10) / 10;
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
@@ -1621,21 +1632,21 @@ function scoreTerms(score) {
   const weights = gameConfig?.balance?.adjudicationWeights;
   if (!weights) return [];
   const terms = SCORE_TERM_DEFS.map(([label, weightKey, read]) => {
-    const weight = Number(weights[weightKey]) || 0;
-    const value = read(score);
+    const weight = finiteNumber(weights[weightKey]);
+    const value = finiteNumber(read(score));
     return { label, value, weight, part: value * weight };
   });
-  const cpWeight = Number(weights.controlPoint) || 0;
+  const cpWeight = finiteNumber(weights.controlPoint);
   // 旧口径明细：据点按全额权重列一行；带功绩分项时（3.2.4～3.5.x 的存档）再附「有效行动」一行。
   // 判据取两侧：回放文件的 schemaVersion，或分数快照本身含 actionScore（历史结算分 / 淘汰冻结分）。
   if (usesLegacyAdjudication() || (score.actionScore !== undefined && score.killValue === undefined)) {
     terms.splice(2, 0, {
-      label: '占领据点', value: score.controlPoints ?? 0, weight: cpWeight,
-      part: (score.controlPoints ?? 0) * cpWeight,
+      label: '占领据点', value: finiteNumber(score.controlPoints), weight: cpWeight,
+      part: finiteNumber(score.controlPoints) * cpWeight,
     });
     if (score.actionScore !== undefined) {
-      const perAction = weights.effectiveActions ?? weights.actionPoints ?? (isAnnihilationRules() ? 10 : 2);
-      const actionScore = score.actionScore ?? 0;
+      const perAction = finiteNumber(weights.effectiveActions ?? weights.actionPoints ?? (isAnnihilationRules() ? 10 : 2), 0);
+      const actionScore = finiteNumber(score.actionScore);
       terms.push({ label: '有效行动', value: perAction > 0 ? actionScore / perAction : actionScore, weight: perAction, part: actionScore });
     }
     return terms.filter(term => term.weight > 0);
@@ -1643,18 +1654,18 @@ function scoreTerms(score) {
   const flowRatio = Number(weights.controlPointFlowRatio ?? 0.7);
   terms.splice(2, 0,
     {
-      label: '据点持有(均值)', value: score.controlHold ?? 0, weight: cpWeight * flowRatio,
-      part: (score.controlHold ?? 0) * cpWeight * flowRatio,
+      label: '据点持有(均值)', value: finiteNumber(score.controlHold), weight: cpWeight * flowRatio,
+      part: finiteNumber(score.controlHold) * cpWeight * flowRatio,
     },
     {
-      label: '期末据点', value: score.controlPoints ?? 0, weight: cpWeight * (1 - flowRatio),
-      part: (score.controlPoints ?? 0) * cpWeight * (1 - flowRatio),
+      label: '期末据点', value: finiteNumber(score.controlPoints), weight: cpWeight * (1 - flowRatio),
+      part: finiteNumber(score.controlPoints) * cpWeight * (1 - flowRatio),
     },
   );
-  const killWeight = Number(weights.killValue) || 0;
+  const killWeight = finiteNumber(weights.killValue);
   terms.push({
-    label: '击杀价值', value: score.killValue ?? 0, weight: killWeight,
-    part: (score.killValue ?? 0) * killWeight,
+    label: '击杀价值', value: finiteNumber(score.killValue), weight: killWeight,
+    part: finiteNumber(score.killValue) * killWeight,
   });
   return terms.filter(term => term.weight > 0);
 }
@@ -1672,7 +1683,7 @@ function scoreBreakdown(score) {
   if (score?.hidden) return '<div class="score-breakdown score-breakdown-masked">对手分项不可见（迷雾）</div>';
   const terms = scoreTerms(score);
   if (!terms.length) return '';
-  const total = Math.max(Number(score.total) || 0, terms.reduce((sum, term) => sum + Math.max(term.part, 0), 0));
+  const total = Math.max(finiteNumber(score.total), terms.reduce((sum, term) => sum + Math.max(term.part, 0), 0));
   return `<div class="score-breakdown">${terms.map(term => {
     const share = total > 0 ? Math.min(100, Math.max(0, Math.round((Math.max(term.part, 0) / total) * 100))) : 0;
     const formula = `${term.label}：${formatScore(term.value)} × ${formatScore(term.weight)} = ${formatScore(term.part)}`;
@@ -1688,7 +1699,7 @@ function scoreBreakdown(score) {
 function scoreForViewer(owner, score) {
   const viewer = visionViewer();
   if (!viewer || owner === viewer || score?.hidden) return score;
-  return { total: score?.total ?? 0, hidden: true };
+  return { total: finiteNumber(score?.total), hidden: true };
 }
 
 function renderScorePanel() {
@@ -1704,25 +1715,28 @@ function renderScorePanel() {
     return;
   }
   const resultRanks = new Map(liveAdjudicationRankings().map(row => [row.playerId, row.rank]));
-  const rows = Object.entries(scores).sort(([ownerA, scoreA], [ownerB, scoreB]) => {
+  const rows = Object.entries(scores)
+    .filter(([, score]) => score && typeof score === 'object' && !Array.isArray(score))
+    .sort(([ownerA, scoreA], [ownerB, scoreB]) => {
     const rankA = resultRanks.get(ownerA);
     const rankB = resultRanks.get(ownerB);
     if (typeof rankA === 'number' && typeof rankB === 'number') return rankA - rankB;
     if (typeof rankA === 'number') return -1;
     if (typeof rankB === 'number') return 1;
-    return (scoreB.total ?? 0) - (scoreA.total ?? 0);
+    return finiteNumber(scoreB.total) - finiteNumber(scoreA.total);
   });
   scorePanelEl.innerHTML = `<h3>分数排行榜</h3>
     ${rows.map(([owner, score], index) => renderScoreRow(owner, scoreForViewer(owner, score), resultRanks.get(owner) ?? scoreRank(rows, index))).join('')}`;
 }
 
 function scoreRank(rows, index) {
-  const score = rows[index]?.[1]?.total ?? 0;
-  const firstIndex = rows.findIndex(([, rowScore]) => (rowScore.total ?? 0) === score);
+  const score = finiteNumber(rows[index]?.[1]?.total);
+  const firstIndex = rows.findIndex(([, rowScore]) => finiteNumber(rowScore?.total) === score);
   return firstIndex + 1;
 }
 
 function renderScoreRow(owner, score, rank) {
+  if (!score || typeof score !== 'object' || Array.isArray(score)) return '';
   const cls = ownerClass(owner);
   const eliminated = state?.players?.[owner]?.status === 'eliminated';
   // 分项被遮罩（代入视角下的对手）不可展开：连「公式」按钮都不给，避免点开一个空壳。
@@ -1731,8 +1745,10 @@ function renderScoreRow(owner, score, rank) {
   const chip = masked
     ? ''
     : `<button class="score-toggle${open ? ' open' : ''}" type="button" aria-expanded="${open}" title="${open ? '收起裁决分算式' : '展开裁决分算式'}">公式<i>${open ? '▴' : '▾'}</i></button>`;
+  const rankNumber = finiteNumber(rank, NaN);
+  const displayRank = Number.isFinite(rankNumber) ? Math.trunc(rankNumber) : '—';
   return `<div class="score-row ${cls}${eliminated ? ' eliminated' : ''}${open ? ' expanded' : ''}" data-score-owner="${esc(owner)}" data-score-open="${open}" style="--tint:${scoreTint(owner)}">
-    <div class="score-row-head"><span><em class="score-rank">#${rank}</em>${playerNameControl(owner)}${eliminated ? ' <em class="score-status">已淘汰</em>' : ''}${chip}</span><strong>${formatScore(score.total)}</strong></div>
+    <div class="score-row-head"><span><em class="score-rank">#${displayRank}</em>${playerNameControl(owner)}${eliminated ? ' <em class="score-status">已淘汰</em>' : ''}${chip}</span><strong>${formatScore(score.total)}</strong></div>
     ${open ? scoreBreakdown(score) : ''}
   </div>`;
 }
@@ -2044,6 +2060,8 @@ function stepForward() {
   boardAnimation.recordEvent(event, state);
   boardAnimation.syncState(state, { animate: event.type !== 'game_start' });
   drawBoard(); renderSidebar(); renderDetail(); updateControls();
+  // 前进到揭雾 / 终局事件时 visionViewer 会退出代入态，标记必须按新的全量序列重建。
+  buildTimelineMarkers();
 }
 function stepBackward() {
   const steps = visibleStepsForTimeline();
@@ -2566,10 +2584,13 @@ function subscribeSse(id) {
     const stepsBefore = visibleStepsForTimeline();
     const latestStep = stepsBefore ? stepsBefore.at(-1) ?? -1 : allEvents.length - 1;
     const wasAtLatest = currentStep >= latestStep;
+    // 在线事件与回放相同：第二个 game_start 不进入 allEvents / 日志 / 导出。
+    if (ev.type === 'game_start' && allEvents.some(existing => existing.type === 'game_start')) return;
     allEvents.push(ev);
-    buildTimelineMarkers();
     if (!pinnedReplayStep && wasAtLatest) stepForward();
     else { renderEventLog(); renderDrawerEventLog(); updateControls(); }
+    // stepForward 可能因揭雾事件退出代入态；标记要在视角切换之后再建，避免留下旧视角标记。
+    buildTimelineMarkers();
     if (ev.type === 'game_over') forceAdjudicateBtn.disabled = true;
     statusEl.textContent = '实时连接中';
   };
@@ -2858,7 +2879,7 @@ function exportJson() {
 
 /** 回放里的数值字段必须是真正的有限数；字符串（即使看起来像数字）在导入边界就拒绝。 */
 function assertReplayNumber(value, path) {
-  if (value == null) return;
+  if (value === undefined) return;
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`回放数值无效: ${path}`);
 }
 
@@ -2877,11 +2898,53 @@ function assertReplaySeats(events) {
     }
     if (ev.type !== 'game_start') return;
     const players = payload.players;
-    if (players && typeof players === 'object' && !Array.isArray(players)) {
-      for (const owner of Object.keys(players)) assertReplaySeat(owner, `events[${index}].payload.players.${owner}`);
+    if (players != null && (typeof players !== 'object' || Array.isArray(players))) {
+      throw new Error(`回放玩家数据无效: events[${index}].payload.players`);
     }
-    for (const unit of Array.isArray(payload.units) ? payload.units : []) {
-      assertReplaySeat(unit?.owner, `events[${index}].payload.units[].owner`);
+    for (const owner of Object.keys(players || {})) {
+      assertReplaySeat(owner, `events[${index}].payload.players.${owner}`);
+      const record = players[owner];
+      if (!record || typeof record !== 'object' || Array.isArray(record)) {
+        throw new Error(`回放玩家数据无效: events[${index}].payload.players.${owner}`);
+      }
+    }
+    if (payload.units != null && !Array.isArray(payload.units)) {
+      throw new Error(`回放单位表无效: events[${index}].payload.units`);
+    }
+    for (const unit of payload.units ?? []) {
+      if (!unit || typeof unit !== 'object' || Array.isArray(unit)) {
+        throw new Error(`回放单位数据无效: events[${index}].payload.units[]`);
+      }
+      assertReplaySeat(unit.owner, `events[${index}].payload.units[].owner`);
+    }
+    if (payload.controlPoints != null && !Array.isArray(payload.controlPoints)) {
+      throw new Error(`回放据点表无效: events[${index}].payload.controlPoints`);
+    }
+    for (const point of payload.controlPoints ?? []) {
+      if (!point || typeof point !== 'object' || Array.isArray(point)) {
+        throw new Error(`回放据点数据无效: events[${index}].payload.controlPoints[]`);
+      }
+    }
+    if (payload.headquarters != null && (typeof payload.headquarters !== 'object' || Array.isArray(payload.headquarters))) {
+      throw new Error(`回放总部表无效: events[${index}].payload.headquarters`);
+    }
+    for (const hq of Object.values(payload.headquarters ?? {})) {
+      if (!hq || typeof hq !== 'object' || Array.isArray(hq)) {
+        throw new Error(`回放总部数据无效: events[${index}].payload.headquarters`);
+      }
+    }
+    if (payload.map != null) {
+      if (typeof payload.map !== 'object' || Array.isArray(payload.map) || !Array.isArray(payload.map.cells)) {
+        throw new Error(`回放地图数据无效: events[${index}].payload.map`);
+      }
+      for (const cell of payload.map.cells) {
+        if (!cell || typeof cell !== 'object' || Array.isArray(cell)) {
+          throw new Error(`回放地图格数据无效: events[${index}].payload.map.cells[]`);
+        }
+      }
+    }
+    if (payload.turnOrder != null && !Array.isArray(payload.turnOrder)) {
+      throw new Error(`回放行动顺序无效: events[${index}].payload.turnOrder`);
     }
   });
 }
@@ -2908,7 +2971,9 @@ function normalizeImportedReplay(data) {
     if (!ev.payload || typeof ev.payload !== 'object' || Array.isArray(ev.payload)) throw new Error(`第 ${index + 1} 个事件缺少有效 payload`);
   });
   assertReplaySeats(events);
-  const start = events.find(ev => ev.type === 'game_start');
+  const starts = events.filter(ev => ev.type === 'game_start');
+  if (starts.length > 1) throw new Error('回放包含多个 game_start');
+  const start = starts[0];
   if (start && (!start.payload.map || !Array.isArray(start.payload.map.cells) || !start.payload.config || typeof start.payload.config !== 'object')) {
     throw new Error('回放包含不兼容的旧版 game_start 数据');
   }

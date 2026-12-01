@@ -336,7 +336,9 @@ describe('replay resource / income hardening', () => {
       const check = loadReplayNumberCheck(file);
       expect(() => check('<img src=x onerror=window.__pwned=1>', 'resources.player_a.supplies'), file).toThrow('回放数值无效');
       expect(() => check(NaN, 'balance.baseIncome'), file).toThrow('回放数值无效');
-      expect(() => check(null, 'balance.komi.supplies'), file).not.toThrow();
+      expect(() => check(null, 'balance.komi.supplies'), file).toThrow('回放数值无效');
+      expect(() => check(null, 'resources.player_a.supplies'), file).toThrow('回放数值无效');
+      expect(() => check(undefined, 'balance.komi.supplies'), file).not.toThrow();
       expect(() => check(12, 'resources.player_a.supplies'), file).not.toThrow();
       // 校验挂在 game_start 的资源表与收入字段上。
       const source = read(file);
@@ -365,9 +367,34 @@ describe('replay resource / income hardening', () => {
       // game_start 的玩家表键与 units[].owner 同样校验；attackerId / targetId / unitId 是单位 id，不是座位，不在此列。
       expect(() => check([{ seq: 1, type: 'game_start', payload: { players: JSON.parse('{"__proto__":{}}') } }]), file).toThrow('未知座位');
       expect(() => check([{ seq: 1, type: 'game_start', payload: { units: [{ owner: '__proto__' }] } }]), file).toThrow('events[0].payload.units[].owner');
+      // 玩家/单位的值也必须是对象：null 会让 round_end 等重建路径崩在 pl.status 上。
+      expect(() => check([{ seq: 1, type: 'game_start', payload: { players: { player_a: null } } }]), file).toThrow('回放玩家数据无效');
+      expect(() => check([{ seq: 1, type: 'game_start', payload: { units: [null] } }]), file).toThrow('回放单位数据无效');
       expect(() => check(one({ owner: 'player_a', attackerId: '__proto__', targetId: 'nope', unitId: 'u' }, 'attack')), file).not.toThrow();
       // 边界真的挂在导入流程上，而不是只定义了一个没人调用的助手。
       expect(read(file), file).toContain('assertReplaySeats(events);');
+    }
+  });
+
+  it('rejects malformed game_start containers before state rebuild', () => {
+    for (const file of SPECTATOR_CLIENTS) {
+      const check = loadReplaySeatCheck(file);
+      const start = (payload: any) => [{ seq: 1, type: 'game_start', payload }];
+      expect(() => check(start({ units: {} })), file).toThrow('回放单位表无效');
+      expect(() => check(start({ controlPoints: [null] })), file).toThrow('回放据点数据无效');
+      expect(() => check(start({ headquarters: { hq: null } })), file).toThrow('回放总部数据无效');
+      expect(() => check(start({ map: { cells: [null] } })), file).toThrow('回放地图格数据无效');
+      expect(() => check(start({ turnOrder: {} })), file).toThrow('回放行动顺序无效');
+    }
+  });
+
+  it('rejects duplicate game_start events at the import boundary and in state rebuild', () => {
+    for (const file of SPECTATOR_CLIENTS) {
+      const source = read(file);
+      expect(source, file).toContain('starts.length > 1');
+      expect(source, file).toContain("(ev.type === 'game_start' && existing.type === 'game_start')");
+      // 在线 SSE 入口也在入 allEvents 前丢弃重复 game_start。
+      expect(source, file).toContain("ev.type === 'game_start' && allEvents.some");
     }
   });
 

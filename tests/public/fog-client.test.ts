@@ -1148,7 +1148,7 @@ function loadVisionHarness(file: string): VisionHarness {
   const names = ['esc', 'playerLabel', 'playerName', 'ownerClass', 'ownerColor', 'playerNameControl'].map(name => slice(source, `function ${name}(`, '\nfunction ')).join('\n');
   // 计分卡：真实 renderScorePanel / renderScoreRow / scoreForViewer，只桩掉数据源与点击绑定。
   const scoreConsts = slice(source, 'const SCORE_TERM_DEFS = [', 'function formatScore(');
-  const scoreFns = ['replayScoringEra', 'usesLegacyAdjudication', 'isAnnihilationRules', 'formatScore', 'scoreTerms', 'scoreTint', 'scoreBreakdown', 'scoreForViewer', 'renderScorePanel', 'scoreRank', 'renderScoreRow', 'isScoreRowOpen']
+  const scoreFns = ['finiteNumber', 'replayScoringEra', 'usesLegacyAdjudication', 'isAnnihilationRules', 'formatScore', 'scoreTerms', 'scoreTint', 'scoreBreakdown', 'scoreForViewer', 'renderScorePanel', 'scoreRank', 'renderScoreRow', 'isScoreRowOpen']
     .map(name => fnSource(source, name)).join('\n');
   const ctx = new RecordingCtx();
   const visionSwitch: any = {
@@ -1335,11 +1335,12 @@ function loadStepForwardHarness(file: string) {
      let cleared = 0;
      const applied = [];
      const rebuiltSteps = [];
+     let markerBuilds = 0;
      const cellInfoEl = { textContent: '' };
      const selDetailEl = { textContent: '' };
      function renderSelectionInfo() {}
      function pausePlayback() { paused += 1; }
-     function buildTimelineMarkers() {}
+     function buildTimelineMarkers() { markerBuilds += 1; }
      function renderSidebar() {}
      function renderDetail() {}
      function updateControls() {}
@@ -1362,6 +1363,7 @@ function loadStepForwardHarness(file: string) {
        rebuilt: () => rebuiltSteps.slice(),
        paused: () => paused,
        cleared: () => cleared,
+       markerBuilds: () => markerBuilds,
      };`,
   );
   const api = factory(context.window);
@@ -1399,6 +1401,23 @@ describe('fog replay stepping stops at the visible tail and clamps on view switc
       api.stepForward();
       expect(api.getStep(), page).toBe(3);
       expect(api.applied().at(-1), page).toBe(4);
+    }
+  });
+
+  it('rebuilds timeline markers when a reveal event exits the seat view during stepForward', () => {
+    for (const page of SPECTATOR_PAGES) {
+      const { api } = loadStepForwardHarness(page);
+      api.setEvents([
+        { seq: 1, type: 'game_start', payload: { players: { player_a: {}, player_b: {} } }, vision: { player_a: ['0,0'], player_b: ['1,1'] } },
+        { seq: 2, type: 'move', payload: { owner: 'player_b', unitId: 'u_b', toQ: 1, toR: 1 } },
+        { seq: 3, type: 'round_start', payload: { roundNumber: 2 }, vision: null },
+      ], 0);
+      api.setMode('player_a');
+      const before = api.markerBuilds();
+      api.stepForward();
+      expect(api.getStep(), page).toBe(2);
+      // 揭雾事件让 visionViewer 退出代入态后，标记必须按全量事件重建一次。
+      expect(api.markerBuilds(), page).toBeGreaterThan(before);
     }
   });
 
@@ -1598,7 +1617,7 @@ describe('fog spectator vision overlay and per-player view switch', () => {
     }
   });
 
-  it('treats an explicit vision:null reveal as full visibility even while a seat is selected', () => {
+  it('exits the seat view on an explicit vision:null reveal and restores the full-board history', () => {
     for (const page of SPECTATOR_PAGES) {
       const h = loadVisionHarness(page);
       h.api.setConfig({ mode: 'fog' });
@@ -1611,12 +1630,17 @@ describe('fog spectator vision overlay and per-player view switch', () => {
       h.api.setStep(1);
       expect(h.api.currentVisionMap(), page).toBeNull();
       expect(h.api.currentVisionRevealed(), page).toBe(true);
+      // 揭雾 / 终局 = 全体全可见：真正退出代入态，而不是只隐藏面板。
+      expect(h.api.visionViewer(), page).toBeNull();
+      expect(h.api.getMode(), page).toBe('all');
       expect(h.api.viewerHasNoVision(), page).toBe(false);
-      // 揭雾 / 终局后切换自动收起：不再让面板停在「正在代入」但棋盘已全亮。
       expect(h.api.visionSwitchAvailable(), page).toBe(false);
       h.api.renderVisionSwitch();
       expect(h.dom.visionSwitch.hidden, page).toBe(true);
+      // 回到揭雾前的历史步：仍是全图模式，不会意外重新代入 A；切换入口重新出现。
       h.api.setStep(0);
+      expect(h.api.getMode(), page).toBe('all');
+      expect(h.api.visionViewer(), page).toBeNull();
       expect(h.api.visionSwitchAvailable(), page).toBe(true);
       h.api.setStep(1);
       h.drawnUnits.length = 0;
@@ -1670,6 +1694,32 @@ describe('fog spectator vision overlay and per-player view switch', () => {
       const fullB = full.slice(full.indexOf('data-score-owner="player_b"'));
       expect(fullB, page).toContain('score-toggle');
       expect(h.api.scoreForViewer('player_b', scoreB), page).toBe(scoreB);
+    }
+  });
+
+  it('filters null score rows and survives object-valued totals in both spectators', () => {
+    const weights = { enemyHqDamage: 1, ownHqHp: 1, armyValue: 1, supplies: 1, controlPoint: 1, controlPointFlowRatio: 0.7, killValue: 1 };
+    for (const page of SPECTATOR_PAGES) {
+      const h = loadVisionHarness(page);
+      h.api.setConfig({ mode: 'fog', balance: { adjudicationWeights: weights } });
+      h.api.setEvents(visionEvents(), 0);
+      h.api.setPlayers({ player_a: {}, player_b: {} });
+
+      // scores 里的 null 项必须被丢弃，而不是在排序 / 渲染时访问 .total。
+      h.api.setScores({ player_a: null, player_b: { total: 10 } });
+      expect(() => h.api.renderScorePanel(), page).not.toThrow();
+      let html = h.dom.scorePanel.innerHTML as string;
+      expect(html, page).toContain('player_b');
+      expect(html, page).not.toContain('player_a');
+
+      // 对象型 total（valueOf / toString 不可调用）不能让 Number() 抛异常。
+      const evil = { valueOf: null, toString: null };
+      h.api.setScores({ player_a: { total: evil }, player_b: { total: 10 } });
+      expect(() => h.api.renderScorePanel(), page).not.toThrow();
+      html = h.dom.scorePanel.innerHTML as string;
+      expect(html, page).toContain('player_a');
+      expect(html, page).toContain('player_b');
+      expect(html, page).not.toContain('NaN');
     }
   });
 

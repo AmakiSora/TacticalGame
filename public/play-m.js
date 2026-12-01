@@ -188,12 +188,20 @@ const boardViewport = document.getElementById('board-viewport');
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 /** 数值清洗：接口 / 回放里的数值字段可能是任意字符串，进入运算或 innerHTML 前统一收成有限数。 */
 function finiteNumber(value, fallback = 0) {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
+  // 对象 / Symbol 的 Number() 可能直接抛异常（valueOf / toString 不可调用），数值清洗必须先兜住。
+  try {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    return fallback;
+  }
 }
 function defaultPlayerNames() { return Object.fromEntries(PLAYER_IDS.map((id, index) => [id, `玩家 ${String.fromCharCode(65 + index)}`])); }
 function playerName(owner) { return playerNames[owner] || defaultPlayerNames()[owner] || owner || '未知玩家'; }
-function playerClass(owner) { return owner ? owner.replace('_', '-') : 'neutral'; }
+function playerClass(owner) {
+  const value = owner ? String(owner).replace(/_/g, '-').replace(/[^A-Za-z0-9-]/g, '') : '';
+  return value || 'neutral';
+}
 function joinedPlayerIds() {
   const fromPlayers = state?.players ? PLAYER_IDS.filter(id => state.players[id]) : [];
   if (fromPlayers.length) return fromPlayers;
@@ -1292,7 +1300,7 @@ function applyEvent(s, ev) {
       // 整轮边界：为未淘汰玩家累计据点持有（与服务器 accumulateControlHold 同口径）。
       if (p.gameOver !== true || p.controlHoldCounted === true) {
         for (const [pid, pl] of Object.entries(s.players || {})) {
-          if (pl.status === 'eliminated') continue;
+          if (!pl || typeof pl !== 'object' || pl.status === 'eliminated') continue;
           ensureStats(pl);
           const held = [...s.controlPoints.values()].filter(cp => cp.owner === pid).length;
           pl.stats.controlHold = (pl.stats.controlHold ?? 0) + held;
@@ -1341,11 +1349,13 @@ function leadersFromGameOverPayload(p) {
   if (p?.winner) return [p.winner];
   const scores = p?.scores || {};
   const rankings = Array.isArray(p?.rankings) ? p.rankings : [];
-  const activeIds = rankings.filter(row => row.status === 'active').map(row => row.playerId);
+  const activeIds = rankings
+    .filter(row => row && typeof row === 'object' && row.status === 'active' && PLAYER_IDS.includes(row.playerId))
+    .map(row => row.playerId);
   const pool = activeIds.length > 0 ? activeIds : Object.keys(scores);
   if (pool.length === 0) return [];
-  const top = Math.max(...pool.map(id => scores[id]?.total ?? 0));
-  return pool.filter(id => (scores[id]?.total ?? 0) === top);
+  const top = Math.max(...pool.map(id => finiteNumber(scores[id]?.total)));
+  return pool.filter(id => finiteNumber(scores[id]?.total) === top);
 }
 
 async function loadFullState(isCurrent = () => true) {
@@ -2376,7 +2386,7 @@ function playerScore(owner) {
     .reduce((sum, unit) => sum + Math.round((unit.cost || 0) * ((unit.hp || 0) / (unit.maxHp || 1))), 0);
   const supplies = state.resources?.[owner]?.supplies || 0;
   const killValue = state.players?.[owner]?.stats?.killValue ?? 0;
-  const flowRatio = Number(weights.controlPointFlowRatio ?? 0.7);
+  const flowRatio = finiteNumber(weights.controlPointFlowRatio ?? 0.7);
   const holdRounds = Math.max(1, state.players?.[owner]?.stats?.controlHoldRounds ?? 0);
   const controlHold = Math.round(((state.players?.[owner]?.stats?.controlHold ?? 0) / holdRounds) * 100) / 100;
   const controlScore = weights.controlPoint * (flowRatio * controlHold + (1 - flowRatio) * controlPoints);
@@ -2414,7 +2424,9 @@ function liveAdjudicationScores() {
 
 function liveAdjudicationRankings() {
   const rows = state?.adjudication?.rankings || state?.result?.rankings || [];
-  return Array.isArray(rows) ? rows : [];
+  return Array.isArray(rows)
+    ? rows.filter(row => row && typeof row === 'object' && !Array.isArray(row) && PLAYER_IDS.includes(row.playerId))
+    : [];
 }
 
 const SCORE_TERM_DEFS = [
@@ -2429,7 +2441,7 @@ function adjudicationWeights() {
 }
 
 function formatScore(value) {
-  const n = Math.round((Number(value) || 0) * 10) / 10;
+  const n = Math.round(finiteNumber(value) * 10) / 10;
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
@@ -2438,16 +2450,16 @@ function scoreTerms(score) {
   const weights = adjudicationWeights();
   if (!weights) return [];
   const terms = SCORE_TERM_DEFS.map(([label, weightKey, read]) => {
-    const weight = Number(weights[weightKey]) || 0;
-    const value = read(score);
+    const weight = finiteNumber(weights[weightKey]);
+    const value = finiteNumber(read(score));
     return { label, value, weight, part: value * weight };
   });
-  const cpWeight = Number(weights.controlPoint) || 0;
+  const cpWeight = finiteNumber(weights.controlPoint);
   // 旧回放（3.6.0 前的分数快照含 actionScore）：据点按全额权重、附加"有效行动"项展示。
   if (score.actionScore !== undefined && score.killValue === undefined) {
     terms.splice(2, 0, {
-      label: '占领据点', value: score.controlPoints ?? 0, weight: cpWeight,
-      part: (score.controlPoints ?? 0) * cpWeight,
+      label: '占领据点', value: finiteNumber(score.controlPoints), weight: cpWeight,
+      part: finiteNumber(score.controlPoints) * cpWeight,
     });
     const perAction = weights.effectiveActions ?? weights.actionPoints ?? (isAnnihilationRules() ? 10 : 2);
     const actionScore = score.actionScore ?? 0;
@@ -2457,18 +2469,18 @@ function scoreTerms(score) {
   const flowRatio = Number(weights.controlPointFlowRatio ?? 0.7);
   terms.splice(2, 0,
     {
-      label: '据点持有(均值)', value: score.controlHold ?? 0, weight: cpWeight * flowRatio,
-      part: (score.controlHold ?? 0) * cpWeight * flowRatio,
+      label: '据点持有(均值)', value: finiteNumber(score.controlHold), weight: cpWeight * flowRatio,
+      part: finiteNumber(score.controlHold) * cpWeight * flowRatio,
     },
     {
-      label: '期末据点', value: score.controlPoints ?? 0, weight: cpWeight * (1 - flowRatio),
-      part: (score.controlPoints ?? 0) * cpWeight * (1 - flowRatio),
+      label: '期末据点', value: finiteNumber(score.controlPoints), weight: cpWeight * (1 - flowRatio),
+      part: finiteNumber(score.controlPoints) * cpWeight * (1 - flowRatio),
     },
   );
-  const killWeight = Number(weights.killValue) || 0;
+  const killWeight = finiteNumber(weights.killValue);
   terms.push({
-    label: '击杀价值', value: score.killValue ?? 0, weight: killWeight,
-    part: (score.killValue ?? 0) * killWeight,
+    label: '击杀价值', value: finiteNumber(score.killValue), weight: killWeight,
+    part: finiteNumber(score.killValue) * killWeight,
   });
   return terms.filter(term => term.weight > 0);
 }
@@ -2486,7 +2498,7 @@ function scoreBreakdown(score) {
   if (score?.hidden) return '<div class="score-breakdown score-breakdown-masked">对手分项不可见（迷雾）</div>';
   const terms = scoreTerms(score);
   if (!terms.length) return '';
-  const total = Math.max(Number(score.total) || 0, terms.reduce((sum, term) => sum + Math.max(term.part, 0), 0));
+  const total = Math.max(finiteNumber(score.total), terms.reduce((sum, term) => sum + Math.max(term.part, 0), 0));
   return `<div class="score-breakdown">${terms.map(term => {
     const share = total > 0 ? Math.min(100, Math.max(0, Math.round((Math.max(term.part, 0) / total) * 100))) : 0;
     const formula = `${term.label}：${formatScore(term.value)} × ${formatScore(term.weight)} = ${formatScore(term.part)}`;
@@ -2498,19 +2510,22 @@ function scoreBreakdown(score) {
 }
 
 function scoreRank(rows, index) {
-  const score = rows[index]?.[1]?.total ?? 0;
-  const firstIndex = rows.findIndex(([, rowScore]) => (rowScore.total ?? 0) === score);
+  const score = finiteNumber(rows[index]?.[1]?.total);
+  const firstIndex = rows.findIndex(([, rowScore]) => finiteNumber(rowScore?.total) === score);
   return firstIndex + 1;
 }
 
 function renderScoreRow(owner, score, rank) {
+  if (!score || typeof score !== 'object' || Array.isArray(score)) return '';
   const cls = playerClass(owner);
   const mine = owner === myPlayer ? ' mine' : '';
   const status = state.players?.[owner]?.status === 'eliminated' ? ' · 已淘汰' : '';
   const open = isScoreRowOpen(owner, owner === myPlayer);
+  const rankNumber = finiteNumber(rank, NaN);
+  const displayRank = Number.isFinite(rankNumber) ? Math.trunc(rankNumber) : '—';
   const chip = `<button class="score-toggle${open ? ' open' : ''}" type="button" aria-expanded="${open}" title="${open ? '收起裁决分算式' : '展开裁决分算式'}">公式<i>${open ? '▴' : '▾'}</i></button>`;
   return `<div class="score-row ${cls}${mine}${open ? ' expanded' : ''}" data-score-owner="${esc(owner)}" data-score-open="${open}" style="--tint:${scoreTint(owner)}">
-    <div class="score-row-head"><span><em class="score-rank">#${rank}</em>${esc(playerName(owner))}${owner === myPlayer ? '（你）' : ''}${status}${chip}</span><strong>${formatScore(score.total)}</strong></div>
+    <div class="score-row-head"><span><em class="score-rank">#${displayRank}</em>${esc(playerName(owner))}${owner === myPlayer ? '（你）' : ''}${status}${chip}</span><strong>${formatScore(score.total)}</strong></div>
     ${open ? scoreBreakdown(score) : ''}
   </div>`;
 }
@@ -2547,13 +2562,15 @@ function renderScorePanel() {
     return;
   }
   const resultRanks = new Map(liveAdjudicationRankings().map(row => [row.playerId, row.rank]));
-  const rows = Object.entries(scores).sort(([ownerA, scoreA], [ownerB, scoreB]) => {
+  const rows = Object.entries(scores)
+    .filter(([, score]) => score && typeof score === 'object' && !Array.isArray(score))
+    .sort(([ownerA, scoreA], [ownerB, scoreB]) => {
     const rankA = resultRanks.get(ownerA);
     const rankB = resultRanks.get(ownerB);
     if (typeof rankA === 'number' && typeof rankB === 'number') return rankA - rankB;
     if (typeof rankA === 'number') return -1;
     if (typeof rankB === 'number') return 1;
-    return (scoreB.total ?? 0) - (scoreA.total ?? 0);
+    return finiteNumber(scoreB.total) - finiteNumber(scoreA.total);
   });
   scorePanelEl.innerHTML = `<h3>分数排行榜</h3>
     ${rows.map(([owner, score], index) => renderScoreRow(owner, score, resultRanks.get(owner) ?? scoreRank(rows, index))).join('')}`;

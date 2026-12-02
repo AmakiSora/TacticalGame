@@ -101,6 +101,8 @@ describe('layout editor', () => {
       'bottom:event-detail',
       'bottom:event-log',
       'right:turn-info',
+      // 迷雾局的视野卡片也必须是可拖拽卡片
+      'right:vision-switch',
       'right:score-panel',
       // 对局操作卡片固定排在分数排行榜之下
       'right:game-meta',

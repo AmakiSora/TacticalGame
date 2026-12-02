@@ -43,6 +43,8 @@ import './ui-dialog.js';
         { id: 'event-detail', selector: '#event-detail', defaultZone: 'bottom' },
         { id: 'event-log', selector: '#event-log', defaultZone: 'bottom' },
         { id: 'turn-info', selector: '#turn-info', defaultZone: 'right' },
+        // 迷雾局才显示，但必须注册为卡片，否则「改变布局」时无法拖动。
+        { id: 'vision-switch', selector: '#vision-switch', defaultZone: 'right' },
         { id: 'score-panel', selector: '#score-panel', defaultZone: 'right' },
         { id: 'game-meta', selector: '#game-meta', defaultZone: 'right' },
       ],

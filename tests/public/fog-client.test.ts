@@ -1634,9 +1634,17 @@ describe('fog spectator vision overlay and per-player view switch', () => {
       expect(h.api.visionViewer(), page).toBeNull();
       expect(h.api.getMode(), page).toBe('all');
       expect(h.api.viewerHasNoVision(), page).toBe(false);
-      expect(h.api.visionSwitchAvailable(), page).toBe(false);
+      // 揭雾后不隐藏卡片，而是明确显示「全图可见」，避免被误判为功能故障。
+      expect(h.api.visionSwitchAvailable(), page).toBe(true);
       h.api.renderVisionSwitch();
-      expect(h.dom.visionSwitch.hidden, page).toBe(true);
+      expect(h.dom.visionSwitch.hidden, page).toBe(false);
+      expect(h.dom.visionSwitch.innerHTML, page).toContain('迷雾已解除');
+      expect(h.dom.visionSwitch.innerHTML, page).toContain('vision-btn-revealed');
+      expect(h.dom.visionSwitch.innerHTML, page).not.toContain('data-vision');
+      // 终局同样用这 5 个字，不再切换成另一套文案。
+      h.api.setScores({ player_a: { total: 1 } });
+      h.api.renderVisionSwitch();
+      expect(h.dom.visionSwitch.innerHTML, page).toContain('迷雾已解除');
       // 回到揭雾前的历史步：仍是全图模式，不会意外重新代入 A；切换入口重新出现。
       h.api.setStep(0);
       expect(h.api.getMode(), page).toBe('all');

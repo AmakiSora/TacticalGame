@@ -387,13 +387,15 @@ test('shows per-player fog vision on the spectator board and follows replay step
   await expect(visionSwitch.locator('[data-vision]')).toHaveCount(3);
   await expect(visionSwitch.locator('[data-vision="player_a"]')).toHaveAttribute('aria-pressed', 'true');
 
-  // 终局公开：全图可见，不再提供视野切换。强制结算走控制接口（x-control-token），房主令牌无效。
+  // 终局公开：全图可见，视野卡片保留并明确提示，不再静默消失。
+  // 强制结算走控制接口（x-control-token），房主令牌无效。
   expect((await request.post(`/api/games/${room.gameId}/force-adjudicate`, {
     headers: { 'x-control-token': 'isolated-browser-control' },
   })).ok()).toBe(true);
   await page.reload();
   await expect(page.locator('#board')).toBeVisible();
-  await expect(visionSwitch).toBeHidden();
+  await expect(visionSwitch).toBeVisible();
+  await expect(visionSwitch).toContainText('迷雾已解除');
 });
 
 /**

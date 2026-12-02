@@ -426,11 +426,10 @@ function visionSeats() {
   return window.FogView.visionPlayers(currentVisionMap());
 }
 
-/** 本局是否提供视野切换：仅迷雾局、非锁定页，且至少一个座位有视野数据，或已选座位仍有历史视野可代入。
- *  显式 vision:null（揭雾 / 终局）时全体全可见，切换自动收起。 */
+/** 本局是否提供视野卡片：仅迷雾局、非锁定页；揭雾 / 终局时保留卡片并显示全图提示。 */
 function visionSwitchAvailable() {
   return !fogLockedView && gameConfig?.mode === 'fog'
-    && (visionSeats().length >= 1 || (Boolean(visionViewer()) && !currentVisionRevealed()));
+    && (currentVisionRevealed() || visionSeats().length >= 1 || Boolean(visionViewer()));
 }
 
 /** 当前代入视角的座位；全图模式返回 null。视野数据缺失时仍保持该座位（零视野），不回落全图。 */
@@ -567,6 +566,13 @@ function renderVisionSwitch() {
     return;
   }
   panel.hidden = false;
+  // 揭雾 / 终局不是「没有视野数据」：保留卡片并用与座位选项一致的胶囊显示状态，
+  // 避免看起来像视野功能坏掉。回到揭雾前的历史步时仍显示座位切换。
+  if (currentVisionRevealed()) {
+    visionMode = VISION_MODE_ALL;
+    panel.innerHTML = `<h3>视野</h3><div class="vision-switch-row" role="group" aria-label="视野切换"><span class="vision-btn active vision-btn-revealed" role="status">迷雾已解除</span></div>`;
+    return;
+  }
   const active = visionViewer() || VISION_MODE_ALL;
   const buttons = [`<button type="button" class="vision-btn${active === VISION_MODE_ALL ? ' active' : ''}" data-vision="${VISION_MODE_ALL}" aria-pressed="${active === VISION_MODE_ALL}" title="显示全图与各玩家视野叠加" aria-label="显示全图与各玩家视野叠加"><i class="vision-dot all" aria-hidden="true"></i>全图</button>`];
   for (const owner of visionSeats()) {

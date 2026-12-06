@@ -116,3 +116,100 @@ for (const file of FILES) {
     });
   });
 }
+
+/**
+ * 观战页「对局」卡片里的开局时间（仅桌面 app.js；手机是原生 select，不显示）。
+ * 直接执行页面里的真实函数：gameCreatedLabel / gameRowHtml / pickerCurrentHtml。
+ */
+function loadGameCardHarness() {
+  const source = read('app.js');
+  const context = createContext({
+    MODE_LABELS: { standard: '标准', fog: '迷雾' },
+    RECORD_MODE_LABELS: { standard: '标准', fog: '迷雾' },
+    phaseLabel: (phase: string) => ({ active: '进行中', lobby: '等待中', game_over: '已结束' } as Record<string, string>)[phase] || phase,
+    esc: (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
+    playerName: (owner: string) => owner,
+    recordDateText: () => '',
+  });
+  const run = (code: string): any => new Script(code).runInContext(context);
+  run(`
+    let gamesList = [];
+    const gameSelect = { value: '' };
+    let activeRecordId = null;
+    let recordsList = [];
+    ${fn(source, 'gameCreatedLabel')}
+    ${fn(source, 'gameRowHtml')}
+    ${fn(source, 'pickerCurrentHtml')}
+  `);
+  return { run };
+}
+
+describe('spectator game card created time', () => {
+  // 本地时区构造，避免用例受运行机器时区影响。
+  const at = (year: number, month: number, day: number, hour: number, minute: number) =>
+    new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
+  const activeGame = (createdAt?: number | null) => ({
+    id: 'game-aaaa1111',
+    phase: 'active',
+    mode: 'fog',
+    mapId: 'fog-harbor',
+    mapName: '雾港',
+    playerCount: 2,
+    maxPlayers: 2,
+    turnNumber: 8,
+    players: [],
+    ...(createdAt === undefined ? {} : { createdAt }),
+  });
+
+  it('formats createdAt as YY/MM/DD HH:mm in local time', () => {
+    const h = loadGameCardHarness();
+
+    expect(h.run(`gameCreatedLabel(${at(2026, 12, 7, 12, 24)})`)).toBe('26/12/07 12:24');
+    expect(h.run(`gameCreatedLabel(${at(2026, 1, 5, 9, 4)})`)).toBe('26/01/05 09:04');
+    // 跨年 / 午夜补零。
+    expect(h.run(`gameCreatedLabel(${at(2027, 2, 9, 0, 0)})`)).toBe('27/02/09 00:00');
+  });
+
+  it('omits the segment for a missing or invalid createdAt', () => {
+    const h = loadGameCardHarness();
+
+    for (const value of ['null', 'undefined', '""', 'NaN', '"not-a-date"', '0', '-1', '"  "']) {
+      expect(h.run(`gameCreatedLabel(${value})`), value).toBe('');
+    }
+  });
+
+  it('appends the created time to the collapsed card', () => {
+    const h = loadGameCardHarness();
+    h.run(`gamesList = [${JSON.stringify(activeGame(at(2026, 12, 7, 12, 24)))}]`);
+    h.run("gameSelect.value = 'game-aaaa1111'");
+
+    const html = h.run('pickerCurrentHtml()');
+    expect(html).toContain('迷雾 · 雾港 · 2/2 人 · 26/12/07 12:24');
+    expect(html).not.toContain('Invalid');
+  });
+
+  it('appends the created time to the expanded list and drops it when createdAt is absent', () => {
+    const h = loadGameCardHarness();
+    const withTime = h.run(`gameRowHtml(${JSON.stringify(activeGame(at(2026, 12, 7, 12, 24)))})`);
+    expect(withTime).toContain('迷雾 · 雾港 · 2/2 人 · 回合 8 · 26/12/07 12:24');
+    expect(withTime).not.toContain('Invalid');
+
+    const withoutTime = h.run(`gameRowHtml(${JSON.stringify(activeGame())})`);
+    expect(withoutTime).toContain('迷雾 · 雾港 · 2/2 人 · 回合 8');
+    expect(withoutTime).not.toContain('Invalid');
+    expect(withoutTime).not.toMatch(/ · <\/span>| · · /);
+  });
+
+  it('keeps the imported replay card on its own date text', () => {
+    const h = loadGameCardHarness();
+    h.run("recordsList = [{ id: 'rec-1', mode: 'fog', gameId: 'g', seq: 7, mapId: 'fog-harbor', date: '20261207' }]");
+    h.run("activeRecordId = 'rec-1'");
+    h.run("gameSelect.value = ''");
+
+    const html = h.run('pickerCurrentHtml()');
+    expect(html).toContain('#7');
+    expect(html).not.toContain('Invalid');
+    // 回放卡片不因本次改动多出 created 段（仍只走 record 自己的日期）。
+    expect(html).not.toContain('26/12/07 12:24');
+  });
+});

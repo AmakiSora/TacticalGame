@@ -2085,7 +2085,21 @@ function buildTimelineMarkers() {
   timelineMarkers.appendChild(fragment);
 }
 
-// 卡片列表行：第一行 状态点 + 短码 + 阶段徽标，第二行 模式/地图/人数/回合，第三行 玩家与胜者。
+// 列表卡片显示的开局时间：/api/games 的 createdAt（毫秒时间戳，服务端已对旧局兜底）→ 本地时区 `YY/MM/DD HH:mm`。
+// 缺失 / 非法值直接返回空串，由调用方省略这一段；不在客户端推断时间，也不显示 Invalid Date。
+function gameCreatedLabel(createdAt) {
+  if (createdAt === null || createdAt === undefined || createdAt === '') return '';
+  if (typeof createdAt === 'string' && !createdAt.trim()) return '';
+  const ms = typeof createdAt === 'number' ? createdAt : Number(createdAt);
+  // 0 / 负数在旧数据里等同于「没有时间」，不显示 1970 年的假时间。
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  const date = new Date(ms);
+  if (!Number.isFinite(date.getTime())) return '';
+  const pad = value => String(value).padStart(2, '0');
+  return `${pad(date.getFullYear() % 100)}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+// 卡片列表行：第一行 状态点 + 短码 + 阶段徽标，第二行 模式/地图/人数/回合/开局时间，第三行 玩家与胜者。
 function gameRowHtml(game) {
   const active = game.phase === 'active';
   const badgeClass = active ? 'run' : (game.phase === 'lobby' ? 'wait' : 'over');
@@ -2098,6 +2112,7 @@ function gameRowHtml(game) {
     game.mapName || game.mapId,
     `${game.playerCount ?? players.length}/${game.maxPlayers ?? '?'} 人`,
     game.phase === 'lobby' ? '' : `回合 ${game.turnNumber}`,
+    gameCreatedLabel(game.createdAt),
   ].filter(Boolean).join(' · ');
   return `<span class="ga-item-top">
       <span class="ga-dot ${active ? 'live' : 'wait'}"></span>
@@ -2188,6 +2203,7 @@ function pickerCurrentHtml() {
       MODE_LABELS[game.mode] || game.mode,
       game.mapName || game.mapId,
       `${game.playerCount ?? (game.players || []).length}/${game.maxPlayers ?? '?'} 人`,
+      gameCreatedLabel(game.createdAt),
     ].filter(Boolean).join(' · ');
     return `<span class="ga-current-top">
         <span class="ga-dot ${active ? 'live' : 'wait'}"></span>

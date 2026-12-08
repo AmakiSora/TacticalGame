@@ -3,7 +3,8 @@
 // 1 轮残影过期、终局/揭雾轮揭晓、淘汰清空、旧档 normalize 幂等。
 import { afterEach, describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { EventBus } from '../../src/events/bus.js';
 import { addLobbyPlayer, createLobby, createLobbyWithConfig, GameStore } from '../../src/state/store.js';
 import { loadMaps } from '../../src/config/loader.js';
@@ -116,7 +117,7 @@ function setRound(game: GameState, round: number): void {
   bump(game);
 }
 
-/** 读档往返用的隔离存档目录（仓库内 temp/，gitignored；用完即删，不碰真实 runtime/）。 */
+/** 读档往返用的隔离存档目录（系统临时目录，CI 干净检出时也存在；用完即删，不碰真实 runtime/）。 */
 let roundTripDir: string | null = null;
 afterEach(() => {
   if (roundTripDir) rmSync(roundTripDir, { recursive: true, force: true });
@@ -125,7 +126,7 @@ afterEach(() => {
 
 /** 真实持久化往返：写盘 → 全新 GameStore 读回，得到与原对象无任何共享的新 GameState（WeakMap 必空）。 */
 async function reloadThroughDisk(game: GameState): Promise<GameState> {
-  roundTripDir = mkdtempSync(resolve('temp', 'fog-vision-reload-'));
+  roundTripDir = mkdtempSync(join(tmpdir(), 'fog-vision-reload-'));
   const file = join(roundTripDir, 'games.json');
   const writer = new GameStore({ persistenceFile: file });
   await writer.save(game);

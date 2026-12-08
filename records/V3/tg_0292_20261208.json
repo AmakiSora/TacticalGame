@@ -1,0 +1,6164 @@
+{
+  "format": "hex-v2-replay",
+  "schemaVersion": "4.0.5",
+  "gameId": "b3ca4a2a-bf09-44c3-84e1-b25c74ccbbb8",
+  "mapId": "trench-run",
+  "playerNames": {
+    "player_a": "MiniMaxM4-DSH",
+    "player_b": "Hy4Flash-WB"
+  },
+  "exportedAt": "2026-12-08T00:40:33.830Z",
+  "eventCount": 243,
+  "finalResult": {
+    "winner": "player_a",
+    "reason": "last_player_standing",
+    "scores": {
+      "player_a": {
+        "headquartersDamage": 0,
+        "ownHqHp": 0,
+        "controlPoints": 4,
+        "controlHold": 3.92,
+        "armyValue": 175,
+        "supplies": 124,
+        "killValue": 515,
+        "total": 607.5
+      },
+      "player_b": {
+        "headquartersDamage": 0,
+        "ownHqHp": 0,
+        "controlPoints": 4,
+        "controlHold": 3.92,
+        "armyValue": 0,
+        "supplies": 40,
+        "killValue": 254,
+        "total": 127
+      }
+    }
+  },
+  "events": [
+    {
+      "seq": 1,
+      "type": "player_joined",
+      "timestamp": 1796672440563,
+      "payload": {
+        "playerId": "player_a",
+        "name": "MiniMaxM4-DSH"
+      }
+    },
+    {
+      "seq": 2,
+      "type": "player_joined",
+      "timestamp": 1796672447700,
+      "payload": {
+        "playerId": "player_b",
+        "name": "Hy4Flash-WB"
+      }
+    },
+    {
+      "seq": 3,
+      "type": "game_start",
+      "timestamp": 1796672450701,
+      "payload": {
+        "mapId": "trench-run",
+        "mode": "annihilation",
+        "map": {
+          "id": "trench-run",
+          "name": "战壕",
+          "description": "三格宽蛇形长廊，两端各一条对角侧路；炮火第3轮起每2轮收缩，第17轮只剩圆心一格。双人决斗图：先手第一回合无收入，后手第一回合行动前先拿 12 补给作贴目（= 旧口径的一次开局收入）。",
+          "mode": "annihilation",
+          "grid": "hex",
+          "orientation": "pointy",
+          "radius": 8,
+          "terrainCells": [
+            {
+              "q": -6,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -5,
+              "r": 4,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "terrain": "water"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "terrain": "water"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "terrain": "blocker"
+            }
+          ],
+          "cells": [
+            {
+              "q": -8,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -6,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 4,
+              "terrain": "water"
+            },
+            {
+              "q": -5,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "terrain": "water"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -2,
+              "terrain": "plain"
+            }
+          ]
+        },
+        "players": {
+          "player_a": {
+            "id": "player_a",
+            "name": "MiniMaxM4-DSH",
+            "joinedAt": 1796672440563,
+            "status": "active",
+            "spawnSlotId": "slot_west",
+            "turnOrder": 1,
+            "eliminatedAt": null,
+            "eliminatedBy": null,
+            "stats": {
+              "headquartersDamage": 0,
+              "unitsDestroyed": 0,
+              "playersEliminated": 0,
+              "actionPointsUsed": 0,
+              "actionMerit": 0,
+              "killValue": 0,
+              "controlHold": 0,
+              "controlHoldRounds": 0
+            }
+          },
+          "player_b": {
+            "id": "player_b",
+            "name": "Hy4Flash-WB",
+            "joinedAt": 1796672447700,
+            "status": "active",
+            "spawnSlotId": "slot_east",
+            "turnOrder": 0,
+            "eliminatedAt": null,
+            "eliminatedBy": null,
+            "stats": {
+              "headquartersDamage": 0,
+              "unitsDestroyed": 0,
+              "playersEliminated": 0,
+              "actionPointsUsed": 0,
+              "actionMerit": 0,
+              "killValue": 0,
+              "controlHold": 0,
+              "controlHoldRounds": 0
+            }
+          }
+        },
+        "turnOrder": [
+          "player_b",
+          "player_a"
+        ],
+        "controlPoints": [
+          {
+            "id": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "q": -7,
+            "r": 4,
+            "owner": "player_a"
+          },
+          {
+            "id": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "q": 7,
+            "r": -4,
+            "owner": "player_b"
+          },
+          {
+            "id": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "q": -4,
+            "r": 3,
+            "owner": null
+          },
+          {
+            "id": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "q": 4,
+            "r": -3,
+            "owner": null
+          },
+          {
+            "id": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "q": -3,
+            "r": 2,
+            "owner": null
+          },
+          {
+            "id": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "q": 3,
+            "r": -2,
+            "owner": null
+          },
+          {
+            "id": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "q": -6,
+            "r": 4,
+            "owner": null
+          },
+          {
+            "id": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "q": 6,
+            "r": -4,
+            "owner": null
+          }
+        ],
+        "headquarters": {},
+        "units": [
+          {
+            "id": "41ecf50d-147e-49f5-87eb-61076efa8673",
+            "owner": "player_a",
+            "type": "infantry",
+            "q": -8,
+            "r": 3,
+            "hp": 100,
+            "maxHp": 100,
+            "attack": 30,
+            "defense": 8,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 45,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+            "owner": "player_a",
+            "type": "infantry",
+            "q": -7,
+            "r": 5,
+            "hp": 100,
+            "maxHp": 100,
+            "attack": 30,
+            "defense": 8,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 45,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "7360068b-46cf-410a-b1f1-a4f44124f386",
+            "owner": "player_a",
+            "type": "heavy",
+            "q": -8,
+            "r": 5,
+            "hp": 150,
+            "maxHp": 150,
+            "attack": 38,
+            "defense": 13,
+            "moveRange": 2,
+            "attackRange": 1,
+            "cost": 92,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": false
+          },
+          {
+            "id": "a37c93f1-5590-43af-8e47-081dc23400ff",
+            "owner": "player_b",
+            "type": "infantry",
+            "q": 8,
+            "r": -3,
+            "hp": 100,
+            "maxHp": 100,
+            "attack": 30,
+            "defense": 8,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 45,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+            "owner": "player_b",
+            "type": "infantry",
+            "q": 7,
+            "r": -5,
+            "hp": 100,
+            "maxHp": 100,
+            "attack": 30,
+            "defense": 8,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 45,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+            "owner": "player_b",
+            "type": "heavy",
+            "q": 8,
+            "r": -5,
+            "hp": 150,
+            "maxHp": 150,
+            "attack": 38,
+            "defense": 13,
+            "moveRange": 2,
+            "attackRange": 1,
+            "cost": 92,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": false
+          }
+        ],
+        "resources": {
+          "player_a": {
+            "supplies": 45
+          },
+          "player_b": {
+            "supplies": 45
+          }
+        },
+        "artillery": {
+          "safeRadius": 8,
+          "dangerCells": [],
+          "warningCells": [],
+          "nextShrinkRound": 3
+        },
+        "firstPlayer": "player_b",
+        "playerNames": {
+          "player_a": "MiniMaxM4-DSH",
+          "player_b": "Hy4Flash-WB"
+        },
+        "config": {
+          "mode": "annihilation",
+          "units": {
+            "infantry": {
+              "hp": 100,
+              "attack": 30,
+              "defense": 8,
+              "moveRange": 3,
+              "attackRange": 1,
+              "cost": 45,
+              "canCapture": true
+            },
+            "scout": {
+              "hp": 65,
+              "attack": 16,
+              "defense": 4,
+              "moveRange": 5,
+              "attackRange": 1,
+              "cost": 38,
+              "canCapture": true
+            },
+            "heavy": {
+              "hp": 150,
+              "attack": 38,
+              "defense": 13,
+              "moveRange": 2,
+              "attackRange": 1,
+              "cost": 92,
+              "canCapture": false
+            },
+            "ranger": {
+              "hp": 72,
+              "attack": 44,
+              "defense": 3,
+              "moveRange": 3,
+              "attackRange": 3,
+              "cost": 72,
+              "canCapture": false
+            },
+            "support": {
+              "hp": 82,
+              "attack": 10,
+              "defense": 5,
+              "moveRange": 3,
+              "attackRange": 1,
+              "cost": 60,
+              "canCapture": false,
+              "healPower": 22
+            }
+          },
+          "headquartersSpec": {
+            "hp": 1,
+            "defense": 0
+          },
+          "balance": {
+            "startingSupplies": 45,
+            "baseIncome": 8,
+            "damageVarianceRange": 3,
+            "minimumDamage": 1,
+            "healVarianceRange": 6,
+            "actionsPerTurn": 4,
+            "attacksPerUnit": 1,
+            "maxTurns": 22,
+            "adjudicationWeights": {
+              "enemyHqDamage": 0,
+              "ownHqHp": 0,
+              "controlPoint": 0,
+              "armyValue": 2,
+              "supplies": 0,
+              "killValue": 0.5
+            },
+            "controlPointTypes": {
+              "supply": {
+                "income": 8,
+                "deployDiscount": 0,
+                "repairAmount": 0
+              },
+              "forward_base": {
+                "income": 4,
+                "deployDiscount": 0,
+                "repairAmount": 0
+              },
+              "repair": {
+                "income": 0,
+                "deployDiscount": 0,
+                "repairAmount": 10
+              }
+            },
+            "komi": {
+              "supplies": 12
+            }
+          },
+          "annihilation": {
+            "artillery": {
+              "startRound": 3,
+              "intervalRounds": 2,
+              "damage": 20,
+              "minimumSafeRadius": 0
+            }
+          }
+        },
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 4,
+      "type": "move",
+      "timestamp": 1796672568746,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 7,
+        "fromR": -5,
+        "toQ": 4,
+        "toR": -3,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 5,
+      "type": "move",
+      "timestamp": 1796672578141,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 8,
+        "fromR": -3,
+        "toQ": 6,
+        "toR": -4,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 6,
+      "type": "move",
+      "timestamp": 1796672585535,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "fromQ": 8,
+        "fromR": -5,
+        "toQ": 7,
+        "toR": -3,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 7,
+      "type": "deploy",
+      "timestamp": 1796672595126,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "unitType": "infantry",
+        "fromId": "fb_e",
+        "q": 7,
+        "r": -5,
+        "cost": 45,
+        "unitCost": 45,
+        "discount": 0,
+        "hp": 100,
+        "attack": 30,
+        "defense": 8,
+        "moveRange": 3,
+        "attackRange": 1,
+        "canCapture": true,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 8,
+      "type": "control_point_captured",
+      "timestamp": 1796672607897,
+      "payload": {
+        "pointId": "sup_a1",
+        "name": "东壕补给站",
+        "owner": "player_b",
+        "previousOwner": null,
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "q": 4,
+        "r": -3,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 9,
+      "type": "control_point_captured",
+      "timestamp": 1796672607897,
+      "payload": {
+        "pointId": "rep_e",
+        "name": "东壕维修站",
+        "owner": "player_b",
+        "previousOwner": null,
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "q": 6,
+        "r": -4,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 10,
+      "type": "reset_actions",
+      "timestamp": 1796672607897,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 11,
+      "type": "income",
+      "timestamp": 1796672607897,
+      "payload": {
+        "owner": "player_a",
+        "base": 12,
+        "control": 0,
+        "controlPoints": 0,
+        "amount": 12,
+        "breakdown": [],
+        "komi": true,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 12,
+      "type": "turn_end",
+      "timestamp": 1796672607897,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 1,
+        "turnNumber": 1
+      }
+    },
+    {
+      "seq": 13,
+      "type": "move",
+      "timestamp": 1796672714313,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -7,
+        "fromR": 5,
+        "toQ": -4,
+        "toR": 3,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 14,
+      "type": "move",
+      "timestamp": 1796672714417,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -8,
+        "fromR": 5,
+        "toQ": -6,
+        "toR": 5,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 15,
+      "type": "move",
+      "timestamp": 1796672714507,
+      "payload": {
+        "unitId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "owner": "player_a",
+        "fromQ": -8,
+        "fromR": 3,
+        "toQ": -5,
+        "toR": 2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 16,
+      "type": "deploy",
+      "timestamp": 1796672714606,
+      "payload": {
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "owner": "player_a",
+        "unitType": "infantry",
+        "fromId": "fb_w",
+        "q": -6,
+        "r": 4,
+        "cost": 45,
+        "unitCost": 45,
+        "discount": 0,
+        "hp": 100,
+        "attack": 30,
+        "defense": 8,
+        "moveRange": 3,
+        "attackRange": 1,
+        "canCapture": true,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 17,
+      "type": "control_point_captured",
+      "timestamp": 1796672728879,
+      "payload": {
+        "pointId": "sup_a0",
+        "name": "西壕补给站",
+        "owner": "player_a",
+        "previousOwner": null,
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "q": -4,
+        "r": 3,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 18,
+      "type": "control_point_captured",
+      "timestamp": 1796672728879,
+      "payload": {
+        "pointId": "rep_w",
+        "name": "西壕维修站",
+        "owner": "player_a",
+        "previousOwner": null,
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "q": -6,
+        "r": 4,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 19,
+      "type": "reset_actions",
+      "timestamp": 1796672728879,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 20,
+      "type": "round_end",
+      "timestamp": 1796672728879,
+      "payload": {
+        "roundNumber": 1,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 21,
+      "type": "artillery_warning",
+      "timestamp": 1796672728879,
+      "payload": {
+        "roundNumber": 2,
+        "safeRadius": 8,
+        "warningCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "nextShrinkRound": 3
+      }
+    },
+    {
+      "seq": 22,
+      "type": "income",
+      "timestamp": 1796672728879,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 3,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 23,
+      "type": "turn_end",
+      "timestamp": 1796672728879,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 2,
+        "turnNumber": 2
+      }
+    },
+    {
+      "seq": 24,
+      "type": "move",
+      "timestamp": 1796672743244,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 4,
+        "fromR": -3,
+        "toQ": 3,
+        "toR": -2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 25,
+      "type": "move",
+      "timestamp": 1796672751218,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 6,
+        "fromR": -4,
+        "toQ": 4,
+        "toR": -3,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 26,
+      "type": "move",
+      "timestamp": 1796672759306,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "fromQ": 7,
+        "fromR": -3,
+        "toQ": 5,
+        "toR": -2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 27,
+      "type": "move",
+      "timestamp": 1796672779853,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "fromQ": 7,
+        "fromR": -5,
+        "toQ": 5,
+        "toR": -3,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 28,
+      "type": "control_point_captured",
+      "timestamp": 1796672788821,
+      "payload": {
+        "pointId": "sup_c1",
+        "name": "东壕半场补给站",
+        "owner": "player_b",
+        "previousOwner": null,
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "q": 3,
+        "r": -2,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 29,
+      "type": "reset_actions",
+      "timestamp": 1796672788821,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 30,
+      "type": "income",
+      "timestamp": 1796672788821,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 3,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 31,
+      "type": "turn_end",
+      "timestamp": 1796672788821,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 2,
+        "turnNumber": 2
+      }
+    },
+    {
+      "seq": 32,
+      "type": "move",
+      "timestamp": 1796672879824,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 3,
+        "toQ": -3,
+        "toR": 2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 33,
+      "type": "move",
+      "timestamp": 1796672879942,
+      "payload": {
+        "unitId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "owner": "player_a",
+        "fromQ": -5,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": -1,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 34,
+      "type": "move",
+      "timestamp": 1796672880037,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -6,
+        "fromR": 5,
+        "toQ": -4,
+        "toR": 5,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 35,
+      "type": "move",
+      "timestamp": 1796672880150,
+      "payload": {
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "owner": "player_a",
+        "fromQ": -6,
+        "fromR": 4,
+        "toQ": -5,
+        "toR": 3,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 36,
+      "type": "control_point_captured",
+      "timestamp": 1796672880264,
+      "payload": {
+        "pointId": "sup_c0",
+        "name": "西壕半场补给站",
+        "owner": "player_a",
+        "previousOwner": null,
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "q": -3,
+        "r": 2,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 37,
+      "type": "reset_actions",
+      "timestamp": 1796672880264,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 38,
+      "type": "round_end",
+      "timestamp": 1796672880264,
+      "payload": {
+        "roundNumber": 2,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 39,
+      "type": "artillery_shrunk",
+      "timestamp": 1796672880264,
+      "payload": {
+        "roundNumber": 3,
+        "safeRadius": 7,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 5
+      }
+    },
+    {
+      "seq": 40,
+      "type": "income",
+      "timestamp": 1796672880264,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 41,
+      "type": "turn_end",
+      "timestamp": 1796672880264,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 3,
+        "turnNumber": 3
+      }
+    },
+    {
+      "seq": 42,
+      "type": "move",
+      "timestamp": 1796672904227,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -1,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 43,
+      "type": "move",
+      "timestamp": 1796672912467,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "fromQ": 5,
+        "fromR": -2,
+        "toQ": 3,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 44,
+      "type": "move",
+      "timestamp": 1796672927328,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 4,
+        "fromR": -3,
+        "toQ": 2,
+        "toR": -2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 45,
+      "type": "move",
+      "timestamp": 1796672948874,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "fromQ": 5,
+        "fromR": -3,
+        "toQ": 3,
+        "toR": -2,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 46,
+      "type": "reset_actions",
+      "timestamp": 1796672957828,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 47,
+      "type": "income",
+      "timestamp": 1796672957828,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 48,
+      "type": "turn_end",
+      "timestamp": 1796672957828,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 3,
+        "turnNumber": 3
+      }
+    },
+    {
+      "seq": 49,
+      "type": "move",
+      "timestamp": 1796673193898,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": 2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 50,
+      "type": "move",
+      "timestamp": 1796673194043,
+      "payload": {
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "owner": "player_a",
+        "fromQ": -5,
+        "fromR": 3,
+        "toQ": -3,
+        "toR": 2,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 51,
+      "type": "move",
+      "timestamp": 1796673194140,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 5,
+        "toQ": -3,
+        "toR": 4,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 52,
+      "type": "reset_actions",
+      "timestamp": 1796673194262,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 53,
+      "type": "round_end",
+      "timestamp": 1796673194262,
+      "payload": {
+        "roundNumber": 3,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 54,
+      "type": "artillery_warning",
+      "timestamp": 1796673194262,
+      "payload": {
+        "roundNumber": 4,
+        "safeRadius": 7,
+        "warningCells": [
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          }
+        ],
+        "nextShrinkRound": 5
+      }
+    },
+    {
+      "seq": 55,
+      "type": "income",
+      "timestamp": 1796673194262,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 56,
+      "type": "turn_end",
+      "timestamp": 1796673194262,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 4,
+        "turnNumber": 4
+      }
+    },
+    {
+      "seq": 57,
+      "type": "move",
+      "timestamp": 1796673224540,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 58,
+      "type": "deploy",
+      "timestamp": 1796673238392,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "sup_c1",
+        "q": 2,
+        "r": -2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 59,
+      "type": "move",
+      "timestamp": 1796673257670,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": 0,
+        "toQ": 2,
+        "toR": 1,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 60,
+      "type": "reset_actions",
+      "timestamp": 1796673267958,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 61,
+      "type": "income",
+      "timestamp": 1796673267959,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 62,
+      "type": "turn_end",
+      "timestamp": 1796673267959,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 4,
+        "turnNumber": 4
+      }
+    },
+    {
+      "seq": 63,
+      "type": "move",
+      "timestamp": 1796673391908,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 2,
+        "toQ": -1,
+        "toR": 2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 64,
+      "type": "deploy",
+      "timestamp": 1796673392049,
+      "payload": {
+        "unitId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "owner": "player_a",
+        "unitType": "ranger",
+        "fromId": "sup_c0",
+        "q": -2,
+        "r": 2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 65,
+      "type": "move",
+      "timestamp": 1796673392143,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 4,
+        "toQ": -2,
+        "toR": 3,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 66,
+      "type": "attack",
+      "timestamp": 1796673400595,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "targetId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "damage": 36,
+        "actualDamage": 36,
+        "targetHp": 64,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 67,
+      "type": "reset_actions",
+      "timestamp": 1796673400731,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 68,
+      "type": "round_end",
+      "timestamp": 1796673400731,
+      "payload": {
+        "roundNumber": 4,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 69,
+      "type": "artillery_shrunk",
+      "timestamp": 1796673400731,
+      "payload": {
+        "roundNumber": 5,
+        "safeRadius": 6,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 7
+      }
+    },
+    {
+      "seq": 70,
+      "type": "income",
+      "timestamp": 1796673400731,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 71,
+      "type": "turn_end",
+      "timestamp": 1796673400731,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 5,
+        "turnNumber": 5
+      }
+    },
+    {
+      "seq": 72,
+      "type": "move",
+      "timestamp": 1796673437135,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -3,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 73,
+      "type": "attack",
+      "timestamp": 1796673445761,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "targetId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "damage": 38,
+        "actualDamage": 38,
+        "targetHp": 62,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 74,
+      "type": "move",
+      "timestamp": 1796673453780,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": 1,
+        "toQ": 0,
+        "toR": 1,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 75,
+      "type": "attack",
+      "timestamp": 1796673461212,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "targetId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "damage": 32,
+        "actualDamage": 32,
+        "targetHp": 68,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 76,
+      "type": "move",
+      "timestamp": 1796673477149,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": -1,
+        "toQ": 2,
+        "toR": 1,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 77,
+      "type": "move",
+      "timestamp": 1796673483721,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": -2,
+        "toQ": 0,
+        "toR": -2,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 78,
+      "type": "reset_actions",
+      "timestamp": 1796673492893,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 79,
+      "type": "income",
+      "timestamp": 1796673492893,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 80,
+      "type": "turn_end",
+      "timestamp": 1796673492893,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 5,
+        "turnNumber": 5
+      }
+    },
+    {
+      "seq": 81,
+      "type": "move",
+      "timestamp": 1796673712277,
+      "payload": {
+        "unitId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": -1,
+        "toQ": -1,
+        "toR": 1,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 82,
+      "type": "move",
+      "timestamp": 1796673712415,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 3,
+        "toQ": 0,
+        "toR": 2,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 83,
+      "type": "attack",
+      "timestamp": 1796673712513,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 19,
+        "actualDamage": 19,
+        "targetHp": 131,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 84,
+      "type": "attack",
+      "timestamp": 1796673712620,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 18,
+        "actualDamage": 18,
+        "targetHp": 113,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 85,
+      "type": "attack",
+      "timestamp": 1796673712715,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 30,
+        "actualDamage": 30,
+        "targetHp": 83,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 86,
+      "type": "attack",
+      "timestamp": 1796673712830,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 28,
+        "actualDamage": 28,
+        "targetHp": 55,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 87,
+      "type": "reset_actions",
+      "timestamp": 1796673719561,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 88,
+      "type": "round_end",
+      "timestamp": 1796673719561,
+      "payload": {
+        "roundNumber": 5,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 89,
+      "type": "artillery_warning",
+      "timestamp": 1796673719561,
+      "payload": {
+        "roundNumber": 6,
+        "safeRadius": 6,
+        "warningCells": [
+          {
+            "q": -6,
+            "r": 2
+          },
+          {
+            "q": -6,
+            "r": 3
+          },
+          {
+            "q": -6,
+            "r": 4
+          },
+          {
+            "q": -6,
+            "r": 5
+          },
+          {
+            "q": 6,
+            "r": -5
+          },
+          {
+            "q": 6,
+            "r": -4
+          },
+          {
+            "q": 6,
+            "r": -3
+          },
+          {
+            "q": 6,
+            "r": -2
+          }
+        ],
+        "nextShrinkRound": 7
+      }
+    },
+    {
+      "seq": 90,
+      "type": "income",
+      "timestamp": 1796673719561,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 91,
+      "type": "turn_end",
+      "timestamp": 1796673719561,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 6,
+        "turnNumber": 6
+      }
+    },
+    {
+      "seq": 92,
+      "type": "move",
+      "timestamp": 1796673750279,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": -3,
+        "toQ": 0,
+        "toR": -1,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 93,
+      "type": "attack",
+      "timestamp": 1796673759375,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "targetId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "damage": 39,
+        "actualDamage": 39,
+        "targetHp": 33,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 94,
+      "type": "attack",
+      "timestamp": 1796673769376,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 28,
+        "actualDamage": 28,
+        "targetHp": 122,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 95,
+      "type": "move",
+      "timestamp": 1796673781474,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": -2,
+        "toQ": -1,
+        "toR": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 96,
+      "type": "attack",
+      "timestamp": 1796673790582,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "targetId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "damage": 25,
+        "actualDamage": 25,
+        "targetHp": 37,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 97,
+      "type": "move",
+      "timestamp": 1796673794882,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": 1,
+        "toQ": 3,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 98,
+      "type": "reset_actions",
+      "timestamp": 1796677645300,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 99,
+      "type": "income",
+      "timestamp": 1796677645300,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 100,
+      "type": "turn_end",
+      "timestamp": 1796677645300,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 6,
+        "turnNumber": 6
+      }
+    },
+    {
+      "seq": 101,
+      "type": "attack",
+      "timestamp": 1796677746625,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "targetId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "damage": 41,
+        "actualDamage": 41,
+        "targetHp": 31,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 102,
+      "type": "attack",
+      "timestamp": 1796677746781,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 15,
+        "actualDamage": 15,
+        "targetHp": 40,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 103,
+      "type": "attack",
+      "timestamp": 1796677746895,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 20,
+        "actualDamage": 20,
+        "targetHp": 20,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 104,
+      "type": "attack",
+      "timestamp": 1796677747011,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "damage": 22,
+        "actualDamage": 20,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 105,
+      "type": "unit_death",
+      "timestamp": 1796677747012,
+      "payload": {
+        "unitId": "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+        "owner": "player_b",
+        "type": "heavy",
+        "q": 0,
+        "r": 1,
+        "cause": "attack",
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 106,
+      "type": "reset_actions",
+      "timestamp": 1796677753418,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 107,
+      "type": "round_end",
+      "timestamp": 1796677753418,
+      "payload": {
+        "roundNumber": 6,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 108,
+      "type": "artillery_shrunk",
+      "timestamp": 1796677753418,
+      "payload": {
+        "roundNumber": 7,
+        "safeRadius": 5,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": -6,
+            "r": 2
+          },
+          {
+            "q": -6,
+            "r": 3
+          },
+          {
+            "q": -6,
+            "r": 4
+          },
+          {
+            "q": -6,
+            "r": 5
+          },
+          {
+            "q": 6,
+            "r": -5
+          },
+          {
+            "q": 6,
+            "r": -4
+          },
+          {
+            "q": 6,
+            "r": -3
+          },
+          {
+            "q": 6,
+            "r": -2
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 9
+      }
+    },
+    {
+      "seq": 109,
+      "type": "income",
+      "timestamp": 1796677753418,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 110,
+      "type": "turn_end",
+      "timestamp": 1796677753419,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 7,
+        "turnNumber": 7
+      }
+    },
+    {
+      "seq": 111,
+      "type": "attack",
+      "timestamp": 1796677774875,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "targetId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "damage": 20,
+        "actualDamage": 20,
+        "targetHp": 17,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 112,
+      "type": "attack",
+      "timestamp": 1796677784718,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "targetId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "damage": 39,
+        "actualDamage": 33,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 113,
+      "type": "unit_death",
+      "timestamp": 1796677784718,
+      "payload": {
+        "unitId": "d3601202-fe87-472f-a247-26b0434e1927",
+        "owner": "player_a",
+        "type": "ranger",
+        "q": -2,
+        "r": 2,
+        "cause": "attack",
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 114,
+      "type": "deploy",
+      "timestamp": 1796677794289,
+      "payload": {
+        "unitId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "sup_c1",
+        "q": 2,
+        "r": -2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 115,
+      "type": "attack",
+      "timestamp": 1796677803253,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "targetId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "damage": 33,
+        "actualDamage": 17,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 116,
+      "type": "unit_death",
+      "timestamp": 1796677803254,
+      "payload": {
+        "unitId": "41ecf50d-147e-49f5-87eb-61076efa8673",
+        "owner": "player_a",
+        "type": "infantry",
+        "q": -1,
+        "r": 1,
+        "cause": "attack",
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 117,
+      "type": "move",
+      "timestamp": 1796677810085,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": -1,
+        "toQ": 2,
+        "toR": -3,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 118,
+      "type": "move",
+      "timestamp": 1796677834310,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": 0,
+        "toQ": 2,
+        "toR": 1,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 119,
+      "type": "reset_actions",
+      "timestamp": 1796677838699,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 120,
+      "type": "income",
+      "timestamp": 1796677838700,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 121,
+      "type": "turn_end",
+      "timestamp": 1796677838700,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 7,
+        "turnNumber": 7
+      }
+    },
+    {
+      "seq": 122,
+      "type": "deploy",
+      "timestamp": 1796678361547,
+      "payload": {
+        "unitId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "owner": "player_a",
+        "unitType": "ranger",
+        "fromId": "sup_c0",
+        "q": -4,
+        "r": 3,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 123,
+      "type": "attack",
+      "timestamp": 1796678372738,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "damage": 38,
+        "actualDamage": 38,
+        "targetHp": 62,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 124,
+      "type": "move",
+      "timestamp": 1796678372890,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -1,
+        "fromR": 2,
+        "toQ": -4,
+        "toR": 4,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 125,
+      "type": "move",
+      "timestamp": 1796678372999,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": 0,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": 4,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 126,
+      "type": "reset_actions",
+      "timestamp": 1796678379508,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 127,
+      "type": "round_end",
+      "timestamp": 1796678379508,
+      "payload": {
+        "roundNumber": 7,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 128,
+      "type": "artillery_warning",
+      "timestamp": 1796678379508,
+      "payload": {
+        "roundNumber": 8,
+        "safeRadius": 5,
+        "warningCells": [
+          {
+            "q": -5,
+            "r": 2
+          },
+          {
+            "q": -5,
+            "r": 3
+          },
+          {
+            "q": -5,
+            "r": 4
+          },
+          {
+            "q": -5,
+            "r": 5
+          },
+          {
+            "q": -4,
+            "r": 5
+          },
+          {
+            "q": -3,
+            "r": 5
+          },
+          {
+            "q": -2,
+            "r": 5
+          },
+          {
+            "q": 2,
+            "r": -5
+          },
+          {
+            "q": 3,
+            "r": -5
+          },
+          {
+            "q": 4,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -4
+          },
+          {
+            "q": 5,
+            "r": -3
+          },
+          {
+            "q": 5,
+            "r": -2
+          }
+        ],
+        "nextShrinkRound": 9
+      }
+    },
+    {
+      "seq": 129,
+      "type": "income",
+      "timestamp": 1796678379508,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 130,
+      "type": "turn_end",
+      "timestamp": 1796678379508,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 8,
+        "turnNumber": 8
+      }
+    },
+    {
+      "seq": 131,
+      "type": "move",
+      "timestamp": 1796678401719,
+      "payload": {
+        "unitId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -2,
+        "toQ": 0,
+        "toR": 0,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 132,
+      "type": "attack",
+      "timestamp": 1796678411767,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "targetId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "damage": 33,
+        "actualDamage": 33,
+        "targetHp": 67,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 133,
+      "type": "move",
+      "timestamp": 1796678416617,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -3,
+        "toQ": 0,
+        "toR": -1,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 134,
+      "type": "attack",
+      "timestamp": 1796678421407,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "targetId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "damage": 38,
+        "actualDamage": 38,
+        "targetHp": 29,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 135,
+      "type": "move",
+      "timestamp": 1796678440629,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": -1,
+        "fromR": 0,
+        "toQ": 1,
+        "toR": -2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 136,
+      "type": "move",
+      "timestamp": 1796678446017,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": 1,
+        "toQ": 1,
+        "toR": 1,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 137,
+      "type": "reset_actions",
+      "timestamp": 1796678450363,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 138,
+      "type": "income",
+      "timestamp": 1796678450363,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 139,
+      "type": "turn_end",
+      "timestamp": 1796678450363,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 8,
+        "turnNumber": 8
+      }
+    },
+    {
+      "seq": 140,
+      "type": "move",
+      "timestamp": 1796678669731,
+      "payload": {
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": 2,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 141,
+      "type": "move",
+      "timestamp": 1796678729185,
+      "payload": {
+        "unitId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 3,
+        "toQ": -3,
+        "toR": 2,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 142,
+      "type": "attack",
+      "timestamp": 1796678729323,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "damage": 39,
+        "actualDamage": 31,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 143,
+      "type": "unit_death",
+      "timestamp": 1796678729323,
+      "payload": {
+        "unitId": "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": 0,
+        "r": -1,
+        "cause": "attack",
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 144,
+      "type": "move",
+      "timestamp": 1796678729423,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 4,
+        "toQ": -4,
+        "toR": 3,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 145,
+      "type": "reset_actions",
+      "timestamp": 1796678766097,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 146,
+      "type": "round_end",
+      "timestamp": 1796678766097,
+      "payload": {
+        "roundNumber": 8,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 147,
+      "type": "artillery_shrunk",
+      "timestamp": 1796678766097,
+      "payload": {
+        "roundNumber": 9,
+        "safeRadius": 4,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": -6,
+            "r": 2
+          },
+          {
+            "q": -6,
+            "r": 3
+          },
+          {
+            "q": -6,
+            "r": 4
+          },
+          {
+            "q": -6,
+            "r": 5
+          },
+          {
+            "q": -5,
+            "r": 2
+          },
+          {
+            "q": -5,
+            "r": 3
+          },
+          {
+            "q": -5,
+            "r": 4
+          },
+          {
+            "q": -5,
+            "r": 5
+          },
+          {
+            "q": -4,
+            "r": 5
+          },
+          {
+            "q": -3,
+            "r": 5
+          },
+          {
+            "q": -2,
+            "r": 5
+          },
+          {
+            "q": 2,
+            "r": -5
+          },
+          {
+            "q": 3,
+            "r": -5
+          },
+          {
+            "q": 4,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -4
+          },
+          {
+            "q": 5,
+            "r": -3
+          },
+          {
+            "q": 5,
+            "r": -2
+          },
+          {
+            "q": 6,
+            "r": -5
+          },
+          {
+            "q": 6,
+            "r": -4
+          },
+          {
+            "q": 6,
+            "r": -3
+          },
+          {
+            "q": 6,
+            "r": -2
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 11
+      }
+    },
+    {
+      "seq": 148,
+      "type": "income",
+      "timestamp": 1796678766097,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 149,
+      "type": "turn_end",
+      "timestamp": 1796678766097,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 9,
+        "turnNumber": 9
+      }
+    },
+    {
+      "seq": 150,
+      "type": "attack",
+      "timestamp": 1796678779515,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "targetId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "damage": 37,
+        "actualDamage": 29,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 151,
+      "type": "unit_death",
+      "timestamp": 1796678779515,
+      "payload": {
+        "unitId": "a5a77ada-d489-43f0-ac71-47ca43501d28",
+        "owner": "player_a",
+        "type": "infantry",
+        "q": -2,
+        "r": 2,
+        "cause": "attack",
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 152,
+      "type": "deploy",
+      "timestamp": 1796678784435,
+      "payload": {
+        "unitId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "sup_c1",
+        "q": 2,
+        "r": -2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 153,
+      "type": "move",
+      "timestamp": 1796678798021,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": 1,
+        "toQ": 0,
+        "toR": 1,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 154,
+      "type": "move",
+      "timestamp": 1796678798274,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -1,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 155,
+      "type": "reset_actions",
+      "timestamp": 1796678802842,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 156,
+      "type": "income",
+      "timestamp": 1796678802842,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 157,
+      "type": "turn_end",
+      "timestamp": 1796678802842,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 9,
+        "turnNumber": 9
+      }
+    },
+    {
+      "seq": 158,
+      "type": "deploy",
+      "timestamp": 1796678886548,
+      "payload": {
+        "unitId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "owner": "player_a",
+        "unitType": "ranger",
+        "fromId": "sup_c0",
+        "q": -2,
+        "r": 2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 159,
+      "type": "attack",
+      "timestamp": 1796678892838,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "targetId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "damage": 44,
+        "actualDamage": 44,
+        "targetHp": 28,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 160,
+      "type": "attack",
+      "timestamp": 1796678892979,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "damage": 41,
+        "actualDamage": 28,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 161,
+      "type": "unit_death",
+      "timestamp": 1796678892979,
+      "payload": {
+        "unitId": "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": 0,
+        "r": 0,
+        "cause": "attack",
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 162,
+      "type": "move",
+      "timestamp": 1796678893075,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 4,
+        "toQ": -1,
+        "toR": 2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 163,
+      "type": "attack",
+      "timestamp": 1796678893171,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "damage": 27,
+        "actualDamage": 27,
+        "targetHp": 37,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 164,
+      "type": "move",
+      "timestamp": 1796678893267,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 3,
+        "toQ": -2,
+        "toR": 3,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 165,
+      "type": "reset_actions",
+      "timestamp": 1796678900270,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 9
+      }
+    },
+    {
+      "seq": 166,
+      "type": "round_end",
+      "timestamp": 1796678900270,
+      "payload": {
+        "roundNumber": 9,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 167,
+      "type": "artillery_warning",
+      "timestamp": 1796678900270,
+      "payload": {
+        "roundNumber": 10,
+        "safeRadius": 4,
+        "warningCells": [
+          {
+            "q": -4,
+            "r": 1
+          },
+          {
+            "q": -4,
+            "r": 3
+          },
+          {
+            "q": -4,
+            "r": 4
+          },
+          {
+            "q": -3,
+            "r": 4
+          },
+          {
+            "q": -2,
+            "r": 4
+          },
+          {
+            "q": -1,
+            "r": 4
+          },
+          {
+            "q": 1,
+            "r": -4
+          },
+          {
+            "q": 2,
+            "r": -4
+          },
+          {
+            "q": 3,
+            "r": -4
+          },
+          {
+            "q": 4,
+            "r": -4
+          },
+          {
+            "q": 4,
+            "r": -3
+          },
+          {
+            "q": 4,
+            "r": -1
+          }
+        ],
+        "nextShrinkRound": 11
+      }
+    },
+    {
+      "seq": 168,
+      "type": "income",
+      "timestamp": 1796678900270,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 169,
+      "type": "turn_end",
+      "timestamp": 1796678900270,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 10,
+        "turnNumber": 10
+      }
+    },
+    {
+      "seq": 170,
+      "type": "attack",
+      "timestamp": 1796678936613,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 17,
+        "actualDamage": 17,
+        "targetHp": 105,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 171,
+      "type": "move",
+      "timestamp": 1796678941774,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": 1,
+        "toQ": 2,
+        "toR": 1,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 172,
+      "type": "move",
+      "timestamp": 1796678948010,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": -1,
+        "toQ": 1,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 173,
+      "type": "move",
+      "timestamp": 1796678972926,
+      "payload": {
+        "unitId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 174,
+      "type": "move",
+      "timestamp": 1796678984092,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": -2,
+        "toQ": 2,
+        "toR": -2,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 175,
+      "type": "reset_actions",
+      "timestamp": 1796678989829,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 176,
+      "type": "income",
+      "timestamp": 1796678989829,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 177,
+      "type": "turn_end",
+      "timestamp": 1796678989830,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 10,
+        "turnNumber": 10
+      }
+    },
+    {
+      "seq": 178,
+      "type": "attack",
+      "timestamp": 1796679232433,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "targetId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "damage": 37,
+        "actualDamage": 37,
+        "targetHp": 25,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 179,
+      "type": "move",
+      "timestamp": 1796679232568,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 3,
+        "toQ": -1,
+        "toR": 3,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 180,
+      "type": "move",
+      "timestamp": 1796679232663,
+      "payload": {
+        "unitId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": 3,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 181,
+      "type": "move",
+      "timestamp": 1796679232777,
+      "payload": {
+        "unitId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 2,
+        "toQ": -2,
+        "toR": 2,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 182,
+      "type": "move",
+      "timestamp": 1796679232886,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": -1,
+        "fromR": 2,
+        "toQ": 0,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 183,
+      "type": "attack",
+      "timestamp": 1796679233003,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "damage": 27,
+        "actualDamage": 25,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 184,
+      "type": "unit_death",
+      "timestamp": 1796679233003,
+      "payload": {
+        "unitId": "a37c93f1-5590-43af-8e47-081dc23400ff",
+        "owner": "player_b",
+        "type": "infantry",
+        "q": 1,
+        "r": 0,
+        "cause": "attack",
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 185,
+      "type": "reset_actions",
+      "timestamp": 1796679238647,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 10
+      }
+    },
+    {
+      "seq": 186,
+      "type": "round_end",
+      "timestamp": 1796679238647,
+      "payload": {
+        "roundNumber": 10,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 187,
+      "type": "artillery_shrunk",
+      "timestamp": 1796679238647,
+      "payload": {
+        "roundNumber": 11,
+        "safeRadius": 3,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": -6,
+            "r": 2
+          },
+          {
+            "q": -6,
+            "r": 3
+          },
+          {
+            "q": -6,
+            "r": 4
+          },
+          {
+            "q": -6,
+            "r": 5
+          },
+          {
+            "q": -5,
+            "r": 2
+          },
+          {
+            "q": -5,
+            "r": 3
+          },
+          {
+            "q": -5,
+            "r": 4
+          },
+          {
+            "q": -5,
+            "r": 5
+          },
+          {
+            "q": -4,
+            "r": 1
+          },
+          {
+            "q": -4,
+            "r": 3
+          },
+          {
+            "q": -4,
+            "r": 4
+          },
+          {
+            "q": -4,
+            "r": 5
+          },
+          {
+            "q": -3,
+            "r": 4
+          },
+          {
+            "q": -3,
+            "r": 5
+          },
+          {
+            "q": -2,
+            "r": 4
+          },
+          {
+            "q": -2,
+            "r": 5
+          },
+          {
+            "q": -1,
+            "r": 4
+          },
+          {
+            "q": 1,
+            "r": -4
+          },
+          {
+            "q": 2,
+            "r": -5
+          },
+          {
+            "q": 2,
+            "r": -4
+          },
+          {
+            "q": 3,
+            "r": -5
+          },
+          {
+            "q": 3,
+            "r": -4
+          },
+          {
+            "q": 4,
+            "r": -5
+          },
+          {
+            "q": 4,
+            "r": -4
+          },
+          {
+            "q": 4,
+            "r": -3
+          },
+          {
+            "q": 4,
+            "r": -1
+          },
+          {
+            "q": 5,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -4
+          },
+          {
+            "q": 5,
+            "r": -3
+          },
+          {
+            "q": 5,
+            "r": -2
+          },
+          {
+            "q": 6,
+            "r": -5
+          },
+          {
+            "q": 6,
+            "r": -4
+          },
+          {
+            "q": 6,
+            "r": -3
+          },
+          {
+            "q": 6,
+            "r": -2
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 13
+      }
+    },
+    {
+      "seq": 188,
+      "type": "income",
+      "timestamp": 1796679238647,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 189,
+      "type": "turn_end",
+      "timestamp": 1796679238647,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 11,
+        "turnNumber": 11
+      }
+    },
+    {
+      "seq": 190,
+      "type": "attack",
+      "timestamp": 1796679275892,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 30,
+        "actualDamage": 30,
+        "targetHp": 75,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 191,
+      "type": "move",
+      "timestamp": 1796679282551,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -2,
+        "toQ": 1,
+        "toR": -1,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 192,
+      "type": "attack",
+      "timestamp": 1796679293668,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 15,
+        "actualDamage": 15,
+        "targetHp": 60,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 193,
+      "type": "move",
+      "timestamp": 1796679316294,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": 1,
+        "toQ": 1,
+        "toR": 1,
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 194,
+      "type": "reset_actions",
+      "timestamp": 1796679332450,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 195,
+      "type": "income",
+      "timestamp": 1796679332450,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 196,
+      "type": "turn_end",
+      "timestamp": 1796679332450,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 11,
+        "turnNumber": 11
+      }
+    },
+    {
+      "seq": 197,
+      "type": "move",
+      "timestamp": 1796679458027,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "fromQ": 0,
+        "fromR": 0,
+        "toQ": 0,
+        "toR": -1,
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 198,
+      "type": "attack",
+      "timestamp": 1796679458176,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "damage": 35,
+        "actualDamage": 35,
+        "targetHp": 37,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 199,
+      "type": "move",
+      "timestamp": 1796679458278,
+      "payload": {
+        "unitId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 2,
+        "toQ": 0,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 200,
+      "type": "attack",
+      "timestamp": 1796679458382,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "damage": 42,
+        "actualDamage": 37,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 201,
+      "type": "unit_death",
+      "timestamp": 1796679458382,
+      "payload": {
+        "unitId": "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": 1,
+        "r": -2,
+        "cause": "attack",
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 202,
+      "type": "attack",
+      "timestamp": 1796679458492,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "targetId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "damage": 36,
+        "actualDamage": 36,
+        "targetHp": 1,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 203,
+      "type": "move",
+      "timestamp": 1796679490408,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": -1,
+        "fromR": 3,
+        "toQ": 0,
+        "toR": 2,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 204,
+      "type": "attack",
+      "timestamp": 1796679490562,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "targetId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "damage": 20,
+        "actualDamage": 1,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 205,
+      "type": "unit_death",
+      "timestamp": 1796679490562,
+      "payload": {
+        "unitId": "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+        "owner": "player_b",
+        "type": "infantry",
+        "q": 1,
+        "r": 1,
+        "cause": "attack",
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 206,
+      "type": "move",
+      "timestamp": 1796679490662,
+      "payload": {
+        "unitId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "owner": "player_a",
+        "fromQ": -2,
+        "fromR": 3,
+        "toQ": -1,
+        "toR": 2,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 207,
+      "type": "reset_actions",
+      "timestamp": 1796679495927,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 11
+      }
+    },
+    {
+      "seq": 208,
+      "type": "round_end",
+      "timestamp": 1796679495927,
+      "payload": {
+        "roundNumber": 11,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 209,
+      "type": "artillery_warning",
+      "timestamp": 1796679495927,
+      "payload": {
+        "roundNumber": 12,
+        "safeRadius": 3,
+        "warningCells": [
+          {
+            "q": -3,
+            "r": 0
+          },
+          {
+            "q": -3,
+            "r": 2
+          },
+          {
+            "q": -3,
+            "r": 3
+          },
+          {
+            "q": -2,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 3
+          },
+          {
+            "q": -1,
+            "r": 3
+          },
+          {
+            "q": 0,
+            "r": -3
+          },
+          {
+            "q": 0,
+            "r": 3
+          },
+          {
+            "q": 1,
+            "r": -3
+          },
+          {
+            "q": 2,
+            "r": -3
+          },
+          {
+            "q": 2,
+            "r": 1
+          },
+          {
+            "q": 3,
+            "r": -3
+          },
+          {
+            "q": 3,
+            "r": -2
+          },
+          {
+            "q": 3,
+            "r": 0
+          }
+        ],
+        "nextShrinkRound": 13
+      }
+    },
+    {
+      "seq": 210,
+      "type": "income",
+      "timestamp": 1796679495927,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 211,
+      "type": "turn_end",
+      "timestamp": 1796679495927,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 12,
+        "turnNumber": 12
+      }
+    },
+    {
+      "seq": 212,
+      "type": "attack",
+      "timestamp": 1796679518378,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 14,
+        "actualDamage": 14,
+        "targetHp": 46,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 213,
+      "type": "deploy",
+      "timestamp": 1796679550769,
+      "payload": {
+        "unitId": "e4c41132-30e2-4f31-b8cc-04c3be51d9e9",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "sup_c1",
+        "q": 2,
+        "r": -2,
+        "cost": 72,
+        "unitCost": 72,
+        "discount": 0,
+        "hp": 72,
+        "attack": 44,
+        "defense": 3,
+        "moveRange": 3,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 214,
+      "type": "attack",
+      "timestamp": 1796679564591,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "e4c41132-30e2-4f31-b8cc-04c3be51d9e9",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 32,
+        "actualDamage": 32,
+        "targetHp": 14,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 215,
+      "type": "reset_actions",
+      "timestamp": 1796679582905,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 216,
+      "type": "income",
+      "timestamp": 1796679582905,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 217,
+      "type": "turn_end",
+      "timestamp": 1796679582905,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 12,
+        "turnNumber": 12
+      }
+    },
+    {
+      "seq": 218,
+      "type": "attack",
+      "timestamp": 1796679683370,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "e4c41132-30e2-4f31-b8cc-04c3be51d9e9",
+        "damage": 40,
+        "actualDamage": 40,
+        "targetHp": 32,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 219,
+      "type": "move",
+      "timestamp": 1796679683526,
+      "payload": {
+        "unitId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "owner": "player_a",
+        "fromQ": -1,
+        "fromR": 2,
+        "toQ": -1,
+        "toR": 1,
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 220,
+      "type": "attack",
+      "timestamp": 1796679683638,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "targetId": "e4c41132-30e2-4f31-b8cc-04c3be51d9e9",
+        "damage": 41,
+        "actualDamage": 32,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 221,
+      "type": "unit_death",
+      "timestamp": 1796679683638,
+      "payload": {
+        "unitId": "e4c41132-30e2-4f31-b8cc-04c3be51d9e9",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": 2,
+        "r": -2,
+        "cause": "attack",
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 222,
+      "type": "attack",
+      "timestamp": 1796679683753,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "targetId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "damage": 27,
+        "actualDamage": 27,
+        "targetHp": 73,
+        "targetKind": "unit",
+        "actionsUsed": 3,
+        "actionsRemaining": 1,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 223,
+      "type": "move",
+      "timestamp": 1796679683873,
+      "payload": {
+        "unitId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "owner": "player_a",
+        "fromQ": 0,
+        "fromR": 2,
+        "toQ": 1,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 224,
+      "type": "attack",
+      "timestamp": 1796679683975,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "0d46b9e0-99ca-4f0e-b091-87d7cf88cf47",
+        "targetId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "damage": 19,
+        "actualDamage": 19,
+        "targetHp": 54,
+        "targetKind": "unit",
+        "actionsUsed": 4,
+        "actionsRemaining": 0,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 225,
+      "type": "reset_actions",
+      "timestamp": 1796679690692,
+      "payload": {
+        "owner": "player_a",
+        "actionsUsed": 0,
+        "roundNumber": 12
+      }
+    },
+    {
+      "seq": 226,
+      "type": "round_end",
+      "timestamp": 1796679690693,
+      "payload": {
+        "roundNumber": 12,
+        "controlHoldCounted": true
+      }
+    },
+    {
+      "seq": 227,
+      "type": "artillery_shrunk",
+      "timestamp": 1796679690693,
+      "payload": {
+        "roundNumber": 13,
+        "safeRadius": 2,
+        "dangerCells": [
+          {
+            "q": -8,
+            "r": 2
+          },
+          {
+            "q": -8,
+            "r": 3
+          },
+          {
+            "q": -8,
+            "r": 4
+          },
+          {
+            "q": -8,
+            "r": 5
+          },
+          {
+            "q": -8,
+            "r": 6
+          },
+          {
+            "q": -7,
+            "r": 2
+          },
+          {
+            "q": -7,
+            "r": 3
+          },
+          {
+            "q": -7,
+            "r": 4
+          },
+          {
+            "q": -7,
+            "r": 5
+          },
+          {
+            "q": -6,
+            "r": 2
+          },
+          {
+            "q": -6,
+            "r": 3
+          },
+          {
+            "q": -6,
+            "r": 4
+          },
+          {
+            "q": -6,
+            "r": 5
+          },
+          {
+            "q": -5,
+            "r": 2
+          },
+          {
+            "q": -5,
+            "r": 3
+          },
+          {
+            "q": -5,
+            "r": 4
+          },
+          {
+            "q": -5,
+            "r": 5
+          },
+          {
+            "q": -4,
+            "r": 1
+          },
+          {
+            "q": -4,
+            "r": 3
+          },
+          {
+            "q": -4,
+            "r": 4
+          },
+          {
+            "q": -4,
+            "r": 5
+          },
+          {
+            "q": -3,
+            "r": 0
+          },
+          {
+            "q": -3,
+            "r": 2
+          },
+          {
+            "q": -3,
+            "r": 3
+          },
+          {
+            "q": -3,
+            "r": 4
+          },
+          {
+            "q": -3,
+            "r": 5
+          },
+          {
+            "q": -2,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 3
+          },
+          {
+            "q": -2,
+            "r": 4
+          },
+          {
+            "q": -2,
+            "r": 5
+          },
+          {
+            "q": -1,
+            "r": 3
+          },
+          {
+            "q": -1,
+            "r": 4
+          },
+          {
+            "q": 0,
+            "r": -3
+          },
+          {
+            "q": 0,
+            "r": 3
+          },
+          {
+            "q": 1,
+            "r": -4
+          },
+          {
+            "q": 1,
+            "r": -3
+          },
+          {
+            "q": 2,
+            "r": -5
+          },
+          {
+            "q": 2,
+            "r": -4
+          },
+          {
+            "q": 2,
+            "r": -3
+          },
+          {
+            "q": 2,
+            "r": 1
+          },
+          {
+            "q": 3,
+            "r": -5
+          },
+          {
+            "q": 3,
+            "r": -4
+          },
+          {
+            "q": 3,
+            "r": -3
+          },
+          {
+            "q": 3,
+            "r": -2
+          },
+          {
+            "q": 3,
+            "r": 0
+          },
+          {
+            "q": 4,
+            "r": -5
+          },
+          {
+            "q": 4,
+            "r": -4
+          },
+          {
+            "q": 4,
+            "r": -3
+          },
+          {
+            "q": 4,
+            "r": -1
+          },
+          {
+            "q": 5,
+            "r": -5
+          },
+          {
+            "q": 5,
+            "r": -4
+          },
+          {
+            "q": 5,
+            "r": -3
+          },
+          {
+            "q": 5,
+            "r": -2
+          },
+          {
+            "q": 6,
+            "r": -5
+          },
+          {
+            "q": 6,
+            "r": -4
+          },
+          {
+            "q": 6,
+            "r": -3
+          },
+          {
+            "q": 6,
+            "r": -2
+          },
+          {
+            "q": 7,
+            "r": -5
+          },
+          {
+            "q": 7,
+            "r": -4
+          },
+          {
+            "q": 7,
+            "r": -3
+          },
+          {
+            "q": 7,
+            "r": -2
+          },
+          {
+            "q": 8,
+            "r": -6
+          },
+          {
+            "q": 8,
+            "r": -5
+          },
+          {
+            "q": 8,
+            "r": -4
+          },
+          {
+            "q": 8,
+            "r": -3
+          },
+          {
+            "q": 8,
+            "r": -2
+          }
+        ],
+        "warningCells": [],
+        "nextShrinkRound": 15
+      }
+    },
+    {
+      "seq": 228,
+      "type": "income",
+      "timestamp": 1796679690693,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_e",
+            "name": "东壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a1",
+            "name": "东壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c1",
+            "name": "东壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_e",
+            "name": "东壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 229,
+      "type": "turn_end",
+      "timestamp": 1796679690693,
+      "payload": {
+        "previousOwner": "player_a",
+        "nextOwner": "player_b",
+        "previousPlayerId": "player_a",
+        "nextPlayerId": "player_b",
+        "roundNumber": 13,
+        "turnNumber": 13
+      }
+    },
+    {
+      "seq": 230,
+      "type": "attack",
+      "timestamp": 1796679714115,
+      "payload": {
+        "owner": "player_b",
+        "attackerId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "targetId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "damage": 20,
+        "actualDamage": 14,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 231,
+      "type": "unit_death",
+      "timestamp": 1796679714115,
+      "payload": {
+        "unitId": "7360068b-46cf-410a-b1f1-a4f44124f386",
+        "owner": "player_a",
+        "type": "heavy",
+        "q": 0,
+        "r": -1,
+        "cause": "attack",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 232,
+      "type": "reset_actions",
+      "timestamp": 1796679782241,
+      "payload": {
+        "owner": "player_b",
+        "actionsUsed": 0,
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 233,
+      "type": "income",
+      "timestamp": 1796679782241,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 20,
+        "controlPoints": 4,
+        "amount": 28,
+        "breakdown": [
+          {
+            "pointId": "fb_w",
+            "name": "西壕前沿基地",
+            "kind": "forward_base",
+            "amount": 4
+          },
+          {
+            "pointId": "sup_a0",
+            "name": "西壕补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "sup_c0",
+            "name": "西壕半场补给站",
+            "kind": "supply",
+            "amount": 8
+          },
+          {
+            "pointId": "rep_w",
+            "name": "西壕维修站",
+            "kind": "repair",
+            "amount": 0
+          }
+        ],
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 234,
+      "type": "turn_end",
+      "timestamp": 1796679782241,
+      "payload": {
+        "previousOwner": "player_b",
+        "nextOwner": "player_a",
+        "previousPlayerId": "player_b",
+        "nextPlayerId": "player_a",
+        "roundNumber": 13,
+        "turnNumber": 13
+      }
+    },
+    {
+      "seq": 235,
+      "type": "attack",
+      "timestamp": 1796679791380,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "8f774464-5db0-4861-937e-e0a1094a6495",
+        "targetId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "damage": 38,
+        "actualDamage": 38,
+        "targetHp": 16,
+        "targetKind": "unit",
+        "actionsUsed": 1,
+        "actionsRemaining": 3,
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 236,
+      "type": "attack",
+      "timestamp": 1796679791515,
+      "payload": {
+        "owner": "player_a",
+        "attackerId": "04c74f42-fae4-422b-b45f-092952d6053e",
+        "targetId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "damage": 35,
+        "actualDamage": 16,
+        "targetHp": 0,
+        "targetKind": "unit",
+        "actionsUsed": 2,
+        "actionsRemaining": 2,
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 237,
+      "type": "unit_death",
+      "timestamp": 1796679791515,
+      "payload": {
+        "unitId": "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+        "owner": "player_b",
+        "type": "infantry",
+        "q": 1,
+        "r": -1,
+        "cause": "attack",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 238,
+      "type": "control_point_neutralized",
+      "timestamp": 1796679791515,
+      "payload": {
+        "pointId": "fb_e",
+        "previousOwner": "player_b",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 239,
+      "type": "control_point_neutralized",
+      "timestamp": 1796679791515,
+      "payload": {
+        "pointId": "sup_a1",
+        "previousOwner": "player_b",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 240,
+      "type": "control_point_neutralized",
+      "timestamp": 1796679791515,
+      "payload": {
+        "pointId": "sup_c1",
+        "previousOwner": "player_b",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 241,
+      "type": "control_point_neutralized",
+      "timestamp": 1796679791515,
+      "payload": {
+        "pointId": "rep_e",
+        "previousOwner": "player_b",
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 242,
+      "type": "player_eliminated",
+      "timestamp": 1796679791515,
+      "payload": {
+        "playerId": "player_b",
+        "reason": "army_destroyed",
+        "eliminatedBy": "player_a",
+        "removedUnitIds": [
+          "a37c93f1-5590-43af-8e47-081dc23400ff",
+          "8513b01e-ab56-48d1-a1d9-cf42cb0026fb",
+          "1d55ccc2-f6f7-4002-bdb0-9ef5718aee71",
+          "82f8d07a-fac3-4f5f-8a46-fa9e0942790e",
+          "f5b23ced-6bfb-4ab8-b074-e9e0f4068944",
+          "58cfc77e-251e-4fdb-809c-4c423a31e7d1",
+          "f7668eb0-7c5f-4dd8-9629-63974f5fdfa7",
+          "e4c41132-30e2-4f31-b8cc-04c3be51d9e9"
+        ],
+        "neutralizedPointIds": [
+          "fb_e",
+          "sup_a1",
+          "sup_c1",
+          "rep_e"
+        ],
+        "score": {
+          "headquartersDamage": 0,
+          "ownHqHp": 0,
+          "controlPoints": 4,
+          "controlHold": 3.92,
+          "armyValue": 0,
+          "supplies": 40,
+          "killValue": 254,
+          "total": 127
+        },
+        "roundNumber": 13
+      }
+    },
+    {
+      "seq": 243,
+      "type": "game_over",
+      "timestamp": 1796679791516,
+      "payload": {
+        "winner": "player_a",
+        "reason": "last_player_standing",
+        "scores": {
+          "player_a": {
+            "headquartersDamage": 0,
+            "ownHqHp": 0,
+            "controlPoints": 4,
+            "controlHold": 3.92,
+            "armyValue": 175,
+            "supplies": 124,
+            "killValue": 515,
+            "total": 607.5
+          },
+          "player_b": {
+            "headquartersDamage": 0,
+            "ownHqHp": 0,
+            "controlPoints": 4,
+            "controlHold": 3.92,
+            "armyValue": 0,
+            "supplies": 40,
+            "killValue": 254,
+            "total": 127
+          }
+        },
+        "rankings": [
+          {
+            "playerId": "player_a",
+            "rank": 1,
+            "status": "active",
+            "score": {
+              "headquartersDamage": 0,
+              "ownHqHp": 0,
+              "controlPoints": 4,
+              "controlHold": 3.92,
+              "armyValue": 175,
+              "supplies": 124,
+              "killValue": 515,
+              "total": 607.5
+            }
+          },
+          {
+            "playerId": "player_b",
+            "rank": 2,
+            "status": "eliminated",
+            "score": {
+              "headquartersDamage": 0,
+              "ownHqHp": 0,
+              "controlPoints": 4,
+              "controlHold": 3.92,
+              "armyValue": 0,
+              "supplies": 40,
+              "killValue": 254,
+              "total": 127
+            }
+          }
+        ],
+        "roundNumber": 13
+      }
+    }
+  ]
+}

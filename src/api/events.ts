@@ -55,7 +55,7 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
       const fog = isFogGame(game);
 
       // 观者三态与非 SSE 事件补拉共用同一套解析：玩家 > 观战 > 匿名。
-      // 非迷雾模式保持旧行为（匿名全量、无效令牌忽略）；迷雾进行中没有匿名全量旁路，
+      // 非迷雾对局保持旧行为（匿名全量、无效令牌忽略）；迷雾进行中没有匿名全量旁路，
       // 终局 public 与观战同权全量，且不再校验观战令牌。
       const viewer = resolveViewer(req, game, reply, {
         strictPlayerToken: fog || (wantsSse && !closeAfterFlush),

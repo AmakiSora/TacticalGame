@@ -1,5 +1,5 @@
 // src/engine/fog.ts
-// 迷雾模式（fog）的视野、残影与事件投影。
+// 迷雾（fog 预设 = 同时 × 总部 × 视野迷雾）的视野、残影与事件投影。
 //
 // 口径（契约 v1 §3）：
 // - 视野按阵营共享：本人全部存活单位、存活总部、本人归属据点（各 1 格）。
@@ -23,7 +23,7 @@ import type {
   FogSighting, FogState, GameEvent, GameState, PlayerId, PlayerRecord, Position,
   TerrainType, Unit, UnitType,
 } from '../types.js';
-import { PLAYER_IDS, isFogMode } from '../types.js';
+import { PLAYER_IDS, isFogEnabled } from '../types.js';
 import { hexDistance, hexKey, hexRange } from './hex.js';
 import { getGameIndex } from './gameIndex.js';
 
@@ -61,7 +61,7 @@ export function createFogState(): FogState {
  * 非 fog 模式不创建 fog 状态（缺省不改变既有行为）。
  */
 export function normalizeFogState(game: GameState): void {
-  if (!isFogMode(game.config.mode)) return;
+  if (!isFogEnabled(game)) return;
   if (!game.fog) game.fog = createFogState();
   if (!game.fog.lastSeen || typeof game.fog.lastSeen !== 'object') game.fog.lastSeen = {};
   for (const id of PLAYER_IDS) {
@@ -234,7 +234,7 @@ function computeVisibleCells(
  * 揭雾后返回全部可用格。返回副本，调用方可以安全修改。
  */
 export function visibleCellsFor(game: GameState, viewer: PlayerId): Set<string> {
-  if (!isFogMode(game.config.mode) || isFogRevealed(game)) return allCellKeys(game);
+  if (!isFogEnabled(game) || isFogRevealed(game)) return allCellKeys(game);
   let byViewer = visionCache.get(game);
   if (!byViewer) {
     byViewer = new Map();
@@ -258,7 +258,7 @@ export function isCellVisible(game: GameState, viewer: PlayerId, q: number, r: n
  * 只读，不写 stateVersion，也不影响任何读取投影。
  */
 export function visionByPlayer(game: GameState): PlayerRecord<string[]> | null {
-  if (!isFogMode(game.config.mode) || isFogRevealed(game)) return null;
+  if (!isFogEnabled(game) || isFogRevealed(game)) return null;
   const vision: PlayerRecord<string[]> = {};
   for (const id of PLAYER_IDS) {
     if (!game.players[id]) continue;
@@ -269,7 +269,7 @@ export function visionByPlayer(game: GameState): PlayerRecord<string[]> | null {
 
 /** 该观者能看到的全部单位：自己的全部 + 视野内敌军。 */
 export function unitsForViewer(game: GameState, viewer: PlayerId): Unit[] {
-  if (!isFogMode(game.config.mode)) return game.units;
+  if (!isFogEnabled(game)) return game.units;
   if (isFogRevealed(game)) return game.units;
   const visible = visibleCellsFor(game, viewer);
   return game.units.filter(unit => unit.owner === viewer || visible.has(hexKey(unit)));
@@ -297,7 +297,7 @@ function sightingOf(unit: Unit, round: number): FogSighting {
 
 /** 交火/踩位/部署冲突：强制写入 1 个规划轮的对方快照（不产生事件）。 */
 export function recordFogContact(game: GameState, viewer: PlayerId, target: Unit): void {
-  if (!isFogMode(game.config.mode)) return;
+  if (!isFogEnabled(game)) return;
   if (!game.players[viewer] || target.owner === viewer) return;
   const fog = ensureFogState(game);
   const memory = fog.lastSeen[viewer] ?? (fog.lastSeen[viewer] = {});
@@ -309,7 +309,7 @@ export function recordFogContact(game: GameState, viewer: PlayerId, target: Unit
  * 淘汰玩家的记忆直接清空；其他玩家对被淘汰者的残影只等自然过期。
  */
 export function updateFogMemory(game: GameState): void {
-  if (!isFogMode(game.config.mode)) return;
+  if (!isFogEnabled(game)) return;
   const round = game.turn.roundNumber;
   const fog = ensureFogState(game);
   for (const id of PLAYER_IDS) {
@@ -338,7 +338,7 @@ export function updateFogMemory(game: GameState): void {
 }
 
 export function isFogRevealed(game: GameState): boolean {
-  if (!isFogMode(game.config.mode)) return true;
+  if (!isFogEnabled(game)) return true;
   if (game.phase === 'game_over') return true;
   const revealFrom = game.config.fog?.revealFromRound ?? null;
   return revealFrom !== null && game.turn.roundNumber >= revealFrom;
@@ -350,7 +350,7 @@ export function isFogRevealed(game: GameState): boolean {
  * 进行中的迷雾局（包括 revealFromRound 揭雾期）仍按 public 安全投影，令牌要求不变。
  */
 export function isFogPublicRevealed(game: GameState): boolean {
-  return isFogMode(game.config.mode) && game.phase === 'game_over';
+  return isFogEnabled(game) && game.phase === 'game_over';
 }
 
 function sortCellKeys(keys: Iterable<string>): string[] {
@@ -362,7 +362,7 @@ function sortCellKeys(keys: Iterable<string>): string[] {
 }
 
 export function fogProjectionFor(game: GameState, viewer: PlayerId): FogProjection {
-  if (!isFogMode(game.config.mode) || isFogRevealed(game)) {
+  if (!isFogEnabled(game) || isFogRevealed(game)) {
     return {
       enabled: true,
       revealed: true,
@@ -532,7 +532,7 @@ export function projectEventForViewer(
   event: GameEvent,
   viewer: PlayerId | null,
 ): GameEvent | null {
-  if (!isFogMode(game.config.mode)) return null;
+  if (!isFogEnabled(game)) return null;
   if (viewer === null && isFogPublicRevealed(game)) return cloneEvent(event);
   const key = fogViewerKey(viewer);
   const frozen = event.fogViews;
@@ -900,7 +900,7 @@ function nextViewerSeq(
  * `event.fogViews[key] = null` 表示该观者完全看不到这条事件。
  */
 export function recordFogEventViews(game: GameState, event: GameEvent): void {
-  if (!isFogMode(game.config.mode)) return;
+  if (!isFogEnabled(game)) return;
   const fog = ensureFogState(game);
   const views: Record<string, Record<string, unknown> | null> = {};
   const seqs: Record<string, number> = {};
@@ -986,7 +986,7 @@ export function projectFogHistoryForViewer(
   viewer: PlayerId | null,
   after = 0,
 ): GameEvent[] {
-  if (!isFogMode(game.config.mode)) {
+  if (!isFogEnabled(game)) {
     return game.events.filter(event => event.seq > after).map(event => cloneEvent(event));
   }
   // 终局后公开视角改用全局 seq：隐藏事件也要占号并出现（观者序号只用于进行中的局）。
@@ -1013,7 +1013,7 @@ export function projectFogHistoryForViewer(
 
 /** 该观者事件流的最新序号（SSE/wait 游标用）；隐藏事件不推进。 */
 export function fogLastVisibleSeq(game: GameState, viewer: PlayerId | null): number {
-  if (!isFogMode(game.config.mode)) return game.events.at(-1)?.seq ?? 0;
+  if (!isFogEnabled(game)) return game.events.at(-1)?.seq ?? 0;
   // 终局后公开视角与观战同权：游标就是最后一条全局 seq。
   if (viewer === null && isFogPublicRevealed(game)) return game.events.at(-1)?.seq ?? 0;
   const key = fogViewerKey(viewer);
@@ -1028,7 +1028,7 @@ export function fogViewerSeqOf(
   event: GameEvent,
   viewer: PlayerId | null,
 ): number | null {
-  if (!isFogMode(game.config.mode)) return event.seq;
+  if (!isFogEnabled(game)) return event.seq;
   // 终局后公开视角改用全局 seq（与 projectFogHistoryForViewer 一致）。
   if (viewer === null && isFogPublicRevealed(game)) return event.seq;
   const key = fogViewerKey(viewer);

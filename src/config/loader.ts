@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ControlPointKind, GameMode, MapCell, PlayerId, Position, TerrainType, UnitType } from '../types.js';
-import { isAnnihilationMode, isSimultaneousMode } from '../types.js';
+import { isAnnihilationElim, isSimultaneousTurn } from '../types.js';
 import { isValidHex } from '../engine/hex.js';
 import { FOG_VISION_DEFAULTS } from '../engine/fog.js';
 import { createMapCells, createRadiusPlayableCells } from './geometry.js';
@@ -109,7 +109,7 @@ export interface AnnihilationConfig {
   artillery: ArtilleryConfig;
 }
 
-/** 迷雾模式地图配置；加载后 `vision` 总是收敛为五兵种齐全的半径表。 */
+/** 迷雾（fog 预设）地图配置；加载后 `vision` 总是收敛为五兵种齐全的半径表。 */
 export interface FogMapConfig {
   vision: Record<UnitType, number>;
   /** null = 全程迷雾；否则自该轮起全图可见。 */
@@ -152,7 +152,7 @@ export interface MapConfig {
     minimumDamage: number;
     healVarianceRange: number;
     actionsPerTurn: number;
-    /** 每单位每轮最多攻击次数；同时回合/大逃杀可用，缺省 1。 */
+    /** 每单位每轮最多攻击次数；同时回合可用，缺省 1。 */
     attacksPerUnit?: number;
     /** null = 无回合上限，对局永不因回合数结束。 */
     maxTurns: number | null;
@@ -448,8 +448,8 @@ function validateMap(id: string, config: unknown): asserts config is MapConfig {
     }
   }
   if ('komi' in balance) {
-    // 贴目只存在于顺序回合（标准 / 歼灭）；同时回合、乱斗与迷雾都没有「先手」这个位置。
-    if (isSimultaneousMode(c.mode)) {
+    // 贴目只存在于顺序回合（顺序 / 顺序×歼灭）；同时回合、乱斗与迷雾都没有「先手」这个位置。
+    if (isSimultaneousTurn(c.mode)) {
       throw new Error(`Map "${id}".balance.komi is only valid in sequential modes (standard/annihilation)`);
     }
     const komi = asRecord(balance.komi, `Map "${id}".balance.komi`);
@@ -505,7 +505,7 @@ function validateMap(id: string, config: unknown): asserts config is MapConfig {
     throw new Error(`Map "${id}".modelEvalNote must be a string`);
   }
 
-  if (isAnnihilationMode(c.mode)) {
+  if (isAnnihilationElim(c.mode)) {
     const annihilation = asRecord(c.annihilation, `Map "${id}".annihilation`);
     const artillery = asRecord(annihilation.artillery, `Map "${id}".annihilation.artillery`);
     for (const key of ['startRound', 'intervalRounds', 'damage']) {
@@ -593,7 +593,7 @@ function validateMap(id: string, config: unknown): asserts config is MapConfig {
     const slotId = assertString(slot, 'id', `spawnSlots[${i}]`);
     if (spawnIds.has(slotId)) throw new Error(`spawnSlots[${i}].id must be unique`);
     spawnIds.add(slotId);
-    if (isAnnihilationMode(c.mode) && Array.isArray(c.controlPoints) && c.controlPoints.length > 0) {
+    if (isAnnihilationElim(c.mode) && Array.isArray(c.controlPoints) && c.controlPoints.length > 0) {
       const controlPointId = assertString(slot, 'controlPointId', `spawnSlots[${i}]`);
       if (!(c.controlPoints as ControlPointConfig[]).some(point => point.id === controlPointId)) {
         throw new Error(`spawnSlots[${i}].controlPointId must reference a control point`);

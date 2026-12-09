@@ -3,7 +3,7 @@ import { createContext, Script } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 // 规则速查弹层：RulesSheet.buildHtml 由对局内嵌配置驱动，需覆盖四种模式的差异
-// （标准/歼灭/同时/大逃杀）、形状标签、炮火参数、裁决权重与 HTML 转义；
+// （顺序/歼灭/同时/歼灭+同时）、形状标签、炮火参数、裁决权重与 HTML 转义；
 // attach 用最小 document 桩验证开关行为。
 function loadRulesSheet(): {
   buildHtml(config: unknown): string;
@@ -63,7 +63,7 @@ describe('rules sheet shared module', () => {
     const RulesSheet = loadRulesSheet();
     const html = RulesSheet.buildHtml(standoffConfig);
     // 模式徽章与回合机制说明。
-    expect(html).toContain('同时回合');
+    expect(html).toContain('同时模式（秘密计划）');
     expect(html).toContain('指令入队不执行、可撤销');
     // 兵种表：步兵直线两格、重装扇形、远程兵锁敌、支援兵治疗。
     expect(html).toContain('步兵');
@@ -83,7 +83,7 @@ describe('rules sheet shared module', () => {
     expect(html).toContain('敌方总部伤害');
     expect(html).toContain('×0.35');
     expect(html).not.toContain('行动点 ×');
-    // 标准模式的总部行（大逃杀模式则没有）。
+    // 顺序模式的总部行（歼灭+同时则没有）。
     expect(html).toContain('总部');
   });
 
@@ -94,7 +94,7 @@ describe('rules sheet shared module', () => {
     expect(html).toContain('最终安全半径 1');
     expect(html).toContain('兵力打光即淘汰');
     expect(html).toContain('总部不可部署');
-    // 大逃杀无总部：不出现「总部 200 血」芯片；无回合上限显示为 ∞。
+    // 歼灭+同时无总部：不出现「总部 200 血」芯片；无回合上限显示为 ∞。
     expect(html).not.toContain('200 血 / 防 6');
     expect(html).toContain('回合上限');
     expect(html).toContain('∞');
@@ -120,7 +120,7 @@ describe('rules sheet shared module', () => {
     delete (legacy.balance as { komi?: unknown }).komi;
     expect(RulesSheet.buildHtml(legacy)).toContain('其余各座 +1 次收入（旧口径）');
 
-    // 同时回合 / 大逃杀没有先手位置：不渲染该 chip。
+    // 同时回合没有先手位置：不渲染该 chip。
     expect(RulesSheet.buildHtml(standoffConfig)).not.toContain('先手贴目');
     expect(RulesSheet.buildHtml(royaleConfig)).not.toContain('先手贴目');
   });

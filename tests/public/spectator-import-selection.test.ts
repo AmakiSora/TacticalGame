@@ -124,8 +124,8 @@ for (const file of FILES) {
 function loadGameCardHarness() {
   const source = read('app.js');
   const context = createContext({
-    MODE_LABELS: { standard: '标准', fog: '迷雾' },
-    RECORD_MODE_LABELS: { standard: '标准', fog: '迷雾' },
+    MODE_LABELS: { standard: '顺序', fog: '迷雾+同时' },
+    RECORD_MODE_LABELS: { standard: '顺序', fog: '迷雾+同时' },
     phaseLabel: (phase: string) => ({ active: '进行中', lobby: '等待中', game_over: '已结束' } as Record<string, string>)[phase] || phase,
     esc: (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     playerName: (owner: string) => owner,
@@ -184,18 +184,18 @@ describe('spectator game card created time', () => {
     h.run("gameSelect.value = 'game-aaaa1111'");
 
     const html = h.run('pickerCurrentHtml()');
-    expect(html).toContain('迷雾 · 雾港 · 2/2 人 · 26/12/07 12:24');
+    expect(html).toContain('迷雾+同时 · 雾港 · 2/2 人 · 26/12/07 12:24');
     expect(html).not.toContain('Invalid');
   });
 
   it('appends the created time to the expanded list and drops it when createdAt is absent', () => {
     const h = loadGameCardHarness();
     const withTime = h.run(`gameRowHtml(${JSON.stringify(activeGame(at(2026, 12, 7, 12, 24)))})`);
-    expect(withTime).toContain('迷雾 · 雾港 · 2/2 人 · 回合 8 · 26/12/07 12:24');
+    expect(withTime).toContain('迷雾+同时 · 雾港 · 2/2 人 · 回合 8 · 26/12/07 12:24');
     expect(withTime).not.toContain('Invalid');
 
     const withoutTime = h.run(`gameRowHtml(${JSON.stringify(activeGame())})`);
-    expect(withoutTime).toContain('迷雾 · 雾港 · 2/2 人 · 回合 8');
+    expect(withoutTime).toContain('迷雾+同时 · 雾港 · 2/2 人 · 回合 8');
     expect(withoutTime).not.toContain('Invalid');
     expect(withoutTime).not.toMatch(/ · <\/span>| · · /);
   });

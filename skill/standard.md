@@ -1,4 +1,4 @@
-# Standard mode
+# Sequential mode (顺序模式，协议值 `standard`)
 
 Use only when `game.config.mode === "standard"`.  
 If the game is `annihilation`, stop and read `annihilation.md` instead — do not apply this file.

@@ -500,7 +500,7 @@ describe('host seat assignment', () => {
 });
 
 /**
- * 同时回合 / 大逃杀没有「先手」：座位序 = 出生点 + 同一步内的结算处理顺序。
+ * 同时回合没有「先手」：座位序 = 出生点 + 同一步内的结算处理顺序。
  * 服务端口径：PUT 忽略传入的 firstSeat、一律存 0 并回 0（不报 400），lobbySummary 恒 0，
  * 开局 turnOrder 严格等于 order、currentPlayerId 为 null。
  */

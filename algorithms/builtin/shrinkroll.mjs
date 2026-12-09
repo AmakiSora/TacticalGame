@@ -1382,7 +1382,7 @@ async function decide(game, _utils, ctx) {
     if (game.turn?.currentPlayerId && game.turn.currentPlayerId !== owner) return null;
     const state = buildState(game, owner);
     if (!state) return null;
-    // 算法只声明歼灭模式（元数据 modes:['annihilation']）：标准 / 同时回合 / 大逃杀一律不接管。
+    // 算法只声明歼灭模式（元数据 modes:['annihilation']）：顺序 / 同时 / 歼灭+同时一律不接管。
     if (state.config.mode !== 'annihilation') return null;
     if (state.over) return null;
 

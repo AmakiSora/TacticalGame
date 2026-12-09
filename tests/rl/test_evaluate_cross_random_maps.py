@@ -6,9 +6,9 @@ Run with:  rl/.venv/Scripts/python.exe -m pytest tests/rl -q
 ``random``（standard，历史口径）/ ``random-annihilation`` / ``random-simultaneous`` /
 ``random-royale``。本文件锁定两件事：
 
-1. reset 命令只对随机图 id 附加 ``random`` 选项，标准模式不带 ``mode``（同盐同图可复现），
-   非标准模式必须带 ``mode``，大逃杀另带 ``noTurnLimit``（静态大逃杀图都没有回合上限）；
-2. worker 按该命令生成的配置确实是命名模式（含歼灭/大逃杀的炮火块）。
+1. reset 命令只对随机图 id 附加 ``random`` 选项，顺序模式不带 ``mode``（同盐同图可复现），
+   非顺序模式必须带 ``mode``，歼灭+同时另带 ``noTurnLimit``（静态歼灭+同时图都没有回合上限）；
+2. worker 按该命令生成的配置确实是命名模式（含歼灭规则的炮火块）。
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def test_tables_match_the_orchestrator_exactly():
 
 
 def test_standard_random_command_stays_mode_free():
-    """标准模式不写 mode：与历史随机图评估的命令逐字一致（同盐同图可复现）。"""
+    """顺序模式不写 mode：与历史随机图评估的命令逐字一致（同盐同图可复现）。"""
     command = evaluate_cross.reset_command(make_args(), 1)
     assert command == {
         "cmd": "reset",

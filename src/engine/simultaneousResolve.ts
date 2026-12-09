@@ -13,7 +13,7 @@
 import type {
   GameState, GameOverReason, Headquarters, PendingAction, PlayerId, PlayerRecord, Position, Unit,
 } from '../types.js';
-import { isAnnihilationMode } from '../types.js';
+import { isAnnihilationElim } from '../types.js';
 import type { EventBus } from '../events/bus.js';
 import { appendEvent } from './events.js';
 import { hexDistance, hexKey } from './hex.js';
@@ -211,7 +211,7 @@ interface Arrival {
 }
 
 /**
- * 迷雾模式：移动/部署踩到敌方单位时双方互相揭示 1 轮快照。
+ * 迷雾对局：移动/部署踩到敌方单位时双方互相揭示 1 轮快照。
  * 部署方在结算时还没有单位，无法被对方"看见"，因此只有部署方单向获得占位者快照。
  */
 function revealOccupantContact(game: GameState, arrival: Arrival, occupant: Unit): void {
@@ -513,13 +513,13 @@ interface Strike {
   lockedEntity?: Unit;
 }
 
-/** 歼灭/大逃杀：清除没有任何存活单位的玩家。 */
+/** 歼灭规则（annihilation / royale）：清除没有任何存活单位的玩家。 */
 function resolveArmyWipes(
   game: GameState,
   bus: EventBus,
   options: { exempt?: Set<PlayerId>; killedBy?: Map<PlayerId, PlayerId> } = {},
 ): number {
-  if (!isAnnihilationMode(game.config.mode)) return 0;
+  if (!isAnnihilationElim(game)) return 0;
   let eliminated = 0;
   for (const owner of activePlayerIds(game)) {
     if (game.units.some(unit => unit.owner === owner && unit.alive)) continue;
@@ -538,7 +538,7 @@ export function resolveRoundEndArmyWipes(
   game: GameState,
   bus: EventBus,
 ): StepResolution['ending'] {
-  if (!isAnnihilationMode(game.config.mode)) return null;
+  if (!isAnnihilationElim(game)) return null;
   const eliminated = resolveArmyWipes(game, bus);
   return eliminated > 0 ? endingFor(game) : null;
 }
@@ -805,7 +805,7 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
 
   // 歼灭规则（annihilation/royale）没有总部兜底：兵力打光的玩家立即淘汰，
   // 击杀归属取其本步阵亡单位的凶手；零单位开局者等本轮队列走完再清场。
-  if (isAnnihilationMode(game.config.mode)) {
+  if (isAnnihilationElim(game)) {
     const killedBy = new Map<PlayerId, PlayerId>();
     for (const death of deaths) {
       if (death.kind === 'unit') killedBy.set((death.entity as Unit).owner, death.killer);
@@ -852,9 +852,9 @@ export function resolveRoundSteps(
     failedUnits: new Set<string>(),
     attackLimit: game.config.balance.attacksPerUnit ?? 1,
     attackCounts: new Map<string, number>(),
-    // 只有歼灭/大逃杀会在步级清场；其他模式保持原有终局判定。
+    // 只有歼灭规则会在步级清场；其他模式保持原有终局判定。
     zeroUnitAtRoundStart: new Set(
-      isAnnihilationMode(game.config.mode)
+      isAnnihilationElim(game)
         ? order.filter(id => !game.units.some(unit => unit.owner === id && unit.alive))
         : [],
     ),

@@ -1,4 +1,4 @@
-"""三人评估（标准 / 歼灭 / 同时回合 / 大逃杀）：六局双向轮换、manifest 续跑与并列名次（pytest）。"""
+"""三人评估（顺序 / 歼灭 / 同时 / 歼灭+同时）：六局双向轮换、manifest 续跑与并列名次（pytest）。"""
 
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def test_royale_manifest_freezes_its_own_rules_version():
     assert manifest["rulesVersion"] == "royale-3p-v1"
     assert manifest["rulesVersion"] == round_robin.THREE_PLAYER_RULES_VERSIONS["royale"]
     assert len(manifest["games"]) == 6
-    # 计划大逃杀局的 ETA 需要该模式的单局成本（缩圈 + 淘汰比同时回合更久）。
+    # 计划歼灭+同时局的 ETA 需要该模式的单局成本（缩圈 + 淘汰比同时更久）。
     assert round_robin.THREE_PLAYER_COST_PER_GAME["royale"] > 0
     assert round_robin.THREE_PLAYER_COST_PER_GAME["royale"] > round_robin.THREE_PLAYER_COST_PER_GAME["standard"]
 

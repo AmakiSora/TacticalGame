@@ -34,18 +34,18 @@ const EVAL_TOOLCHAIN = [ROUND_ROBIN_SCRIPT, LEADERBOARD_SCRIPT, ARENA_STATS_SCRI
 // 评估链路已接入全部四种模式：跑批脚本缺省地图池（STANDARD_EVAL_MAPS）与
 // round_robin.py 的 DEFAULT_MAPS 保持一致；四种模式各有自己的静态地图与虚拟随机图
 // （`random` / `random-annihilation` / `random-simultaneous` / `random-royale`，见
-// `RANDOM_MAP_MODES`），且只纳入注册表声明该模式的算法（RL 模型目前只覆盖标准模式）。
+// `RANDOM_MAP_MODES`），且只纳入注册表声明该模式的算法（RL 模型目前只覆盖顺序模式）。
 // 四种模式的算法条目：歼灭 random-annihilation / shrinkroll / vortex / crucible / sovereign，
-// 大逃杀 random-royale / echelon / apex / ark，各模式均 ≥ 2 个可组批；「少于 2 个参评
+// 歼灭+同时 random-royale / echelon / apex / ark，各模式均 ≥ 2 个可组批；「少于 2 个参评
 // 算法」的启动请求仍会被拦下。
 export const STANDARD_EVAL_MAPS = ['random', 'default', 'breach', 'danger-close', 'dual-lanes'] as const;
 export const SIMULTANEOUS_EVAL_MAPS = ['standoff', 'molten-throne', 'mistpine', 'longbow-gallery'] as const;
 
 export const EVAL_MODES = [
-  { id: 'standard', label: '标准模式', supported: true },
+  { id: 'standard', label: '顺序模式', supported: true },
   { id: 'annihilation', label: '歼灭模式', supported: true },
-  { id: 'simultaneous', label: '同时回合', supported: true },
-  { id: 'royale', label: '大逃杀', supported: true },
+  { id: 'simultaneous', label: '同时模式', supported: true },
+  { id: 'royale', label: '歼灭+同时', supported: true },
 ] as const;
 
 /**
@@ -79,8 +79,8 @@ const MAP_DISPLAY_ORDER = [
 const RANDOM_MAP_LABELS: Record<string, string> = {
   random: '随机图',
   'random-annihilation': '随机图（歼灭）',
-  'random-simultaneous': '随机图（同时回合）',
-  'random-royale': '随机图（大逃杀）',
+  'random-simultaneous': '随机图（同时）',
+  'random-royale': '随机图（歼灭+同时）',
 };
 
 /** 四种模式各自的虚拟随机图条目（id ↔ 模式的权威映射在 `RANDOM_MAP_MODES`）。 */
@@ -253,7 +253,7 @@ const yieldTick = () => new Promise<void>(resolve => setImmediate(resolve));
 export interface EvalRunParams {
   /** 本批对局模式（由地图池推断，同一批不允许混模式）；缺省按 standard 兼容旧调用。 */
   mode?: string;
-  /** 参赛人数；缺省 2。三人走独立 PL 分榜（标准/歼灭/同时回合/大逃杀各一份），只收注册表声明 3 人的内置算法。 */
+  /** 参赛人数；缺省 2。三人走独立 PL 分榜（顺序/歼灭/同时/歼灭+同时各一份），只收注册表声明 3 人的内置算法。 */
   playerCount?: 2 | 3;
   maps: string[];
   /**
@@ -285,7 +285,7 @@ export function buildParticipantArgs(params: EvalRunParams): string[] {
   if (modelFilters.length) {
     args.push('--models', modelFilters.join(','));
   } else if (params.playerCount === 3 || (params.mode ?? 'standard') === 'standard') {
-    // 标准模式下「不传 --models」的语义是「全部模型」：只勾算法时必须显式传 none，
+    // 顺序模式下「不传 --models」的语义是「全部模型」：只勾算法时必须显式传 none，
     // 否则 19 个模型会被一起拉进跑批（whirlpool 这种只跑算法对算法的图尤其要避免）。
     // 三人局不参评模型（round_robin 收到 --models 会直接拒绝），同样显式 none。
     args.push('--models', 'none');
@@ -872,10 +872,10 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
   app.addHook('onClose', async () => runner.dispose());
 
   // 参评者清单（模型 + 内置算法）：评估控制台按模式过滤的完整数据源，与
-  // /api/rl/models、/api/algorithms 同源。这里不按标准模式预过滤，让前端能按
+  // /api/rl/models、/api/algorithms 同源。这里不按顺序模式预过滤，让前端能按
   // 当前模式展示对应的算法；真正启动时仍由 start 接口做模式兼容校验。
   app.get('/api/arena/participants', async () => ({
-    // 现有 RL 训练环境只覆盖标准模式；模型支持模式写在响应里，前端按模式过滤。
+    // 现有 RL 训练环境只覆盖顺序模式；模型支持模式写在响应里，前端按模式过滤。
     models: refreshRlModels().map(model => ({ ...model, modes: ['standard'], playerCounts: [2] })),
     algorithms: Object.entries(ALGORITHM_BOTS).map(([id, config]) => ({
       id,
@@ -932,7 +932,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     }
     if (playerCount === 3 && !THREE_PLAYER_EVAL_MODES.has(mode)) {
       return reply.code(400).send({
-        error: '三人竞技场当前仅支持标准模式、歼灭模式、同时回合模式与大逃杀模式', code: 'mode_not_supported',
+        error: '三人竞技场当前仅支持顺序模式、歼灭模式、同时模式与歼灭+同时', code: 'mode_not_supported',
       });
     }
     if (playerCount === 3) {
@@ -976,7 +976,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
       const modelFilters = participants.filter(m => !m.startsWith('algo:'));
       if (mode !== 'standard' && modelFilters.length) {
         return reply.code(400).send({
-          error: 'RL 模型目前仅支持标准模式，不能参评「' + modeInfo.label + '」：'
+          error: 'RL 模型目前仅支持顺序模式，不能参评「' + modeInfo.label + '」：'
             + modelFilters.join(', ') + '；请只选择该模式声明的内置算法。',
           code: 'mode_not_supported',
         });
@@ -1025,10 +1025,10 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
         });
       }
     }
-    // 非标准模式没有 RL 模型可参评，至少需要两个该模式算法才能组成对阵批次；
+    // 非顺序模式没有 RL 模型可参评，至少需要两个该模式算法才能组成对阵批次；
     // 歼灭（random-annihilation + shrinkroll + vortex + crucible + sovereign）5 个、
     // 同时回合（random-sim + dest-prob + kriegspiel + matrix-eq + prism + tempo + tempo-weave + horizon）8 个、
-    // 大逃杀（random-royale + echelon + apex + ark）4 个。
+    // 歼灭+同时（random-royale + echelon + apex + ark）4 个。
     if (mode !== 'standard') {
       const modeAlgoCount = Object.values(ALGORITHM_BOTS)
         .filter(config => config.modes.includes(mode)).length;

@@ -16,7 +16,7 @@ import {
 import type { Result } from '../engine/result.js';
 import type { AuthContext } from './auth.js';
 import type { GameState, IdempotencyRecord, PlayerId, UnitType } from '../types.js';
-import { isSimultaneousMode } from '../types.js';
+import { isSimultaneousTurn } from '../types.js';
 import { globalStore } from '../state/store.js';
 import { inc, observe } from '../utils/metrics.js';
 
@@ -190,7 +190,7 @@ async function dispatchAction(
   const started = Date.now();
   inc('tactical_action_total', { action, mode });
   try {
-    if (isSimultaneousMode(mode)) {
+    if (isSimultaneousTurn(mode)) {
       if (ctx.game.plan?.committed.includes(ctx.player)) {
         inc('tactical_action_failed_total', { action, mode, code: 'not_your_turn' });
         return reply.code(statusForCode('not_your_turn')).send({ error: '本轮计划已提交', code: 'not_your_turn' });
@@ -306,7 +306,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string } }>('/api/games/:id/plan/wait', async (req, reply) => {
     const ctx = authenticate(req, reply);
     if (!ctx) return;
-    if (!isSimultaneousMode(ctx.game.config.mode)) {
+    if (!isSimultaneousTurn(ctx.game)) {
       return reply.code(statusForCode('not_simultaneous_game')).send({ error: '该对局不是同时回合模式', code: 'not_simultaneous_game' });
     }
     const rawKey = req.headers['idempotency-key'];
@@ -350,7 +350,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string }; Body: { actionIds?: string[] } }>('/api/games/:id/plan/reorder', async (req, reply) => {
     const ctx = authenticate(req, reply);
     if (!ctx) return;
-    if (!isSimultaneousMode(ctx.game.config.mode)) {
+    if (!isSimultaneousTurn(ctx.game)) {
       return reply.code(statusForCode('not_simultaneous_game')).send({ error: '该对局不是同时回合模式', code: 'not_simultaneous_game' });
     }
     const rawKey = req.headers['idempotency-key'];
@@ -420,7 +420,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
     const remember = (response: unknown): IdempotencyRecord | null => (
       scopedKey && bodyHash ? rememberAction(ctx.game, scopedKey, bodyHash, response) : null
     );
-    if (isSimultaneousMode(ctx.game.config.mode)) {
+    if (isSimultaneousTurn(ctx.game)) {
       // 结算可能推进到下一轮；响应里的 roundNumber 必须指向本次确认/结算的回合。
       const roundNumber = ctx.game.turn.roundNumber;
       const result = commitAndMaybeResolve(ctx.game, globalEventBus, ctx.player);
@@ -456,7 +456,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string }; Body: RevokeBody }>('/api/games/:id/plan/revoke', async (req, reply) => {
     const ctx = authenticate(req, reply);
     if (!ctx) return;
-    if (!isSimultaneousMode(ctx.game.config.mode)) {
+    if (!isSimultaneousTurn(ctx.game)) {
       return reply.code(statusForCode('not_simultaneous_game')).send({ error: '该对局不是同时回合模式', code: 'not_simultaneous_game' });
     }
     const rawKey = req.headers['idempotency-key'];
@@ -499,7 +499,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string } }>('/api/games/:id/plan/clear', async (req, reply) => {
     const ctx = authenticate(req, reply);
     if (!ctx) return;
-    if (!isSimultaneousMode(ctx.game.config.mode)) {
+    if (!isSimultaneousTurn(ctx.game)) {
       return reply.code(statusForCode('not_simultaneous_game')).send({ error: '该对局不是同时回合模式', code: 'not_simultaneous_game' });
     }
     const rawKey = req.headers['idempotency-key'];

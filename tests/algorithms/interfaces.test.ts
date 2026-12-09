@@ -74,7 +74,7 @@ describe('runAlgorithm 动作失败处理', () => {
     expect(client.endTurn).toHaveBeenCalledTimes(1);
   });
 
-  it('迷雾模式沿用同时回合语义：被拒不提交、重选后继续入队', async () => {
+  it('迷雾+同时沿用同时回合语义：被拒不提交、重选后继续入队', async () => {
     const decide = vi.fn()
       .mockResolvedValueOnce({ type: 'move', payload: { unitId: 'u1', q: 1, r: 2 } })
       .mockResolvedValueOnce({ type: 'move', payload: { unitId: 'u2', q: 3, r: 4 } })

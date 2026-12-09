@@ -1,6 +1,6 @@
 """地图配置 × 冻结环境快照的兼容性回归（pytest）。
 
-跑批时的真实事故：标准模式把 `whirlpool`（`balance.maxTurns: null`、`balance.deployFromHq: false`）
+跑批时的真实事故：顺序模式把 `whirlpool`（`balance.maxTurns: null`、`balance.deployFromHq: false`）
 放进图池后，304 个含模型的对战批次全部在第一局就异常退出——16 个模型撞 `float(None)`，
 3 个旧模型撞引擎的 `invalid_deploy`。两类都由「地图配置合法、env 快照没建模」引起，
 所以这里直接对**每张地图 × 每个 env 世代**做纯计算校验（不起 worker、不加载 torch）：

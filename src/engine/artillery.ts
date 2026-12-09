@@ -1,11 +1,11 @@
 import type { ArtilleryState, GameState, Position } from '../types.js';
-import { isAnnihilationMode } from '../types.js';
+import { isAnnihilationElim } from '../types.js';
 import { hexDistance, hexKey } from './hex.js';
 import { getGameIndex } from './gameIndex.js';
 
 export function artilleryStateForRound(game: GameState, roundNumber: number): ArtilleryState | null {
   const config = game.config.annihilation?.artillery;
-  if (!isAnnihilationMode(game.config.mode) || !config) return null;
+  if (!isAnnihilationElim(game) || !config) return null;
 
   const shrinkCount = roundNumber < config.startRound
     ? 0

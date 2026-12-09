@@ -41,10 +41,10 @@ export const DEFAULT_MAPS_DIR = join(PROJECT_DIR, 'maps');
  * 胜负条件都不同，评分只在同一模式内比较。
  */
 export const GAME_MODES = [
-  { id: 'standard', label: '标准模式' },
+  { id: 'standard', label: '顺序模式' },
   { id: 'annihilation', label: '歼灭模式' },
-  { id: 'simultaneous', label: '同时回合' },
-  { id: 'royale', label: '大逃杀' },
+  { id: 'simultaneous', label: '同时模式' },
+  { id: 'royale', label: '歼灭+同时' },
 ];
 
 export const MODE_LABELS = Object.fromEntries(GAME_MODES.map(mode => [mode.id, mode.label]));
@@ -54,7 +54,7 @@ export const MODE_LABELS = Object.fromEntries(GAME_MODES.map(mode => [mode.id, m
  * standard 沿用历史的 `random`（存量 matches.jsonl 全是它）。与
  * src/config/randomMap.ts 的 RANDOM_MAP_MODES、round_robin.py / evaluate_cross.py
  * 的同名表同规则，四处必须一起改——这里漏一个，随机图对局就会掉进「未知地图按
- * standard」的兜底，把歼灭/大逃杀局算进标准榜。
+ * standard」的兜底，把歼灭/歼灭+同时局算进顺序榜。
  */
 export const RANDOM_MAP_MODES = {
   standard: 'random',
@@ -83,7 +83,7 @@ export function loadMapModes(mapsDir = DEFAULT_MAPS_DIR) {
       }
     }
   } catch {
-    // 地图目录不可读时仍可用默认 standard；没有地图信息时所有未知 mapId 按标准模式归类。
+    // 地图目录不可读时仍可用默认 standard；没有地图信息时所有未知 mapId 按顺序模式归类。
   }
   return modes;
 }
@@ -203,7 +203,7 @@ export function parseModelFile(fileName) {
     trainDate,
     trainMap: meta.trainMap,
     opponentType: meta.opponentType,
-    // 现有 RL 训练环境只覆盖标准模式；未来若出现同时/歼灭模型，在 MODEL_META_BY_VERSION
+    // 现有 RL 训练环境只覆盖顺序模式；未来若出现同时/歼灭模型，在 MODEL_META_BY_VERSION
     // 里显式加 modes 即可，历史对局仍按实际地图模式归档。
     modes: Array.isArray(meta.modes) && meta.modes.length ? meta.modes : ['standard'],
     steps: parseStepTag(stepsRaw),
@@ -283,7 +283,7 @@ const MULTIPLAYER_SEATS = ['player_a', 'player_b', 'player_c'];
 /**
  * 已接入三人分榜的玩法模式；与 `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES`
  * 同口径（四种模式均已有三人分榜）。分榜按 `${mode}|${rulesVersion}` 分区，
- * 标准、歼灭、同时回合、大逃杀各成一份，从不合并评分。
+ * 顺序、歼灭、同时、歼灭+同时各成一份，从不合并评分。
  */
 const THREE_PLAYER_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale']);
 /**
@@ -720,7 +720,7 @@ function main() {
       maps: leagues,
     };
   // 只保留本批对局里真实出现过的模式：注册表声明了某模式、但一局都没打过的基线
-  // （如刚接入歼灭/大逃杀、尚未跑批的 random）不应在页面上开一个 0 局的空榜。
+  // （如刚接入歼灭/歼灭+同时、尚未跑批的 random）不应在页面上开一个 0 局的空榜。
   }).filter(mode => mode.games > 0);
 
   const divisionKeys = [...new Set(multiplayerMatches.map(match => `${match.mode}|${match.rulesVersion}`))].sort();

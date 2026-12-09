@@ -1816,7 +1816,7 @@ export default {
   async decide(game, _utils, ctx) {
     const owner = ctx?.owner ?? game?.turn?.currentPlayerId;
     if (!owner || !game || game.phase !== 'active') return null;
-    // 只注册同时回合；大逃杀的炮火缩圈 / 无总部规则不在镜像与评估里，遇到直接提交。
+    // 只注册同时回合；歼灭+同时的炮火缩圈 / 无总部规则不在镜像与评估里，遇到直接提交。
     if (game.config?.mode !== 'simultaneous') return null;
     if (game.players?.[owner]?.status !== 'active') return null;
     if ((game.plan?.committed ?? []).includes(owner)) return null;

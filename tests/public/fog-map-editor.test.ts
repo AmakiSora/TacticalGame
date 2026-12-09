@@ -122,7 +122,7 @@ describe('map editor fog mode', () => {
     expect(core.validateMapConfig(standard, 'std-with-fog'))
       .toContain('Map "std-with-fog".fog is only valid in fog mode');
     expect(core.formatValidationError('Map "std-with-fog".fog is only valid in fog mode'))
-      .toBe('只有迷雾模式可以配置视野迷雾。');
+      .toBe('只有迷雾+同时可以配置视野迷雾。');
 
     const withAnnihilation = { ...fog, annihilation: core.defaultAnnihilation(fog.radius) };
     expect(core.validateMapConfig(withAnnihilation, 'fog-artillery').join('\n'))
@@ -143,7 +143,7 @@ describe('map editor fog mode', () => {
     expect(core.validateMapConfig(missingFog, 'no-fog'))
       .toContain('Map "no-fog".fog is required in fog mode');
     expect(core.formatValidationError('Map "no-fog".fog is required in fog mode'))
-      .toBe('迷雾模式必须配置视野迷雾。');
+      .toBe('迷雾+同时必须配置视野迷雾。');
 
     const missingSpawn = { ...fog };
     delete missingSpawn.spawnSlots;
@@ -164,8 +164,8 @@ describe('map editor fog mode', () => {
     expect(source).toContain('renderFogFields();');
     expect(source).toContain('FOG_VISION_MAX');
     expect(source).toContain('揭雾轮次（空 = 终局）');
-    expect(source).toContain("fog: '迷雾'");
-    expect(source).toContain('已切换为迷雾模式，请配置出生布局与视野参数');
+    expect(source).toContain("fog: '迷雾+同时'");
+    expect(source).toContain('已切换为迷雾+同时，请配置出生布局与视野参数');
     expect(css).toContain('.fog-panel-hint');
 
     // 预览不做视野可视化：编辑器画布不消费 fog 投影。

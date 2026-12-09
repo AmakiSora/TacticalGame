@@ -554,7 +554,7 @@ function renderMapPreview(preview, seatView = null) {
       <circle class="preview-marker cp" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4"></circle>
     </g>`;
   }).join('');
-  // 出生位：歼灭 / 大逃杀不建总部，但出生位仍决定初始单位的落点，必须标出来；
+  // 出生位：歼灭规则（歼灭 / 歼灭+同时）不建总部，但出生位仍决定初始单位的落点，必须标出来；
   // 这两种模式改用圆形「出生点」标记（区别于总部方块），详单里带出它绑定的起始据点与初始单位数。
   const annihilationMode = preview.mode === 'annihilation' || preview.mode === 'royale';
   const spawnSlots = (preview.spawnSlots || []).map((slot, index) => ({
@@ -634,7 +634,7 @@ function renderMapPreview(preview, seatView = null) {
 }
 
 function mapModeLabel(mode) {
-  return mode === 'fog' ? '迷雾' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '大逃杀' : '标准';
+  return mode === 'fog' ? '迷雾+同时' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '歼灭+同时' : '顺序';
 }
 
 function syncMapSelection() {
@@ -2941,7 +2941,7 @@ function rebaseSeatOrder(order, lobby) {
   return kept.concat(live.filter(id => !keptIds.has(id)));
 }
 
-/** 先手座号夹到合法范围（0 起）；同时回合 / 大逃杀恒 0。 */
+/** 先手座号夹到合法范围（0 起）；同时回合恒 0。 */
 function clampFirstSeat(value, length, simultaneous) {
   if (simultaneous || !Number.isInteger(value) || value < 0) return 0;
   return value >= length ? Math.max(0, length - 1) : value;
@@ -3230,7 +3230,7 @@ function startSeatSync() {
 }
 
 /**
- * 同时回合 / 大逃杀没有「先手」：座位序只表示 ① 出生点槽位 ② 同一步内的结算处理顺序（tie-break）。
+ * 同时回合（同时 / 歼灭+同时 / 迷雾+同时）没有「先手」：座位序只表示 ① 出生点槽位 ② 同一步内的结算处理顺序（tie-break）。
  * 判据用服务端已返回的 lobby.mode，不新增字段。
  */
 function isSimultaneousLobby(lobby) {
@@ -3245,7 +3245,7 @@ function isSimultaneousLobby(lobby) {
  * 始终由这里的下标现算，地图「先手」角标与座位列表用的是同一个答案。
  * 注意：未编排（random 且无草稿）时服务端 firstSeat 恒 0、先手其实还没定——调用方必须先确认
  * 「已编排」再来标人，否则会把 1 号座位误标成先手（开局会被重新随机抽起点）。
- * 同时回合 / 大逃杀没有先手，恒返回 0（该模式下调用方也不再渲染任何先手标记）。
+ * 同时回合没有先手，恒返回 0（该模式下调用方也不再渲染任何先手标记）。
  */
 function currentFirstSeat(lobby) {
   if (isSimultaneousLobby(lobby)) return 0;
@@ -3284,7 +3284,7 @@ function lobbySeatView(dimUnused = true) {
         color: OWNER_COLOR[row.id] || '#9cc3d8',
         preview: Boolean(seatDraft),
         // 先手角标（R2-10，仅顺序模式）：只标一个人，随座位下标走——重排后角标跟着先手本人移动。
-        // 同时回合 / 大逃杀没有先手，整张地图不挂任何角标。
+        // 同时回合没有先手，整张地图不挂任何角标。
         first: !simultaneous && index === firstSeat,
       });
     });
@@ -3319,7 +3319,7 @@ function seatPlanMarkup(lobby, canManage, canKick = canManage) {
   const rows = seatViewOf(lobby);
   const slots = Array.isArray(lobby.layoutSlots) ? lobby.layoutSlots : [];
   const manual = lobby.seatMode === 'manual';
-  // 同时回合 / 大逃杀没有先手：列表头讲「结算顺序」，第三颗按钮是「置顶」（改 order，不改 firstSeat）。
+  // 同时回合没有先手：列表头讲「结算顺序」，第三颗按钮是「置顶」（改 order，不改 firstSeat）。
   const simultaneous = isSimultaneousLobby(lobby);
   const firstSeat = currentFirstSeat(lobby);
   const names = lobbyPlayerNames(lobby);
@@ -3604,7 +3604,7 @@ document.addEventListener('mouseout', e => {
 });
 
 function availableGameModeLabel(mode) {
-  return mode === 'fog' ? '迷雾' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '大逃杀' : '标准';
+  return mode === 'fog' ? '迷雾+同时' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '歼灭+同时' : '顺序';
 }
 
 function availableGameAge(createdAt) {
@@ -3925,7 +3925,7 @@ function moveSeatRow(index, delta) {
   afterSeatEdit(lobby);
 }
 
-/** 指定某一行为先手（其余顺位仍然按座位序循环）。仅标准 / 歼灭模式。 */
+/** 指定某一行为先手（其余顺位仍然按座位序循环）。仅顺序系（顺序 / 歼灭）模式。 */
 function setSeatFirstRow(index) {
   const lobby = latestLobby;
   if (!lobby || !Number.isInteger(index)) return;
@@ -3935,7 +3935,7 @@ function setSeatFirstRow(index) {
 }
 
 /**
- * 「置顶」（同时回合 / 大逃杀）：把该行挪到 1 号座位——改 order，不动 firstSeat（恒 0）。
+ * 「置顶」（同时回合）：把该行挪到 1 号座位——改 order，不动 firstSeat（恒 0）。
  * 出生点跟着 order 走，所以地图会当场重排；这里不引入「先手」概念。
  */
 function moveSeatRowToTop(index) {
@@ -4152,7 +4152,7 @@ async function ensureAlgorithmTypes() {
     }
   }
   // gameConfig 只在开局后的 game_start 事件才有值，而添加 AI 弹窗仅存在于大厅阶段，
-  // 此时须回退到大厅快照的 mode，否则同时回合对局选不到同时模式算法、非标准模式全被 400 拒。
+  // 此时须回退到大厅快照的 mode，否则同时对局选不到同时模式算法、非顺序模式全被 400 拒。
   const mode = gameConfig?.mode || botLobbyMode || 'standard';
   const available = algorithmTypesCache.filter(algo =>
     Array.isArray(algo.modes) ? algo.modes.includes(mode) : mode === 'standard');

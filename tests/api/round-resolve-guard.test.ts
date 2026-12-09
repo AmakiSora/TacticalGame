@@ -485,7 +485,7 @@ describe('host force-resolve: repeat metrics', () => {
 });
 
 describe('host skip-turn: Idempotency-Key protects against HTTP retries', () => {
-  /** 3 人标准局：multiplayer-ring（default 图不支持 3 人，开局会 404）。 */
+  /** 3 人顺序局：multiplayer-ring（default 图不支持 3 人，开局会 404）。 */
   async function standardGame3(app: FastifyInstance) {
     const createRes = await app.inject({
       method: 'POST', url: '/api/games',

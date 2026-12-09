@@ -2,7 +2,7 @@
 
 强化学习相关改动记录见 [rl/docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)。以后修改训练环境、奖励、动作空间、模型部署或训练参数时，都要先在该文件顶部追加记录。
 
-这个目录提供标准双人顺序模式的 PPO 训练环境：训练直接调用 TypeScript
+这个目录提供顺序模式（双人）的 PPO 训练环境：训练直接调用 TypeScript
 引擎，不需要启动 HTTP 游戏服务器。v3.0 默认使用 6715 维观测（含候选描述）、155 个分层动作、
 Transformer 棋盘编码器、混合地图、后台配对评估和蒸馏冷启动；旧模型继续通过版本快照运行。
 
@@ -473,10 +473,10 @@ evaluate_cross 默认为每个批次在 `arena/details/<批次>.jsonl` 落盘一
 `rl/evaluation/round_robin.py` 自动发现 `rl/models/` 下全部可对战模型（排除 v1.0.0 的 512 动作格式）
 与 `algorithms/registry.mjs` 注册的内置算法，两两混合 × 全地图批量对战，
 结果累积写入 `arena/matches.jsonl`（算法参与者名字为 `algo_<注册名>@<版本>`）。地图模式由
-`maps/*.json` 的 `mode` 字段推断：标准模式跑「模型 × 算法」；其余三种模式只跑注册表声明
-该模式的算法（现有 RL 模型仅覆盖标准模式），同一批不允许混模式。其中 standard / annihilation
+`maps/*.json` 的 `mode` 字段推断：顺序模式跑「模型 × 算法」；其余三种模式只跑注册表声明
+该模式的算法（现有 RL 模型仅覆盖顺序模式），同一批不允许混模式。其中 standard / annihilation
 逐动作执行（歼灭的炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与
-统一结算。榜单按地图的 `mode` 分成标准/歼灭/同时回合/大逃杀独立评分池，不同模式不混榜；四种模式都支持三人跑批（`--player-count 3`），评分与双人榜完全分离，见下文要点：
+统一结算。榜单按地图的 `mode` 分成顺序/歼灭/同时/歼灭+同时独立评分池，不同模式不混榜；四种模式都支持三人跑批（`--player-count 3`），评分与双人榜完全分离，见下文要点：
 
 ```powershell
 # 先小规模冒烟（只跑 default 图、3 个模型、2 个算法、每对 2 局）
@@ -489,10 +489,10 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps default,breach,d
 # 纯模型循环赛（不带算法，如复现旧口径）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --algorithms none
 
-# 只跑算法对算法（标准图；等价于控制台只勾算法，缺省 --models 仍是「全部模型」）
+# 只跑算法对算法（顺序图；等价于控制台只勾算法，缺省 --models 仍是「全部模型」）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps default --models none --algorithms greedy,threat
 
-# 标准模式三人竞技场（独立 Plackett-Luce 榜；只跑内置算法，局数须为 6 的倍数）
+# 顺序模式三人竞技场（独立 Plackett-Luce 榜；只跑内置算法，局数须为 6 的倍数）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 --maps default --models none --algorithms greedy,random,mcts --games 24
 
 # 歼灭模式三人竞技场（规则版本 annihilation-3p-v1，独立分榜；歼灭图须显式列出）
@@ -501,7 +501,7 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 --maps
 # 同时回合三人竞技场（规则版本 simultaneous-3p-v1，独立分榜；三人图池 standoff + 随机图）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 --mode simultaneous --maps standoff,random-simultaneous --models none --algorithms dest-prob,kriegspiel,matrix-eq,prism,random-sim,tempo,tempo-weave,horizon --games 18
 
-# 大逃杀三人竞技场（规则版本 royale-3p-v1，独立分榜；三人图池只有 snowflake + 随机图）
+# 歼灭+同时三人竞技场（规则版本 royale-3p-v1，独立分榜；三人图池只有 snowflake + 随机图）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 --mode royale --maps snowflake,random-royale --models none --algorithms random-royale,echelon,apex,ark,bastion --games 36
 ```
 
@@ -516,7 +516,7 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps standoff,molten-
 # 歼灭（仅同模式算法）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps artillery-zone --algorithms random-annihilation,shrinkroll,vortex,crucible,sovereign --games 24
 
-# 大逃杀（仅同模式算法）
+# 歼灭+同时（仅同模式算法）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps snowflake,narrow-road,mirror-lake --algorithms random-royale,echelon,apex,ark,bastion --games 24
 
 # 各模式的随机图（mapId 自带模式，不能与静态图或其他模式的随机图混批）
@@ -536,17 +536,17 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   纯算法批次不加载模型，启动与单局耗时都低一档。
 - **三人跑批**：`--player-count 3` 把参评算法按每 3 个组成阵容（`C(n,3)` 个阵容 × 地图），
   每个阵容 × 地图冻结一个六局双向 superblock manifest（3 个座位轮换 × 正反方向，落在
-  `arena/details/manifests/`），保证每人每个出生座位两次、先手两次。支持标准、歼灭、
-  同时回合与大逃杀四种模式（同时回合须带 `--mode simultaneous`，大逃杀须带 `--mode royale`），
+  `arena/details/manifests/`），保证每人每个出生座位两次、先手两次。支持顺序、歼灭、
+  同时与歼灭+同时四种模式（同时须带 `--mode simultaneous`，歼灭+同时须带 `--mode royale`），
   仅本模式 `playerCounts` 含 3 的算法可参评
   （RL 模型是单对手观测编码，须 `--models none`），参评算法至少 3 个，`--games` 必须是 6 的
   倍数，地图必须有三人布局（歼灭图池目前只有 `artillery-zone`、同时回合只有 `standoff` 与
-  `random-simultaneous`、大逃杀只有 `snowflake` 与 `random-royale`，须显式写进 `--maps`，
-  默认图池是标准图）；续跑按 manifest 前缀补齐，
+  `random-simultaneous`、歼灭+同时只有 `snowflake` 与 `random-royale`，须显式写进 `--maps`，
+  默认图池是顺序图）；续跑按 manifest 前缀补齐，
   未跑完的块在榜单只计为残块、不评分。
 - **三人评分**：`npm run arena-leaderboard` 对三人对局按每局 `rankGroups` 建并列感知
   Plackett-Luce（L2 先验），bootstrap 按 superblock 聚类（每模式 300 次、每图 100 次）；
-  双人榜仍是 Bradley-Terry，两池完全分离，页面在标准、歼灭、同时回合、大逃杀模式下以「双人 / 三人」二级页签切换。
+  双人榜仍是 Bradley-Terry，两池完全分离，页面在顺序、歼灭、同时、歼灭+同时模式下以「双人 / 三人」二级页签切换。
 - **评分**：跑完执行 `npm run arena-leaderboard`（已并入 `stats-all`），
   从 JSONL 生成 `public/data/arena-leaderboard.json`，页面 `/arena.html` 展示。
   也可以直接在 `/arena.html` 的「评估控制台」页签（`#console` 直达）里网页启动/监控/停止跑批，
@@ -559,18 +559,18 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   小样本另附 Wilson 下界参考列。先手/后手只做展示统计，不进评分。
 - **评估控制台模式视图**：先选玩法模式，再只显示该模式的地图与算法（`ALGORITHM_META.modes`）；
   进程内评估链路四种模式全部接入（standard / annihilation 逐动作，simultaneous / royale
-  计划队列），RL 模型不参评非标准模式。大逃杀可选择 random-royale、echelon、apex、ark 与 bastion，
+  计划队列），RL 模型不参评非顺序模式。歼灭+同时可选择 random-royale、echelon、apex、ark 与 bastion，
   歼灭可选择 random-annihilation、shrinkroll、vortex、crucible 与 sovereign，同时回合可选择
   random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon；
   控制台在所选算法
-  不足 2 个时禁用启动并给出说明。参赛人数可切三人，四种模式都支持三人跑批（大逃杀三人图池只有 `snowflake`）。
-- **按模式随机图**：四种模式各有一个虚拟随机图地图 id——`random`（标准，历史 `--map random`
+  不足 2 个时禁用启动并给出说明。参赛人数可切三人，四种模式都支持三人跑批（歼灭+同时三人图池只有 `snowflake`）。
+- **按模式随机图**：四种模式各有一个虚拟随机图地图 id——`random`（顺序，历史 `--map random`
   口径不变）、`random-annihilation`、`random-simultaneous`、`random-royale`。批次里给
-  `--map random-annihilation` 即每局现生成一张该模式的对称随机图；大逃杀随机图自动带
+  `--map random-annihilation` 即每局现生成一张该模式的对称随机图；歼灭+同时随机图自动带
   `noTurnLimit`（与 `snowflake`、`narrow-road` 两张静态图一样只靠淘汰/缩圈收场，`mirror-lake` 另有
   30 轮上限）。地图 id 与同名算法（如
   `random-annihilation` 算法）属不同命名空间，`--maps` 与 `--algorithms` 分别取值。
 - **模式隔离**：先按地图 `mode` 分池，再在每个模式内池化该模式全部地图并给出分图榜单
-  （局数少，CI 更宽）；标准、歼灭、同时回合、大逃杀之间不共享评分，也不能跨模式比较。
+  （局数少，CI 更宽）；顺序、歼灭、同时、歼灭+同时之间不共享评分，也不能跨模式比较。
 - **同池语义**：同一模式内 RL 模型与规则算法共用一个评分池，可直接跨类型比较强弱；
   榜单/统计/档案同时按 `mode` 与 `kind`（model/algorithm）区分展示。

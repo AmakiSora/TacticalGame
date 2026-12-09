@@ -9,7 +9,7 @@
 // 队列数组顺序就是行动点顺序： `queues[owner][i]` 在第 i+1 个行动点结算。
 import { randomUUID } from 'node:crypto';
 import type { GameState, PendingAction, PlayerId, Position, TerrainType, UnitType } from '../types.js';
-import { isSimultaneousMode } from '../types.js';
+import { isSimultaneousTurn } from '../types.js';
 import type { EventBus } from '../events/bus.js';
 import type { Result, Failure } from './result.js';
 import { appendEvent } from './events.js';
@@ -21,7 +21,7 @@ import { isArtilleryDanger } from './artillery.js';
 import type { UnitSpec } from '../config/loader.js';
 
 export function isSimultaneous(game: GameState): boolean {
-  return isSimultaneousMode(game.config.mode);
+  return isSimultaneousTurn(game);
 }
 
 type Plan = NonNullable<GameState['plan']>;

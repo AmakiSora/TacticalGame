@@ -63,17 +63,17 @@ export const ALGORITHMS = {
  * 因"未知参与者"被 loadMatches 过滤掉。
  */
 export const ALGORITHM_META = {
-  parallax: { displayName: '视差算法', description: '标准：独立整回合行动组合搜索、反击情景检验与配置驱动的地图路径规划', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
+  parallax: { displayName: '视差算法', description: '顺序：独立整回合行动组合搜索、反击情景检验与配置驱动的地图路径规划', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   greedy: { displayName: '贪心算法', description: '攻击 > 治疗 > 爆破 > 部署 > 移动', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   random: { displayName: '随机算法', description: '从所有合法动作中随机选择', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   'random-annihilation': { displayName: '歼灭随机算法', description: '歼灭：从所有合法动作中随机选择，跳过炮火危险区内的部署与治疗', version: 'v1', modes: ['annihilation'], playerCounts: [2, 3] },
-  'random-royale': { displayName: '大逃杀随机算法', description: '大逃杀：从所有合法计划动作中随机入队，随后提交', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
+  'random-royale': { displayName: '同时随机算法（歼灭+同时）', description: '歼灭+同时：从所有合法计划动作中随机入队，随后提交', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
   mcts: { displayName: '蒙特卡洛树搜索', description: '蒙特卡洛树搜索：模拟推演选择最优动作', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   threat: { displayName: '威胁感知算法', description: '威胁图统一效用评估：集火斩杀、避险走位', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   field: { displayName: '势场算法', description: '连续势场塑形：斥力井+引力井，风筝走位、分头抢点', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   verdict: { displayName: '裁决线算法', description: '从终局倒推攻城排程与期限，全动作按裁决分计价', version: 'v2', modes: ['standard'], playerCounts: [2, 3] },
   'random-sim': { displayName: '同时随机算法', description: '同时回合：从所有合法计划动作中随机选择入队，随后提交', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
-  'fog-scout': { displayName: '迷雾侦察算法', description: '迷雾：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防', version: 'v1', modes: ['fog'], playerCounts: [2, 3] },
+  'fog-scout': { displayName: '迷雾侦察算法', description: '迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防', version: 'v1', modes: ['fog'], playerCounts: [2, 3] },
   'dest-prob': { displayName: '落点概率算法', description: '同时回合分步：建模敌军落点概率，预测射击并规避目的格冲突', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
   kriegspiel: { displayName: '兵棋推演算法', description: '同时回合：分步结算 rollout + 整份计划联合搜索 + 风险规避', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
   'matrix-eq': { displayName: '矩阵均衡算法', description: '同时回合：计划组合矩阵博弈 + CFR 均衡混合 + 事件史实证校正', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
@@ -83,12 +83,12 @@ export const ALGORITHM_META = {
   horizon: { displayName: '视界算法', description: '同时回合：分步结算镜像 + 多轮视界投影胜率评估 + 同构对手场景 + 束搜索 + 对抗探针', version: 'v1', modes: ['simultaneous'], playerCounts: [2, 3] },
   shrinkroll: { displayName: '缩圈推演算法', description: '歼灭：回合内束搜索 + 缩圈时间线推演 + 轮界裁决投影', version: 'v1', modes: ['annihilation'], playerCounts: [2, 3] },
   vortex: { displayName: '旋涡算法', description: '歼灭：炮火收缩圈预判疏散、稳杀集火、走位风筝与激进补员', version: 'v1', modes: ['annihilation'], playerCounts: [2, 3] },
-  echelon: { displayName: '雁阵算法', description: '大逃杀：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
-  apex: { displayName: '绝境算法', description: '大逃杀：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
+  echelon: { displayName: '雁阵算法', description: '歼灭+同时：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
+  apex: { displayName: '绝境算法', description: '歼灭+同时：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
   crucible: { displayName: '熔炉算法', description: '歼灭：整回合束搜索、对抗集火回推与缩圈时间线逃逸推演', version: 'v1', modes: ['annihilation'], playerCounts: [2, 3] },
   sovereign: { displayName: '统御算法', description: '歼灭：概率齐射竞价、多轮炮火逃逸与协同让行开路，动态权衡兵力和部署窗口', version: 'v1', modes: ['annihilation'], playerCounts: [2, 3] },
-  ark: { displayName: '方舟算法', description: '大逃杀：独立安全格容量分配、行动组合调度与缩圈增援负担评估', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
-  bastion: { displayName: '堡垒算法', description: '大逃杀：击杀价值与位置安全的效用权衡，威胁暴露与缩圈炮火约束下的逐拍规划', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
+  ark: { displayName: '方舟算法', description: '歼灭+同时：独立安全格容量分配、行动组合调度与缩圈增援负担评估', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
+  bastion: { displayName: '堡垒算法', description: '歼灭+同时：击杀价值与位置安全的效用权衡，威胁暴露与缩圈炮火约束下的逐拍规划', version: 'v1', modes: ['royale'], playerCounts: [2, 3] },
 };
 
 /**
@@ -180,7 +180,7 @@ export function algorithmVersion(name) {
 }
 
 /**
- * 算法声明支持的对局模式（未显式标注视为仅标准模式）。
+ * 算法声明支持的对局模式（未显式标注视为仅顺序模式）。
  * @param {string} name - 算法名称
  * @returns {string[]}
  */

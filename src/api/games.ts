@@ -26,7 +26,7 @@ import { listMaps } from '../config/loader.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../config/randomMap.js';
 import type { RandomParamValues } from '../config/randomMap.js';
 import { getCachedRandomMap, setCachedRandomMap } from '../config/randomMapCache.js';
-import { isPlayerId, isSimultaneousMode, normalizePlayerName } from '../types.js';
+import { isPlayerId, isSimultaneousTurn, normalizePlayerName } from '../types.js';
 import type { GameState, PlayerId } from '../types.js';
 import { launchBotsForGame, removeBotRecord, clearBotsForGame } from './bots.js';
 
@@ -99,10 +99,10 @@ export function lobbySummary(game: GameState) {
     maxPlayers: game.maxPlayers, playerCount: players.length, players,
     supportedPlayerCounts: game.config.supportedPlayerCounts,
     // 座位编排：seatMode='manual' 才有意义；firstSeat 为 0 起的座位下标（先手，仅顺序模式）。
-    // 同时回合 / 大逃杀没有先手，这里恒回 0，配合 mode 让前端直接隐藏「先手」控件。
+    // 同时回合没有先手，这里恒回 0，配合 mode 让前端直接隐藏「先手」控件。
     seatMode: plan ? 'manual' : 'random',
     seatVersion: game.seatVersion ?? 0,
-    firstSeat: plan && !isSimultaneousMode(game.config.mode) ? plan.firstSeat : 0,
+    firstSeat: plan && !isSimultaneousTurn(game) ? plan.firstSeat : 0,
     seats,
     layoutSlots,
     // 已结束的房间在大厅卡里要显示「已结束 · 胜者 · 回合数」，这两项只有结束时才有意义。
@@ -119,7 +119,7 @@ export function lobbySummary(game: GameState) {
  * ETag 变化泄露对手的计划活动。
  */
 function planQueueTag(game: GameState, viewer: Viewer): string {
-  if (viewer.kind !== 'player' || !isSimultaneousMode(game.config.mode)) return 'none';
+  if (viewer.kind !== 'player' || !isSimultaneousTurn(game)) return 'none';
   const queue = game.plan?.queues[viewer.player] ?? [];
   if (queue.length === 0) return 'empty';
   return createHash('sha256').update(JSON.stringify(queue)).digest('hex').slice(0, 16);
@@ -389,10 +389,10 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
       });
     }
     // 先手（仅 standard / annihilation）：firstSeat 决定 turnOrder 从哪个座位循环展开。
-    // 同时回合 / 大逃杀没有先手 —— 座位序只是「出生点 + 同一步内的结算处理顺序」，
+    // 同时回合没有先手 —— 座位序只是「出生点 + 同一步内的结算处理顺序」，
     // 所以这里忽略传入值、一律归一化为 0（不报 400：firstSeat 对顺序模式合法，
     // 只是在同时模式不适用；若留着非 0，开局会把结算处理顺序从中间起算）。响应同样回 0。
-    const simultaneousSeats = isSimultaneousMode(game.config.mode);
+    const simultaneousSeats = isSimultaneousTurn(game);
     const requestedFirstSeat = body.firstSeat === undefined ? 0 : body.firstSeat;
     let firstSeat = 0;
     if (!simultaneousSeats) {

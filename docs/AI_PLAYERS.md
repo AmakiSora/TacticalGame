@@ -51,29 +51,29 @@ python rl/evaluate.py --model rl/models/model.zip
 
 **算法按对局模式注册，不同模式不能混用**：每个算法在注册表（`algorithms/registry.mjs` 的 `ALGORITHM_META.modes`）声明支持的模式，大厅添加、命令行运行器与竞技场评估都会按此校验；前端「算法类型」下拉只列出当前对局模式可用的算法。
 
-**参赛人数也是注册表能力**：`ALGORITHM_META.playerCounts` 决定算法能否进入三人竞技场。3.9.2 起，标准模式的 7 个算法（`greedy` / `random` / `mcts` / `threat` / `field` / `verdict` / `parallax`）、歼灭模式的 5 个算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）与同时回合模式的 8 个算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）声明 `[2, 3]`，可跑三人批；3.9.3 起大逃杀的算法（`random-royale` / `echelon` / `apex` / `ark`，3.9.9 起加上 `bastion`，现共 5 个）也声明 `[2, 3]`，即**本期四个参评模式（标准 / 歼灭 / 同时回合 / 大逃杀）全部有三人分榜**。三人批只收本模式声明 3 人的算法，RL 模型是单对手观测编码，不参评。
+**参赛人数也是注册表能力**：`ALGORITHM_META.playerCounts` 决定算法能否进入三人竞技场。3.9.2 起，顺序模式的 7 个算法（`greedy` / `random` / `mcts` / `threat` / `field` / `verdict` / `parallax`）、歼灭模式的 5 个算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）与同时模式的 8 个算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）声明 `[2, 3]`，可跑三人批；3.9.3 起歼灭+同时的算法（`random-royale` / `echelon` / `apex` / `ark`，3.9.9 起加上 `bastion`，现共 5 个）也声明 `[2, 3]`，即**本期四个参评模式（顺序 / 歼灭 / 同时 / 歼灭+同时）全部有三人分榜**。三人批只收本模式声明 3 人的算法，RL 模型是单对手观测编码，不参评。
 
-**迷雾模式本期不参评**：`fog` 只接受注册表声明 `modes` 含 `fog` 的算法，本期首个 fog 算法为 `fog-scout`（是否已在册一律以 `algorithms/registry.mjs` 为准）；fog 局不进 `arena/matches.jsonl`、没有 fog 榜单，也不纳入竞技场玩法统计与 RL 模型评估（两张 fog 图设 `modelEval: false`，见 [STATS.md](STATS.md)「迷雾模式」与 [API.md](API.md)「竞技场评估」）；回放统计看板（`stats.json` / `fun-stats.json`）自 4.0.3 起计入 fog 归档局。因此 `fog` 没有三人分榜，也不参与任何按模式对比的排名。
+**迷雾+同时本期不参评**：`fog` 只接受注册表声明 `modes` 含 `fog` 的算法，本期首个 fog 算法为 `fog-scout`（是否已在册一律以 `algorithms/registry.mjs` 为准）；fog 局不进 `arena/matches.jsonl`、没有 fog 榜单，也不纳入竞技场玩法统计与 RL 模型评估（两张 fog 图设 `modelEval: false`，见 [STATS.md](STATS.md)「迷雾+同时」与 [API.md](API.md)「竞技场评估」）；回放统计看板（`stats.json` / `fun-stats.json`）自 4.0.3 起计入 fog 归档局。因此 `fog` 没有三人分榜，也不参与任何按模式对比的排名。
 
-当前内置算法（未标注者为标准模式）。每条只写定位，实测战绩与评分以 `/arena.html` 榜单为准，实现细节见各自档案：
+当前内置算法（未标注者为顺序模式）。每条只写定位，实测战绩与评分以 `/arena.html` 榜单为准，实现细节见各自档案：
 
 - **贪心算法（Greedy）**：按固定优先级选择动作——可击杀目标 > 治疗受伤友军 > 爆破障碍 > 战略部署 > 向目标移动。[档案](../algorithms/docs/algorithms/greedy.md)
-- **随机算法（Random，仅标准模式）**：从所有合法动作中均匀随机选择。[档案](../algorithms/docs/algorithms/random.md)
+- **随机算法（Random，仅顺序模式）**：从所有合法动作中均匀随机选择。[档案](../algorithms/docs/algorithms/random.md)
 - **歼灭随机算法（Random Annihilation，仅歼灭模式）**：同一轮流枚举，并按引擎口径跳过炮火危险区内的部署与治疗；走进危险区仍合法。[档案](../algorithms/docs/algorithms/random-annihilation.md)
 - **缩圈推演算法（Shrink Roll，仅歼灭模式）**：回合内束搜索，按缩圈时间线推演安全区并投影轮界裁决，多人局压制领先者。[档案](../algorithms/docs/algorithms/shrinkroll.md)
 - **旋涡算法（Vortex，仅歼灭模式）**：炮火收缩圈预判疏散、威胁图稳杀集火、走位风筝与激进补员。[档案](../algorithms/docs/algorithms/vortex.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#vortex旋涡算法)
 - **熔炉算法（Crucible，仅歼灭模式）**：整回合束搜索、对抗集火回推与缩圈时间线逃逸推演。[档案](../algorithms/docs/algorithms/crucible.md)
 - **统御算法（Sovereign，仅歼灭模式）**：概率齐射竞价、多轮炮火逃逸、协同让行与移动爆破，按本局配置权衡兵力和部署窗口。[档案](../algorithms/docs/algorithms/sovereign.md)
-- **大逃杀随机算法（Random Royale，仅大逃杀模式）**：从合法计划动作中随机入队（枚举与 random-sim 同源），随后提交。[档案](../algorithms/docs/algorithms/random-royale.md)
-- **雁阵算法（Echelon，仅大逃杀模式）**：逐拍效用决策——敌军落点扩散预报、精确击杀概率与集火、炮火圈生存调度、爆破距离场开路（重装拆墙进入被隔断的安全区）。[档案](../algorithms/docs/algorithms/echelon.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#echelon雁阵算法)
-- **绝境算法（Apex，仅大逃杀模式）**：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验。[档案](../algorithms/docs/algorithms/apex.md)
-- **方舟算法（Ark，仅大逃杀模式）**：安全格容量匹配分配互不相同的避难位置，按行动点竞价单/两动作组合，并按缩圈与疏散负担评估增援。[档案](../algorithms/docs/algorithms/ark.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#ark方舟算法)
-- **堡垒算法（Bastion，仅大逃杀模式）**：逐行动点束搜索规划整轮，位置价值同时计价「存活」与「进攻覆盖」，叠加敌方威胁场、接敌梯度与集火斩杀，终局逐步重放剔除非法动作。[档案](../algorithms/docs/algorithms/bastion.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#bastion堡垒算法)
+- **同时随机算法（Random Royale，仅歼灭+同时）**：从合法计划动作中随机入队（枚举与 random-sim 同源），随后提交。[档案](../algorithms/docs/algorithms/random-royale.md)
+- **雁阵算法（Echelon，仅歼灭+同时）**：逐拍效用决策——敌军落点扩散预报、精确击杀概率与集火、炮火圈生存调度、爆破距离场开路（重装拆墙进入被隔断的安全区）。[档案](../algorithms/docs/algorithms/echelon.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#echelon雁阵算法)
+- **绝境算法（Apex，仅歼灭+同时）**：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验。[档案](../algorithms/docs/algorithms/apex.md)
+- **方舟算法（Ark，仅歼灭+同时）**：安全格容量匹配分配互不相同的避难位置，按行动点竞价单/两动作组合，并按缩圈与疏散负担评估增援。[档案](../algorithms/docs/algorithms/ark.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#ark方舟算法)
+- **堡垒算法（Bastion，仅歼灭+同时）**：逐行动点束搜索规划整轮，位置价值同时计价「存活」与「进攻覆盖」，叠加敌方威胁场、接敌梯度与集火斩杀，终局逐步重放剔除非法动作。[档案](../algorithms/docs/algorithms/bastion.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#bastion堡垒算法)
 - **蒙特卡洛树搜索（MCTS）**：UCB1 选择 + 定次模拟推演的通用搜索，移动采样偏向 `movementGoal`，支持据点占领与入口部署。[档案](../algorithms/docs/algorithms/mcts.md)
 - **威胁感知算法（Threat）**：效用 AI + 威胁影响图，把攻击/治疗/移动/部署/爆破换算到同一效用尺度逐步选最优，无需搜索或模拟。[档案](../algorithms/docs/algorithms/threat.md)
 - **势场算法（Field）**：人工势场——斥力井 + 引力井 + 波前距离场塑形走位，无需搜索。[档案](../algorithms/docs/algorithms/field.md)
 - **裁决线算法（Verdict）**：反向规划——先从终局倒推「哪条线能赢、还差几回合」，再让全军向该线的期限收束。[档案](../algorithms/docs/algorithms/verdict.md)
-- **视差算法（Parallax，仅标准模式）**：整回合束搜索 + 单位完整激活宏动作 + 对手反击情景检验与终局边界实裁模拟，按本局配置适配地形与兵种。[档案](../algorithms/docs/algorithms/parallax.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#parallax视差算法)
+- **视差算法（Parallax，仅顺序模式）**：整回合束搜索 + 单位完整激活宏动作 + 对手反击情景检验与终局边界实裁模拟，按本局配置适配地形与兵种。[档案](../algorithms/docs/algorithms/parallax.md) · [设计与评估](../algorithms/docs/ALGORITHMS_NOTES.md#parallax视差算法)
 - **同时随机算法（Random-Sim，仅同时回合模式）**：从合法计划动作中随机入队，支持同单位跨行动点连续行动，作为对照基线与模式隔离冒烟。[档案](../algorithms/docs/algorithms/random-sim.md)
 - **落点概率算法（Destination Probability，仅同时回合模式）**：为敌军建立落点概率分布做预测射击，并把目的格冲突计入移动/部署成功率。[档案](../algorithms/docs/algorithms/dest-prob.md)
 - **兵棋推演算法（Kriegspiel，仅同时回合模式）**：在镜像分步结算器上做整份计划的蒙特卡洛 rollout，按「均值 − λ·标准差」选择并邻域爬山精修。[档案](../algorithms/docs/algorithms/kriegspiel.md)
@@ -82,7 +82,7 @@ python rl/evaluate.py --model rl/models/model.zip
 - **时序掌控算法（Tempo，仅同时回合模式）**：把队列位置当作结算拍，预测敌方剧本、构建威胁时间线，再按裁决权重把动作排进具体拍。[档案](../algorithms/docs/algorithms/tempo.md)
 - **经纬算法（Tempo-Weave，仅同时回合模式）**：以「单位完成什么任务、几个行动点、能否存活」为决策单位，在共享行动点预算内按收益/成本竞价排程。[档案](../algorithms/docs/algorithms/tempo-weave.md)
 - **视界算法（Horizon，仅同时回合模式）**：把一轮结算后的棋盘投影到终局估胜率，用同构对手场景与对抗探针检验计划，再做逐行动点束搜索。[档案](../algorithms/docs/algorithms/horizon.md)
-- **迷雾侦察算法（Fog Scout，仅迷雾模式，首个 fog 算法）**：只用本人单位、`fog.lastSeen` 残影与公开信息决策，把残影当“最后确认位置”而非当前坐标，对看不见的格子只做公开信息支撑的盲射。具体名册与定位以 `algorithms/registry.mjs` 和[算法档案](../algorithms/docs/algorithms/fog-scout.md)为准；fog 本期不进竞技场/RL，所以没有任何 fog 榜单成绩（回放统计看板自 4.0.3 起计入 fog）。
+- **迷雾侦察算法（Fog Scout，仅迷雾+同时，首个 fog 算法）**：只用本人单位、`fog.lastSeen` 残影与公开信息决策，把残影当“最后确认位置”而非当前坐标，对看不见的格子只做公开信息支撑的盲射。具体名册与定位以 `algorithms/registry.mjs` 和[算法档案](../algorithms/docs/algorithms/fog-scout.md)为准；fog 本期不进竞技场/RL，所以没有任何 fog 榜单成绩（回放统计看板自 4.0.3 起计入 fog）。
 
 添加算法 AI 时可自定义玩家名，默认预填所选算法的中文名。
 
@@ -94,7 +94,7 @@ npm run dev
 
 # 在浏览器中创建游戏（模式需与算法匹配），获取 gameId 和 playerToken
 
-# 运行贪心算法（标准模式）
+# 运行贪心算法（顺序模式）
 node algorithms/runner.mjs \
   --algorithm greedy \
   --url http://localhost:3100 \

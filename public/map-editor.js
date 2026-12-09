@@ -23,7 +23,7 @@ import './error-text.js';
   const FOG_UNIT_ORDER = ['scout', 'ranger', 'infantry', 'support', 'heavy'];
   const FOG_VISION_DEFAULTS = { scout: 4, ranger: 3, infantry: 2, support: 2, heavy: 1 };
   const FOG_VISION_MAX = 8;
-  const FOG_MODEL_EVAL_NOTE = '迷雾模式本期不参与 RL 模型评估与竞技场榜单';
+  const FOG_MODEL_EVAL_NOTE = '迷雾+同时本期不参与 RL 模型评估与竞技场榜单';
   const BALANCE_KEYS = [
     ['startingSupplies', '初始金币', 0],
     ['baseIncome', '每回合基础收入', 0],
@@ -421,7 +421,7 @@ import './error-text.js';
         amountPerRound: Number(config.balance.comebackSupply.amountPerRound),
       };
     }
-    // 贴目只在顺序回合有意义：与 annihilation 块同口径，切到同时回合 / 大逃杀后不再写出残留值，
+    // 贴目只在顺序回合有意义：与 annihilation 块同口径，切到同时回合后不再写出残留值，
     // 否则面板既不渲染该字段、校验又会报错，用户没有清除入口。
     if ((config.mode === 'standard' || config.mode === 'annihilation') && config.balance?.komi) {
       balance.komi = { supplies: Number(config.balance.komi.supplies) };
@@ -944,10 +944,10 @@ import './error-text.js';
     if (error.includes('grid must be "hex"')) return '地图网格必须是 hex。';
     if (error.includes('orientation must be "pointy"')) return '地图方向必须是 pointy。';
     if (error.includes('radius must be an integer')) return '地图半径必须是整数。';
-    if (error.includes('.mode must be standard, annihilation, simultaneous, royale, or fog')) return '玩法模式必须是普通模式、歼灭模式、同时模式、大逃杀模式或迷雾模式。';
-    if (error.includes('.annihilation is only valid in annihilation or royale mode')) return '只有歼灭模式或大逃杀模式可以配置炮火收缩。';
-    if (error.includes('.fog is only valid in fog mode')) return '只有迷雾模式可以配置视野迷雾。';
-    if (error.includes('.fog is required in fog mode')) return '迷雾模式必须配置视野迷雾。';
+    if (error.includes('.mode must be standard, annihilation, simultaneous, royale, or fog')) return '玩法模式必须是顺序模式、歼灭模式、同时模式、歼灭+同时或迷雾+同时。';
+    if (error.includes('.annihilation is only valid in annihilation or royale mode')) return '只有歼灭规则（歼灭模式或歼灭+同时）可以配置炮火收缩。';
+    if (error.includes('.fog is only valid in fog mode')) return '只有迷雾+同时可以配置视野迷雾。';
+    if (error.includes('.fog is required in fog mode')) return '迷雾+同时必须配置视野迷雾。';
     match = error.match(/^(.+)\.fog\.vision\.(\w+) must be an integer between 0 and (\d+)$/);
     if (match) return `${humanUnit(match[2])}的视野半径必须是 0–${match[3]} 的整数。`;
     match = error.match(/^(.+)\.fog\.vision\.(\w+) is not a known unit type$/);
@@ -1027,7 +1027,7 @@ import './error-text.js';
 
   /**
    * 炮火缩圈时间线：逐字复刻 src/engine/artillery.ts:6-32 的口径（不 import 服务端模块，避免浏览器端
-   * 依赖 Node 侧代码；一致性由单测对拍锁住）。非歼灭 / 大逃杀或没有炮火配置时返回 null，不抛错。
+   * 依赖 Node 侧代码；一致性由单测对拍锁住）。非歼灭规则（歼灭 / 歼灭+同时）或没有炮火配置时返回 null，不抛错。
    * kMax = 从初始半径收到最小安全半径需要的收缩次数（至少 1，`radius <= minRadius` 时兜底为 1）。
    */
   function artilleryTimeline(config) {
@@ -1939,7 +1939,7 @@ import './error-text.js';
       fieldHtml('comeback:startRound', '追赶开始轮次', draft.startRound ?? 3, 1, null, !comeback),
       fieldHtml('comeback:scoreGapPercent', '追赶分差百分比', draft.scoreGapPercent ?? 40, 1, 100, !comeback),
       fieldHtml('comeback:amountPerRound', '追赶每轮补给', draft.amountPerRound ?? 20, 1, null, !comeback),
-      // 先手贴目只存在于顺序回合：同时回合 / 大逃杀没有先手位置，不渲染该字段。
+      // 先手贴目只存在于顺序回合：同时回合没有先手位置，不渲染该字段。
       ...(config.mode === 'standard' || config.mode === 'annihilation'
         ? [komiSuppliesField(config)]
         : []),
@@ -2390,12 +2390,12 @@ import './error-text.js';
       selected = null;
       syncAll();
       if (isAnnihilationMode(nextMode) || isFogMode(nextMode)) activateInspectorTab('rules');
-      const modeName = { standard: '普通', annihilation: '歼灭', simultaneous: '同时', royale: '大逃杀', fog: '迷雾' }[nextMode];
+      const modeName = { standard: '顺序', annihilation: '歼灭', simultaneous: '同时', royale: '歼灭+同时', fog: '迷雾+同时' }[nextMode];
       setStatus(
         isAnnihilationMode(nextMode)
           ? `已切换为${modeName}模式，请配置出生据点与炮火参数`
           : isFogMode(nextMode)
-            ? '已切换为迷雾模式，请配置出生布局与视野参数'
+            ? '已切换为迷雾+同时，请配置出生布局与视野参数'
             : `已切换为${modeName}模式`,
         'ok',
       );

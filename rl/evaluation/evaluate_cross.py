@@ -142,7 +142,7 @@ def parse_args():
     parser.add_argument("--player-b", default=None,
                         help="player_b 座位参与者规格：模型 zip 路径或 algo:<算法名>[@<版本>]")
     parser.add_argument("--player-c", default=None,
-                        help="player_c 座位算法规格；提供后启用三人模式（标准/歼灭/同时回合/大逃杀，仅内置算法）")
+                        help="player_c 座位算法规格；提供后启用三人模式（顺序/歼灭/同时/歼灭+同时，仅内置算法）")
     parser.add_argument("--schedule-file", default=None,
                         help="三人轮换 manifest/待跑片段 JSON；座位、种子和 superblock 元数据以其为准")
     parser.add_argument("--model-a", default=None, help="等价 --player-a（仅模型规格），兼容保留")
@@ -435,12 +435,12 @@ def reset_command(args, game_index: int) -> dict[str, Any]:
         pair_index = (game_index + 1) // 2 if args.swap_sides else game_index
         map_seed = schedule.get("mapSeed") if schedule else f"{args.seed_prefix}-{pair_index}"
         options: dict[str, Any] = {"seed": map_seed, "symmetric": True}
-        # 标准模式的 random 不带 mode：与历史随机图评估逐位一致（同盐同图可复现）。
+        # 顺序模式的 random 不带 mode：与历史随机图评估逐位一致（同盐同图可复现）。
         # 其余模式必须显式带 mode，否则 worker 会按缺省 standard 生成一张规则不同的图。
         if random_mode != "standard":
             options["mode"] = random_mode
-        # `snowflake` 与 `narrow-road` 这两张静态大逃杀图都没有回合上限（只靠淘汰/缩圈收场），
-        # 随机大逃杀图沿用同一口径；否则 10-30 回合的军队价值裁决会混进大逃杀榜。
+        # `snowflake` 与 `narrow-road` 这两张静态歼灭+同时图都没有回合上限（只靠淘汰/缩圈收场），
+        # 随机歼灭+同时图沿用同一口径；否则 10-30 回合的军队价值裁决会混进歼灭+同时榜。
         # 注意 `mirror-lake` 自带 30 轮上限，随机图口径与它并不完全一致。
         if random_mode == "royale":
             options["noTurnLimit"] = True
@@ -500,7 +500,7 @@ class EventCollector:
 def _round_by_seq(events: list[dict[str, Any]]) -> dict[int, int]:
     """事件 seq → 回合号。
 
-    标准模式的回合并无 round_start 事件，玩家切换时每步都会发 turn_end
+    顺序模式的回合并无 round_start 事件，玩家切换时每步都会发 turn_end
     （roundNumber = 发出时的当前回合），是唯一可靠的回合推进标记；
     同时结算模式的 round_start（roundNumber = 新回合）优先采用。
     终局事件跟随最后一个 turn_end 归入结束时的回合，不会被多记一轮。
@@ -1034,7 +1034,7 @@ def play_one_game(worker: EngineWorker, seat_map: dict[str, SideController], arg
     action_log: list[dict[str, Any]] = []
     decision_time: dict[str, float] = {seat: 0.0 for seat in _SEATS}
     decision_count: dict[str, int] = {seat: 0 for seat in _SEATS}
-    # 现有 RL 模型只覆盖标准模式：任何非标准模式（含逐动作的歼灭与计划队列的大逃杀）
+    # 现有 RL 模型只覆盖顺序模式：任何非顺序模式（含逐动作的歼灭与计划队列的歼灭+同时）
     # 都不接受模型座位，避免把标准动作空间套到别的规则上。
     mode = (state.get("config") or {}).get("mode", "standard")
     if mode != "standard" and any(

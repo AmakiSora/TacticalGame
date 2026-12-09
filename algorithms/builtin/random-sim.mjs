@@ -6,7 +6,7 @@
 // 各入口（大厅 bot 接口 / runner / 评估 decide 通道）按此拒绝跨模式混用。
 //
 // 枚举层（形状瞄准、队列投影、地形寻路、炮火危险区过滤）在
-// algorithms/lib/random-plan.mjs，与 random 的大逃杀路径共用同一实现；
+// algorithms/lib/random-plan.mjs，与 random 的歼灭+同时路径共用同一实现；
 // 本文件只保留算法入口与展示元数据。
 
 import { decidePlanAction } from '../lib/random-plan.mjs';

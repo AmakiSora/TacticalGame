@@ -153,23 +153,23 @@ import './error-text.js';
     </div>`;
   }
 
-  // 模式取值与后端 GameMode 一一对应：每个模式只出现一次，不再保留「空值＝服务端默认标准」
-  // 的第二条标准项——两个选项指向同一模式会让用户以为有什么区别。
+  // 模式取值与后端 GameMode 一一对应：每个模式只出现一次，不再保留「空值＝服务端默认顺序」
+  // 的第二条顺序项——两个选项指向同一模式会让用户以为有什么区别。
   const GAME_MODES = [
-    { value: 'standard', label: '标准' },
+    { value: 'standard', label: '顺序' },
     { value: 'annihilation', label: '歼灭（炮火缩圈）' },
     { value: 'simultaneous', label: '同时回合' },
-    { value: 'royale', label: '大逃杀（同时×缩圈）' },
+    { value: 'royale', label: '歼灭+同时（同时×缩圈）' },
   ];
 
   const MODE_HINTS = {
-    standard: '标准：逐人轮流，摧毁总部或按裁决分收尾；无炮火参数。',
+    standard: '顺序：逐人轮流，摧毁总部或按裁决分收尾；无炮火参数。',
     annihilation: '歼灭：不建总部（无总部参数），出生即据点，炮火逐轮缩圈，打光即淘汰。',
     simultaneous: '同时回合：全员并行下达指令、统一结算；无炮火参数。',
-    royale: '大逃杀：同时回合 + 歼灭缩圈（无总部参数），打光即淘汰。',
+    royale: '歼灭+同时：同时回合 + 歼灭缩圈（无总部参数），打光即淘汰。',
   };
 
-  /** 模式下拉缺失（元素不存在）时回落到标准模式；正常路径下取值已是四个模式之一。 */
+  /** 模式下拉缺失（元素不存在）时回落到顺序模式；正常路径下取值已是四个模式之一。 */
   function effectiveMode(value) {
     return value ? String(value) : 'standard';
   }
@@ -336,7 +336,7 @@ import './error-text.js';
       </span>
       <span class="map-card-tooltip" role="tooltip">
         <span class="tooltip-name">随机地图 <span class="tooltip-id">random</span></span>
-        <span class="tooltip-desc">支持标准/歼灭/同时回合/大逃杀四种模式，随机生成地形、复活点、回合数、行动点与兵种数值；参数可固定、可用种子复现</span>
+        <span class="tooltip-desc">支持顺序/歼灭/同时/歼灭+同时四种模式，随机生成地形、复活点、回合数、行动点与兵种数值；参数可固定、可用种子复现</span>
       </span>
     </button>`;
   }
@@ -443,7 +443,7 @@ import './error-text.js';
     },
 
     /**
-     * 重置：清空所有参数输入、恢复各自的默认取值方式与开关状态、模式回到标准、对称公平回到开启；
+     * 重置：清空所有参数输入、恢复各自的默认取值方式与开关状态、模式回到顺序、对称公平回到开启；
      * 种子保留（想换图点「换一张」），随后按默认参数重跑一次预览。
      */
     resetOptions() {
@@ -681,7 +681,7 @@ import './error-text.js';
     },
 
     /**
-     * 按当前游戏模式显隐参数行：标准 / 同时回合无炮火参数，歼灭 / 大逃杀无总部参数
+     * 按当前游戏模式显隐参数行：顺序 / 同时无炮火参数，歼灭 / 歼灭+同时无总部参数
      * （歼灭系不建总部）。同时更新模式说明，让「参数为什么少了」有解释。
      */
     applyModeVisibility(container) {
@@ -689,7 +689,7 @@ import './error-text.js';
       if (!root) return;
       const mode = effectiveMode(document.getElementById('rmo-game-mode')?.value);
       // 组级显隐：整组参数都不适用于当前模式时收起整块，避免只剩一个空标题
-      // （例如标准模式没有炮火组）。组与行共用同一份 modes 判断，不会两份口径漂移。
+      // （例如顺序模式没有炮火组）。组与行共用同一份 modes 判断，不会两份口径漂移。
       root.querySelectorAll('.rmo-group').forEach(section => {
         const group = GROUPS.find(item => item.key === section.dataset.group);
         const applicable = group
@@ -811,7 +811,7 @@ import './error-text.js';
       document.querySelectorAll('.rmo-param').forEach(row => {
         const key = row.dataset.key;
         if (!key) return;
-        // 与当前模式无关的参数（如标准模式的炮火、歼灭模式的总部）不提交，
+        // 与当前模式无关的参数（如顺序模式的炮火、歼灭模式的总部）不提交，
         // 避免服务端收到用不上的字段、也避免隐藏后仍被误带出去。
         const param = PARAMS.find(item => item.key === key);
         if (param && !paramAppliesToMode(param, mode)) return;

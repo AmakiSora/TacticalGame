@@ -1,6 +1,6 @@
 // algorithms/builtin/fog-scout.mjs
 //
-// 迷雾模式（fog）启发式基线：雾眼/侦察推进 + 视野内交战 + 残影盲射。
+// 迷雾+同时（fog 预设）启发式基线：雾眼/侦察推进 + 视野内交战 + 残影盲射。
 //
 // 只消费服务端投影后的玩家视角（契约 §4.3、skill/fog.md）：
 // - game.units：自己全部单位 + 视野内敌军；隐藏敌军**不在数组里**，本文件不做任何反推；
@@ -774,7 +774,7 @@ function compareCandidates(a, b) {
 
 export default {
   name: 'fog-scout',
-  description: '迷雾：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防',
+  description: '迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防',
 
   async decide(game, _utils, ctx) {
     const owner = ctx?.owner;

@@ -113,7 +113,7 @@ describe('random map game creation API', () => {
         minimumSafeRadius: 1,
       },
     });
-    // 歼灭/大逃杀出生位按序绑定唯一据点。
+    // 歼灭规则出生位按序绑定唯一据点。
     const boundIds = config!.config.spawnSlots.map((slot: { controlPointId?: string }) => slot.controlPointId);
     expect(new Set(boundIds).size).toBe(config!.config.spawnSlots.length);
   });

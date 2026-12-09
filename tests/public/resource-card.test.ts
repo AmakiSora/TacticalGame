@@ -167,7 +167,7 @@ describe('resource card next-turn income forecast', () => {
       forecast = at('player_a', {}, { mode: 'standard', balance: { ...balance, komi: { supplies: 0 } } });
       expect(forecast('player_b'), file).toBe(0);
 
-      // 同时回合 / 大逃杀没有先手位置：恒按普通收入预估。
+      // 同时回合没有先手位置：恒按普通收入预估。
       forecast = at('player_a', {}, { mode: 'simultaneous', balance });
       expect(forecast('player_b'), file).toBe(14);
       forecast = at('player_a', {}, { mode: 'royale', balance });

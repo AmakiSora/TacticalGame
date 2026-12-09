@@ -9,7 +9,7 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
   const LEADERBOARD_URL = '/data/arena-leaderboard.json';
   const FINGERPRINT_URL = '/data/arena-map-fingerprint.json';
 
-  const MODE_LABELS = { standard: '标准模式', annihilation: '歼灭模式', simultaneous: '同时回合', royale: '大逃杀', fog: '迷雾' };
+  const MODE_LABELS = { standard: '顺序模式', annihilation: '歼灭模式', simultaneous: '同时模式', royale: '歼灭+同时', fog: '迷雾+同时' };
   const UNIT_NAMES = { infantry: '步兵', scout: '侦察兵', heavy: '重装', ranger: '远程兵', support: '支援兵' };
   const END_REASON_LABELS = {
     last_player_standing: '歼灭获胜',
@@ -123,7 +123,8 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
   }
 
   function modeLabelById(id) {
-    return modes().find(item => item.id === id)?.label || MODE_LABELS[id] || id;
+    // 4.1.0 起展示名以本地 MODE_LABELS 为准，榜单 JSON 的 label 只兜底未知 id（JSON 需有模型的机器重算）。
+    return MODE_LABELS[id] || modes().find(item => item.id === id)?.label || id;
   }
 
   function unitLabel(type) {

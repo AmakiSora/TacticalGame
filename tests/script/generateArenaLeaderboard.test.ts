@@ -262,7 +262,7 @@ describe('先手胜率与换座胜率差（2026-10-30）', () => {
   });
 });
 
-describe('三人标准模式独立 PL 分榜', () => {
+describe('三人顺序模式独立 PL 分榜', () => {
   const lineup = ['algo_greedy@v1', 'algo_random@v1', 'algo_threat@v1'];
 
   function threePlayerLines(options: {
@@ -343,7 +343,7 @@ describe('三人标准模式独立 PL 分榜', () => {
     expect(payload.registry['algo_verdict@v2'].playerCounts).toEqual([2, 3]);
   });
 
-  it('歼灭模式三人记录自成一份分榜，不与标准三人榜合并', () => {
+  it('歼灭模式三人记录自成一份分榜，不与顺序三人榜合并', () => {
     tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-three-annihilation-'));
     const statsFile = join(tempDir, 'matches.jsonl');
     const outFile = join(tempDir, 'lb.json');
@@ -377,7 +377,7 @@ describe('三人标准模式独立 PL 分榜', () => {
     expect(payload.divisions[0].maps.all.overview).toMatchObject({
       games: 6, superblockCount: 1, quarantinedSuperblocks: 0,
     });
-    // 歼灭三人榜只列歼灭算法（3 个上场 + 2 个零局），不把标准算法拉进名册。
+    // 歼灭三人榜只列歼灭算法（3 个上场 + 2 个零局），不把顺序算法拉进名册。
     expect(payload.divisions[0].maps.all.models).toHaveLength(5);
     expect(payload.divisions[0].maps.all.models.filter((model: { games: number }) => model.games > 0))
       .toHaveLength(3);
@@ -410,7 +410,7 @@ describe('三人标准模式独立 PL 分榜', () => {
     const division = payload.divisions[0];
     expect(division).toMatchObject({
       id: 'simultaneous-3p-simultaneous-3p-v1',
-      label: '同时回合 · 三人',
+      label: '同时模式 · 三人',
       mode: 'simultaneous',
       playerCount: 3,
       rulesVersion: 'simultaneous-3p-v1',
@@ -419,14 +419,14 @@ describe('三人标准模式独立 PL 分榜', () => {
     expect(division.maps.all.overview).toMatchObject({
       games: 6, superblockCount: 1, quarantinedSuperblocks: 0,
     });
-    // 同时回合三人榜列全部 8 个同时回合算法（3 个上场 + 5 个零局），不混入标准/歼灭算法。
+    // 同时回合三人榜列全部 8 个同时回合算法（3 个上场 + 5 个零局），不混入顺序/歼灭算法。
     expect(division.maps.all.models).toHaveLength(8);
     expect(division.maps.all.models.filter((model: { games: number }) => model.games > 0)).toHaveLength(3);
     expect(payload.registry['algo_tempo@v1'].playerCounts).toEqual([2, 3]);
     expect(payload.registry['algo_tempo@v1'].modes).toEqual(['simultaneous']);
   });
 
-  it('大逃杀三人记录自成一份分榜，规则版本用 royale-3p-v1', () => {
+  it('歼灭+同时三人记录自成一份分榜，规则版本用 royale-3p-v1', () => {
     tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-three-royale-'));
     const statsFile = join(tempDir, 'matches.jsonl');
     const outFile = join(tempDir, 'lb.json');
@@ -452,7 +452,7 @@ describe('三人标准模式独立 PL 分榜', () => {
     const division = payload.divisions[0];
     expect(division).toMatchObject({
       id: 'royale-3p-royale-3p-v1',
-      label: '大逃杀 · 三人',
+      label: '歼灭+同时 · 三人',
       mode: 'royale',
       playerCount: 3,
       rulesVersion: 'royale-3p-v1',
@@ -461,7 +461,7 @@ describe('三人标准模式独立 PL 分榜', () => {
     expect(division.maps.all.overview).toMatchObject({
       games: 6, superblockCount: 1, quarantinedSuperblocks: 0,
     });
-    // 大逃杀三人榜列全部 5 个大逃杀算法（3 个上场 + 2 个零局），不混入其它模式算法。
+    // 歼灭+同时三人榜列全部 5 个歼灭+同时算法（3 个上场 + 2 个零局），不混入其它模式算法。
     expect(division.maps.all.models).toHaveLength(5);
     expect(division.maps.all.models.filter((model: { games: number }) => model.games > 0)).toHaveLength(3);
     expect(payload.registry['algo_apex@v1'].playerCounts).toEqual([2, 3]);

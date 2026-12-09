@@ -62,7 +62,7 @@
 - `firstSeat` **按模式区分**：仅顺序模式（`standard` / `annihilation`）有意义，是 0 起的先手座位下标、缺省 0，`turnOrder` 从该座位循环展开；越界（`<0` 或 `>=已加入人数`）→ `400 invalid_seat_layout`（错误文案「先手座位号越界」只会在顺序模式出现）。`simultaneous` / `royale` / `fog` **没有先手概念**（`turnOrder` 只是同一步内的并列处理顺序），服务端忽略该字段、一律存 `0` 并在响应里回 `0`，不报错也不做越界校验；`GET /api/games/:id/lobby` 的 `firstSeat` 在这三个模式下同样恒为 `0`。
 - 大厅摘要的座位字段：`seatMode`（`'random'` / `'manual'`）、`seatVersion`、`firstSeat`（0 起；`random` 态恒 0，`simultaneous` / `royale` / `fog` 也恒 0）、`seats[]`（`{ seat, playerId, name, spawnSlotId }`，`seat` 从 1 起、按座位号升序）。`seatMode='random'`（未编排）时出生点（以及顺序模式下的先手）**都还没决定**，`seats[].spawnSlotId` **恒为 `null`**，`seats` 只按加入顺序给座位号；`seatMode='manual'` 时才把 `spawnSlotId` 映射成 `config.layouts[人数][座位下标]`，该人数没有 `layouts` 条目时仍为 `null`。席位 id（`player_a`…）恒按加入顺序分配且不可变，座位号只决定「谁坐哪个出生点」；行动顺位只存在于顺序模式，同时回合骨架（simultaneous / royale / fog）里座位号只是同一步内的结算处理顺序。
 - `layoutSlots` 是「本局人数对应的出生点槽位 id 顺序」（即 `config.layouts[已加入人数]`）：与 `seatMode` 无关、**恒给值**，0 人或该人数没有 `layouts` 条目时为 `[]`；`seatMode='manual'` 时 `seats[i].spawnSlotId` 恒等于 `layoutSlots[i]`。关键约束：**槽位 id 是地图 `spawnSlots` 的非连续子序列，不是前 n 个**（例：`multiplayer-ring` 三人局是 `['slot_1','slot_3','slot_5']`，对应 `spawnSlots` 下标 0/2/4），前端做座位→出生点的映射必须按 `slot.id` 匹配，**不能按数组下标**。
-- 两套版本线是**独立计数**，但别理解成「成员变动不影响 `stateVersion`」：`PUT` / `DELETE /host/seats` 自身同时推进 `seatVersion` 与 `stateVersion`；成员变动（加入 / 退出 / 被踢）使 `seatVersion` +1，其 `stateVersion` 由 `player_joined` / `player_left` 事件推进（写入事件本身就会推进 `stateVersion`）；开局降级只推进 `seatVersion`，`stateVersion` 随后由 `game_start` 事件推进。因此 join / leave 之后带旧 `If-None-Match` 请求 `GET /api/games/:id` **不会** 304，而是 200 返回含新玩家与最新座位表的状态。fog 局例外：大厅期 `stateVersion` 仍是全局变更计数（大厅没有隐藏单位；`host/max-players`、`host/seats` 不发事件却改状态，全用观者序号会让条件 GET 错误 304）；对局开始后玩家与 `public` 视角改用该观者的观者序号（见「迷雾模式（fog）的观者投影」）。fog 大厅的座位变更请以 `seatVersion` 与 `GET /api/games/:id/lobby` 为准。
+- 两套版本线是**独立计数**，但别理解成「成员变动不影响 `stateVersion`」：`PUT` / `DELETE /host/seats` 自身同时推进 `seatVersion` 与 `stateVersion`；成员变动（加入 / 退出 / 被踢）使 `seatVersion` +1，其 `stateVersion` 由 `player_joined` / `player_left` 事件推进（写入事件本身就会推进 `stateVersion`）；开局降级只推进 `seatVersion`，`stateVersion` 随后由 `game_start` 事件推进。因此 join / leave 之后带旧 `If-None-Match` 请求 `GET /api/games/:id` **不会** 304，而是 200 返回含新玩家与最新座位表的状态。fog 局例外：大厅期 `stateVersion` 仍是全局变更计数（大厅没有隐藏单位；`host/max-players`、`host/seats` 不发事件却改状态，全用观者序号会让条件 GET 错误 304）；对局开始后玩家与 `public` 视角改用该观者的观者序号（见「迷雾+同时（fog）的观者投影」）。fog 大厅的座位变更请以 `seatVersion` 与 `GET /api/games/:id/lobby` 为准。
 - 座位字段的**结构化形态**（`seatMode` / `seatVersion` / `firstSeat` / `seats` / `layoutSlots`）只由 `GET /api/games/:id/lobby` 提供；状态接口里虽有 `seatPlan` 原始字段，但房间页的座位区一律读 `/lobby`，不要从状态接口自己拼座位列表。
 - `seatVersion` 的语义是「座位视图可能已变」：`PUT` 成功、`DELETE` 成功、成员进出（`seatPlan` 为空时也一样）都 `+1`。`DELETE` 在本来就未编排时也 `+1`——幂等只承诺最终状态不变，不承诺版本号不变。
 - 随机地图建房只有一种写法：`POST /api/games` 用 `mapId: "random"`，玩法模式放在 `random.mode`（`standard` / `annihilation` / `simultaneous` / `royale`）。fog **不支持随机地图**：`random.mode: "fog"` 返回 400 并提示改用内置 fog 图（本期不生成随机迷雾图）。评估控制台的 `random-annihilation` / `random-simultaneous` / `random-royale` 是**跑批批次 id**（批次要靠地图 id 推模式、`matches.jsonl` 靠它归模式），不是可建房地图；传给建房接口返回 `400 invalid_move` 并提示改用 `mapId: "random"` + `random.mode`。
@@ -94,7 +94,7 @@
 
 `GET /api/games/:id` 通常需要玩家 token；fog 局额外接受观战 token 或匿名访问（进行中匿名是 public 安全视角，`game_over` 后匿名即全量；见下节）。支持 `include=state,events,config,adjudication` 投影与 `If-None-Match`（304）。
 
-### 迷雾模式（fog）的观者投影
+### 迷雾+同时（fog）的观者投影
 
 观者优先级：合法 `X-Player-Token`（或 `?token=`） > 合法 `X-Spectator-Token`（或 `?spectatorToken=`） > `public`；同时提供时以玩家为准。观战 token 只读，不能进入任何写接口。**fog 局 `phase === "game_over"` 时匿名即全量**：无需观战令牌，返回与观战同权的全量状态和原始事件流（见下方终局说明）。**终局不校验观战令牌**：携带无效或他局观战令牌也按 public 全量处理，不返回 `401 invalid_spectator_token`。进行中：无效观战 token → `401 { error, code: 'invalid_spectator_token' }`；fog 局无任何 token → `public` 安全视角（**不是** 401）。
 
@@ -207,19 +207,19 @@
 | 字段 | 约束 |
 |---|---|
 | `maps` | 已知地图的非空子集；同一批只能属于同一模式。随机图按模式拆成四个虚拟 id：`random`（标准）、`random-annihilation`、`random-simultaneous`、`random-royale` |
-| `playerCount` | 参赛人数，`2`（默认）或 `3`。竞技场三人批支持标准、歼灭、同时回合与大逃杀模式（**不含 fog**），只收注册表同时声明该模式且 `playerCounts` 含 3 的算法（现有 RL 模型是单对手观测编码，不参评），至少 3 个不同算法且不能重复占座，`games` 必须是 6 的倍数 |
+| `playerCount` | 参赛人数，`2`（默认）或 `3`。竞技场三人批支持顺序、歼灭、同时与歼灭+同时（**不含 fog**），只收注册表同时声明该模式且 `playerCounts` 含 3 的算法（现有 RL 模型是单对手观测编码，不参评），至少 3 个不同算法且不能重复占座，`games` 必须是 6 的倍数 |
 | `games` | 2–500，默认 24 |
 | `jobs` | 1–16，默认 1 |
-| `participants` | 可选过滤，最多 32 项；算法用 `algo:<id>`，RL 模型仅支持标准模式 |
+| `participants` | 可选过滤，最多 32 项；算法用 `algo:<id>`，RL 模型仅支持顺序模式 |
 | `salt` | 可选，最长 64 字符 |
 | `dryRun` | 试运行，不写入战报 |
 
 - 竞技场的四种模式均已接入跑批：`standard` / `annihilation` 逐动作执行，`simultaneous` / `royale` 计划入队后统一结算。**fog 本期不接入竞技场**：没有 fog 分榜，fog 图设 `modelEval: false`，评估入口不把 fog 列入可选模式。
 - **三人跑批（`playerCount: 3`）**：对局带 `playerCount: 3` 与按模式取的 `rulesVersion`（`standard-3p-v1` / `annihilation-3p-v1` / `simultaneous-3p-v1` / `royale-3p-v1`）写入同一份 `arena/matches.jsonl`（模式仍由地图的 `mode` 解析，与双人记录一致），榜单按 `mode × rulesVersion` 另建并列感知 Plackett-Luce 池，与双人 Bradley-Terry 完全分离。计分单元是「六局双向 superblock」（三人阵容 × 地图 × 3 个座位轮换 × 正反方向），只有跑满六局的块进入评分，未跑完的块只计为残块、不进 bootstrap。
-- **三人校验**：`playerCount` 非 2/3 → 400 `invalid_player_count`；三人搭配标准/歼灭/同时回合/大逃杀以外的模式 → 400 `mode_not_supported`；地图没有三人布局 → 400 `invalid_maps`；`games` 不是 6 的倍数 → 400 `invalid_games`；`participants` 含 RL 模型 → 400 `mode_not_supported`，含未声明该模式三人支持的算法 → 400 `invalid_participants`；该模式可选算法不足 3 个或同一算法重复占座 → 400 `invalid_participants`。大逃杀只有 `snowflake` 与虚拟图 `random-royale` 提供三人布局。
+- **三人校验**：`playerCount` 非 2/3 → 400 `invalid_player_count`；三人搭配顺序/歼灭/同时/歼灭+同时以外的模式 → 400 `mode_not_supported`；地图没有三人布局 → 400 `invalid_maps`；`games` 不是 6 的倍数 → 400 `invalid_games`；`participants` 含 RL 模型 → 400 `mode_not_supported`，含未声明该模式三人支持的算法 → 400 `invalid_participants`；该模式可选算法不足 3 个或同一算法重复占座 → 400 `invalid_participants`。歼灭+同时只有 `snowflake` 与虚拟图 `random-royale` 提供三人布局。
 - `GET /api/arena/eval/status` 快照的 `defaults.playerCounts` 为 `[2, 3]`，每个地图条目带自己的 `playerCounts`（缺省 `[2]`，没有 `layouts` 且没有 `supportedPlayerCounts` 的地图即双人图；随机图报 `2–8`）。
 - `jobs` 每个任务是一个独立的 `evaluate_cross.py` 进程（再各自 spawn 一个 node 引擎，模型批还有 torch 推理），不是线程；上限 16 只是产品保护，实际吞吐受物理核数与内存约束，`round_robin.py` 自身建议 ≤ 物理核数−2。实测单任务峰值内存：纯算法批 ~0.3 GB、带模型批 ~1.4 GB（python 端 torch 约 1.1 GB + node 引擎约 0.3 GB），16 路全模型批会超过 16 GB 机器的物理内存。
-- 非标准模式没有 RL 模型参评，`participants` 至少需要 2 个该模式算法；不足时返回 400 `invalid_participants`。可用算法以 `GET /api/arena/participants` 返回条目的 `modes` 为准，名称与定位见 [算法 AI](AI_PLAYERS.md#3-算法-ai)。
+- 非顺序模式没有 RL 模型参评，`participants` 至少需要 2 个该模式算法；不足时返回 400 `invalid_participants`。可用算法以 `GET /api/arena/participants` 返回条目的 `modes` 为准，名称与定位见 [算法 AI](AI_PLAYERS.md#3-算法-ai)。
 - 已有跑批进行中时 `start` / `clear-matches` 返回 409 `eval_already_running`。
 - 清空旧局的 `participant` 按对局记录里的参与者 id 匹配任一座位：模型为 zip 文件名（精确），算法为 `algo_<name>@<version>`；只传不带版本的 `algo_<name>`（控制台算法下拉即此形式）时匹配该算法的全部版本，升版后旧版本 id 上的历史对局也能一并清理。带版本的 id 仍精确匹配。
 - **维护任务 `auxTask`**：`status` 快照新增 `auxTask`（跑批之外的重算榜单 / 清空旧局），字段为 `{ kind: 'regen'|'clear', label, status: 'running'|'finished'|'failed', step, steps, stepLabel, startedAt, finishedAt, outputTail, detail, error }`；`step/steps` 是步骤进度（重算 2 步：榜单 → 玩法统计；清空 3 步：扫描 → 重写 → 完成），`outputTail` 是子脚本 stdout/stderr 的最近 40 行，`detail` 在清空完成时带 `{ removed, total }`。任务只存进程内，重启后丢失。

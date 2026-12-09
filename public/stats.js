@@ -57,11 +57,11 @@ import './error-text.js';
   };
 
   const MODE_LABELS = {
-    standard: '标准',
+    standard: '顺序',
     annihilation: '歼灭',
     simultaneous: '同时',
-    royale: '大逃杀',
-    fog: '迷雾',
+    royale: '歼灭+同时',
+    fog: '迷雾+同时',
   };
 
   const MODE_CLASSES = {

@@ -2,7 +2,7 @@
 //
 // 歼灭随机算法：歼灭模式（逐人轮流 + 炮火缩圈）的随机基线。
 //
-// 与标准模式的 random 共用轮流枚举（algorithms/lib/random-turn.mjs），差别是
+// 与顺序模式的 random 共用轮流枚举（algorithms/lib/random-turn.mjs），差别是
 // 按引擎口径过滤炮火危险区：危险区内的部署（起点/落点）与治疗（支援兵/目标）
 // 不进候选——引擎会拒绝这些动作，而 runner 在轮流模式收到拒绝会提前结束整个
 // 回合（见 algorithms/lib/interfaces.mjs）。走进危险区仍然合法（伤害只在轮界

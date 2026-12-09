@@ -98,13 +98,13 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'simultaneous')).toMatchObject({
       supported: true,
       maps: expect.arrayContaining([
-        expect.objectContaining({ id: 'random-simultaneous', label: '随机图（同时回合）' }),
+        expect.objectContaining({ id: 'random-simultaneous', label: '随机图（同时）' }),
         expect.objectContaining({ id: 'standoff' }),
         expect.objectContaining({ id: 'molten-throne' }),
         expect.objectContaining({ id: 'mistpine', label: '雾杉疏林' }),
       ]),
     });
-    // 四种模式全部接入跑批：歼灭与大逃杀各自带地图池，且随机图排在各自模式最前。
+    // 四种模式全部接入跑批：歼灭与歼灭+同时各自带地图池，且随机图排在各自模式最前。
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'annihilation')).toMatchObject({
       supported: true,
       maps: [
@@ -116,7 +116,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'royale')).toMatchObject({
       supported: true,
       maps: expect.arrayContaining([
-        expect.objectContaining({ id: 'random-royale', label: '随机图（大逃杀）' }),
+        expect.objectContaining({ id: 'random-royale', label: '随机图（歼灭+同时）' }),
         expect.objectContaining({ id: 'snowflake' }),
         expect.objectContaining({ id: 'narrow-road' }),
       ]),
@@ -134,7 +134,7 @@ describe('AI 竞技场评估控制台 API', () => {
       const id = file.replace(/\.json$/i, '');
       const config = JSON.parse(readFileSync(join('maps', file), 'utf8'));
       const entry = catalog.find(map => map.id === id);
-      // 迷雾模式本期不进竞技场/评估：对应地图必须被目录排除（契约 §6/§7）。
+      // 迷雾+同时本期不进竞技场/评估：对应地图必须被目录排除（契约 §6/§7）。
       if (config.mode === 'fog') {
         expect(entry, `${id} 是迷雾图，不应进入评估控制台`).toBeUndefined();
         continue;
@@ -145,15 +145,15 @@ describe('AI 竞技场评估控制台 API', () => {
     }
   });
 
-  // 一张随机图只能属于一种规则：四种模式各一个虚拟条目，谁也不许只落在标准模式。
+  // 一张随机图只能属于一种规则：四种模式各一个虚拟条目，谁也不许只落在顺序模式。
   it('offers one virtual random map per mode', () => {
     const catalog = readEvalMaps();
     const virtual = catalog.filter(map => map.id.startsWith('random'));
     expect(virtual.map(map => [map.id, map.mode, map.label])).toEqual([
       ['random', 'standard', '随机图'],
       ['random-annihilation', 'annihilation', '随机图（歼灭）'],
-      ['random-simultaneous', 'simultaneous', '随机图（同时回合）'],
-      ['random-royale', 'royale', '随机图（大逃杀）'],
+      ['random-simultaneous', 'simultaneous', '随机图（同时）'],
+      ['random-royale', 'royale', '随机图（歼灭+同时）'],
     ]);
   });
 
@@ -402,7 +402,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(withModel.statusCode).toBe(400);
     expect(withModel.json().error).toContain('不能参加三人竞技场');
 
-    // 大逃杀只有 snowflake 有三人布局，narrow-road 仍是纯双人图。
+    // 歼灭+同时只有 snowflake 有三人布局，narrow-road 仍是纯双人图。
     const royaleNoLayout = await app.inject({
       method: 'POST', url: '/api/arena/eval/start',
       payload: {
@@ -492,7 +492,7 @@ describe('AI 竞技场评估控制台 API', () => {
     });
     expect(model.statusCode).toBe(400);
     expect(model.json().code).toBe('mode_not_supported');
-    expect(model.json().error).toContain('RL 模型目前仅支持标准模式');
+    expect(model.json().error).toContain('RL 模型目前仅支持顺序模式');
 
     const standardAlgo = await app.inject({
       method: 'POST', url: '/api/arena/eval/start',
@@ -500,7 +500,7 @@ describe('AI 竞技场评估控制台 API', () => {
     });
     expect(standardAlgo.statusCode).toBe(400);
     expect(standardAlgo.json().code).toBe('mode_not_supported');
-    expect(standardAlgo.json().error).toContain('不支持同时回合');
+    expect(standardAlgo.json().error).toContain('不支持同时模式');
 
     const singleAlgo = await app.inject({
       method: 'POST', url: '/api/arena/eval/start',
@@ -567,12 +567,12 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('buildParticipantArgs sends an explicit none when only algorithms are picked', () => {
-    // 标准模式不传 --models = 全部模型；只勾算法时必须显式 none，否则模型会被一起拉进跑批。
+    // 顺序模式不传 --models = 全部模型；只勾算法时必须显式 none，否则模型会被一起拉进跑批。
     expect(buildParticipantArgs({
       mode: 'standard', maps: ['whirlpool'], participants: ['algo:greedy', 'algo:random'],
       games: 24, jobs: 1, salt: null, dryRun: false,
     })).toEqual(['--models', 'none', '--algorithms', 'greedy,random']);
-    // 非标准模式本来就不允许模型，仍不传 --models（round_robin 见到就报错）。
+    // 非顺序模式本来就不允许模型，仍不传 --models（round_robin 见到就报错）。
     expect(buildParticipantArgs({
       mode: 'royale', maps: ['snowflake'], participants: ['algo:random-royale', 'algo:apex'],
       games: 24, jobs: 1, salt: null, dryRun: false,
@@ -747,7 +747,7 @@ describe('AI 竞技场评估控制台 API', () => {
       { map: 'random-royale', players: { player_a: 'algo_echelon@v1', player_b: 'algo_apex@v1' } },
     ].map(line => JSON.stringify(line)).join('\n') + '\n');
 
-    // 虚拟 id 自带模式：按歼灭过滤只命中 random-annihilation，标准 random 不受牵连。
+    // 虚拟 id 自带模式：按歼灭过滤只命中 random-annihilation，顺序 random 不受牵连。
     const byMode = await app.inject({
       method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'annihilation', dryRun: true },
     });

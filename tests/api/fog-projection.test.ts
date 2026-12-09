@@ -1,6 +1,6 @@
 // tests/api/fog-projection.test.ts
 // 迷雾 API 保密投影：玩家 A 看不到 B 的隐藏单位/事件/裁决分项；匿名只有公开视角；
-// 观战令牌全量；ETag 按观者区分且 304 不串；非迷雾模式响应保持原样。
+// 观战令牌全量；ETag 按观者区分且 304 不串；非迷雾对局响应保持原样。
 import { afterEach, beforeAll, afterAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { createGameAndJoin, startTestServer } from '../helpers.js';
@@ -650,7 +650,7 @@ describe('fog state projection', () => {
     expect(anonymous.statusCode).toBe(401);
     expect(anonymous.json().code).toBe('invalid_token');
 
-    // 非迷雾模式两个玩家的 ETag 仍按各自队列区分，但格式不加观者后缀。
+    // 非迷雾对局两个玩家的 ETag 仍按各自队列区分，但格式不加观者后缀。
     const a = await app.inject({
       method: 'GET', url: `/api/games/${gameId}`, headers: { 'x-player-token': playerAToken },
     });

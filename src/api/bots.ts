@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import type { GameState, PlayerId } from '../types.js';
-import { isSimultaneousMode, MAX_PLAYER_NAME_LEN, normalizePlayerName } from '../types.js';
+import { isSimultaneousTurn, MAX_PLAYER_NAME_LEN, modeLabel, normalizePlayerName } from '../types.js';
 import { globalStore, addLobbyPlayer } from '../state/store.js';
 import { globalEventBus } from '../events/bus.js';
 import { appendEvent } from '../engine/events.js';
@@ -175,18 +175,6 @@ export const ALGORITHM_BOTS: Record<string, AlgorithmBotConfig> = Object.fromEnt
     playerCounts: info.playerCounts,
   }]),
 );
-
-/** 对局模式的中文名（bot 拒绝文案用）。 */
-const MODE_LABELS: Record<string, string> = {
-  standard: '标准',
-  simultaneous: '同时回合',
-  royale: '大逃杀',
-  annihilation: '歼灭',
-  fog: '迷雾',
-};
-function modeLabel(mode: string): string {
-  return MODE_LABELS[mode] ?? mode;
-}
 
 /** 大厅内出现同名玩家会让踢人/观战难以区分：名称被占用时自动追加序号。 */
 function uniqueLobbyName(game: GameState, name: string): string {
@@ -582,7 +570,7 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
       if (game.phase !== 'lobby') {
         return reply.code(409).send({ error: '对局已经开始', code: 'game_already_started' });
       }
-      if (game.maxPlayers !== 2 || isSimultaneousMode(game.config.mode)) {
+      if (game.maxPlayers !== 2 || isSimultaneousTurn(game)) {
         return reply.code(400).send({
           error: '强化学习 AI 仅支持双人顺序对局',
           code: 'bot_not_supported',

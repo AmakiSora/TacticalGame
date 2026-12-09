@@ -22,22 +22,128 @@ export function isPlayerId(value: unknown): value is PlayerId {
 }
 
 export type UnitType = 'infantry' | 'scout' | 'heavy' | 'ranger' | 'support';
+/**
+ * 对局协议里的模式标识（4.1.0 起仅为「预设名」）。
+ *
+ * 4.1.0 起模式拆解为三条独立规则轴（见 `RuleSet`）：`standard` = 顺序 × 总部、
+ * `annihilation` = 顺序 × 歼灭、`simultaneous` = 同时 × 总部、`royale` = 同时 × 歼灭、
+ * `fog` = 同时 × 总部 × 迷雾。本字段名与五个取值**永久保留**：它是 REST / 地图 / 回放 /
+ * 竞技场 `matches.jsonl` 的协议键，不随展示名变化。面向用户的展示名用 `modeLabel()`。
+ */
 export type GameMode = 'standard' | 'annihilation' | 'simultaneous' | 'royale' | 'fog';
 
-/** 回合机制轴：这些模式下全员并行计划、统一同时结算（plan 队列语义）。 */
-export function isSimultaneousMode(mode: GameMode): boolean {
-  return mode === 'simultaneous' || mode === 'royale' || mode === 'fog';
+export const GAME_MODES: readonly GameMode[] = ['standard', 'annihilation', 'simultaneous', 'royale', 'fog'];
+
+export function isGameMode(value: unknown): value is GameMode {
+  return typeof value === 'string' && (GAME_MODES as readonly string[]).includes(value);
 }
 
-/** 歼灭规则轴：这些模式下无总部、出生绑据点、炮火缩圈、打光即淘汰（fog 不缩圈）。 */
-export function isAnnihilationMode(mode: GameMode): boolean {
-  return mode === 'annihilation' || mode === 'royale';
+/** 回合机制轴：顺序 = 逐人轮流立即执行；同时 = 全员并行计划、统一分步结算。 */
+export type TurnRule = 'sequential' | 'simultaneous';
+
+/** 淘汰规则轴：总部 = 有总部、总部被毁淘汰；歼灭 = 无总部、出生绑据点、炮火缩圈、打光即淘汰。 */
+export type ElimRule = 'headquarters' | 'annihilation';
+
+/**
+ * 规则集：模式拆解后的三条正交轴。`turn` 与 `elim` 可自由组合；`fog` 是叠加在
+ * 同时回合骨架上的视野迷雾开关（4.1.0 只开放 simultaneous × headquarters × fog，
+ * 其余组合由地图 / 建房校验拒绝，引擎本身不区分）。
+ */
+export interface RuleSet {
+  turn: TurnRule;
+  elim: ElimRule;
+  fog: boolean;
 }
 
-/** 战争迷雾轴：只隐藏敌方动态单位，地形/据点/总部公开。 */
-export function isFogMode(mode: GameMode): boolean {
-  return mode === 'fog';
+/** 五个预设名 → 规则集。`GameState.rules` 由这里推导；不要在各处手写展开式。 */
+export const MODE_RULESETS: Readonly<Record<GameMode, Readonly<RuleSet>>> = {
+  standard: { turn: 'sequential', elim: 'headquarters', fog: false },
+  annihilation: { turn: 'sequential', elim: 'annihilation', fog: false },
+  simultaneous: { turn: 'simultaneous', elim: 'headquarters', fog: false },
+  royale: { turn: 'simultaneous', elim: 'annihilation', fog: false },
+  fog: { turn: 'simultaneous', elim: 'headquarters', fog: true },
+};
+
+/** 预设名 → 规则集（返回冻结副本，调用方不能改写全局表）。 */
+export function rulesForMode(mode: GameMode): RuleSet {
+  return { ...MODE_RULESETS[mode] };
 }
+
+/** 规则集 → 预设名；没有完全匹配的预设（例如顺序 × 迷雾）时返回 null。 */
+export function modeForRules(rules: RuleSet): GameMode | null {
+  return GAME_MODES.find(mode => sameRules(MODE_RULESETS[mode], rules)) ?? null;
+}
+
+export function sameRules(a: RuleSet, b: RuleSet): boolean {
+  return a.turn === b.turn && a.elim === b.elim && a.fog === b.fog;
+}
+
+/** 规则集是否为三条轴的合法组合（字段齐全、取值在枚举内）。 */
+export function isRuleSet(value: unknown): value is RuleSet {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (v.turn === 'sequential' || v.turn === 'simultaneous')
+    && (v.elim === 'headquarters' || v.elim === 'annihilation')
+    && typeof v.fog === 'boolean';
+}
+
+/**
+ * 面向用户的模式展示名（短名，不含「模式」二字，调用方按语境拼接）。
+ * 4.1.0：「标准」→「顺序」、「大逃杀」→「歼灭+同时」、「迷雾」→「迷雾+同时」；协议标识符不变。
+ */
+export const MODE_LABELS: Readonly<Record<GameMode, string>> = {
+  standard: '顺序',
+  annihilation: '歼灭',
+  simultaneous: '同时',
+  royale: '歼灭+同时',
+  fog: '迷雾+同时',
+};
+
+export function modeLabel(mode: string): string {
+  return (MODE_LABELS as Record<string, string>)[mode] ?? mode;
+}
+
+/** 由规则集拼出的描述（用于没有预设名的组合，如「顺序 × 迷雾」）。 */
+export function describeRules(rules: RuleSet): string {
+  const turn = rules.turn === 'simultaneous' ? '同时' : '顺序';
+  return rules.fog ? `迷雾+${turn}` : rules.elim === 'annihilation' ? `歼灭+${turn}` : `${turn}模式`;
+}
+
+/** 规则集校验：把任意输入收敛为 RuleSet；非法时返回 null（由调用方决定报错或回退）。 */
+export function normalizeRuleSet(value: unknown): RuleSet | null {
+  if (typeof value === 'string' && isGameMode(value)) return rulesForMode(value);
+  if (!isRuleSet(value)) return null;
+  return { turn: value.turn, elim: value.elim, fog: value.fog };
+}
+
+// ---------------------------------------------------------------- 三条轴的判定
+// 4.1.0 起所有判定以 RuleSet 为准。引擎内部传 `game`（优先读 `game.rules`，旧档缺省时
+// 回落到 `config.mode` 预设名）；只有 mode 的地方（地图加载器 / 随机地图）可直接传 mode。
+
+export function isSimultaneousTurn(rules: RuleSet | GameMode | GameState): boolean {
+  return resolveRules(rules).turn === 'simultaneous';
+}
+
+export function isAnnihilationElim(rules: RuleSet | GameMode | GameState): boolean {
+  return resolveRules(rules).elim === 'annihilation';
+}
+
+export function isFogEnabled(rules: RuleSet | GameMode | GameState): boolean {
+  return resolveRules(rules).fog;
+}
+
+function resolveRules(rules: RuleSet | GameMode | GameState): RuleSet {
+  if (typeof rules === 'string') return MODE_RULESETS[rules];
+  if ('config' in rules) return rules.rules ?? MODE_RULESETS[rules.config.mode];
+  return rules;
+}
+
+/** @deprecated 4.1.0 起改名 `isSimultaneousTurn`；保留别名以免旧调用点漏改。 */
+export const isSimultaneousMode = isSimultaneousTurn;
+/** @deprecated 4.1.0 起改名 `isAnnihilationElim`；保留别名以免旧调用点漏改。 */
+export const isAnnihilationMode = isAnnihilationElim;
+/** @deprecated 4.1.0 起改名 `isFogEnabled`；保留别名以免旧调用点漏改。 */
+export const isFogMode = isFogEnabled;
 export type GamePhase = 'lobby' | 'active' | 'game_over';
 export type PlayerStatus = 'lobby' | 'active' | 'eliminated';
 export type GameOverReason =
@@ -209,7 +315,7 @@ export interface PlanState {
   committed: PlayerId[];
 }
 
-/** 迷雾模式：某一观者最后一次确认看见的敌方单位快照（残影）。 */
+/** 迷雾对局：某一观者最后一次确认看见的敌方单位快照（残影）。 */
 export interface FogSighting {
   unitId: string;
   owner: PlayerId;
@@ -360,6 +466,12 @@ export interface GameState {
   id: string;
   mapId: string;
   config: MapConfig;
+  /**
+   * 4.1.0 新增：本局实际生效的规则集（三条轴）。新建局由 `config.mode` 预设名推导；
+   * 旧存档缺省时由 normalizeLoadedGame 按 `config.mode` 补齐，行为与推导前完全一致。
+   * 引擎一切模式判定读这里，不再直接读 `config.mode`。
+   */
+  rules?: RuleSet;
   /** 大厅创建时间（毫秒时间戳）。旧版持久化档案没有这个字段，读取时按首个事件兜底。 */
   createdAt?: number;
   /** 最后一次成功写操作时间；读请求不续命，供生命周期 GC 使用。 */

@@ -1,4 +1,4 @@
-# Fog mode (迷雾)
+# Fog mode (迷雾+同时，协议值 `fog`)
 
 Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2 players,
 `fog-crossing` 雾渡 3 players).

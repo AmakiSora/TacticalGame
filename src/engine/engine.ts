@@ -3,7 +3,7 @@ import type {
   AdjudicationScore, AdjudicationSnapshot, EliminationReason, GameOverReason, GameRanking,
   GameState, PlayerId, PlayerRecord, Unit,
 } from '../types.js';
-import { PLAYER_IDS, isAnnihilationMode, isSimultaneousMode } from '../types.js';
+import { PLAYER_IDS, isAnnihilationElim, isSimultaneousTurn } from '../types.js';
 import type { EventBus } from '../events/bus.js';
 import type { Result } from './result.js';
 import { appendEvent } from './events.js';
@@ -407,7 +407,7 @@ export function markPlayerEliminated(
 }
 
 function resolveAnnihilationWipes(game: GameState, bus: EventBus): boolean {
-  if (!isAnnihilationMode(game.config.mode)) return false;
+  if (!isAnnihilationElim(game)) return false;
   const activeBefore = activePlayerIds(game);
   const wiped = activeBefore.filter(owner => !game.units.some(unit => unit.owner === owner && unit.alive));
   if (wiped.length === 0) return false;
@@ -428,7 +428,7 @@ function resolveAnnihilationWipes(game: GameState, bus: EventBus): boolean {
 }
 
 export function updateArtilleryForRound(game: GameState, bus: EventBus): boolean {
-  if (!isAnnihilationMode(game.config.mode)) return false;
+  if (!isAnnihilationElim(game)) return false;
   const previousSafeRadius = game.artillery?.safeRadius ?? game.map.radius;
   game.artillery = artilleryStateForRound(game, game.turn.roundNumber);
   if (!game.artillery) return false;
@@ -502,7 +502,7 @@ function grantKomi(game: GameState, bus: EventBus, owner: PlayerId, amount: numb
  * 同时回合与乱斗没有先手位置，不结算。
  */
 function isOpeningKomiTurn(game: GameState, next: PlayerId): boolean {
-  if (isSimultaneousMode(game.config.mode)) return false;
+  if (isSimultaneousTurn(game)) return false;
   const order = game.turn.turnOrder;
   return order.length >= 2
     && game.turn.roundNumber === 1

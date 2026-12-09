@@ -254,8 +254,8 @@ async function decideAlgorithmAction(command: Record<string, unknown>): Promise<
   const name = typeof command.algorithm === 'string' ? command.algorithm : '';
   if (!name) throw new Error('decide requires an algorithm name');
   // 不同模式不能混用算法：注册表 ALGORITHM_META.modes 是唯一口径（缺省仅 standard）。
-  // reset 接受全部四种模式的地图，因此这里双向挡住混用：标准算法进不了歼灭/大逃杀对局，
-  // 歼灭/大逃杀算法也坐不进标准/同时回合对局。
+  // reset 接受全部四种模式的地图，因此这里双向挡住混用：顺序算法进不了歼灭/歼灭+同时对局，
+  // 歼灭/歼灭+同时算法也坐不进顺序/同时对局。
   const declared = ALGORITHM_META[name]?.modes;
   const modes = Array.isArray(declared) && declared.length ? declared : ['standard'];
   if (!modes.includes(game.config.mode)) {

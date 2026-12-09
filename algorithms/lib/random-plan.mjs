@@ -1,7 +1,7 @@
 // algorithms/lib/random-plan.mjs
 //
 // 同时回合（simultaneous / royale）的随机计划枚举器：random-sim 与 random
-// 的大逃杀路径共用同一份实现。每轮从所有合法计划动作中均匀随机挑一个入队，
+// 的歼灭+同时路径共用同一份实现。每轮从所有合法计划动作中均匀随机挑一个入队，
 // 返回 null 表示提交计划（end-turn），没有任何启发式或评估函数。
 //
 // 计划语义与逐人轮流模式不同（详见 skill/simultaneous.md / skill/royale.md）：

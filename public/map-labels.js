@@ -9,8 +9,8 @@
 const BUILTIN_LABELS = new Map([
   ['random', '随机图'],
   ['random-annihilation', '随机图（歼灭）'],
-  ['random-simultaneous', '随机图（同时回合）'],
-  ['random-royale', '随机图（大逃杀）'],
+  ['random-simultaneous', '随机图（同时）'],
+  ['random-royale', '随机图（歼灭+同时）'],
 ]);
 let labels = new Map();
 let pending = null;

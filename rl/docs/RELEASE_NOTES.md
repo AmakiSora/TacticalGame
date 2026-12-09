@@ -3,6 +3,14 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
+## 4.1.0 · 模式拆解第 0 步（展示名改名，训练与评估零行为改动）
+
+**一句话**：`rl/` 训练环境、模型接口、观测编码与评估编排零行为改动；仅注释与帮助文案里的模式展示名改为 4.1.0 口径（「标准」→「顺序」、「大逃杀」→「歼灭+同时」）。
+
+**评估口径**：`SUPPORTED_EVAL_MODES` / `EXCLUDED_EVAL_MODES` / `PLAN_MODES` / `THREE_PLAYER_RULES_VERSIONS` / `RANDOM_MAP_MODES` 的取值与语义全部不变，模式仍按 `maps/<id>.json` 的 `mode` 字段与虚拟随机图 id 解析，`arena/matches.jsonl` 的 `mode` 字段无需迁移。`script/generateArenaLeaderboard.mjs` 的 `GAME_MODES[].label` 已改为新展示名，榜单 JSON 需在有 `rl/models` 的机器上重算才会刷新（无模型时不重算，见根 `AGENTS.md`）。
+
+**测试与验证**：`npm test` 全量 **171 文件 / 2,168 例全过**，含 `tests/rl/local-worker.test.ts` 的模式隔离与 `tests/script/generateArenaLeaderboard.test.ts` 的三人分榜标签断言。
+
 ## 2026-11-20 · 迷雾模式评估隔离（4.0.0）
 
 **一句话**：`rl/` 训练环境、模型接口与观测编码零行为改动；评估编排显式排除迷雾——`SUPPORTED_EVAL_MODES` 仍不含 fog，新增 `EXCLUDED_EVAL_MODES = ("fog",)`，`resolve_mode` 对 `maps/fog-*.json` 给出「迷雾不参评」的明确拒绝；地图扫描仍登记 fog 图（不静默跳过），避免 `fog-*` 被当成默认 standard 误跑。

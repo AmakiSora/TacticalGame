@@ -930,7 +930,7 @@ function main() {
       detailDerived: detailInfo.enriched,
       detailFilesRead: detailInfo.filesRead,
     },
-    // 顶层 gameplay 保留给旧客户端，语义固定为标准模式（没有标准数据时取第一个有数据的模式）。
+    // 顶层 gameplay 保留给旧客户端，语义固定为顺序模式（没有标准数据时取第一个有数据的模式）。
     gameplay,
     modes,
     models,

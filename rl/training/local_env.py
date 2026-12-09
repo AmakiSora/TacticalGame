@@ -24,7 +24,7 @@ try:
 except ImportError:  # 脚本模式（``python rl/training/train.py``）：入口已把 rl/envs 挂上 sys.path。
     from env import HexGameEnv, OPPONENT, PLAYER
 
-# 虚拟随机图 id：``random``（标准）与 ``random-<mode>``（其余三种模式）。worker 见到这些
+# 虚拟随机图 id：``random``（顺序）与 ``random-<mode>``（其余三种模式）。worker 见到这些
 # id 会现生成一张对应模式的图；只有带上种子生成，gym seed 才能复现整条训练序列。
 # 与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表（跨语言副本）。
 # 注意 REST 建房不吃这几个 id（见 docs/API.md），所以 HTTP 版 env.py 不在这一列。
@@ -110,7 +110,7 @@ class LocalHexGameEnv(HexGameEnv):
         """虚拟随机图（``random`` / ``random-<mode>``）才附随机参数，静态地图返回 None。
 
         只对随机图调用 ``_build_random_options``：它会从 np_random 取种子，静态图也走
-        这条路会改变既有训练序列的随机数流。宽度上训练环境只覆盖标准模式，但 map_mix
+        这条路会改变既有训练序列的随机数流。宽度上训练环境只覆盖顺序模式，但 map_mix
         若写了 ``random-annihilation`` 这类 id，也必须带种子——worker 会按 id 生成对应
         模式的图，少了种子就会用未播种的默认随机源，gym seed 从此不可复现。
         """

@@ -11,7 +11,8 @@ import type {
   GameState, Headquarters, MapCell, PlayerId, PlayerState, SeatPlan, Unit, UnitType,
 } from '../types.js';
 import {
-  isAnnihilationMode, isFogMode, isPlayerId, isSimultaneousMode, normalizePlayerName, PLAYER_IDS,
+  isAnnihilationElim, isFogEnabled, isPlayerId, isSimultaneousTurn, normalizePlayerName, PLAYER_IDS,
+  rulesForMode,
 } from '../types.js';
 import { getMapConfig } from '../config/loader.js';
 import type { MapConfig, SpawnSlotConfig, UnitSpec } from '../config/loader.js';
@@ -186,7 +187,8 @@ export function createLobbyWithConfig(id: string, mapId: string, config: MapConf
     artillery: null,
   };
   rawSecrets.set(game, { hostToken, tokens: {} });
-  if (isFogMode(config.mode)) {
+  game.rules = rulesForMode(config.mode);
+  if (isFogEnabled(config.mode)) {
     // 迷雾局：初始化视野记忆，并为每局生成只读观战令牌（明文只在建房响应出现一次）。
     game.fog = createFogState();
     const spectatorToken = generateSpectatorToken();
@@ -284,7 +286,7 @@ function removeSeatForLeave(game: GameState, id: PlayerId): void {
   const index = plan.order.indexOf(id);
   if (index >= 0) plan.order.splice(index, 1);
   // 先手（仅顺序模式）被移出时顺位前一格，保住「还是同一个人先手」的直觉；随后再夹到合法范围。
-  // 同时回合 / 大逃杀 firstSeat 恒 0，这段天然 no-op。
+  // 同时回合 firstSeat 恒 0，这段天然 no-op。
   if (index >= 0 && index < plan.firstSeat) plan.firstSeat -= 1;
   if (plan.order.length === 0) {
     game.seatPlan = null;
@@ -301,9 +303,9 @@ function removeSeatForLeave(game: GameState, id: PlayerId): void {
 function resolveSeatPlan(game: GameState, joined: PlayerId[]): SeatPlan | null {
   const plan = game.seatPlan;
   if (!plan) return null;
-  // 同时回合 / 大逃杀没有先手：旧存档里可能残留非 0 的 firstSeat，这里按 0 处理（不降级、不改库），
+  // 同时回合没有先手：旧存档里可能残留非 0 的 firstSeat，这里按 0 处理（不降级、不改库），
   // 保证 turnOrder 严格等于 order，结算处理顺序从 1 号座位起算。
-  const normalizedFirstSeat = isSimultaneousMode(game.config.mode) ? 0 : plan.firstSeat;
+  const normalizedFirstSeat = isSimultaneousTurn(game) ? 0 : plan.firstSeat;
   const firstSeatOk = Number.isInteger(normalizedFirstSeat)
     && normalizedFirstSeat >= 0 && normalizedFirstSeat < joined.length;
   if (!firstSeatOk || !isSeatOrderValid(plan.order, joined)) {
@@ -356,7 +358,7 @@ export function initializeLobbyGame(game: GameState, random: () => number = Math
     player.spawnSlotId = slot.id;
     player.turnOrder = index;
     // 歼灭系模式（annihilation/royale）不建总部，改为出生点控制点归属；其余模式按出生点建总部。
-    if (!isAnnihilationMode(game.config.mode)) {
+    if (!isAnnihilationElim(game)) {
       game.headquarters[owner] = createHQ(owner, game.config, slot);
     } else {
       const point = game.controlPoints.find(candidate => candidate.id === slot.controlPointId);
@@ -368,7 +370,7 @@ export function initializeLobbyGame(game: GameState, random: () => number = Math
   }
 
   // 先手（仅 standard / annihilation）：编排过就取 firstSeat，同样消费一次随机数与「随机起点」路径对齐。
-  // 同时回合 / 大逃杀没有先手：startIndex 恒 0 → turnOrder 严格等于 order（座位序 = 出生点 + 结算处理顺序）。
+  // 同时回合没有先手：startIndex 恒 0 → turnOrder 严格等于 order（座位序 = 出生点 + 结算处理顺序）。
   let startIndex: number;
   if (seatPlan) {
     consumeRandom(random, 1);
@@ -379,7 +381,7 @@ export function initializeLobbyGame(game: GameState, random: () => number = Math
   const turnOrder = [...assignedPlayers.slice(startIndex), ...assignedPlayers.slice(0, startIndex)];
   turnOrder.forEach((id, index) => { game.players[id]!.turnOrder = index; });
   game.phase = 'active';
-  const simultaneous = isSimultaneousMode(game.config.mode);
+  const simultaneous = isSimultaneousTurn(game);
   game.turn = {
     roundNumber: 1,
     // simultaneous 模式没有"当前玩家"：全员并行计划，结算顺序仍由 turnOrder 决定。
@@ -396,7 +398,7 @@ export function initializeLobbyGame(game: GameState, random: () => number = Math
   game.plan = simultaneous ? { queues: {}, committed: [] } : null;
   game.artillery = artilleryStateForRound(game, 1);
   // 迷雾局开局补齐视野记忆（幂等：已有 lastSeen 的玩家原样保留）。
-  if (isFogMode(game.config.mode)) normalizeFogState(game);
+  if (isFogEnabled(game)) normalizeFogState(game);
   // 战斗/治疗掷骰序列的种子最后取：洗牌与起始玩家仍按原样消费注入的
   // random，调用方（如传 () => 0 的旧测试）观察到的开局行为不变。
   seedGameRandom(game, random);
@@ -418,7 +420,7 @@ export function createInitialGameWithConfig(id: string, config: MapConfig, mapId
     player.spawnSlotId = slots[index].id;
     player.turnOrder = index;
     const slot = slots[index];
-    if (!isAnnihilationMode(config.mode)) {
+    if (!isAnnihilationElim(config.mode)) {
       game.headquarters[owner] = createHQ(owner, config, slot);
     } else {
       const point = game.controlPoints.find(candidate => candidate.id === slot.controlPointId);
@@ -430,7 +432,7 @@ export function createInitialGameWithConfig(id: string, config: MapConfig, mapId
   game.phase = 'active';
   game.turn.phase = 'active';
   game.turn.turnOrder = ['player_a', 'player_b'];
-  const simultaneous = isSimultaneousMode(config.mode);
+  const simultaneous = isSimultaneousTurn(config.mode);
   game.turn.currentPlayerId = simultaneous ? null : 'player_a';
   game.turn.currentOwner = simultaneous ? null : 'player_a';
   game.plan = simultaneous ? { queues: {}, committed: [] } : null;
@@ -441,7 +443,7 @@ export function createInitialGameWithConfig(id: string, config: MapConfig, mapId
 function restoreActionStats(game: GameState): void {
   // simultaneous 对局的事件带每玩家独立的 actionsUsed（队列位置），需要按玩家分别累计；
   // 顺序模式沿用原有的全局计数器逻辑，保持与旧回放一致。
-  const simultaneous = game.config ? isSimultaneousMode(game.config.mode) : false;
+  const simultaneous = game.config ? isSimultaneousTurn(game) : false;
   const actionPointTotals = new Map<PlayerId, number>();
   const actionMeritTotals = new Map<PlayerId, number>();
   const unitOwners = new Map<string, PlayerId>();
@@ -587,6 +589,8 @@ function restoreActionStats(game: GameState): void {
 }
 
 function normalizeLoadedGame(game: GameState): void {
+  // 4.1.0 起规则集独立于 mode 预设名：旧档没有该字段时按 config.mode 推导，与推导前的判定完全一致。
+  if (!game.rules && game.config?.mode) game.rules = rulesForMode(game.config.mode);
   // 旧版本持久化档案没有 plan 字段，统一补默认值。
   if (game.plan === undefined) game.plan = null;
   // 3.8.8 起大厅可编排座位：旧存档没有这两个字段，补默认（缺省 = 未编排 = 开局随机）。
@@ -620,7 +624,7 @@ function normalizeLoadedGame(game: GameState): void {
   }
   if (migratedTokens) logger.info(`对局 ${game.id} 的凭证明文已迁移为哈希`, { tag: 'game:persist' });
   // 迷雾局旧档（含本功能上线前误存的 fog 局）补齐 fog.lastSeen；其它模式不碰。
-  if (game.config && isFogMode(game.config.mode)) normalizeFogState(game);
+  if (game.config && isFogEnabled(game)) normalizeFogState(game);
   restoreActionStats(game);
 }
 

@@ -259,7 +259,7 @@ describe('random map creation UI', () => {
     ]) {
       expect(keys).toContain(key);
     }
-    // 游戏模式下拉：标准/歼灭/同时回合/大逃杀，留空即默认标准。
+    // 游戏模式下拉：顺序/歼灭/同时/歼灭+同时，留空即默认顺序。
     const source = read('public/random-map-ui.js');
     expect(source).toContain('id="rmo-game-mode"');
     for (const mode of ['standard', 'annihilation', 'simultaneous', 'royale']) {
@@ -281,7 +281,7 @@ describe('random map creation UI', () => {
   });
 
   it('adapts visible parameters to the selected game mode', () => {
-    // 规则：标准 / 同时回合有总部、无炮火；歼灭 / 大逃杀（不建总部）有炮火、无总部。
+    // 规则：顺序 / 同时有总部、无炮火；歼灭 / 歼灭+同时（不建总部）有炮火、无总部。
     const ui = loadUI();
     for (const mode of ['standard', 'simultaneous']) {
       const visible = ui.paramsForMode(mode);
@@ -293,10 +293,10 @@ describe('random map creation UI', () => {
       for (const key of ARTILLERY_KEYS) expect(visible, `${mode} 应有 ${key}`).toContain(key);
       for (const key of HEADQUARTERS_KEYS) expect(visible, `${mode} 不应有 ${key}`).not.toContain(key);
     }
-    // 模式下拉缺失（读到空值）时回落标准，不能把炮火当成可用参数。
+    // 模式下拉缺失（读到空值）时回落顺序，不能把炮火当成可用参数。
     for (const key of ARTILLERY_KEYS) expect(ui.paramsForMode(''), `缺下拉时不应有 ${key}`).not.toContain(key);
 
-    // 下拉里每个模式只能出现一次：曾同时存在「标准（默认）」(value '') 与「标准」('standard')
+    // 下拉里每个模式只能出现一次：曾同时存在「顺序（默认）」(value '') 与「顺序」('standard')
     // 两条等价项，用户会以为两者有区别。
     const modeValues = ui.GAME_MODES.map((mode: { value: string }) => mode.value);
     const modeLabels = ui.GAME_MODES.map((mode: { label: string }) => mode.label);
@@ -304,7 +304,7 @@ describe('random map creation UI', () => {
     expect(new Set(modeValues).size, '模式取值重复').toBe(modeValues.length);
     expect(new Set(modeLabels).size, '模式标签重复').toBe(modeLabels.length);
 
-    // 显隐：标准模式藏炮火、显总部；歼灭模式反之；两种模式都给出说明文案。
+    // 显隐：顺序模式藏炮火、显总部；歼灭模式反之；两种模式都给出说明文案。
     const allRows = ui.PARAMS.map((param: { key: string }) => ({ key: param.key, min: '4', max: '6' }));
     const expectations: Array<[string, string[], string[]]> = [
       ['standard', ARTILLERY_KEYS, HEADQUARTERS_KEYS],
@@ -323,7 +323,7 @@ describe('random map creation UI', () => {
     // 提交：与当前模式无关的参数不写进 random 字段（隐藏了也不该被带出去）。
     const standard = loadUIWithDom('standard', allRows);
     const standardOptions = standard.ui.collectRandomOptions();
-    for (const key of ARTILLERY_KEYS) expect(standardOptions, `标准模式不应提交 ${key}`).not.toHaveProperty(key);
+    for (const key of ARTILLERY_KEYS) expect(standardOptions, `顺序模式不应提交 ${key}`).not.toHaveProperty(key);
     for (const key of HEADQUARTERS_KEYS) expect(standardOptions).toHaveProperty(key);
     expect(standardOptions).toHaveProperty('waterDensity');
     expect(standardOptions.mode).toBe('standard');
@@ -333,7 +333,7 @@ describe('random map creation UI', () => {
     for (const key of HEADQUARTERS_KEYS) expect(annihilationOptions, `歼灭模式不应提交 ${key}`).not.toHaveProperty(key);
     expect(annihilationOptions).toHaveProperty('artilleryDamage');
 
-    // 选标准时显式提交 mode=standard（不再是「不发 mode 靠服务端兜底」），同样不带炮火。
+    // 选顺序时显式提交 mode=standard（不再是「不发 mode 靠服务端兜底」），同样不带炮火。
     const simultaneous = loadUIWithDom('simultaneous', allRows);
     const simultaneousOptions = simultaneous.ui.collectRandomOptions();
     expect(simultaneousOptions.mode).toBe('simultaneous');
@@ -484,7 +484,7 @@ describe('random map creation UI', () => {
     const groupHidden = (scoped: ReturnType<typeof loadUIWithDom>, key: string) =>
       scoped.groupOf(key).section.classList.contains('hidden');
     const standard = loadUIWithDom('standard', []);
-    expect(groupHidden(standard, 'artillery'), '标准模式不应出现炮火组').toBe(true);
+    expect(groupHidden(standard, 'artillery'), '顺序模式不应出现炮火组').toBe(true);
     expect(groupHidden(standard, 'headquarters')).toBe(false);
     expect(groupHidden(standard, 'stats')).toBe(false);
     const annihilation = loadUIWithDom('annihilation', []);
@@ -661,7 +661,7 @@ describe('random map creation UI', () => {
 
 
   it('renders exactly one option per game mode', () => {
-    // 回归：模式下拉曾同时有「标准（默认）」(value '') 与「标准」('standard') 两条等价项。
+    // 回归：模式下拉曾同时有「顺序（默认）」(value '') 与「顺序」('standard') 两条等价项。
     const html = capturePanelHtml('standard');
     const knownValues = ['standard', 'annihilation', 'simultaneous', 'royale', ''];
     const modeOptions = [...html.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)]
@@ -670,8 +670,8 @@ describe('random map creation UI', () => {
     expect(modeOptions.map(option => option.value))
       .toEqual(['standard', 'annihilation', 'simultaneous', 'royale']);
     expect(new Set(modeOptions.map(option => option.label)).size).toBe(4);
-    // 默认选中第一个（标准）。
-    expect(html).toContain('<option value="standard" selected>标准</option>');
+    // 默认选中第一个（顺序）。
+    expect(html).toContain('<option value="standard" selected>顺序</option>');
   });
 
   it('echoes every parameter’s resolved value inside its own row', () => {

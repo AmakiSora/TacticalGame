@@ -1433,7 +1433,7 @@ const PHASE_LABELS = {
   active: '进行中',
   game_over: '已结束',
 };
-const MODE_LABELS = { standard: '标准', annihilation: '歼灭', simultaneous: '同时', royale: '大逃杀', fog: '迷雾' };
+const MODE_LABELS = { standard: '顺序', annihilation: '歼灭', simultaneous: '同时', royale: '歼灭+同时', fog: '迷雾+同时' };
 
 function eventLabel(type) {
   return EVENT_LABELS[type] || type;
@@ -2661,7 +2661,7 @@ function showFogLocked(data, unauthorized) {
   boardAnimation.syncState(state, { animate: false });
   buildTimelineMarkers();
   drawBoard(); renderSidebar(); renderDetail(); updateControls();
-  const message = unauthorized ? '观战令牌无效，无法查看迷雾对局。' : '迷雾模式对局需要观战令牌。';
+  const message = unauthorized ? '观战令牌无效，无法查看迷雾对局。' : '迷雾+同时对局需要观战令牌。';
   setFogLock(message);
   statusEl.textContent = message;
 }

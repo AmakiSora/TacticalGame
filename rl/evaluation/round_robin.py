@@ -13,26 +13,26 @@
 - 算法参与者的名字以 ``algo_`` 前缀 + 版本写入 matches.jsonl（如 algo_threat@v1），
   传参规格为 ``algo:<name>@<version>``（版本取 registry.mjs 的当前标注，保证
   算法升版后历史对局仍归属旧版本 id）；--algorithms none 可退回纯模型循环赛；
-- 地图模式从 maps/<id>.json 的 ``mode`` 字段推断；四种模式的虚拟随机图 id 固定为标准
-  ``random``、歼灭 ``random-annihilation``、同时回合 ``random-simultaneous``、大逃杀
+- 地图模式从 maps/<id>.json 的 ``mode`` 字段推断；四种模式的虚拟随机图 id 固定为顺序
+  ``random``、歼灭 ``random-annihilation``、同时 ``random-simultaneous``、歼灭+同时
   ``random-royale``（与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表）。
   同一批只能跑同一模式，四种模式均已接入：standard / annihilation 逐动作执行（歼灭的
   炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与统一结算。模式内
-  只纳入注册表 ``ALGORITHM_META.modes`` 声明该模式的算法；RL 模型仅支持标准模式，
+  只纳入注册表 ``ALGORITHM_META.modes`` 声明该模式的算法；RL 模型仅支持顺序模式，
   不参与其他模式跑批。歼灭已有 random-annihilation、shrinkroll、vortex、crucible、
   sovereign 五个条目，同时回合已有 random-sim、dest-prob、kriegspiel、matrix-eq、
-  prism、tempo、tempo-weave、horizon 八个条目，大逃杀已有 random-royale、apex 等条目，
+  prism、tempo、tempo-weave、horizon 八个条目，歼灭+同时已有 random-royale、apex 等条目，
   均可组批。
 - 三人（``--player-count 3``）：每阵容 × 每图固定 3 座位轮换 × 2 先手 = 6 局一个
   superblock，按模式分规则版本（standard-3p-v1 / annihilation-3p-v1 /
   simultaneous-3p-v1 / royale-3p-v1）各成独立分榜；不参评 RL 模型，只跑注册表声明
-  ``playerCounts`` 含 3 的算法。三人局需要每张图都有三人布局，缺省地图池是标准模式
-  双人图，须显式给图（如歼灭的 artillery-zone、同时回合的 standoff、大逃杀的
+  ``playerCounts`` 含 3 的算法。三人局需要每张图都有三人布局，缺省地图池是顺序模式
+  双人图，须显式给图（如歼灭的 artillery-zone、同时的 standoff、歼灭+同时的
   snowflake）。
 
 用法示例：
 
-    # 全量标准模式（模型+算法两两 × 5 图 × 24 局，可分批跑）
+    # 全量顺序模式（模型+算法两两 × 5 图 × 24 局，可分批跑）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py
 
     # 先跑随机图池
@@ -50,7 +50,7 @@
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 \
         --mode simultaneous --maps standoff,random-simultaneous --games 36
 
-    # 三人大逃杀（仅 snowflake 与随机大逃杀图有三人布局）
+    # 三人歼灭+同时（仅 snowflake 与随机歼灭+同时图有三人布局）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 \
         --mode royale --maps snowflake,random-royale --games 36
 
@@ -125,7 +125,7 @@ THREE_PLAYER_MODES = tuple(THREE_PLAYER_RULES_VERSIONS)
 # 缺省（standard）规则版本；既有引用与历史 manifest 都指向它。
 THREE_PLAYER_RULES_VERSION = THREE_PLAYER_RULES_VERSIONS["standard"]
 # 三人批次单局耗时兜底（秒）：三人局轮换比双人更多停顿，逐动作模式按双人 1.5 倍估，
-# 计划队列模式（同时回合 / 大逃杀）直接用远高的计划档再留余量——三人同时回合单局实测
+# 计划队列模式（同时回合）直接用远高的计划档再留余量——三人同时回合单局实测
 # 6s（轻量阵容）到数十秒（kriegspiel/matrix-eq 重搜索）不等，三人逃杀还要叠加缩圈与
 # 淘汰，取保守值只影响进度估算。
 THREE_PLAYER_COST_PER_GAME = {
@@ -191,7 +191,7 @@ def load_map_modes(root: Path) -> dict[str, str]:
 
     四种虚拟随机图固定映射到各自模式（``RANDOM_MAP_MODES``），这样
     ``--maps random-annihilation`` 能被解析成歼灭批次，而 ``--maps random``
-    仍只表示标准模式。
+    仍只表示顺序模式。
     """
     modes = {map_id: mode for mode, map_id in RANDOM_MAP_MODES.items()}
     for path in sorted((root / "maps").glob("*.json")):
@@ -771,7 +771,7 @@ def main():
         included, excluded = discover_models(models_dir)
         included, excluded = apply_model_filter(included, excluded, args.models)
     else:
-        # none/off 与「未指定」同义：非标准模式本来就不带模型。
+        # none/off 与「未指定」同义：非顺序模式本来就不带模型。
         if args.models and args.models.strip().lower() not in ("none", "off"):
             print(f"错误：{mode} 模式暂不支持 RL 模型参评（现有模型仅覆盖 standard）。",
                   file=sys.stderr)

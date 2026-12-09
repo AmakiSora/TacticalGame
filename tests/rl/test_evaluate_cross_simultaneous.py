@@ -177,7 +177,7 @@ def test_random_sim_selfplay_resolves_two_rounds(worker):
 
 
 def test_random_royale_plans_royale_rounds(worker):
-    """大逃杀与同时回合共用计划循环：random-royale 入队后全员提交即结算。"""
+    """歼灭+同时与同时共用计划循环：random-royale 入队后全员提交即结算。"""
     seat_map = {
         side: evaluate_cross.AlgorithmController(
             "random-royale", "random-royale", "v1", side, worker)
@@ -219,7 +219,7 @@ def test_random_simultaneous_map_uses_plan_loop(worker):
     detail = play(worker, seat_map, make_args(map_id="random-simultaneous", max_rounds=2))
 
     assert detail["meta"]["map"] == "random-simultaneous"
-    # round_resolved 只由计划队列模式产出：有它才证明生成的图不是缺省标准模式。
+    # round_resolved 只由计划队列模式产出：有它才证明生成的图不是缺省顺序模式。
     resolved = [event["payload"]["roundNumber"]
                 for event in detail["events"] if event["type"] == "round_resolved"]
     assert resolved == [1, 2]

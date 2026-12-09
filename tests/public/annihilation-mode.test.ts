@@ -28,18 +28,18 @@ describe('annihilation mode UI', () => {
   it('marks spawn points and labels annihilation in map previews', () => {
     for (const file of ['public/play.js', 'public/play-m.js']) {
       const source = read(file);
-      // 歼灭 / 大逃杀不建总部，但出生位仍决定初始单位落点：3.6.2 起不再按模式整段清空出生位，
+      // 歼灭规则（annihilation / royale）不建总部，但出生位仍决定初始单位落点：3.6.2 起不再按模式整段清空出生位，
       // 改用圆形出生点标记（此前该模式下预览一个出生点都看不到）。
       expect(source).not.toContain("preview.mode === 'annihilation' || preview.mode === 'royale' ? []");
       expect(source).toContain('preview-marker spawn spawn-slot-');
       // 出生点详单带出它绑定的起始据点（cpNames 查表拿据点名）。
       expect(source).toContain('cpNames.get(slot.controlPointId)');
-      // 标准 / 同时回合仍画总部方块。
+      // 顺序 / 同时仍画总部方块。
       expect(source).toContain('preview-marker hq hq-slot-');
       expect(source).toContain('const modeLabel = mapModeLabel(map.preview?.mode);');
-      expect(source).toContain("mode === 'fog' ? '迷雾'");
+      expect(source).toContain("mode === 'fog' ? '迷雾+同时'");
       expect(source).toContain("mode === 'annihilation' ? '歼灭'");
-      expect(source).toContain("? '大逃杀' : '标准';");
+      expect(source).toContain("? '歼灭+同时' : '顺序';");
       expect(source).toContain('isArtilleryDangerCell');
     }
   });

@@ -1,4 +1,4 @@
-# Simultaneous mode (同时回合)
+# Simultaneous mode (同时模式，协议值 `simultaneous`)
 
 Use only when `game.config.mode === "simultaneous"`. Current built-in simultaneous maps:
 `standoff` 对峙之地 (2/3/6 players), `molten-throne` 熔池王座 (2 players),

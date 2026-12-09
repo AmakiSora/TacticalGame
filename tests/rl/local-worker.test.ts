@@ -135,7 +135,7 @@ describe('local engine worker mode-specific random maps', () => {
   });
 
   it('keeps standard random maps byte-identical with and without an explicit mode', async () => {
-    // 历史标准图评估不传 mode；显式 mode=standard 必须逐位等价，否则同盐重跑会换图、旧成绩不可复现。
+    // 历史顺序图评估不传 mode；显式 mode=standard 必须逐位等价，否则同盐重跑会换图、旧成绩不可复现。
     const implicit = await reset({ seed: 'worker-mode-compat' });
     const explicit = await handleCommand({
       cmd: 'reset', mapId: 'random', random: { seed: 'worker-mode-compat', mode: 'standard' },
@@ -145,7 +145,7 @@ describe('local engine worker mode-specific random maps', () => {
   });
 
   it('honors noTurnLimit on a random royale map', async () => {
-    // 两张静态大逃杀图都没有回合上限；evaluate_cross 给随机大逃杀图同样传 noTurnLimit。
+    // 两张静态歼灭+同时图都没有回合上限；evaluate_cross 给随机歼灭+同时图同样传 noTurnLimit。
     const state = await handleCommand({
       cmd: 'reset', mapId: 'random-royale', random: { seed: 'worker-royale-endless', noTurnLimit: true },
     }) as WorkerState;
@@ -312,10 +312,10 @@ describe('local engine worker simultaneous mode', () => {
 
   it('honors algorithm modes in plan modes', async () => {
     await handleCommand({ cmd: 'reset', mapId: 'snowflake' });
-    // 标准算法不能坐进大逃杀对局。
+    // 顺序算法不能坐进歼灭+同时对局。
     await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'threat' }))
       .rejects.toThrow('mode');
-    // 同时回合算法同样不能跨到大逃杀。
+    // 同时算法同样不能跨到歼灭+同时。
     await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
       .rejects.toThrow('mode');
   });
@@ -370,7 +370,7 @@ describe('local engine worker algorithm decide channel', () => {
     }) as { turn?: { currentPlayerId?: string } };
     // 歼灭是逐人轮流：结束回合后轮到 player_b。
     expect(state.turn?.currentPlayerId).toBe('player_b');
-    // 标准随机算法不能坐进歼灭对局。
+    // 顺序随机算法不能坐进歼灭对局。
     await expect(handleCommand({ cmd: 'decide', owner: 'player_b', algorithm: 'random' }))
       .rejects.toThrow('mode');
   });
@@ -384,7 +384,7 @@ describe('local engine worker algorithm decide channel', () => {
 
   it('rejects algorithms whose registry modes do not cover the game mode', async () => {
     await handleCommand({ cmd: 'reset', mapId: 'default' });
-    // random-sim 声明 modes: ['simultaneous']，在标准模式对局里走 decide 即混用。
+    // random-sim 声明 modes: ['simultaneous']，在顺序模式对局里走 decide 即混用。
     await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
       .rejects.toThrow('mode');
   });

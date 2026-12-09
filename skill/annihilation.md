@@ -1,4 +1,4 @@
-# Annihilation mode
+# Annihilation mode (歼灭模式，协议值 `annihilation`)
 
 Use only when `game.config.mode === "annihilation"`.  
 If the game is `standard`, stop and read `standard.md` instead.

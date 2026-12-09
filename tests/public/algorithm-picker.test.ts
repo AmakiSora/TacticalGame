@@ -12,7 +12,7 @@ const ALGORITHMS = [
   { id: 'algo_greedy', algorithm: 'greedy', name: '贪心算法', modes: ['standard'] },
   { id: 'algo_random', algorithm: 'random', name: '随机算法', modes: ['standard'] },
   { id: 'algo_random-annihilation', algorithm: 'random-annihilation', name: '歼灭随机算法', modes: ['annihilation'] },
-  { id: 'algo_random-royale', algorithm: 'random-royale', name: '大逃杀随机算法', modes: ['royale'] },
+  { id: 'algo_random-royale', algorithm: 'random-royale', name: '同时随机算法（歼灭+同时）', modes: ['royale'] },
   { id: 'algo_apex', algorithm: 'apex', name: '绝境算法', modes: ['royale'] },
   { id: 'algo_mcts', algorithm: 'mcts', name: '蒙特卡洛树搜索', modes: ['standard'] },
   { id: 'algo_threat', algorithm: 'threat', name: '威胁感知算法', modes: ['standard'] },

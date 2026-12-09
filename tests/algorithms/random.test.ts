@@ -4,10 +4,10 @@
 // - random（随机算法，standard）：逐人轮流枚举，攻击按目标 id；
 // - random-annihilation（歼灭随机算法，annihilation）：同一轮流枚举 + 炮火合法镜像，
 //   过滤危险区内的部署（起点/落点）与治疗（支援兵/目标），但不滤掉「走进危险区」；
-// - random-royale（大逃杀随机算法，royale）：同时回合计划队列（与 random-sim 同源的
+// - random-royale（同时随机算法，royale = 歼灭+同时）：同时回合计划队列（与 random-sim 同源的
 //   lib/random-plan.mjs），攻/治瞄准格子，null = 提交计划；
 // - 真实对局：artillery-zone（歼灭）整局零非法并正常完赛；
-//   snowflake（大逃杀）多轮计划零入队拒绝、轮次推进且炮火圈确实收缩。
+//   snowflake（歼灭+同时）多轮计划零入队拒绝、轮次推进且炮火圈确实收缩。
 import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../../src/events/bus.js';
 import { endTurn, startGame } from '../../src/engine/engine.js';
@@ -293,7 +293,7 @@ describe('random-royale: simultaneous plan queue', () => {
 
 // ------------------------------------------------------------------ 真实对局回归
 
-/** 客户端视角快照：算法只看到 API 会给的字段（大逃杀额外带己方计划队列）。 */
+/** 客户端视角快照：算法只看到 API 会给的字段（歼灭+同时额外带己方计划队列）。 */
 function snapshot(game: Record<string, any>, seat?: string) {
   const base: Record<string, any> = {
     id: game.id,

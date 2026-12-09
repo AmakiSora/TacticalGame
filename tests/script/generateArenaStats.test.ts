@@ -395,7 +395,7 @@ describe('buildModelProfiles 档案组装', () => {
     const leaderboardJson = {
       modes: [
         {
-          id: 'standard', label: '标准模式',
+          id: 'standard', label: '顺序模式',
           maps: { all: { models: [{ id: A, rating: 1510, ratingLo: 1490, ratingHi: 1530, winRate: 0.5, games: 8 }] } },
         },
         {

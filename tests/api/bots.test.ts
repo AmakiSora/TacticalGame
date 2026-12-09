@@ -373,7 +373,7 @@ describe('Algorithm bot endpoints', () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe('bot_not_supported');
-    expect(res.json().error).toContain('标准');
+    expect(res.json().error).toContain('顺序');
   });
 
   it('rejects simultaneous-only algorithms on standard maps', async () => {
@@ -386,7 +386,7 @@ describe('Algorithm bot endpoints', () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe('bot_not_supported');
-    expect(res.json().error).toContain('同时回合');
+    expect(res.json().error).toContain('同时模式');
   });
 
   it('allows simultaneous-mode algorithm bots on simultaneous maps', async () => {
@@ -456,7 +456,7 @@ describe('Algorithm bot endpoints', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json() as { bot: { name: string; algorithm: string } };
     expect(body.bot.algorithm).toBe('random-royale');
-    expect(body.bot.name).toBe('大逃杀随机算法');
+    expect(body.bot.name).toBe('同时随机算法（歼灭+同时）');
   });
 
   it('allows apex on royale maps and rejects it in other modes', async () => {
@@ -510,7 +510,7 @@ describe('Algorithm bot endpoints', () => {
       modes: ['annihilation'],
     });
     expect(algorithms.find(a => a.id === 'algo_random-royale')).toMatchObject({
-      name: '大逃杀随机算法',
+      name: '同时随机算法（歼灭+同时）',
       modes: ['royale'],
     });
   });

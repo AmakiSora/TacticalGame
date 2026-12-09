@@ -145,7 +145,7 @@ describe('simultaneous mode UI', () => {
       const label = source.slice(source.indexOf('function mapModeLabel('), source.indexOf('function syncMapSelection('));
       expect(label).toContain("mode === 'simultaneous' ? '同时'");
       expect(label).toContain("mode === 'annihilation' ? '歼灭'");
-      expect(label).toContain("? '大逃杀' : '标准';");
+      expect(label).toContain("? '歼灭+同时' : '顺序';");
     }
   });
 

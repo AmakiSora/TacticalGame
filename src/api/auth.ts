@@ -2,7 +2,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { AdjudicationSnapshot, GameState, PlayerId } from '../types.js';
-import { isFogMode, isSimultaneousMode, PLAYER_IDS } from '../types.js';
+import { isFogEnabled, isSimultaneousTurn, PLAYER_IDS } from '../types.js';
 import { globalStore } from '../state/store.js';
 import { hashToken, verifySpectatorToken, verifyToken } from '../state/tokens.js';
 import { buildAdjudicationSnapshot } from '../engine/engine.js';
@@ -60,9 +60,9 @@ export function viewerTagOf(viewer: Viewer): string {
   return viewer.kind === 'spectator' ? 'spectator' : 'anon';
 }
 
-/** 迷雾模式判定；本文件只做路由/投影分支，不参与引擎规则。 */
+/** 迷雾（fog 预设）判定；本文件只做路由/投影分支，不参与引擎规则。 */
 export function isFogGame(game: GameState): boolean {
-  return isFogMode(game.config.mode);
+  return isFogEnabled(game);
 }
 
 export function safeEqual(a: string | undefined, b: string): boolean {
@@ -119,7 +119,7 @@ export function authenticateHost(
 export interface ViewerOptions {
   /**
    * true：提供了玩家令牌但无效时返回 401（原有 GET 状态 / SSE 行为）。
-   * false：非迷雾模式的事件补拉沿用旧行为（忽略无效令牌），避免改变既有接口语义。
+   * false：非迷雾对局的事件补拉沿用旧行为（忽略无效令牌），避免改变既有接口语义。
    */
   strictPlayerToken?: boolean;
 }
@@ -297,7 +297,7 @@ export function sanitizeGameForResponse(
       ? events.at(-1)?.seq ?? 0
       : fogLastVisibleSeq(game, fogViewerId);
   if (fog) {
-    // 非迷雾模式不进入此分支：输出保持逐字节不变。
+    // 非迷雾对局不进入此分支：输出保持逐字节不变。
     const player = viewer.kind === 'player' ? viewer.player : null;
     body.units = player
       ? structuredClone(unitsForViewer(game, player))
@@ -371,7 +371,7 @@ export function sanitizeGameForResponse(
   }
   // simultaneous 模式下，其他玩家的计划队列属于秘密：只保留请求者自己的队列，
   // committed 名单公开（"谁已确认"不是秘密）。观战/匿名只看空队列 + committed。
-  if (isSimultaneousMode(game.config.mode) && body.plan && typeof body.plan === 'object') {
+  if (isSimultaneousTurn(game) && body.plan && typeof body.plan === 'object') {
     const plan = body.plan as { queues: Record<string, unknown>; committed: unknown };
     const sanitizedQueues: Record<string, unknown> = {};
     const myQueue = (viewer.kind === 'player' && game.plan?.queues[viewer.player]) || [];

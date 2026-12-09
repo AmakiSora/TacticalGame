@@ -1,4 +1,4 @@
-# Royale mode (大逃杀)
+# Royale mode (歼灭+同时，协议值 `royale`)
 
 Use only when `game.config.mode === "royale"` (maps: `snowflake` 雪花 2/3/6 players, `narrow-road` 狭路相逢 2 players, `mirror-lake` 镜湖 2 players).  
 If the game is `standard`, `annihilation`, or `simultaneous`, stop and read that mode file instead — do not apply this file.

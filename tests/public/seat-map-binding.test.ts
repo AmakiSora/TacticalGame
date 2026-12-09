@@ -120,7 +120,7 @@ describe('map spawn markers ↔ seats (R2)', () => {
     it(`keeps the hook on annihilation spawn markers and headquarters (${path})`, () => {
       const render = harness(path);
       const marks = new Map([['slot_east', { seat: 1, name: 'A', color: '#ff0000', preview: false }]]);
-      // 歼灭模式画的是 spawn 标记，标准模式画的是 headquarters 标记：两条路径都要带钩子。
+      // 歼灭模式画的是 spawn 标记，顺序模式画的是 headquarters 标记：两条路径都要带钩子。
       const annihilation = render({ ...artilleryPreview(), mode: 'annihilation' }, { slots: ['slot_east'], marks });
       const standard = render(artilleryPreview(), { slots: ['slot_east'], marks });
       expect(annihilation).toContain('data-marker-kind="spawn"');
@@ -330,7 +330,7 @@ describe('lobbySeatView maps seats by slot id (S1)', () => {
     it(`never puts a first-seat badge on simultaneous / royale maps (${path})`, () => {
       const ui = seatViewHarness(path, snowflakePreview());
       for (const mode of ['simultaneous', 'royale']) {
-        // 同时回合 / 大逃杀没有先手：地图上不挂任何角标，也不输出 data-seat-first。
+        // 同时回合没有先手：地图上不挂任何角标，也不输出 data-seat-first。
         ui.setLobby(snowflakeLobby(['player_a', 'player_b', 'player_c'], 1, mode));
         const view = ui.lobbySeatView()!;
         expect([...view.marks.values()].every(mark => mark.first === false), mode).toBe(true);

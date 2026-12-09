@@ -3,7 +3,7 @@
 // 生成结果必须通过 loader.validateGeneratedMap 的完整校验，保证地形连通、
 // 出生位合法等既有约束，任何情况下都产出可玩的地图。
 import type { ControlPointKind, GameMode, Position, UnitType } from '../types.js';
-import { isAnnihilationMode } from '../types.js';
+import { isAnnihilationElim } from '../types.js';
 import { hexDistance, hexKey, hexRange } from '../engine/hex.js';
 import { createRadiusPlayableCells } from './geometry.js';
 import type { MapConfig, SpawnSlotConfig, UnitSpec } from './loader.js';
@@ -36,7 +36,7 @@ export const RANDOM_MAP_MODES = {
   annihilation: 'random-annihilation',
   simultaneous: 'random-simultaneous',
   royale: 'random-royale',
-  // 迷雾模式本期没有随机图：RANDOM_MAP_MODES 只覆盖四种可随机生成的玩法，
+  // 迷雾+同时本期没有随机图：RANDOM_MAP_MODES 只覆盖四种可随机生成的玩法，
   // random.mode='fog' 在解析时明确拒绝并指向两张静态迷雾图。
 } as const satisfies Record<Exclude<GameMode, 'fog'>, string>;
 
@@ -49,7 +49,7 @@ export function randomMapModeForId(mapId: string): GameMode | null {
 /** 玩法模式 → 虚拟随机图 id（standard 为历史的 `random`）。fog 本期没有随机图。 */
 export function randomMapIdForMode(mode: GameMode): string {
   if (mode === 'fog') {
-    throw new Error('random.mode="fog" 暂不支持：迷雾模式请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
   }
   return RANDOM_MAP_MODES[mode];
 }
@@ -192,13 +192,13 @@ export interface RandomMapOptions {
   supportHealPower?: RandomParam;
   /** 辅助兵治疗射程（1-10；留空＝不写该字段，引擎回退到攻击射程）。 */
   supportHealRange?: RandomParam;
-  /** 歼灭/大逃杀：首次炮火回合（≥1）。 */
+  /** 歼灭规则（annihilation / royale）：首次炮火回合（≥1）。 */
   artilleryStartRound?: RandomParam;
-  /** 歼灭/大逃杀：炮火间隔回合数（≥1）。 */
+  /** 歼灭规则（annihilation / royale）：炮火间隔回合数（≥1）。 */
   artilleryIntervalRounds?: RandomParam;
-  /** 歼灭/大逃杀：炮火伤害（≥1）。 */
+  /** 歼灭规则（annihilation / royale）：炮火伤害（≥1）。 */
   artilleryDamage?: RandomParam;
-  /** 歼灭/大逃杀：最终安全区半径（≥0 且 < 地图半径）。 */
+  /** 歼灭规则（annihilation / royale）：最终安全区半径（≥0 且 < 地图半径）。 */
   artilleryMinimumSafeRadius?: RandomParam;
 }
 
@@ -495,7 +495,7 @@ export function sanitizeRandomOptions(input: unknown): RandomMapOptions {
   }
   if (raw.mode !== undefined) {
     if (raw.mode === 'fog') {
-      throw new Error('random.mode="fog" 暂不支持：迷雾模式请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+      throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
     }
     const MODES = ['standard', 'annihilation', 'simultaneous', 'royale'];
     if (typeof raw.mode !== 'string' || !MODES.includes(raw.mode)) {
@@ -795,7 +795,7 @@ export function generateRandomMapConfig(
   // 用浅拷贝避免改写调用方传入的对象。
   const options = { ...rawOptions };
   if (options.mode === 'fog') {
-    throw new Error('random.mode="fog" 暂不支持：迷雾模式请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
   }
   splitLegacyTerrainDensity(options);
   const streams = createRng(options.seed);
@@ -841,11 +841,11 @@ export function generateRandomMapConfig(
 
   // 据点：中心（数量为奇数时）+ 环形分布；对称模式按旋转轨道整体放置。
   let cpCount = Math.round(resolveParam(options.controlPointCount, 'controlPointCount', streams));
-  // 歼灭/大逃杀：每个出生位必须绑定唯一据点（loader 硬约束），请求量至少与出生位数持平。
-  if (isAnnihilationMode(mode)) cpCount = Math.max(cpCount, playerCount);
+  // 歼灭规则（annihilation / royale）：每个出生位必须绑定唯一据点（loader 硬约束），请求量至少与出生位数持平。
+  if (isAnnihilationElim(mode)) cpCount = Math.max(cpCount, playerCount);
   let controlPoints = placeControlPoints(cpCount, radius, symmetry, rng, spawnPositions, playableSet, taken);
   // 放置失败可能少于请求量：不足出生位数时放宽间距规则补放，保证绑定可行性。
-  if (isAnnihilationMode(mode) && controlPoints.length < spawnPositions.length) {
+  if (isAnnihilationElim(mode) && controlPoints.length < spawnPositions.length) {
     controlPoints = topUpControlPoints(
       controlPoints, spawnPositions, spawnPositions.length, playableSet, taken, symmetry,
     );
@@ -862,7 +862,7 @@ export function generateRandomMapConfig(
   const headquartersDefense = Math.round(resolveParam(options.headquartersDefense, 'headquartersDefense', streams));
   const variation = resolveParam(options.unitStatVariation, 'unitStatVariation', streams);
 
-  // 炮火参数（仅歼灭/大逃杀注入配置）：各用自己的参数流。
+  // 炮火参数（仅歼灭规则（annihilation / royale）注入配置）：各用自己的参数流。
   const artillery = {
     startRound: Math.round(resolveParam(options.artilleryStartRound, 'artilleryStartRound', streams)),
     intervalRounds: Math.round(resolveParam(options.artilleryIntervalRounds, 'artilleryIntervalRounds', streams)),
@@ -964,8 +964,8 @@ export function generateRandomMapConfig(
         repairCanDeploy: options.repairCanDeploy,
       }),
     },
-    // 歼灭/大逃杀注入炮火收缩圈配置；minimumSafeRadius < radius 已由边界表保证（radius ≥ 5）。
-    ...(isAnnihilationMode(mode) ? { annihilation: { artillery } } : {}),
+    // 歼灭规则（annihilation / royale）注入炮火收缩圈配置；minimumSafeRadius < radius 已由边界表保证（radius ≥ 5）。
+    ...(isAnnihilationElim(mode) ? { annihilation: { artillery } } : {}),
   };
 
   // 最终兜底校验：任何生成结果都必须通过与静态地图相同的验证。
@@ -1349,7 +1349,7 @@ function allReachable(
 }
 
 /**
- * 出生位 → 居留据点的唯一分配（歼灭/大逃杀专用，store 据此设开局据点归属）。
+ * 出生位 → 居留据点的唯一分配（歼灭规则（annihilation / royale）专用，store 据此设开局据点归属）。
  * 采用「就近优先」贪心：每轮挑当前总距离最小的一对；对称局以整条旋转轨道整体计分，
  * 保证每个出生位绑定的是空间上邻近的据点（而非索引对位的据点），且对称局领土严格旋转闭合。
  */
@@ -1362,7 +1362,7 @@ function bindControlPoints(
   const count = spawnPositions.length;
   const bindings: (string | undefined)[] = new Array(count).fill(undefined);
   // 仅歼灭系需要据点归属；据点数不足以覆盖全部出生位时交由 loader 校验兜底（与旧行为一致）。
-  if (!isAnnihilationMode(mode) || controlPoints.length < count) return bindings;
+  if (!isAnnihilationElim(mode) || controlPoints.length < count) return bindings;
 
   const used = new Set<string>();
   const at = (cp: GeneratedControlPoint): Position => ({ q: cp.q, r: cp.r });
@@ -1449,7 +1449,7 @@ function buildSpawnSlots(
   startingUnits: UnitType[],
   blockedCells: ReadonlySet<string>,
 ): SpawnSlotConfig[] {
-  // 歼灭/大逃杀的出生位绑定居留据点（store 据此设据点归属）：按空间就近唯一分配，
+  // 歼灭规则（annihilation / royale）的出生位绑定居留据点（store 据此设据点归属）：按空间就近唯一分配，
   // 对称局按旋转轨道成组处理，保证开局领土与静态图「老家据点」语义一致且旋转闭合。
   const bindings = bindControlPoints(mode, spawnPositions, controlPoints, symmetry);
   // 所有总部先入占用集：补位可能用到 2 环，避免把单位放到尚未处理的总部格上。

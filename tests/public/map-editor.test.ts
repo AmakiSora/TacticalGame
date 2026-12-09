@@ -202,7 +202,7 @@ describe('map editor page', () => {
     const trench = core.normalizeImportedMap(JSON.parse(read('maps/trench-run.json')));
     expect(core.legacyKomiSupplies(trench)).toEqual({ minimum: 12, maximum: 12, uniform: true });
 
-    // 标准图没有出生据点，退回「只有基础收入」的一跳。
+    // 顺序图没有出生据点，退回「只有基础收入」的一跳。
     const standard = core.normalizeImportedMap(JSON.parse(read('maps/default.json')));
     expect(core.legacyKomiSupplies(standard)).toEqual({ minimum: 10, maximum: 10, uniform: true });
 
@@ -230,7 +230,7 @@ describe('map editor page', () => {
 
     for (const file of readdirSync('maps').filter(name => name.endsWith('.json'))) {
       const normalized = core.normalizeImportedMap(JSON.parse(read(`maps/${file}`)));
-      // 迷雾与同时/大逃杀一样没有先手位置，不参与贴目口径检查。
+      // 迷雾+同时与同时一样没有先手位置，不参与贴目口径检查。
       if (normalized.mode === 'simultaneous' || normalized.mode === 'royale' || normalized.mode === 'fog') continue;
 
       const legacy = core.legacyKomiSupplies(normalized);
@@ -630,7 +630,7 @@ describe('map editor page', () => {
     const source = read('public/map-editor.js');
     const html = read('public/map-editor.html');
 
-    // 标准模式默认配置下，出生槽锚点仍称总部
+    // 顺序模式默认配置下，出生槽锚点仍称总部
     expect(core.formatValidationError('spawnSlots[0].headquarters (6,-6) is outside radius 5')).toBe('出生槽 1 总部 的坐标 (6,-6) 超出地图半径 5。');
 
     // 歼灭模式：画布绘制与选中面板按模式分流为出生点
@@ -836,7 +836,7 @@ describe('artillery shrink preview (pure core)', () => {
     expect(core.artilleryTimeline(withoutArtillery)).toBeNull();
     expect(core.artilleryPreviewAt(withoutArtillery, 5)).toBeNull();
 
-    // 大逃杀与歼灭同分支（同一套缩圈规则）。
+    // 歼灭+同时与歼灭同分支（同一套缩圈规则）。
     const royale = core.configureMapMode(core.createDefaultMapConfig(), 'royale');
     expect(core.artilleryTimeline(royale)).not.toBeNull();
   });

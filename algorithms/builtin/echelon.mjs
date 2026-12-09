@@ -851,7 +851,7 @@ function buildCandidates(game, owner) {
   const discount = Math.pow(TUNE.STEP_DISCOUNT, step - 1);
   const myUnits = myUnitsOf(game, owner);
   const enemies = enemyUnitsOf(game, owner);
-  // 注意：我军为空（如开局零单位的大逃杀图）时必须继续——部署候选是唯一的
+  // 注意：我军为空（如开局零单位的歼灭+同时图）时必须继续——部署候选是唯一的
   // 兵力来源，下面的逐单位循环对空列表天然跳过。
 
   const danger = dangerSetOf(game);
@@ -1163,7 +1163,7 @@ function buildCandidates(game, owner) {
   const armySize = myUnits.length + queuedDeployTypes.length;
   const deployBlocked = armySize >= maxArmy;
   const deploySaturationGate = origin => {
-    // 零兵力豁免：开局零单位的大逃杀图（army_destroyed 即淘汰）必须先爆兵活下来，
+    // 零兵力豁免：开局零单位的歼灭+同时图（army_destroyed 即淘汰）必须先爆兵活下来，
     // 饱和门只对已有部队的局面防凹地堵塞。
     if (myUnits.length === 0) return false;
     // 凹地拥挤门：据点 2 环内挤了太多自己人时停止补员——先流出走廊再爆兵，
@@ -1271,7 +1271,7 @@ function memoryOf(owner) {
 
 export default {
   name: 'echelon',
-  description: '大逃杀：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策',
+  description: '歼灭+同时：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策',
 
   /**
    * 决策函数：返回下一拍要入队的动作；null 表示提交计划。

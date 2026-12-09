@@ -30,7 +30,7 @@ def test_load_map_modes_reads_map_files_and_defaults_random_to_standard():
 
 
 def test_virtual_random_map_ids_map_to_their_own_mode():
-    """四种模式各有一个虚拟随机图 id；标准模式沿用历史的 random。"""
+    """四种模式各有一个虚拟随机图 id；顺序模式沿用历史的 random。"""
     assert round_robin.RANDOM_MAP_MODES == {
         "standard": "random",
         "annihilation": "random-annihilation",

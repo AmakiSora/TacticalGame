@@ -137,7 +137,7 @@ function spectatorHarness(file: string) {
     autoRefreshCb: new Element(), followLatestCb: new Element(), statusEl: new Element(),
     loadGameState: load, subscribeSse: subscribe, resetLoadedGame: vi.fn(),
     syncPickerCurrent: vi.fn(), closePicker: vi.fn(), renderGamePickerMenu: vi.fn(),
-    MODE_LABELS: { standard: '标准' }, esc: (s: unknown) => String(s), playerName: (s: string) => s,
+    MODE_LABELS: { standard: '顺序' }, esc: (s: unknown) => String(s), playerName: (s: string) => s,
     phaseLabel: (phase: string) => ({ active: '进行中', lobby: '大厅', game_over: '已结束' })[phase],
     settingsSpectatorToken: null,
     readSpectatorTokenFor: () => '',

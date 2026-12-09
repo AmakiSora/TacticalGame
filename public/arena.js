@@ -53,12 +53,22 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     return Array.isArray(raw?.modes) ? raw.modes : [];
   }
 
+  /**
+   * 模式展示名以本地口径为准（4.1.0 起「标准」→「顺序」、「大逃杀」→「歼灭+同时」），
+   * JSON 里的 label 只在本地表没有该 id 时兜底：榜单 JSON 由有模型的机器重算，
+   * 不能因为没重算就让页面继续显示旧名。与 src/api/arenaEval.ts 的 EVAL_MODES 同表。
+   */
+  const MODE_LABELS = { standard: '顺序模式', annihilation: '歼灭模式', simultaneous: '同时模式', royale: '歼灭+同时' };
+  function modeLabelOf(item) {
+    return MODE_LABELS[item?.id] || item?.label || item?.id || '';
+  }
+
   function divisionForMode(modeId) {
     return (Array.isArray(raw?.divisions) ? raw.divisions : [])
       .find(item => item.mode === modeId) ?? null;
   }
 
-  /** 一级页签只切换玩法模式；标准模式内部再按双人/三人选择评分池。 */
+  /** 一级页签只切换玩法模式；顺序模式内部再按双人/三人选择评分池。 */
   function playerScopes(modeId = mode) {
     const base = modes().find(item => item.id === modeId);
     if (!base) return [];
@@ -68,7 +78,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       scopes.push({
         ...division,
         id: `three:${division.id}`,
-        label: division.label || `${modeId} · 三人`,
+        label: `${modeLabelOf({ id: modeId })} · 三人`,
         playerCount: 3,
         scopeLabel: '三人',
       });
@@ -186,7 +196,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     const pairs = rated.length * (rated.length - 1) / 2;
     const target = pairs * mapCount * (raw.source.targetGamesPerPair || 24);
     const coverage = target > 0 ? Math.min(100, Math.round(ld.overview.games / target * 100)) : 0;
-    const baseLabel = modes().find(item => item.id === mode)?.label ?? '—';
+    const baseLabel = modeLabelOf(modes().find(item => item.id === mode)) || '—';
     // 双人（Bradley-Terry）与三人（Plackett-Luce）共用同名同序的 6 张卡，模式专属指标一律排在末尾。
     const cards = [
       {
@@ -554,7 +564,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       const games = (item.maps?.all?.overview?.games ?? 0)
         + (division?.maps?.all?.overview?.games ?? 0);
       return `<button type="button" class="mode-tab${active ? ' active' : ''}" data-mode="${escapeAttr(item.id)}" role="tab" aria-selected="${active}">
-        <span>${escapeHtml(item.label)}</span><span class="mode-count">${games}</span>
+        <span>${escapeHtml(modeLabelOf(item))}</span><span class="mode-count">${games}</span>
       </button>`;
     }).join('');
     populatePlayerBar();
@@ -805,8 +815,8 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
 
   /* ===== 清空旧局：弹窗里按模式/地图/参与者筛选，试跑预览命中数后归档清空 ===== */
   const EVAL_FALLBACK_MODES = [
-    ['standard', '标准模式'], ['annihilation', '歼灭模式'],
-    ['simultaneous', '同时回合'], ['royale', '大逃杀'],
+    ['standard', '顺序模式'], ['annihilation', '歼灭模式'],
+    ['simultaneous', '同时模式'], ['royale', '歼灭+同时'],
   ];
 
   function describeClearScope(filter) {
@@ -866,7 +876,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
 
   const EVAL_PLAYER_OPTIONS = [
     { value: 2, label: '双人（Bradley-Terry）', hint: '双人局 · Bradley-Terry 两两比较排名 · 模型与内置算法按当前模式参评' },
-    { value: 3, label: '三人（独立 PL 分榜）', hint: '三人局 · 独立 Plackett-Luce 榜与六局双向轮换 · 标准/歼灭/同时回合/大逃杀模式的内置算法参评，至少 3 个' },
+    { value: 3, label: '三人（独立 PL 分榜）', hint: '三人局 · 独立 Plackett-Luce 榜与六局双向轮换 · 顺序/歼灭/同时/歼灭+同时模式的内置算法参评，至少 3 个' },
   ];
 
   function renderEvalPlayerBar() {
@@ -893,7 +903,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       : current
         ? current.supported
           ? `${current.maps?.length ?? 0} 张地图 · 该模式独立榜单与评分`
-            + (current.id !== 'standard' ? ' · 仅内置算法（RL 模型暂只支持标准模式）' : '')
+            + (current.id !== 'standard' ? ' · 仅内置算法（RL 模型暂只支持顺序模式）' : '')
             + (current.id !== 'standard' && evalAlgos.length > 0 && evalAlgosForMode().length < 2
               ? ' · 该模式目前只有 1 个算法，等第二个算法落地后才能组批'
               : '')
@@ -946,7 +956,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
         ? modeModels
           .map(m => `<label title="${escapeAttr(m.file)}"><input type="checkbox" value="${escapeAttr(m.file)}"/><span class="ver">${escapeHtml(m.label || '?')}</span> ${escapeHtml(m.file)}</label>`)
           .join('')
-        : '<span class="eval-hint">当前模式暂无 RL 模型（现有模型仅覆盖标准模式）</span>';
+        : '<span class="eval-hint">当前模式暂无 RL 模型（现有模型仅覆盖顺序模式）</span>';
     evalEl['eval-model-all'].disabled = evalPlayerCount === 3;
     evalEl['eval-model-none'].disabled = evalPlayerCount === 3;
     renderedParticipantsMode = `${evalMode}:${evalPlayerCount}`;
@@ -979,7 +989,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       : selected
         ? `已选 ${selected} / ${total} 个（模型 ${models.length} / ${modeModels.length}，算法 ${algos.length} / ${modeAlgos.length}，${modeLabel}）`
         : `共 ${modeModels.length} 个可对战模型 + ${modeAlgos.length} 个算法（${modeLabel}；不选 = 全部参评）`;
-    // 参评算法数直接影响「非标准模式至少 2 个算法」的启动资格。
+    // 参评算法数直接影响「非顺序模式至少 2 个算法」的启动资格。
     updateEvalStartState();
   }
 
@@ -1198,7 +1208,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     syncMapChips(currentEvalMaps());
     renderEvalParticipants();
     evalMsg(evalPlayerCount === 3
-      ? '三人模式：标准/歼灭/同时回合/大逃杀模式、仅通过三人准入的内置算法、局数按六局 superblock 计。'
+      ? '三人模式：顺序/歼灭/同时/歼灭+同时模式、仅通过三人准入的内置算法、局数按六局 superblock 计。'
       : '', undefined);
   }
 

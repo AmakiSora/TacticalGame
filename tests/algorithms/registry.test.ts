@@ -62,7 +62,7 @@ describe('algorithm registry modes', () => {
     // fog-scout 声明三人支援，但模式独占 fog（不进竞技场跑批）。
     expect(algorithmPlayerCounts('fog-scout')).toEqual([2, 3]);
     expect(algorithmModes('fog-scout')).toEqual(['fog']);
-    // 四个大逃杀条目都在 3.9.3 接入三人：模式仍独占 royale。
+    // 四个歼灭+同时条目都在 3.9.3 接入三人：模式仍独占 royale。
     for (const name of ['random-royale', 'echelon', 'apex', 'ark']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['royale']);
@@ -94,7 +94,7 @@ describe('algorithm registry modes', () => {
     });
     const randomRoyale = getAlgorithmMeta('random-royale');
     expect(randomRoyale).toMatchObject({
-      displayName: '大逃杀随机算法',
+      displayName: '同时随机算法（歼灭+同时）',
       version: 'v1',
       modes: ['royale'],
     });
@@ -119,14 +119,14 @@ describe('algorithm registry modes', () => {
     expect(algorithmSupportsMode('matrix-eq', 'standard')).toBe(false);
     expect(algorithmSupportsMode('greedy', 'standard')).toBe(true);
     expect(algorithmSupportsMode('greedy', 'simultaneous')).toBe(false);
-    // 模式隔离：标准 / 歼灭 / 大逃杀各有一个独立随机基线，互不覆盖。
+    // 模式隔离：顺序 / 歼灭 / 歼灭+同时各有一个独立随机基线，互不覆盖。
     expect(algorithmSupportsMode('random', 'standard')).toBe(true);
     expect(algorithmSupportsMode('random', 'annihilation')).toBe(false);
     expect(algorithmSupportsMode('random-annihilation', 'annihilation')).toBe(true);
     expect(algorithmSupportsMode('random-annihilation', 'standard')).toBe(false);
     expect(algorithmSupportsMode('random-royale', 'royale')).toBe(true);
     expect(algorithmSupportsMode('random-royale', 'simultaneous')).toBe(false);
-    // shrinkroll 只声明歼灭模式，不与同时回合 / 标准混用。
+    // shrinkroll 只声明歼灭模式，不与同时 / 顺序混用。
     expect(algorithmSupportsMode('shrinkroll', 'annihilation')).toBe(true);
     expect(algorithmSupportsMode('shrinkroll', 'standard')).toBe(false);
     expect(algorithmSupportsMode('shrinkroll', 'simultaneous')).toBe(false);

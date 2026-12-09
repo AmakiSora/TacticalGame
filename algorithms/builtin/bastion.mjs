@@ -1,11 +1,11 @@
 // algorithms/builtin/bastion.mjs
 //
-// 大逃杀模式（royale）原创算法：堡垒算法。
+// 歼灭+同时（royale 预设）原创算法：堡垒算法。
 // 用逐行动点的束搜索（beam search over action sequences）规划整轮：状态含己方单位
 // HP/位置/攻次/移次、敌军 HP、补给与投影地形；评估 = 存活位置价值 + 击杀/伤害收益
 // − 敌方「下一拍」可达威胁场暴露 − 缩圈炮火风险，按行动点折价比较序列。
 //
-// 独立设计边界：只依据大逃杀规则与公开投影推导，不读取、不导入、不调用仓库内其他
+// 独立设计边界：只依据歼灭+同时规则与公开投影推导，不读取、不导入、不调用仓库内其他
 // 算法或策略辅助实现；现有算法仅作黑盒对手。
 //
 // 合法性口径：候选生成与校验在「坐标空间」进行，与引擎 planning.ts 的
@@ -25,7 +25,7 @@ const hex = (a, b) => Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.ab
 
 export default {
   name: 'bastion',
-  description: '大逃杀：逐行动点束搜索，存活价值与击杀收益权衡威胁场暴露与缩圈炮火的整轮规划',
+  description: '歼灭+同时：逐行动点束搜索，存活价值与击杀收益权衡威胁场暴露与缩圈炮火的整轮规划',
 
   async decide(game, _utils, ctx) {
     if (game.config?.mode !== 'royale' || game.phase !== 'active' || !ctx?.owner) return null;
@@ -133,7 +133,7 @@ function buildContext(game, owner, queue) {
 
   const curRadius = safeRadiusOf(game, game.turn.roundNumber);
   // 威胁权重随缩圈阶段上升：建造期（第一拍未至）几乎不规避、鼓励接敌抢击杀；
-  // 首缩后逐步抬升，最终圈逼命阶段全力保命（存活价值在大逃杀结算里最重）。
+  // 首缩后逐步抬升，最终圈逼命阶段全力保命（存活价值在歼灭+同时结算里最重）。
   let threatWeight = 0.22;
   const startRound = game.config.annihilation?.artillery?.startRound;
   if (typeof startRound === 'number' && game.turn.roundNumber >= startRound) {
@@ -284,7 +284,7 @@ function unitValueAt(C, unit, p, hp) {
   let value = unit.cost * (0.4 + 0.6 * frac);
   if (hex(p, { q: 0, r: 0 }) > C.curRadius) value -= unit.cost * 0.95;
   else if (hex(p, { q: 0, r: 0 }) > C.futureRadius) value -= unit.cost * 0.22;
-  // 威胁暴露：按实际防御折算期望伤害、集火上限到 HP。大逃杀以存活为纲，避免走进
+  // 威胁暴露：按实际防御折算期望伤害、集火上限到 HP。歼灭+同时以存活为纲，避免走进
   // 会被集火的格子；致死暴露（打到剩余 HP 很低）额外重罚，强化残存单位保命走位。
   const raw = C.threat.get(key(p)) ?? 0;
   const variance = C.balance.damageVarianceRange ?? 0;
@@ -320,7 +320,7 @@ function unitValueAt(C, unit, p, hp) {
     }
   }
   // 抱团协同：靠近友军加分（集中火力、互相掩护），孤立无援则罚分。避免单兵突进被逐个
-  // 点掉——大逃杀里落单的单位是对方集火的首选目标。
+  // 点掉——歼灭+同时里落单的单位是对方集火的首选目标。
   let allies = 0;
   for (const a of C.myUnits) {
     if (a.id === unit.id || a.hp <= 0) continue;

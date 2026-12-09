@@ -51,7 +51,7 @@ describe('fog player pages', () => {
       expect(source, page).toMatch(/function isSimultaneous\(\) \{\r?\n  const mode = gameConfig\?\.mode;\r?\n  return mode === 'simultaneous' \|\| mode === 'royale' \|\| mode === 'fog';/);
       expect(source, page).toMatch(/function isSimultaneousLobby\(lobby\) \{\r?\n(?:.*\r?\n)?  const mode = lobby\?\.mode;\r?\n  return mode === 'simultaneous' \|\| mode === 'royale' \|\| mode === 'fog';/);
       // 模式标签可直接显示「迷雾」，而炮火/歼灭分支不因迷雾打开。
-      expect(source, page).toContain("mode === 'fog' ? '迷雾'");
+      expect(source, page).toContain("mode === 'fog' ? '迷雾+同时'");
       expect(source, page).not.toContain("mode === 'fog' || mode === 'annihilation'");
     }
   });
@@ -190,7 +190,7 @@ describe('fog spectator pages', () => {
       const locked = slice(source, 'function showFogLocked(', 'async function loadGameState(');
       const load = slice(source, 'async function loadGameState(', 'function subscribeSse(');
 
-      expect(source, page).toContain("'迷雾模式对局需要观战令牌。'");
+      expect(source, page).toContain("'迷雾+同时对局需要观战令牌。'");
       expect(source, page).toContain("'观战令牌无效，无法查看迷雾对局。'");
       // 锁定页只消费公开字段（地图/总部/据点/轮次），并清空事件，绝不用半量事件重放。
       expect(locked, page).toContain('state.map = cloneMapPayload(data?.map || {})');
@@ -840,9 +840,9 @@ describe('fog presentation', () => {
     expect(read('public/index.html')).toContain('mode-badge mode-fog');
     expect(read('public/index.html')).toContain('同时回合 × 视野迷雾');
     expect(read('public/index.css')).toContain('.mode-fog {');
-    expect(read('public/stats.js')).toContain("fog: '迷雾'");
-    expect(read('public/arena-stats.js')).toContain("fog: '迷雾'");
-    // 竞技场评估控制台不提供迷雾模式（服务端本期不把 fog 局纳入榜单/RL）。
+    expect(read('public/stats.js')).toContain("fog: '迷雾+同时'");
+    expect(read('public/arena-stats.js')).toContain("fog: '迷雾+同时'");
+    // 竞技场评估控制台不提供迷雾+同时（服务端本期不把 fog 局纳入榜单/RL）。
     expect(read('public/arena.js')).not.toContain("'fog'");
     expect(read('public/arena.js')).not.toContain('迷雾');
   });
@@ -852,7 +852,7 @@ describe('fog presentation', () => {
     const fogHarbor = JSON.parse(read('maps/fog-harbor.json'));
     const html = RulesSheet.buildHtml(fogHarbor);
 
-    expect(html).toContain('迷雾（同时 × 视野迷雾）');
+    expect(html).toContain('迷雾+同时（同时 × 视野迷雾）');
     expect(html).toContain('全程迷雾，终局公开');
     expect(html).toContain('侦察兵 4 · 远程兵 3 · 步兵 2 · 支援兵 2 · 重装 1');
     expect(html).toContain('阻挡地形挡视线，水域不挡');

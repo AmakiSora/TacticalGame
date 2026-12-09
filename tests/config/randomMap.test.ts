@@ -126,7 +126,7 @@ describe('random map generator', () => {
       expect(config.mode, mode).toBe(mode);
       expect(('annihilation' in config), mode).toBe(expected.annihilation);
       if (expected.annihilation) {
-        // 歼灭/大逃杀必须带炮火配置且数值在边界表范围内。
+        // 歼灭规则（annihilation / royale）必须带炮火配置且数值在边界表范围内。
         expect(config.annihilation!.artillery).toMatchObject({
           startRound: expect.any(Number),
           intervalRounds: expect.any(Number),
@@ -140,7 +140,7 @@ describe('random map generator', () => {
         expect(artillery.minimumSafeRadius).toBeGreaterThanOrEqual(0);
         expect(artillery.minimumSafeRadius).toBeLessThan(config.radius);
       }
-      // 歼灭/大逃杀的出生位按序绑定唯一据点（store 据此设据点归属）。
+      // 歼灭规则的出生位按序绑定唯一据点（store 据此设据点归属）。
       if (expected.annihilation && config.controlPoints.length >= config.spawnSlots.length) {
         const boundIds = config.spawnSlots.map(slot => slot.controlPointId);
         expect(new Set(boundIds).size, mode).toBe(config.spawnSlots.length);
@@ -782,7 +782,7 @@ describe('random map generator', () => {
       { seed: 'resolved-standard', noTurnLimit: true }, 2, standardValues,
     );
     expect(standardValues.maxTurns).toBeNull();
-    // 标准模式不注入炮火：四个炮火参数都是 null（面板里这几行本来就不显示）。
+    // 顺序模式不注入炮火：四个炮火参数都是 null（面板里这几行本来就不显示）。
     expect(standardValues.artilleryStartRound).toBeNull();
     expect(standardValues.artilleryIntervalRounds).toBeNull();
     expect(standardValues.artilleryDamage).toBeNull();

@@ -37,6 +37,55 @@
 }
 ```
 
+## 多模式与逐模式平衡数值（4.1.1）
+
+地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；现有内置地图均未额外声明，因此可选模式与旧版完全一致。
+
+`supportedModes` 自身的约束（加载时直接报错）：非空、不重复、每项都是五个合法模式之一，且必须包含默认 `mode`。声明顺序不影响语义，`GET /api/maps` 原样返回；玩家页的选择器始终把默认模式排在首位。
+
+```jsonc
+{
+  "mode": "standard",                         // 默认模式；不传 mode 建房时用它
+  "supportedModes": ["standard", "simultaneous", "royale"],
+  // 其余地形、出生槽、layouts、兵种与经济字段是各模式共享的基线
+  "modeOverrides": {
+    "simultaneous": {
+      "units": { "infantry": { "attack": 30, "attackShape": { "type": "line", "length": 2 } } },
+      "balance": { "actionsPerTurn": 5, "komi": null }
+    },
+    "royale": {
+      "units": { "infantry": { "attack": 20 } },
+      "balance": {
+        "actionsPerTurn": 8,
+        "komi": null,
+        "adjudicationWeights": { "controlPoint": 0, "armyValue": 5 }
+      },
+      "annihilation": {
+        "artillery": { "startRound": 6, "intervalRounds": 1, "damage": 25, "minimumSafeRadius": 1 }
+      }
+    }
+  }
+}
+```
+
+这段示例只展示了覆盖表，套到具体地图前还要满足各变体的**前置条件**（上例套到 17 张内置图只有 `mistpine` 能直接通过）：
+
+- `simultaneous` 的 `attackShape: line / length 2` 要求基线步兵 `attackRange >= 2`（内置顺序图多为 1，会报 `length must not exceed attackRange`）；要么同时覆盖 `attackRange`，要么改用 `{ "type": "arc" }`。
+- 声明 `royale`（或 `annihilation`）要求基线已有显式 `spawnSlots`，且每个槽绑定唯一、真实存在的 `controlPointId`，地图至少有一个据点。旧格式（只写 `headquarters` / `startingUnits`）与没有出生据点的图不能直接开歼灭规则，先用地图编辑器转成出生槽布局并绑定据点。
+- 默认 `mode` 是歼灭规则或 fog 的图，基线会带 `annihilation` / `fog` 块；其他变体必须按需写 `annihilation: null` / `fog: null` 显式移除，或自带完整参数。
+
+`modeOverrides.<mode>` 只允许覆盖 `units`、`balance`、`headquartersSpec`、`annihilation`、`fog` 五个键；**其余字段均为各模式共享、不能按模式改写**，包括 `radius`、`playableCells`、`terrainCells`、`controlPoints`、`spawnSlots` / `layouts`（或旧格式 `headquarters` / `startingUnits`）、`name` / `description`，以及图级开关 `modelEval` / `modelEvalNote`（多模式图只能整图退出或参与模型评估，不能按模式关闭）。合并规则：
+
+- 兵种按 `units.<兵种>` **顶层字段**合并，未写字段沿用基线；但 `attackShape` / `healShape` 是整体替换，覆盖时必须写完整的 `{ "type": ..., "length": ... }`，只写 `{ "length": 3 }` 会报缺 `type`。`adjudicationWeights` 与 `controlPointTypes.<类型>` 也逐字段合并。因此可以做成「顺序攻击高、同时攻击中等、歼灭+同时攻击低」这类独立标定。
+- `balance` 其余字段按值覆盖；`annihilation.artillery` 逐字段合并。
+- `balance.komi: null`、`annihilation: null`、`fog: null` 表示该模式**移除**对应规则块。例如默认是 royale、另开 simultaneous 时，simultaneous 覆盖必须写 `"annihilation": null`；同时模式也必须移除顺序模式的 `komi`。
+- `fog.vision` 按兵种合并：未写的兵种沿用**基线**的视野，基线也没写才落默认值；`revealFromRound` 可以显式写 `null` 覆盖基线的揭雾轮。
+- 默认模式自己的 `modeOverrides.<默认模式>` 也合法，只作用于默认配置：其他变体始终从**未套用默认覆盖的基线**出发合并，不会继承默认模式调过的数值。
+
+加载器会对**默认模式和每个声明的变体分别执行完整校验**：歼灭规则变体必须有 `annihilation.artillery`，地图至少有一个据点，且每个出生槽必须绑定唯一 `controlPointId`；fog 变体必须有 `fog`；同时变体不得残留 `komi`；形状、射程、数值范围等约束也逐变体检查。覆盖表的键必须在 `supportedModes` 内，未知字段或越界数值会在加载时直接报错。
+
+`GET /api/maps` 的列表项新增 `supportedModes`；多模式图另有 `previews.<mode>`，每项是与默认 `preview` 同构的该模式完整预览。地图编辑器本期只编辑与校验默认模式（面板显示的是基线值，不套用覆盖），导入 / 导出会原样保留 `supportedModes` 与 `modeOverrides`；更换默认模式时，旧默认模式的炮火 / 迷雾 / 贴目会自动下沉到它（及其他仍需要这些块的变体）的覆盖里，不会再丢失。逐模式数值请在 JSON 中维护，全部变体由服务端加载时统一校验。
+
 ## 异形地图
 
 异形地图可另外声明 `"playableCells": [{ "q": 0, "r": 0 }, { "q": 1, "r": 0 }]`。该字段可选；省略时，加载器按 `max(abs(q), abs(r), abs(-q-r)) <= radius` 展开完整六边形。声明时可组成任意凹形、凸形、带孔洞边界，也允许断开成多座互不相连的岛（地图编辑器同样支持开裂），但每个坐标仍须位于 `radius` 包络内，岛间格子天然无法互相移动。加载后所有地图都会得到完整权威格子列表，移动、部署、爆破、寻路和绘图都以该列表为准。`GET /api/maps` 的 `preview.cells` 也始终返回已经解析并带地形的预览格子。
@@ -69,7 +118,7 @@
 
 ## 歼灭规则字段（歼灭模式 / 歼灭+同时）
 
-歼灭模式地图另外声明 `mode: "annihilation"`、`annihilation.artillery`，并让每个 `spawnSlots[]` 通过 `controlPointId` 关联一个唯一出生据点；歼灭+同时地图声明 `mode: "royale"` 时同样**必须**携带 `annihilation.artillery` 与据点绑定的出生槽（`minimumSafeRadius` 允许为 0，即最终只剩中心一格安全）。
+歼灭模式地图另外声明 `mode: "annihilation"`、`annihilation.artillery`，并让每个 `spawnSlots[]` 通过 `controlPointId` 关联一个唯一出生据点（地图至少要有一个据点，否则加载报错）；歼灭+同时地图声明 `mode: "royale"` 时同样**必须**携带 `annihilation.artillery` 与据点绑定的出生槽（`minimumSafeRadius` 允许为 0，即最终只剩中心一格安全）。
 
 炮火参数包含首次生效轮次 `startRound`、收缩间隔 `intervalRounds`、每轮伤害 `damage` 和最终安全半径 `minimumSafeRadius`。内置地图 `artillery-zone`（炮火禁区）支持 2、3、6 人，采用六向旋转对称出生布局，共 20 轮：第 1–4 轮争夺内圈补给点，第 5–12 轮利用额外收入扩军、外圈与内圈据点依次被炮火覆盖，第 13 轮起安全区收缩至最终半径 1、在内圈核心决胜，第 20 轮仍未分胜负则按裁决分收尾。炮火在第 4 轮预告、第 5 轮首次收缩，此后每两轮收缩一层，至第 13 轮到达最终安全半径 1。地图编辑器为这两类地图提供缩圈预览滑块，拖动可按轮次查看危险区与下一轮将被覆盖的那一圈；预览只是编辑器里的本地视图，不写入导出 JSON。
 

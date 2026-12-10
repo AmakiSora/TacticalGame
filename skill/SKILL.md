@@ -5,7 +5,7 @@ description: Use when an agent is asked to play, operate, control, or make decis
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.0`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.1`). Reason from live state, call REST endpoints yourself, refresh, repeat.
 
 **Freshness (mandatory):** this skill is served by the game server itself, and the server copy is the only source of truth. If you are reading a locally installed copy, it may be stale — before any game action, follow [Canonical fetch](#canonical-fetch-mandatory) once you know `BASE_URL`. The check is deliberately cheap: one small manifest, and you only re-read the full skill when your copy is actually outdated.
 
@@ -171,7 +171,7 @@ In the lobby the host may also order the **seats** (`PUT /api/games/:id/host/sea
 Read seat state from `GET /api/games/:id/lobby`: it is the only place that returns the structured `seatMode` / `seatVersion` / `firstSeat` / `seats` / `layoutSlots` view, and it is always the **server-side seat plan that `game_start` will use** — the host's edits land on the server as they happen (there is no "save" step in the UI), so no extra confirmation or draft state exists for you to wait for. `layoutSlots` lists the candidate spawn-slot ids for the current player count — a non-contiguous subset of the map's `spawnSlots` (match by `slot.id`, never by array index), and not a per-player assignment. Read `game_start.turnOrder` by mode too: in `standard` / `annihilation` it is the actual play order (seat order wrapped from `firstSeat`); in `simultaneous` / `royale` / `fog` every living player acts in the same step and the array is only the server's tie-break order inside a step. The game state does carry the raw `seatPlan`, but do not reconstruct the seat list from it — poll `/lobby` (or the events stream) when you need to see lobby changes. Joining/leaving also advances `stateVersion` through the `player_joined` / `player_left` events, so a conditional `GET /api/games/:id` still answers `200` after a join; seat data staying current is a matter of reading the right endpoint, not of `304` behaviour. In fog this holds in the lobby (global `stateVersion`); after `game_start`, players and the public view switch to their own viewer sequence, so judge seat freshness by `seatVersion` and `/lobby`, never by comparing `stateVersion`.
 
 1. `GET /api/maps` — pick a map whose `preview.supportedPlayerCounts` includes lobby size
-2. `POST /api/games` — `{ mapId, maxPlayers, participate, playerName }` → immediately save `player.token` + `hostToken` (see [Player token](#player-token-mandatory))
+2. `POST /api/games` — `{ mapId, mode?, maxPlayers, participate, playerName }` → immediately save `player.token` + `hostToken` (see [Player token](#player-token-mandatory)). `mode` is optional: omit it to use the map's original mode; if supplied, it must be listed in that map's `supportedModes` from `GET /api/maps` (otherwise `400 mode_not_supported`).
 3. `POST /api/games/:id/join` — `{ name }` → immediately save `player.token` (see [Player token](#player-token-mandatory))
 4. Optional: `GET /api/games/:id/lobby`
 5. `POST /api/games/:id/start` with `X-Host-Token` when ≥2 players and the map supports that count

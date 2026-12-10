@@ -51,6 +51,8 @@ python rl/evaluate.py --model rl/models/model.zip
 
 **算法按对局模式注册，不同模式不能混用**：每个算法在注册表（`algorithms/registry.mjs` 的 `ALGORITHM_META.modes`）声明支持的模式，大厅添加、命令行运行器与竞技场评估都会按此校验；前端「算法类型」下拉只列出当前对局模式可用的算法。
 
+多模式地图（4.1.1）在竞技场与 RL 评估中仍按地图的默认 `mode` 归榜；本期不为同一地图的其他模式另建跑批入口，也不改变算法的 `modes` 隔离。`matches.jsonl` 自 4.1.1 起每行记录实际对局的 `mode`，榜单读取时记录值优先、历史行回退到地图配置；`POST /api/arena/eval/start` 的批次模式由地图池决定，显式传入不一致的 `mode` 返回 `400 mode_not_supported`。
+
 **参赛人数也是注册表能力**：`ALGORITHM_META.playerCounts` 决定算法能否进入三人竞技场。3.9.2 起，顺序模式的 7 个算法（`greedy` / `random` / `mcts` / `threat` / `field` / `verdict` / `parallax`）、歼灭模式的 5 个算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）与同时模式的 8 个算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）声明 `[2, 3]`，可跑三人批；3.9.3 起歼灭+同时的算法（`random-royale` / `echelon` / `apex` / `ark`，3.9.9 起加上 `bastion`，现共 5 个）也声明 `[2, 3]`，即**本期四个参评模式（顺序 / 歼灭 / 同时 / 歼灭+同时）全部有三人分榜**。三人批只收本模式声明 3 人的算法，RL 模型是单对手观测编码，不参评。
 
 **迷雾+同时本期不参评**：`fog` 只接受注册表声明 `modes` 含 `fog` 的算法，本期首个 fog 算法为 `fog-scout`（是否已在册一律以 `algorithms/registry.mjs` 为准）；fog 局不进 `arena/matches.jsonl`、没有 fog 榜单，也不纳入竞技场玩法统计与 RL 模型评估（两张 fog 图设 `modelEval: false`，见 [STATS.md](STATS.md)「迷雾+同时」与 [API.md](API.md)「竞技场评估」）；回放统计看板（`stats.json` / `fun-stats.json`）自 4.0.3 起计入 fog 归档局。因此 `fog` 没有三人分榜，也不参与任何按模式对比的排名。

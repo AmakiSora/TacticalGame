@@ -24,7 +24,7 @@
 
 | 方法 | 路径 | 请求体 | 返回 |
 |---|---|---|---|
-| `GET` | `/api/maps` | - | `{ maps }`，含预览与点数信息 |
+| `GET` | `/api/maps` | - | `{ maps }`，含预览与点数信息；每项另有 `supportedModes`，多模式图另有 `previews.<mode>` |
 | `POST` | `/api/maps/random/preview` | `{ maxPlayers?, random? }` | `{ seed, preview, values }` |
 
 - 随机地图预览按参数现场生成，`maxPlayers` 取 2–8；未传种子时服务端代抽并随响应返回 `seed`，前端回填后保证预览与实际创建一致。
@@ -35,7 +35,7 @@
 | 方法 | 路径 | 请求体 | 返回 |
 |---|---|---|---|
 | `GET` | `/api/games` | - | `{ games }` |
-| `POST` | `/api/games` | `{ mapId, maxPlayers, participate?, playerName? }` | `{ gameId, hostToken, spectatorToken, player: { id, token } \| null, lobby }` |
+| `POST` | `/api/games` | `{ mapId, mode?, maxPlayers, participate?, playerName? }` | `{ gameId, hostToken, spectatorToken, player: { id, token } \| null, lobby }` |
 | `GET` | `/api/games/:id/lobby` | - | 公开大厅摘要，不含凭证；含座位字段 `seatMode` / `seatVersion` / `firstSeat` / `seats` / `layoutSlots`（见下） |
 | `POST` | `/api/games/:id/join` | `{ name? }` | `{ player: { id, token }, lobby }` |
 | `POST` | `/api/games/:id/start` | host token header | `{ ok: true, game }` |
@@ -65,7 +65,8 @@
 - 两套版本线是**独立计数**，但别理解成「成员变动不影响 `stateVersion`」：`PUT` / `DELETE /host/seats` 自身同时推进 `seatVersion` 与 `stateVersion`；成员变动（加入 / 退出 / 被踢）使 `seatVersion` +1，其 `stateVersion` 由 `player_joined` / `player_left` 事件推进（写入事件本身就会推进 `stateVersion`）；开局降级只推进 `seatVersion`，`stateVersion` 随后由 `game_start` 事件推进。因此 join / leave 之后带旧 `If-None-Match` 请求 `GET /api/games/:id` **不会** 304，而是 200 返回含新玩家与最新座位表的状态。fog 局例外：大厅期 `stateVersion` 仍是全局变更计数（大厅没有隐藏单位；`host/max-players`、`host/seats` 不发事件却改状态，全用观者序号会让条件 GET 错误 304）；对局开始后玩家与 `public` 视角改用该观者的观者序号（见「迷雾+同时（fog）的观者投影」）。fog 大厅的座位变更请以 `seatVersion` 与 `GET /api/games/:id/lobby` 为准。
 - 座位字段的**结构化形态**（`seatMode` / `seatVersion` / `firstSeat` / `seats` / `layoutSlots`）只由 `GET /api/games/:id/lobby` 提供；状态接口里虽有 `seatPlan` 原始字段，但房间页的座位区一律读 `/lobby`，不要从状态接口自己拼座位列表。
 - `seatVersion` 的语义是「座位视图可能已变」：`PUT` 成功、`DELETE` 成功、成员进出（`seatPlan` 为空时也一样）都 `+1`。`DELETE` 在本来就未编排时也 `+1`——幂等只承诺最终状态不变，不承诺版本号不变。
-- 随机地图建房只有一种写法：`POST /api/games` 用 `mapId: "random"`，玩法模式放在 `random.mode`（`standard` / `annihilation` / `simultaneous` / `royale`）。fog **不支持随机地图**：`random.mode: "fog"` 返回 400 并提示改用内置 fog 图（本期不生成随机迷雾图）。评估控制台的 `random-annihilation` / `random-simultaneous` / `random-royale` 是**跑批批次 id**（批次要靠地图 id 推模式、`matches.jsonl` 靠它归模式），不是可建房地图；传给建房接口返回 `400 invalid_move` 并提示改用 `mapId: "random"` + `random.mode`。
+- 多模式静态图建房（4.1.1）：`mode` 可选，取值必须在 `GET /api/maps` 该项的 `supportedModes` 内；省略时使用地图原模式，显式写默认模式也合法。未开放的组合返回 `400 mode_not_supported`，不会创建大厅。对局状态、`game_start` 与回放中的 `config` 都是已套用 `modeOverrides` 的完整配置，客户端无需自行合并。
+- 随机地图建房只有一种写法：`POST /api/games` 用 `mapId: "random"`，玩法模式放在 `random.mode`（`standard` / `annihilation` / `simultaneous` / `royale`）；同时携带顶层 `mode` 会返回 `400 mode_not_supported` 并提示改用 `random.mode`。fog **不支持随机地图**：`random.mode: "fog"` 返回 400 并提示改用内置 fog 图（本期不生成随机迷雾图）。评估控制台的 `random-annihilation` / `random-simultaneous` / `random-royale` 是**跑批批次 id**（批次要靠地图 id 推模式、`matches.jsonl` 靠它归模式），不是可建房地图；传给建房接口返回 `400 invalid_move` 并提示改用 `mapId: "random"` + `random.mode`。
 - `GET /api/games` 的每一项带 `gameId`、`mapId`、`mapName`（随机地图为「随机战场」）、`hostName`、`createdAt` 与 `phase` / `mode` / `maxPlayers` / `playerCount` / `players` 等字段。
 
 ## 操作

@@ -220,12 +220,63 @@ import './error-text.js';
     return target;
   }
 
+  /**
+   * 把基线里的模式专属块（炮火 / 迷雾 / 贴目）按各变体的需要下沉到 modeOverrides。
+   * 编辑器只编辑默认模式：更换默认模式时基线会被清理，但其他声明模式可能仍需要这些块
+   * （它们的覆盖只写了部分字段，或者根本没写）。不下沉的话旧默认模式的变体就会丢块。
+   */
+  function sinkModeBlocksIntoOverrides(configured) {
+    const overrides = configured.modeOverrides && typeof configured.modeOverrides === 'object'
+      ? configured.modeOverrides
+      : {};
+    configured.modeOverrides = overrides;
+    const modes = Array.isArray(configured.supportedModes) ? configured.supportedModes : [configured.mode];
+    for (const mode of modes) {
+      if (mode === configured.mode || !MAP_MODES.includes(mode)) continue;
+      const override = overrides[mode] && typeof overrides[mode] === 'object' ? overrides[mode] : {};
+      overrides[mode] = override;
+      // 炮火：歼灭规则变体需要；覆盖为 null 表示显式移除，保留作者意图。
+      if (isAnnihilationMode(mode) && override.annihilation !== null) {
+        if (!override.annihilation || typeof override.annihilation !== 'object') override.annihilation = {};
+        override.annihilation.artillery = { ...configured.annihilation?.artillery, ...override.annihilation.artillery };
+      }
+      // 迷雾：fog 变体需要；与上同理，显式 null 保留。
+      if (isFogMode(mode) && override.fog !== null) {
+        if (!override.fog || typeof override.fog !== 'object') override.fog = {};
+        const baseVision = configured.fog?.vision;
+        override.fog.vision = { ...FOG_VISION_DEFAULTS, ...baseVision, ...override.fog.vision };
+        if (!('revealFromRound' in override.fog)) {
+          override.fog.revealFromRound = configured.fog ? configured.fog.revealFromRound : null;
+        }
+      }
+      // 贴目：顺序变体继承基线贴目；同时类变体必须显式移除。
+      if (isSimultaneousMode(mode)) {
+        if (!override.balance || typeof override.balance !== 'object') override.balance = {};
+        if (!('komi' in override.balance)) override.balance.komi = null;
+      } else if ('komi' in (configured.balance || {}) && !('komi' in (override.balance || {}))) {
+        if (!override.balance || typeof override.balance !== 'object') override.balance = {};
+        override.balance.komi = deepClone(configured.balance.komi);
+      }
+    }
+  }
+
   function configureMapMode(input, mode, annihilationDraft = null) {
     if (!MAP_MODES.includes(mode)) {
       throw new Error('玩法模式必须是 standard、annihilation、simultaneous、royale 或 fog');
     }
     const configured = deepClone(input);
+    const previousMode = input.mode;
+    const multiMode = Array.isArray(input.supportedModes) && input.supportedModes.length > 1;
+    // 多模式图允许更换默认模式但不丢失其他已声明组合；单模式图仍保持单模式。
+    if (multiMode) {
+      configured.supportedModes = [mode, ...input.supportedModes.filter(value => value !== mode)];
+    } else {
+      delete configured.supportedModes;
+      delete configured.modeOverrides;
+    }
     configured.mode = mode;
+    // 旧默认模式的专属块先下沉到它（及其他仍需要它的变体）的覆盖里，再清理基线，否则这些变体会丢块。
+    if (multiMode && previousMode !== mode) sinkModeBlocksIntoOverrides(configured);
     if (isAnnihilationMode(mode)) {
       configured.radius = Math.max(2, configured.radius);
       configured.annihilation = normalizeAnnihilation(annihilationDraft || configured.annihilation, configured.radius);
@@ -243,6 +294,10 @@ import './error-text.js';
       delete configured.fog;
       delete configured.modelEval;
       delete configured.modelEvalNote;
+    }
+    if (previousMode !== mode && !isAnnihilationMode(mode)) {
+      // 顺序贴目只对顺序模式有意义；切到同时类模式后基线不得残留（各顺序变体已在下沉时各自拿到一份）。
+      if (isSimultaneousMode(mode)) delete configured.balance?.komi;
     }
     return configured;
   }
@@ -286,6 +341,9 @@ import './error-text.js';
     const radius = Number.isInteger(cfg.radius) && cfg.radius > 0 ? cfg.radius : defaults.radius;
     const normalized = {
       mode,
+      ...(Array.isArray(cfg.supportedModes) ? { supportedModes: deepClone(cfg.supportedModes) } : {}),
+      ...(cfg.modeOverrides && typeof cfg.modeOverrides === 'object' && !Array.isArray(cfg.modeOverrides)
+        ? { modeOverrides: deepClone(cfg.modeOverrides) } : {}),
       name: typeof cfg.name === 'string' && cfg.name ? cfg.name : defaults.name,
       description: typeof cfg.description === 'string' ? cfg.description : defaults.description,
       grid: 'hex',
@@ -446,6 +504,11 @@ import './error-text.js';
 
     const serialized = {
       ...(config.mode !== 'standard' ? { mode: config.mode } : {}),
+      // 编辑器本期只编辑默认模式；多模式声明与各模式数值覆盖原样保留，不在导入导出时丢失。
+      ...(Array.isArray(config.supportedModes) && config.supportedModes.length > 1
+        ? { supportedModes: deepClone(config.supportedModes) } : {}),
+      ...(config.modeOverrides && typeof config.modeOverrides === 'object' && Object.keys(config.modeOverrides).length
+        ? { modeOverrides: deepClone(config.modeOverrides) } : {}),
       name: String(config.name || ''),
       description: String(config.description || ''),
       grid: 'hex',
@@ -801,6 +864,41 @@ import './error-text.js';
             if (impassable.has(key)) errors.push(`${object.ctx} is on impassable terrain at ${key}`);
             if (occupiedInLayout.has(key)) errors.push(`${object.ctx} overlaps another fixed map object at ${key}`);
             occupiedInLayout.add(key);
+          }
+        }
+      }
+    }
+
+    // 多模式图：每个声明模式都要有该模式必需的规则块（与服务端逐变体校验同口径）。
+    if (Array.isArray(c.supportedModes) && c.supportedModes.length > 1) {
+      const overrides = c.modeOverrides && typeof c.modeOverrides === 'object' ? c.modeOverrides : {};
+      for (const declared of c.supportedModes) {
+        if (declared === mode || !MAP_MODES.includes(declared)) continue;
+        const override = overrides[declared] && typeof overrides[declared] === 'object' ? overrides[declared] : {};
+        const ctx = `${mapName}.modeOverrides.${declared}`;
+        if (isAnnihilationMode(declared)) {
+          const hasArtillery = override.annihilation && typeof override.annihilation === 'object'
+            ? Boolean(override.annihilation.artillery) : Boolean(c.annihilation);
+          if (override.annihilation === null || !hasArtillery) {
+            errors.push(`${ctx}.annihilation.artillery is required in ${declared} mode`);
+          }
+        } else if (override.annihilation !== null && c.annihilation && !('annihilation' in override)) {
+          errors.push(`${ctx}.annihilation must be null to remove artillery in ${declared} mode`);
+        }
+        if (isFogMode(declared)) {
+          const hasFog = override.fog && typeof override.fog === 'object'
+            ? Boolean(override.fog.vision) : 'fog' in c;
+          if (override.fog === null || !hasFog) errors.push(`${ctx}.fog is required in ${declared} mode`);
+        } else if (override.fog !== null && 'fog' in c && !('fog' in override)) {
+          errors.push(`${ctx}.fog must be null to remove fog in ${declared} mode`);
+        }
+        const overrideBalance = override.balance && typeof override.balance === 'object' ? override.balance : {};
+        if (isSimultaneousMode(declared)) {
+          // 同时类变体不得有贴目：基线有则覆盖必须显式写 null，覆盖也不得写出非 null 贴目。
+          if (overrideBalance.komi != null) {
+            errors.push(`${ctx}.balance.komi is only valid in sequential modes`);
+          } else if ('komi' in balance && !('komi' in overrideBalance)) {
+            errors.push(`${ctx}.balance.komi must be null to remove komi in ${declared} mode`);
           }
         }
       }

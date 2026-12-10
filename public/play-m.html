@@ -52,6 +52,10 @@
               </select>
               <span id="create-max-players-static" class="field-static hidden"></span>
             </div>
+            <div class="field hidden" id="map-mode-field">
+              <label for="map-mode">玩法模式</label>
+              <select id="map-mode" aria-label="玩法模式"></select>
+            </div>
             <label class="field checkbox-field">
               <span>房主参战</span>
               <span class="switch">
@@ -160,7 +164,7 @@
               <option value="annihilation">歼灭</option>
               <option value="simultaneous">同时</option>
               <option value="royale">歼灭+同时</option>
-              <option value="fog">迷雾</option>
+              <option value="fog">迷雾+同时</option>
             </select>
             <select id="available-games-map-filter" aria-label="按地图筛选">
               <option value="">全部地图</option>
@@ -243,7 +247,7 @@
           <option value="annihilation">歼灭</option>
           <option value="simultaneous">同时</option>
           <option value="royale">歼灭+同时</option>
-          <option value="fog">迷雾</option>
+          <option value="fog">迷雾+同时</option>
         </select>
       </div>
       <div id="map-picker" class="map-picker" data-map-dialog-grid role="radiogroup" aria-label="选择地图"></div>

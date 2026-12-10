@@ -86,7 +86,7 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
     el['rls-mode-bar'].innerHTML = modes().map(item => {
       const active = item.id === currentMode()?.id;
       return `<button type="button" class="mode-tab${active ? ' active' : ''}" data-mode="${escapeAttr(item.id)}" role="tab" aria-selected="${active}">
-        <span>${escapeHtml(item.label)}</span><span class="mode-count">${item.games ?? item.gameplay?.overview?.games ?? 0}</span>
+        <span>${escapeHtml(modeLabelById(item.id))}</span><span class="mode-count">${item.games ?? item.gameplay?.overview?.games ?? 0}</span>
       </button>`;
     }).join('');
   }

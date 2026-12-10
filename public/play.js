@@ -8,6 +8,7 @@ import './board-inspect.js';
 import './fog.js';
 import './rules-sheet.js';
 import './random-map-ui.js';
+import { mapPreviewForMode, mapSupportedModes } from './map-modes.js';
 import './agent-prompt.js';
 import './layout-editor.js';
 
@@ -46,6 +47,7 @@ const els = {
   joinPanel: $('join-panel'), gameId: $('game-id'), createName: $('create-name'), joinName: $('join-name'),
   createNameStatic: $('create-name-static'), createMaxPlayersStatic: $('create-max-players-static'),
   mapSelect: $('map-select'), mapPicker: $('map-picker'), maxPlayers: $('max-players'), hostParticipate: $('host-participate'),
+  mapMode: $('map-mode'), mapModeField: $('map-mode-field'),
   randomMapOptions: $('random-map-options'),
   createForm: $('create-form'), joinForm: $('join-form'),
   btnChangeMap: $('btn-change-map'), lobbyMapThumb: $('lobby-map-thumb'), lobbyMapName: $('lobby-map-name'),
@@ -352,6 +354,7 @@ async function loadMapList() {
     ? roomMapId
     : null;
   els.mapSelect.value = restoredMap || maps[0]?.id || 'default';
+  syncMapModeSelector(restoredMap ? latestLobby?.mode : undefined);
   renderMapPicker(maps);
   // 地图表与可用对局是两条并发请求：列表先到时先按 mapId 画，地图表到位后补缩略图和中文名。
   if (availableGamesData.length) renderAvailableGames(availableGamesData);
@@ -637,6 +640,31 @@ function mapModeLabel(mode) {
   return mode === 'fog' ? '迷雾+同时' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '歼灭+同时' : '顺序';
 }
 
+/** 多模式图的模式选择器；缺省 / 单模式 / 随机图都保持原来的默认模式。 */
+function syncMapModeSelector(preferredMode) {
+  const map = availableMaps.find(item => item.id === els.mapSelect?.value);
+  const modes = map ? mapSupportedModes(map) : [];
+  if (!els.mapMode || !els.mapModeField) return modes[0] || 'standard';
+  const current = els.mapMode.value;
+  const next = modes.includes(preferredMode) ? preferredMode : modes.includes(current) ? current : modes[0];
+  els.mapMode.innerHTML = modes.map(value => `<option value="${esc(value)}">${esc(mapModeLabel(value))}</option>`).join('');
+  if (next) els.mapMode.value = next;
+  els.mapModeField.classList.toggle('hidden', modes.length <= 1);
+  els.mapMode.disabled = isRoomMapView(els.mapSelect?.value);
+  return next || 'standard';
+}
+
+function selectedMapMode() {
+  const map = availableMaps.find(item => item.id === els.mapSelect?.value);
+  const modes = mapSupportedModes(map);
+  return modes.includes(els.mapMode?.value) ? els.mapMode.value : modes[0];
+}
+
+els.mapMode?.addEventListener('change', () => {
+  renderLobbyMapSummary();
+  syncMaxPlayersOptions();
+});
+
 function syncMapSelection() {
   if (!els.mapPicker) return;
   const selected = els.mapSelect.value || 'default';
@@ -660,9 +688,12 @@ function syncPendingSelection() {
 }
 
 function selectMap(mapId) {
+  // 不改图只点「应用」时保留用户已选的模式；只有换图才回到新图的默认模式。
+  const mapChanged = els.mapSelect.value !== mapId;
   els.mapSelect.value = mapId;
   pendingMapId = mapId;
   syncMapSelection();
+  syncMapModeSelector(mapChanged ? availableMaps.find(item => item.id === mapId)?.preview?.mode : undefined);
   syncMaxPlayersOptions();
   renderLobbyMapSummary();
   window.RandomMapUI?.setSelected(mapId);
@@ -674,7 +705,7 @@ function syncMaxPlayersOptions() {
   const selected = els.mapSelect.value;
   const supported = selected === 'random'
     ? new Set([2, 3, 4, 5, 6, 7, 8])
-    : new Set(availableMaps.find(item => item.id === selected)?.preview?.supportedPlayerCounts || [2]);
+    : new Set(mapPreviewForMode(availableMaps.find(item => item.id === selected), selectedMapMode())?.supportedPlayerCounts || [2]);
   for (const option of els.maxPlayers.options) {
     option.disabled = !supported.has(Number(option.value));
   }
@@ -684,8 +715,8 @@ function syncMaxPlayersOptions() {
 }
 
 /** 右上角数值表：图标 + 数值（金色）+ 中文名，两列由整块 grid 统一宽度。 */
-function lobbyMapStatRows(map) {
-  const preview = map.preview || {};
+function lobbyMapStatRows(map, preview = map.preview) {
+  preview = preview || {};
   const maxTurns = preview.maxTurns === null ? '∞' : (preview.maxTurns ?? '-');
   return [
     ['◈', mapModeLabel(preview.mode), '模式'],
@@ -789,6 +820,7 @@ function applyRoomMapSelection() {
     syncMapSelection();
     syncMaxPlayersOptions();
   }
+  syncMapModeSelector(latestLobby?.mapId === roomMapId ? latestLobby.mode : undefined);
   renderLobbyMapSummary();
 }
 
@@ -825,10 +857,11 @@ function renderLobbyMapSummary() {
     if (els.lobbyMapDesc) els.lobbyMapDesc.textContent = '';
     return;
   }
-  renderLobbyMapStage(map.preview, '暂无预览', lobbySeatView());
+  const preview = mapPreviewForMode(map, selectedMapMode()) || map.preview;
+  renderLobbyMapStage(preview, '暂无预览', lobbySeatView());
   if (els.lobbyMapName) els.lobbyMapName.textContent = map.name;
   if (els.lobbyMapId) els.lobbyMapId.textContent = map.id;
-  if (els.lobbyMapMeta) els.lobbyMapMeta.innerHTML = lobbyMapStatsMarkup(lobbyMapStatRows(map));
+  if (els.lobbyMapMeta) els.lobbyMapMeta.innerHTML = lobbyMapStatsMarkup(lobbyMapStatRows(map, preview));
   if (els.lobbyMapDesc) {
     els.lobbyMapDesc.textContent = map.description || '';
     els.lobbyMapDesc.title = map.description || '';
@@ -847,7 +880,7 @@ function renderJoinMapCard(lobby) {
   }
   const map = availableMaps.find(item => item.id === lobby.mapId);
   if (map) {
-    fillJoinMapCard({ name: map.name, id: map.id, description: map.description || '', preview: map.preview });
+    fillJoinMapCard({ name: map.name, id: map.id, description: map.description || '', preview: mapPreviewForMode(map, lobby.mode) || map.preview });
   } else if (lobby.mapId === 'random') {
     fillJoinMapCard({
       name: '随机地图',
@@ -921,7 +954,7 @@ function renderMapPicker(maps) {
   const text = mapFilterText.trim().toLowerCase();
   const filtered = list.filter(map => {
     const mode = map.preview?.mode || 'standard';
-    if (mapFilterMode && mode !== mapFilterMode) return false;
+    if (mapFilterMode && !mapSupportedModes(map).includes(mapFilterMode)) return false;
     if (!text) return true;
     return `${map.name} ${map.id} ${map.description || ''}`.toLowerCase().includes(text);
   });
@@ -935,6 +968,7 @@ function renderMapPicker(maps) {
     const actionsPerTurn = map.preview?.actionsPerTurn ?? '-';
     const counts = (map.preview?.supportedPlayerCounts || [2]).join('/');
     const modeLabel = mapModeLabel(map.preview?.mode);
+    const extraModes = mapSupportedModes(map).length - 1;
     return `<button type="button" class="map-card ${isSelected ? 'selected-map' : ''}" data-map-id="${esc(map.id)}" role="radio" aria-checked="${isSelected}" aria-label="${esc(map.name)} (${esc(map.id)})" title="${esc(map.name)} — ${esc(map.description || '')}">
       ${renderMapPreview(map.preview)}
       <span class="map-card-copy">
@@ -945,7 +979,7 @@ function renderMapPicker(maps) {
           <span class="meta-tag" data-label="玩家数">⚑${esc(counts)}</span>
           <span class="meta-tag" data-label="每回合行动点">♟${esc(actionsPerTurn)}</span>
           <span class="meta-tag" data-label="最大回合数">⏱${esc(maxTurns)}</span>
-          <span class="meta-tag" data-label="游戏模式">${esc(modeLabel)}</span>
+          <span class="meta-tag" data-label="游戏模式">${esc(modeLabel)}${extraModes > 0 ? ` +${extraModes}` : ''}</span>
         </span>
       </span>
       <span class="map-card-tooltip" role="tooltip">
@@ -4335,6 +4369,7 @@ function setCreateRoomVisible(visible) {
     els.hostParticipate?.closest('.checkbox-field')?.classList.remove('is-room-static');
   }
   syncCreateFormStatic();
+  syncMapModeSelector(visible && latestLobby?.mapId === roomMapId ? latestLobby.mode : undefined);
   // 退出房态地图摘要要回到「下一局」的口径，不能继续显示「本局使用随机地图」。
   if (!visible) renderLobbyMapSummary();
   animateRoomCard(els.createResult, visible);
@@ -4529,6 +4564,9 @@ els.btnCreate.addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         mapId: els.mapSelect.value || 'default',
+        ...(els.mapSelect.value !== 'random'
+          && mapSupportedModes(availableMaps.find(item => item.id === els.mapSelect.value)).length > 1
+          ? { mode: selectedMapMode() } : {}),
         maxPlayers: Number(els.maxPlayers?.value || 2),
         participate: els.hostParticipate?.checked !== false,
         playerName: els.createName.value.trim() || undefined,

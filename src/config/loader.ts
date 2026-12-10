@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ControlPointKind, GameMode, MapCell, PlayerId, Position, TerrainType, UnitType } from '../types.js';
-import { isAnnihilationElim, isSimultaneousTurn } from '../types.js';
+import { isAnnihilationElim, isGameMode, isSimultaneousTurn } from '../types.js';
 import { isValidHex } from '../engine/hex.js';
 import { FOG_VISION_DEFAULTS } from '../engine/fog.js';
 import { createMapCells, createRadiusPlayableCells } from './geometry.js';
@@ -117,7 +117,12 @@ export interface FogMapConfig {
 }
 
 export interface MapConfig {
+  /** 默认模式：不写 supportedModes 的旧图永远只用这个模式，行为不变。 */
   mode: GameMode;
+  /** 本图允许创建的预设模式；加载后至少包含 mode，顺序保留供前端展示。 */
+  supportedModes: GameMode[];
+  /** 各模式的数值覆盖；只在解析对应模式时套用，不影响默认配置。 */
+  modeOverrides?: Partial<Record<GameMode, MapModeOverride>>;
   name: string;
   description: string;
   grid: 'hex';
@@ -180,12 +185,29 @@ export interface MapConfig {
   };
 }
 
+/**
+ * 单个模式的平衡覆盖。只覆盖数值与规则参数，不允许改地形、出生位、布局等结构；
+ * `null` 的 komi / annihilation / fog 表示该模式移除对应规则块。
+ */
+export interface MapModeOverride {
+  units?: Partial<Record<UnitType, Partial<UnitSpec>>>;
+  headquartersSpec?: Partial<HeadquartersSpec>;
+  balance?: Partial<Omit<MapConfig['balance'], 'adjudicationWeights' | 'controlPointTypes' | 'komi'>> & {
+    adjudicationWeights?: Partial<MapConfig['balance']['adjudicationWeights']>;
+    controlPointTypes?: Partial<Record<ControlPointKind, Partial<ControlPointTypeSpec>>>;
+    komi?: KomiSpec | null;
+  };
+  annihilation?: { artillery?: Partial<ArtilleryConfig> } | null;
+  fog?: { vision?: Partial<Record<UnitType, number>>; revealFromRound?: number | null } | null;
+}
+
 // 地图文件允许省略可用格和新旧出生格式；加载后统一收敛为上面的 MapConfig。
 export type MapFileConfig = Omit<
   MapConfig,
-  'mode' | 'playableCells' | 'supportedPlayerCounts' | 'headquarters' | 'startingUnits' | 'spawnSlots' | 'layouts'
+  'mode' | 'supportedModes' | 'playableCells' | 'supportedPlayerCounts' | 'headquarters' | 'startingUnits' | 'spawnSlots' | 'layouts'
 > & {
   mode?: GameMode;
+  supportedModes?: GameMode[];
   playableCells?: Position[];
   supportedPlayerCounts?: number[];
   headquarters?: Record<'player_a' | 'player_b', { q: number; r: number }>;
@@ -223,16 +245,28 @@ export interface MapListItem {
   id: string;
   name: string;
   description: string;
+  /** 可选模式；单模式图就是 [preview.mode]。 */
+  supportedModes: GameMode[];
+  /** 默认模式预览，保持旧客户端兼容。 */
   preview: MapPreview;
+  /** 多模式图附全部模式的预览，便于切换时显示各自数值；单模式图省略。 */
+  previews?: Partial<Record<GameMode, MapPreview>>;
 }
 
 const CONTROL_POINT_KINDS = ['supply', 'forward_base', 'repair'] as const satisfies readonly ControlPointKind[];
 
 const maps = new Map<string, MapConfig>();
+/**
+ * 多模式图的「覆盖前基线」：字段与 maps 中的默认配置相同，但尚未套用默认模式的 modeOverrides。
+ * getMapConfigForMode / listMaps().previews 必须从它出发合并，否则未显式覆盖的字段会静默继承
+ * 默认模式调过的数值，而不是地图文件里各模式共享的基线。单模式图没有这一份。
+ */
+const mapBaselines = new Map<string, MapConfig>();
 
 function normalizeMapConfig(config: unknown): unknown {
   const c = asRecord(config, 'Map');
   const mode = c.mode ?? 'standard';
+  const supportedModes = c.supportedModes ?? [mode];
   const playableCells = 'playableCells' in c
     ? c.playableCells
     : typeof c.radius === 'number' && Number.isInteger(c.radius) && c.radius > 0
@@ -245,6 +279,7 @@ function normalizeMapConfig(config: unknown): unknown {
     return {
       ...c,
       mode,
+      supportedModes,
       playableCells,
       headquarters: c.headquarters ?? {
         player_a: first?.headquarters,
@@ -271,6 +306,7 @@ function normalizeMapConfig(config: unknown): unknown {
   return {
     ...c,
     mode,
+    supportedModes,
     playableCells,
     spawnSlots,
     layouts: { 2: spawnSlots.map(slot => slot.id) },
@@ -309,11 +345,173 @@ function assertPosition(obj: Record<string, unknown>, ctx: string, radius: numbe
   return { q, r };
 }
 
-function validateMap(id: string, config: unknown): asserts config is MapConfig {
+const UNIT_TYPES = ['infantry', 'scout', 'heavy', 'ranger', 'support'] as const satisfies readonly UnitType[];
+const UNIT_OVERRIDE_KEYS = new Set([
+  'hp', 'attack', 'defense', 'moveRange', 'attackRange', 'cost', 'canCapture',
+  'healPower', 'healRange', 'attackShape', 'healShape', 'attackLock',
+]);
+const BALANCE_OVERRIDE_KEYS = new Set([
+  'startingSupplies', 'baseIncome', 'controlPointIncome', 'damageVarianceRange', 'minimumDamage',
+  'healVarianceRange', 'actionsPerTurn', 'attacksPerUnit', 'maxTurns', 'deployFromHq',
+  'adjudicationWeights', 'controlPointTypes', 'comebackSupply', 'komi',
+]);
+const WEIGHT_OVERRIDE_KEYS = new Set([
+  'enemyHqDamage', 'ownHqHp', 'controlPoint', 'armyValue', 'supplies', 'killValue',
+  'controlPointFlowRatio', 'effectiveActions', 'actionPoints',
+]);
+
+function assertKeys(obj: Record<string, unknown>, allowed: Set<string>, ctx: string): void {
+  for (const key of Object.keys(obj)) {
+    if (!allowed.has(key)) throw new Error(`${ctx}.${key} is not an allowed override field`);
+  }
+}
+
+/** 覆盖表的结构校验；数值合法性在套用覆盖后走与单模式图相同的完整校验。 */
+function validateModeMatrix(id: string, c: Record<string, unknown>): void {
+  const mode = c.mode as GameMode;
+  if (!Array.isArray(c.supportedModes) || c.supportedModes.length === 0) {
+    throw new Error(`Map "${id}".supportedModes must be a non-empty array`);
+  }
+  const supportedModes: GameMode[] = [];
+  for (const value of c.supportedModes) {
+    if (!isGameMode(value)) throw new Error(`Map "${id}".supportedModes contains an invalid mode`);
+    if (supportedModes.includes(value)) throw new Error(`Map "${id}".supportedModes contains duplicate ${value}`);
+    supportedModes.push(value);
+  }
+  if (!supportedModes.includes(mode)) {
+    throw new Error(`Map "${id}".supportedModes must contain the default mode ${mode}`);
+  }
+  c.supportedModes = supportedModes;
+  if (c.modeOverrides === undefined) return;
+  const overrides = asRecord(c.modeOverrides, `Map "${id}".modeOverrides`);
+  for (const [overrideMode, raw] of Object.entries(overrides)) {
+    const ctx = `Map "${id}".modeOverrides.${overrideMode}`;
+    if (!isGameMode(overrideMode) || !supportedModes.includes(overrideMode)) {
+      throw new Error(`${ctx} must name a mode in supportedModes`);
+    }
+    const override = asRecord(raw, ctx);
+    assertKeys(override, new Set(['units', 'headquartersSpec', 'balance', 'annihilation', 'fog']), ctx);
+    if ('units' in override) {
+      const units = asRecord(override.units, `${ctx}.units`);
+      for (const [type, spec] of Object.entries(units)) {
+        if (!(UNIT_TYPES as readonly string[]).includes(type)) throw new Error(`${ctx}.units.${type} is not a unit type`);
+        assertKeys(asRecord(spec, `${ctx}.units.${type}`), UNIT_OVERRIDE_KEYS, `${ctx}.units.${type}`);
+      }
+    }
+    if ('headquartersSpec' in override) {
+      assertKeys(asRecord(override.headquartersSpec, `${ctx}.headquartersSpec`), new Set(['hp', 'defense']), `${ctx}.headquartersSpec`);
+    }
+    if ('balance' in override) {
+      const balance = asRecord(override.balance, `${ctx}.balance`);
+      assertKeys(balance, BALANCE_OVERRIDE_KEYS, `${ctx}.balance`);
+      if ('adjudicationWeights' in balance) {
+        assertKeys(asRecord(balance.adjudicationWeights, `${ctx}.balance.adjudicationWeights`), WEIGHT_OVERRIDE_KEYS, `${ctx}.balance.adjudicationWeights`);
+      }
+      if ('controlPointTypes' in balance) {
+        const types = asRecord(balance.controlPointTypes, `${ctx}.balance.controlPointTypes`);
+        for (const [kind, spec] of Object.entries(types)) {
+          if (!(CONTROL_POINT_KINDS as readonly string[]).includes(kind)) throw new Error(`${ctx}.balance.controlPointTypes.${kind} is not a control point kind`);
+          assertKeys(asRecord(spec, `${ctx}.balance.controlPointTypes.${kind}`), new Set(['income', 'deployDiscount', 'repairAmount', 'canDeploy']), `${ctx}.balance.controlPointTypes.${kind}`);
+        }
+      }
+    }
+    if ('annihilation' in override && override.annihilation !== null) {
+      const annihilation = asRecord(override.annihilation, `${ctx}.annihilation`);
+      assertKeys(annihilation, new Set(['artillery']), `${ctx}.annihilation`);
+      if ('artillery' in annihilation) {
+        assertKeys(asRecord(annihilation.artillery, `${ctx}.annihilation.artillery`), new Set(['startRound', 'intervalRounds', 'damage', 'minimumSafeRadius']), `${ctx}.annihilation.artillery`);
+      }
+    }
+    if ('fog' in override && override.fog !== null) {
+      const fog = asRecord(override.fog, `${ctx}.fog`);
+      assertKeys(fog, new Set(['vision', 'revealFromRound']), `${ctx}.fog`);
+      if ('vision' in fog) {
+        const vision = asRecord(fog.vision, `${ctx}.fog.vision`);
+        for (const type of Object.keys(vision)) {
+          if (!(UNIT_TYPES as readonly string[]).includes(type)) throw new Error(`${ctx}.fog.vision.${type} is not a unit type`);
+        }
+      }
+    }
+  }
+}
+
+/** 套用单个模式的覆盖；返回独立副本，不改地图表里的默认配置。 */
+export function resolveMapConfig(base: MapConfig, mode: GameMode): MapConfig {
+  const resolved = structuredClone(base) as MapConfig;
+  const override = base.modeOverrides?.[mode];
+  delete resolved.modeOverrides;
+  resolved.mode = mode;
+  if (!override) return resolved;
+  if (override.units) {
+    for (const [type, spec] of Object.entries(override.units)) {
+      resolved.units[type as UnitType] = { ...resolved.units[type as UnitType], ...spec };
+    }
+  }
+  if (override.headquartersSpec) {
+    resolved.headquartersSpec = { ...resolved.headquartersSpec, ...override.headquartersSpec };
+  }
+  if (override.balance) {
+    const { adjudicationWeights, controlPointTypes, komi, ...scalar } = override.balance;
+    Object.assign(resolved.balance, scalar);
+    if (adjudicationWeights) {
+      resolved.balance.adjudicationWeights = { ...resolved.balance.adjudicationWeights, ...adjudicationWeights };
+    }
+    if (controlPointTypes) {
+      for (const [kind, spec] of Object.entries(controlPointTypes)) {
+        const key = kind as ControlPointKind;
+        resolved.balance.controlPointTypes![key] = { ...resolved.balance.controlPointTypes![key], ...spec };
+      }
+    }
+    if (komi === null) delete resolved.balance.komi;
+    else if (komi) resolved.balance.komi = { ...komi };
+  }
+  if (override.annihilation === null) delete resolved.annihilation;
+  else if (override.annihilation) {
+    resolved.annihilation = {
+      artillery: { ...resolved.annihilation?.artillery, ...override.annihilation.artillery } as ArtilleryConfig,
+    };
+  }
+  if (override.fog === null) delete resolved.fog;
+  else if (override.fog) {
+    resolved.fog = {
+      vision: { ...FOG_VISION_DEFAULTS, ...resolved.fog?.vision, ...override.fog.vision },
+      revealFromRound: 'revealFromRound' in override.fog
+        ? (override.fog.revealFromRound ?? null)
+        : (resolved.fog?.revealFromRound ?? null),
+    };
+  }
+  return resolved;
+}
+
+function validateMap(id: string, config: unknown, checkVariants = true): asserts config is MapConfig {
   const c = asRecord(config, `Map "${id}"`);
   if (c.mode !== 'standard' && c.mode !== 'annihilation' && c.mode !== 'simultaneous'
     && c.mode !== 'royale' && c.mode !== 'fog') {
     throw new Error(`Map "${id}".mode must be standard, annihilation, simultaneous, royale, or fog`);
+  }
+  // 多模式图：默认配置与每个变体都走下方同一套完整校验。这样「同时图开歼灭」必须
+  // 自带炮火与出生据点绑定，「歼灭图开同时」也必须显式用 annihilation:null 移除炮火，
+  // 不会出现只在某个模式下才暴露的非法配置。
+  if (checkVariants) {
+    validateModeMatrix(id, c);
+    const overrides = c.modeOverrides;
+    // 覆盖前的基线必须是深拷贝：validateMap 会就地归一化变体（补全 fog.vision、重算 supportedPlayerCounts），
+    // 而下方还会用默认变体整体替换 c。
+    const baseline = structuredClone(c) as unknown as MapConfig;
+    const variants = (c.supportedModes as GameMode[]).map(variantMode => {
+      const variant = resolveMapConfig(c as unknown as MapConfig, variantMode);
+      validateMap(id, variant, false);
+      return variant;
+    });
+    // 加载器对外的默认配置就是「默认模式覆盖已套用」的版本；保留原始覆盖表供其他模式解析。
+    const defaultVariant = variants.find(variant => variant.mode === c.mode)!;
+    for (const key of Object.keys(c)) delete c[key];
+    Object.assign(c, defaultVariant);
+    if (overrides !== undefined) c.modeOverrides = overrides;
+    // 布局跨模式共享，supportedPlayerCounts 由变体校验统一算出，基线直接沿用默认变体的结果。
+    baseline.supportedPlayerCounts = [...defaultVariant.supportedPlayerCounts];
+    mapBaselines.set(id, baseline);
+    return;
   }
   const name = assertString(c, 'name', `Map "${id}"`);
   const description = assertString(c, 'description', `Map "${id}"`);
@@ -593,7 +791,12 @@ function validateMap(id: string, config: unknown): asserts config is MapConfig {
     const slotId = assertString(slot, 'id', `spawnSlots[${i}]`);
     if (spawnIds.has(slotId)) throw new Error(`spawnSlots[${i}].id must be unique`);
     spawnIds.add(slotId);
-    if (isAnnihilationElim(c.mode) && Array.isArray(c.controlPoints) && c.controlPoints.length > 0) {
+    if (isAnnihilationElim(c.mode)) {
+      // 歼灭规则下出生槽必须绑定唯一且真实存在的据点：没有据点就无法部署补充，掉兵即等于淘汰。
+      // 随机图生成器已保证每出生位至少一个据点，这里不再对「零据点」静默放行。
+      if (!Array.isArray(c.controlPoints) || c.controlPoints.length === 0) {
+        throw new Error(`Map "${id}".controlPoints must contain at least one spawn control point in ${c.mode} mode`);
+      }
       const controlPointId = assertString(slot, 'controlPointId', `spawnSlots[${i}]`);
       if (!(c.controlPoints as ControlPointConfig[]).some(point => point.id === controlPointId)) {
         throw new Error(`spawnSlots[${i}].controlPointId must reference a control point`);
@@ -660,6 +863,8 @@ function validateMap(id: string, config: unknown): asserts config is MapConfig {
 export function validateGeneratedMap(config: unknown, id = 'random'): MapConfig {
   const normalized = normalizeMapConfig(config);
   validateMap(id, normalized);
+  // 随机地图不注册进地图表，覆盖前基线也不保留。
+  mapBaselines.delete(id);
   return normalized as MapConfig;
 }
 
@@ -673,6 +878,7 @@ export function loadMaps(mapsDir?: string): void {
   }
   if (files.length === 0) throw new Error(`No map files found in ${dir}`);
   maps.clear();
+  mapBaselines.clear();
   for (const file of files) {
     const id = basename(file, '.json');
     const raw = readFileSync(join(dir, file), 'utf-8');
@@ -686,6 +892,20 @@ export function getMapConfig(id: string): MapConfig {
   const config = maps.get(id);
   if (!config) throw new Error(`Map "${id}" not found. Available: ${[...maps.keys()].join(', ')}`);
   return config;
+}
+
+/**
+ * 取指定模式的完整地图配置。缺省仍返回地图原模式；未在 supportedModes 声明的组合一律拒绝。
+ * 从「覆盖前基线」合并目标模式的覆盖，未写字段沿用地图文件里各模式共享的基线，
+ * 而不是默认模式调过的数值。返回独立副本，调用方（建房 / 测试）可以安全持有。
+ */
+export function getMapConfigForMode(id: string, mode?: GameMode): MapConfig {
+  const base = mapBaselines.get(id) ?? getMapConfig(id);
+  const selected = mode ?? base.mode;
+  if (!base.supportedModes.includes(selected)) {
+    throw new Error(`Map "${id}" does not support mode "${selected}"; supported: ${base.supportedModes.join(', ')}`);
+  }
+  return resolveMapConfig(base, selected);
 }
 
 /** 由完整地图配置构造前端预览数据；静态地图列表与随机地图预览共用。 */
@@ -726,7 +946,11 @@ export function listMaps(): MapListItem[] {
     id,
     name: cfg.name,
     description: cfg.description,
+    supportedModes: [...cfg.supportedModes],
     preview: previewForConfig(cfg),
+    ...(cfg.supportedModes.length > 1 ? {
+      previews: Object.fromEntries(cfg.supportedModes.map(mode => [mode, previewForConfig(getMapConfigForMode(id, mode))])) as Partial<Record<GameMode, MapPreview>>,
+    } : {}),
   }));
 }
 
@@ -741,4 +965,5 @@ export function getDefaultMapConfig(): MapConfig {
 
 export function resetConfig(): void {
   maps.clear();
+  mapBaselines.clear();
 }

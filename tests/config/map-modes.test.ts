@@ -1,0 +1,229 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  getMapConfig, getMapConfigForMode, listMaps, loadMaps, resetConfig,
+} from '../../src/config/loader.js';
+import { multiModeMap, MULTI_MODE_MAP_ID } from '../fixtures/multiModeMap.js';
+
+let dir = '';
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'tactical-map-modes-'));
+});
+afterAll(() => {
+  loadMaps();
+});
+
+function install(map: Record<string, unknown> = multiModeMap()): void {
+  writeFileSync(join(dir, `${MULTI_MODE_MAP_ID}.json`), JSON.stringify(map));
+  loadMaps(dir);
+}
+
+describe('map supportedModes and per-mode balance overrides', () => {
+  it('keeps every existing map restricted to its original mode by default', () => {
+    loadMaps();
+    for (const map of listMaps()) {
+      expect(map.supportedModes, map.id).toEqual([map.preview.mode]);
+      expect(map.previews, map.id).toBeUndefined();
+    }
+  });
+
+  it('resolves independent unit and economy values for each supported mode', () => {
+    install();
+    const expected = [
+      ['standard', 40, 100, 4, 12],
+      ['simultaneous', 30, 95, 5, 14],
+      ['annihilation', 35, 100, 6, 12],
+      ['royale', 20, 90, 8, null],
+      ['fog', 25, 100, 7, 10],
+    ] as const;
+    for (const [mode, attack, hp, actions, maxTurns] of expected) {
+      const config = getMapConfigForMode(MULTI_MODE_MAP_ID, mode);
+      expect(config.mode).toBe(mode);
+      expect(config.units.infantry.attack).toBe(attack);
+      expect(config.units.infantry.hp).toBe(hp);
+      expect(config.balance.actionsPerTurn).toBe(actions);
+      expect(config.balance.maxTurns).toBe(maxTurns);
+    }
+    // A（顺序）高、B（同时）中、A+B（歼灭+同时）低；嵌套表也按模式独立合并。
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'standard').units.infantry.attack).toBeGreaterThan(
+      getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').units.infantry.attack,
+    );
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').units.infantry.attack).toBeGreaterThan(
+      getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').units.infantry.attack,
+    );
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').balance.adjudicationWeights.armyValue).toBe(3);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').balance.controlPointTypes?.supply.income).toBe(15);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').balance.controlPointTypes?.forward_base.income).toBe(8);
+  });
+
+  it('keeps the original mode as default and never mutates the map registry', () => {
+    install();
+    const before = getMapConfig(MULTI_MODE_MAP_ID);
+    const serialized = JSON.stringify(before);
+    expect(before.mode).toBe('standard');
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID).units.infantry.attack).toBe(40);
+    const royale = getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale');
+    royale.units.infantry.attack = 999;
+    royale.balance.baseIncome = 999;
+    expect(JSON.stringify(getMapConfig(MULTI_MODE_MAP_ID))).toBe(serialized);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').units.infantry.attack).toBe(20);
+  });
+
+  it('adds and removes rule blocks per mode, including explicit fog reveal null', () => {
+    install();
+    const standard = getMapConfigForMode(MULTI_MODE_MAP_ID, 'standard');
+    expect(standard.annihilation).toBeUndefined();
+    expect(standard.fog).toBeUndefined();
+    expect(standard.balance.komi).toEqual({ supplies: 12 });
+
+    const simultaneous = getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous');
+    expect(simultaneous.balance.komi).toBeUndefined();
+    expect(simultaneous.units.infantry.attackShape).toEqual({ type: 'line', length: 2 });
+    expect(simultaneous.units.support.healShape).toEqual({ type: 'arc' });
+
+    const royale = getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale');
+    expect(royale.annihilation?.artillery.damage).toBe(25);
+    expect(royale.balance.komi).toBeUndefined();
+    expect(royale.fog).toBeUndefined();
+
+    const fog = getMapConfigForMode(MULTI_MODE_MAP_ID, 'fog');
+    expect(fog.fog?.vision.scout).toBe(5);
+    expect(fog.fog?.vision.infantry).toBe(3);
+    expect(fog.fog?.vision.heavy).toBe(1); // 未写的兵种走默认视野
+    expect(fog.fog?.revealFromRound).toBeNull();
+    expect(fog.annihilation).toBeUndefined();
+  });
+
+  it('publishes every supported mode preview while preserving the default preview field', () => {
+    install();
+    const [map] = listMaps();
+    expect(map.preview.mode).toBe('standard');
+    expect(map.preview.units.infantry.attack).toBe(40);
+    expect(map.supportedModes).toEqual(['standard', 'simultaneous', 'annihilation', 'royale', 'fog']);
+    expect(map.previews?.simultaneous?.units.infantry.attack).toBe(30);
+    expect(map.previews?.royale?.units.infantry.attack).toBe(20);
+    expect(map.previews?.royale?.artillery?.damage).toBe(25);
+    expect(map.previews?.fog?.maxTurns).toBe(10);
+  });
+
+  it('rejects a mode that the map did not explicitly declare', () => {
+    install();
+    expect(() => getMapConfigForMode(MULTI_MODE_MAP_ID, 'standard')).not.toThrow();
+    expect(() => getMapConfigForMode(MULTI_MODE_MAP_ID, 'bad' as never)).toThrow('does not support mode');
+    const single = multiModeMap();
+    single.supportedModes = ['standard'];
+    single.modeOverrides = {};
+    install(single);
+    expect(() => getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale')).toThrow('supported: standard');
+  });
+
+  it('validates every declared variant, not only the default mode', () => {
+    const missingArtillery = multiModeMap();
+    delete (missingArtillery.modeOverrides as any).royale.annihilation;
+    expect(() => install(missingArtillery)).toThrow('annihilation must be an object');
+
+    const residualKomi = multiModeMap();
+    delete (residualKomi.modeOverrides as any).simultaneous.balance.komi;
+    expect(() => install(residualKomi)).toThrow('komi is only valid in sequential modes');
+
+    const missingFog = multiModeMap();
+    delete (missingFog.modeOverrides as any).fog.fog;
+    expect(() => install(missingFog)).toThrow('fog is required in fog mode');
+
+    const badShape = multiModeMap();
+    (badShape.modeOverrides as any).simultaneous.units.infantry.attackShape = { type: 'line', length: 9 };
+    expect(() => install(badShape)).toThrow('length must be an integer from 1 to 6');
+  });
+
+  it('rejects annihilation and royale variants without spawn control points', () => {
+    // 没有出生据点就无法部署补充；多模式让「同图再开歼灭」成为常规操作，不能静默放行。
+    for (const mode of ['annihilation', 'royale'] as const) {
+      const map = multiModeMap();
+      map.supportedModes = ['standard', mode];
+      map.controlPoints = [];
+      for (const slot of map.spawnSlots as Array<Record<string, unknown>>) delete slot.controlPointId;
+      map.modeOverrides = {
+        [mode]: {
+          annihilation: { artillery: { startRound: 4, intervalRounds: 2, damage: 20, minimumSafeRadius: 0 } },
+          headquartersSpec: { hp: 1 },
+          balance: { komi: null },
+          ...(mode === 'royale' ? { units: { infantry: { attackShape: { type: 'line', length: 2 } } } } : {}),
+        },
+      };
+      expect(() => install(map), mode).toThrow('must contain at least one spawn control point');
+    }
+  });
+
+  it('rejects malformed matrices and unknown or structural override fields', () => {
+    const cases: Array<(map: any) => void> = [
+      map => { map.supportedModes = []; },
+      map => { map.supportedModes = ['standard', 'standard']; },
+      map => { map.supportedModes = ['simultaneous']; },
+      map => { map.supportedModes = ['standard', 'unknown']; },
+      map => { map.modeOverrides.unknown = {}; },
+      map => { map.modeOverrides.standard = { radius: 9 }; },
+      map => { map.modeOverrides.standard = { units: { infantry: { attack: -1 } } }; },
+      map => { map.modeOverrides.standard = { units: { infantry: { typo: 1 } } }; },
+      map => { map.modeOverrides.standard = { balance: { adjudicationWeights: { typo: 1 } } }; },
+      map => { map.modeOverrides.standard = { fog: { vision: { unknown: 2 } } }; },
+    ];
+    for (const mutate of cases) {
+      const map = multiModeMap();
+      mutate(map);
+      expect(() => install(map)).toThrow();
+    }
+  });
+
+  it('allows a default-mode override and applies it during initial validation', () => {
+    const map = multiModeMap();
+    (map.modeOverrides as any).standard = {
+      units: { infantry: { attack: 44 } },
+      balance: { startingSupplies: 123 },
+    };
+    install(map);
+    expect(getMapConfig(MULTI_MODE_MAP_ID).units.infantry.attack).toBe(44);
+    expect(getMapConfig(MULTI_MODE_MAP_ID).balance.startingSupplies).toBe(123);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').units.infantry.attack).toBe(20);
+    // 默认模式覆盖不得泄漏到其他模式
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').balance.startingSupplies).toBe(100);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'simultaneous').units.infantry.defense).toBe(8);
+    // 列表预览与建房走同一条「覆盖前基线」路径
+    const [listed] = listMaps();
+    expect(listed.preview.units.infantry.attack).toBe(44);
+    expect(listed.previews?.royale?.units.infantry.attack).toBe(20);
+    expect(listed.previews?.simultaneous?.units.infantry.attack).toBe(30);
+  });
+
+  it('keeps per-variant invariants intact when the default mode overrides maxTurns', () => {
+    // 加载期按各变体自己的 maxTurns 校验；运行期配置必须与校验时一致，
+    // 否则「基线 20 轮 + 默认覆盖 5 轮 + fog 变体第 15 轮揭雾」会绕过 revealFromRound <= maxTurns。
+    const map = multiModeMap();
+    map.supportedModes = ['standard', 'fog'];
+    delete (map.balance as any).komi;
+    (map.balance as any).maxTurns = 20;
+    map.modeOverrides = {
+      standard: { balance: { maxTurns: 5, komi: { supplies: 12 } } },
+      fog: { fog: { revealFromRound: 15 } },
+    };
+    install(map);
+    expect(getMapConfig(MULTI_MODE_MAP_ID).balance.maxTurns).toBe(5);
+    const fog = getMapConfigForMode(MULTI_MODE_MAP_ID, 'fog');
+    expect(fog.balance.maxTurns).toBe(20);
+    expect(fog.fog?.revealFromRound).toBe(15);
+  });
+
+  it('resolves variants from an untouched baseline even after callers mutate returned copies', () => {
+    const map = multiModeMap();
+    (map.modeOverrides as any).standard = { balance: { startingSupplies: 123 } };
+    install(map);
+    const first = getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale');
+    first.balance.startingSupplies = -1;
+    first.controlPoints.length = 0;
+    (first as any).modeOverrides = { royale: { balance: { startingSupplies: -1 } } };
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').balance.startingSupplies).toBe(100);
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').controlPoints).toHaveLength(3);
+    expect(listMaps()[0].previews?.royale?.controlPoints).toHaveLength(3);
+  });
+});

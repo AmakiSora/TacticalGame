@@ -30,6 +30,7 @@ export function installFogMap(): void {
   const fogMap = {
     ...base,
     mode: 'fog',
+    supportedModes: ['fog'],
     name: '迷雾 API 测试图',
     description: '仅测试：standoff 几何 + 全程迷雾',
     fog: { vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: null },

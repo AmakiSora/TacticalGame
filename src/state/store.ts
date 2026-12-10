@@ -8,13 +8,13 @@ import { dirname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import type {
-  GameState, Headquarters, MapCell, PlayerId, PlayerState, SeatPlan, Unit, UnitType,
+  GameMode, GameState, Headquarters, MapCell, PlayerId, PlayerState, SeatPlan, Unit, UnitType,
 } from '../types.js';
 import {
   isAnnihilationElim, isFogEnabled, isPlayerId, isSimultaneousTurn, normalizePlayerName, PLAYER_IDS,
   rulesForMode,
 } from '../types.js';
-import { getMapConfig } from '../config/loader.js';
+import { getMapConfig, getMapConfigForMode } from '../config/loader.js';
 import type { MapConfig, SpawnSlotConfig, UnitSpec } from '../config/loader.js';
 import { createMapCells } from '../config/geometry.js';
 import { artilleryStateForRound } from '../engine/artillery.js';
@@ -159,8 +159,9 @@ function createCells(config: MapConfig): MapCell[] {
   return createMapCells(config.playableCells, config.terrainCells);
 }
 
-export function createLobby(id: string, mapId = 'default', options: CreateLobbyOptions): GameState {
-  return createLobbyWithConfig(id, mapId, getMapConfig(mapId), options);
+/** 建大厅；mode 缺省为地图原模式，多模式图可显式选择 supportedModes 中的其他预设。 */
+export function createLobby(id: string, mapId = 'default', options: CreateLobbyOptions, mode?: GameMode): GameState {
+  return createLobbyWithConfig(id, mapId, getMapConfigForMode(mapId, mode), options);
 }
 
 /** 用完整地图配置建大厅；随机地图等运行时生成的配置不注册进全局地图表，直接传入。 */

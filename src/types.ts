@@ -56,17 +56,19 @@ export interface RuleSet {
 }
 
 /** 五个预设名 → 规则集。`GameState.rules` 由这里推导；不要在各处手写展开式。 */
-export const MODE_RULESETS: Readonly<Record<GameMode, Readonly<RuleSet>>> = {
-  standard: { turn: 'sequential', elim: 'headquarters', fog: false },
-  annihilation: { turn: 'sequential', elim: 'annihilation', fog: false },
-  simultaneous: { turn: 'simultaneous', elim: 'headquarters', fog: false },
-  royale: { turn: 'simultaneous', elim: 'annihilation', fog: false },
-  fog: { turn: 'simultaneous', elim: 'headquarters', fog: true },
-};
+export const MODE_RULESETS: Readonly<Record<GameMode, Readonly<RuleSet>>> = Object.freeze(Object.fromEntries(
+  (Object.entries({
+    standard: { turn: 'sequential', elim: 'headquarters', fog: false },
+    annihilation: { turn: 'sequential', elim: 'annihilation', fog: false },
+    simultaneous: { turn: 'simultaneous', elim: 'headquarters', fog: false },
+    royale: { turn: 'simultaneous', elim: 'annihilation', fog: false },
+    fog: { turn: 'simultaneous', elim: 'headquarters', fog: true },
+  }) as [GameMode, RuleSet][]).map(([mode, rules]) => [mode, Object.freeze(rules)]),
+)) as Readonly<Record<GameMode, Readonly<RuleSet>>>;
 
 /** 预设名 → 规则集（返回冻结副本，调用方不能改写全局表）。 */
 export function rulesForMode(mode: GameMode): RuleSet {
-  return { ...MODE_RULESETS[mode] };
+  return Object.freeze({ ...MODE_RULESETS[mode] });
 }
 
 /** 规则集 → 预设名；没有完全匹配的预设（例如顺序 × 迷雾）时返回 null。 */
@@ -561,6 +563,7 @@ export type ApiErrorCode =
   | 'not_simultaneous_game'
   | 'already_committed'
   | 'bot_not_supported'
+  | 'mode_not_supported'
   | 'model_not_found'
   | 'invalid_seat_layout'
   | 'seat_conflict'

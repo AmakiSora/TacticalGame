@@ -26,8 +26,8 @@ import { listMaps } from '../config/loader.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../config/randomMap.js';
 import type { RandomParamValues } from '../config/randomMap.js';
 import { getCachedRandomMap, setCachedRandomMap } from '../config/randomMapCache.js';
-import { isPlayerId, isSimultaneousTurn, normalizePlayerName } from '../types.js';
-import type { GameState, PlayerId } from '../types.js';
+import { isGameMode, isPlayerId, isSimultaneousTurn, modeLabel, normalizePlayerName } from '../types.js';
+import type { GameMode, GameState, PlayerId } from '../types.js';
 import { launchBotsForGame, removeBotRecord, clearBotsForGame } from './bots.js';
 
 type HostIdempotency =
@@ -154,9 +154,13 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     }).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)),
   }));
 
-  app.post<{ Body: { mapId?: string; maxPlayers?: number; participate?: boolean; playerName?: string; random?: unknown } }>(
+  app.post<{ Body: { mapId?: string; mode?: GameMode; maxPlayers?: number; participate?: boolean; playerName?: string; random?: unknown } }>(
     '/api/games', async (req, reply) => {
       const mapId = req.body?.mapId || 'default';
+      const requestedMode = req.body?.mode;
+      if (requestedMode !== undefined && !isGameMode(requestedMode)) {
+        return reply.code(400).send({ error: '未知的玩法模式', code: 'mode_not_supported' });
+      }
       const maxPlayers = Number(req.body?.maxPlayers ?? 2);
       if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) {
         return reply.code(400).send({ error: '不支持该玩家人数', code: 'unsupported_player_count' });
@@ -185,6 +189,9 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         // 随机地图：服务端按参数现生成完整配置，不写入静态地图表。玩法模式走
         // `random.mode`（大厅随机图面板也是这么发的），地图 id 恒为 `random`；
         // 评估批次的 `random-annihilation` 等虚拟 id 不属于建房入口，见下面 else 分支。
+        if (requestedMode !== undefined) {
+          return reply.code(400).send({ error: '随机地图请用 random.mode 指定玩法模式', code: 'mode_not_supported' });
+        }
         try {
           const options = sanitizeRandomOptions(req.body?.random);
           const cached = options.seed === undefined ? null : getCachedRandomMap(options, maxPlayers);
@@ -216,10 +223,16 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
           }
           return reply.code(400).send({ error: `找不到地图「${mapId}」`, code: 'invalid_move' });
         }
+        if (requestedMode !== undefined && !map.supportedModes.includes(requestedMode)) {
+          return reply.code(400).send({
+            error: `地图「${map.name}」不支持${modeLabel(requestedMode)}；可选模式：${map.supportedModes.map(modeLabel).join('、')}`,
+            code: 'mode_not_supported',
+          });
+        }
         if (!map.preview.supportedPlayerCounts.includes(maxPlayers)) {
           return reply.code(400).send({ error: '不支持该玩家人数', code: 'unsupported_player_count' });
         }
-        game = createLobby(randomUUID(), mapId, lobbyOptions);
+        game = createLobby(randomUUID(), mapId, lobbyOptions, requestedMode);
       }
       await globalStore.save(game);
       // 总对局数（大厅 + 进行中 + 终局）超阈值时也要提醒：磁盘与内存都是按局数线性增长的，

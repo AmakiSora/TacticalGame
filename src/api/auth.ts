@@ -30,6 +30,7 @@ const errorStatus: Record<string, number> = {
   invalid_idempotency_key: 400,
   persistence_degraded: 503,
   not_simultaneous_game: 400,
+  mode_not_supported: 400,
   unsupported_player_count: 400,
   bot_not_supported: 400,
   model_not_found: 400,

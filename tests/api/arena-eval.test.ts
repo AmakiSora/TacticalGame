@@ -485,6 +485,24 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(spawner.calls[0].args.join(' ')).toContain('--maps mistpine');
   });
 
+  it('rejects an explicit mode that disagrees with the pool instead of ignoring it', async () => {
+    // 批次模式由地图池决定；多模式图出现后「收了不用」会把非默认模式对局静默归进默认分榜。
+    const res = await app.inject({
+      method: 'POST', url: '/api/arena/eval/start',
+      payload: { mode: 'standard', maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe('mode_not_supported');
+    expect(res.json().error).toContain('本批为 simultaneous');
+    expect(spawner.calls).toHaveLength(0);
+
+    const agreeing = await app.inject({
+      method: 'POST', url: '/api/arena/eval/start',
+      payload: { mode: 'simultaneous', maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
+    });
+    expect(agreeing.statusCode).toBe(200);
+  });
+
   it('rejects models and standard-only algorithms in a simultaneous pool', async () => {
     const model = await app.inject({
       method: 'POST', url: '/api/arena/eval/start',

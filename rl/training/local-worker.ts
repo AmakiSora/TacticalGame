@@ -26,7 +26,7 @@ import {
 } from '../../src/state/store.js';
 import { getMapConfig, loadMaps } from '../../src/config/loader.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../../src/config/randomMap.js';
-import { isSimultaneousMode, PLAYER_IDS } from '../../src/types.js';
+import { isSimultaneousTurn, PLAYER_IDS } from '../../src/types.js';
 import type { GameState, PlayerId, UnitType } from '../../src/types.js';
 
 let game: GameState | null = null;
@@ -52,7 +52,7 @@ function snapshot(viewer?: PlayerId): unknown {
   // 传 viewer 只暴露该座位自己的队列（myQueue），committed 名单保持公开；不传 viewer
   // 一律视为无特权，queues 全部剥掉（apply/state/reset 的调用方只读 committed，
   // 不依赖队列内容）。
-  if (isSimultaneousMode(game.config.mode) && body.plan && typeof body.plan === 'object') {
+  if (isSimultaneousTurn(game.config.mode) && body.plan && typeof body.plan === 'object') {
     const plan = body.plan as { queues?: unknown; committed?: unknown };
     const myQueue = viewer && game.plan?.queues[viewer] ? game.plan.queues[viewer] : [];
     const queues: Record<string, unknown> = {};
@@ -163,7 +163,7 @@ function apply(command: Record<string, unknown>): unknown {
   const action = command.action as Record<string, unknown>;
   const type = action.type;
   let result;
-  if (isSimultaneousMode(game.config.mode)) {
+  if (isSimultaneousTurn(game.config.mode)) {
     result = applyPlannedAction(who, type, action);
   } else if (type === 'move') {
     result = moveUnit(game, globalEventBus, who, String(action.unitId), Number(action.q), Number(action.r));

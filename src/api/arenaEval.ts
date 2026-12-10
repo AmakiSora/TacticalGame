@@ -918,6 +918,13 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
       });
     }
     const mode = [...selectedModes][0]!;
+    // 批次模式由地图池决定（多模式图也按其默认模式归榜）；调用方显式传了不一致的 mode 时明确拒绝，不静默忽略。
+    if (typeof body.mode === 'string' && body.mode !== mode) {
+      return reply.code(400).send({
+        error: `批次模式由地图池决定（本批为 ${mode}），不接受 mode: ${body.mode}`,
+        code: 'mode_not_supported',
+      });
+    }
     const modeInfo = EVAL_MODES.find(item => item.id === mode);
     if (!modeInfo?.supported) {
       // 当前四种模式均已接入；保留分支给未来新增但未接跑批的模式。

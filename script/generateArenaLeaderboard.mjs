@@ -320,7 +320,8 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
     return { warning: `line ${line}: missing or inconsistent three-player schedule` };
   }
   const map = typeof record.map === 'string' ? record.map : 'unknown';
-  const mode = mapModes.get(map) ?? 'standard';
+  // 记录自带 mode（4.1.1 起写入）优先；历史行没有该字段，回退到地图配置，未知地图按 standard 兼容。
+  const mode = typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard');
   if (!THREE_PLAYER_MODES.has(mode)) {
     return { warning: `line ${line}: three-player rating does not support ${mode} mode` };
   }
@@ -402,8 +403,8 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
     matches.push({
       ts: record.ts ?? null,
       map,
-      // 历史 JSONL 没有 mode 字段；以地图配置为准，未知地图按 standard 兼容。
-      mode: mapModes.get(map) ?? 'standard',
+      // 记录自带 mode（4.1.1 起写入）优先；历史 JSONL 没有该字段，以地图配置为准，未知地图按 standard 兼容。
+      mode: typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard'),
       playerA: a,
       playerB: b,
       winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,

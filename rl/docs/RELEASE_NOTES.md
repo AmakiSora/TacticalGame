@@ -3,7 +3,15 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
-## 4.1.0 · 模式拆解第 0 步（展示名改名，训练与评估零行为改动）
+## 4.1.1（2026-12-10）— 多模式地图：对局记录落 mode，训练环境零改动
+
+**一句话**：`rl/` 训练环境、模型接口与观测编码零改动；配合根版本「地图与玩法模式解绑」（地图可用 `supportedModes` 声明多种模式），评估编排补上对局模式的记录与校验，避免未来非默认模式跑批时静默归进默认分榜。
+
+**评估口径**：`evaluation/evaluate_cross.py` 写入 `arena/matches.jsonl` 的摘要行与 `details/` 明细 `meta` 新增 `mode`（取自对局 `config.mode`）；`script/generateArenaLeaderboard.mjs` 读取时记录值优先、历史行（无该字段）回退到地图配置，未知地图仍按 `standard`。本期没有任何内置图声明多模式，跑批结果与榜单不受影响；`SUPPORTED_EVAL_MODES` / `THREE_PLAYER_RULES_VERSIONS` 等口径不变。
+
+**测试与验证**：`tests/api/arena-eval.test.ts` 新增「显式传入与地图池不一致的 `mode` 返回 `400 mode_not_supported`」用例；`tests/script/generateArenaLeaderboard.test.ts` 的三人分榜标签断言保持通过。完整结果见根 `RELEASE_NOTES.md` 4.1.1。
+
+## 4.1.0（2026-12-10）— 模式拆解第 0 步，展示名改名，训练与评估零行为改动
 
 **一句话**：`rl/` 训练环境、模型接口、观测编码与评估编排零行为改动；仅注释与帮助文案里的模式展示名改为 4.1.0 口径（「标准」→「顺序」、「大逃杀」→「歼灭+同时」）。
 

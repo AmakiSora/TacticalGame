@@ -6,11 +6,11 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
-## 4.1.0（模式拆解第 0 步）— 展示名改名，算法侧零行为变更
+## 4.1.0（2026-12-10）— 模式拆解第 0 步，展示名改名，算法侧零行为变更
 
 ### 变更
 
-- **展示名改为按轴组合命名**（根 `RELEASE_NOTES.md` 4.1.0）：「标准」→「顺序模式」、「大逃杀」→「歼灭+同时」、「迷雾」→「迷雾+同时」。仅改 `algorithms/registry.mjs` 里 `ALGORITHM_META` 的 `displayName` / `description` 文案与 `algorithms/builtin/README.md` 的说明文字；`modes` / `playerCounts` / `version` 与算法实现均未改动。
+- **展示名改为按轴组合命名**（根 `RELEASE_NOTES.md` 4.1.0）：「标准」→「顺序模式」、「大逃杀」→「歼灭+同时」、「迷雾」→「迷雾+同时」。改了 `algorithms/registry.mjs` 里 `ALGORITHM_META` 的 `displayName` / `description` 文案、`algorithms/builtin/README.md` 的说明文字，以及 10 个 builtin 模块（`random` / `random-sim` / `random-annihilation` / `random-royale` / `shrinkroll` / `bastion` / `echelon` / `horizon` / `dest-prob` / `fog-scout`）与 `lib/random-turn.mjs` / `lib/random-plan.mjs` 中仅用于提示文案的展示名常量；`modes` / `playerCounts` / `version` 与算法实现均未改动。
 - 注册名与参与者 id 不变（`random-royale` 仍是 `algo_random-royale@v1`，展示名改为「同时随机算法（歼灭+同时）」），历史战绩归属不受影响；榜单重算时旧 `mode` 字段仍可解析。
 
 ### 测试与验证

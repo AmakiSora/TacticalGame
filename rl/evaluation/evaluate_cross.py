@@ -811,6 +811,8 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
         "meta": {
             "gameIndex": game_index,
             "map": args.map_id,
+            # 4.1.1 起地图可声明多模式：明细与摘要行都记录实际对局模式，归榜不再只靠 mapId 推导。
+            "mode": (state.get("config") or {}).get("mode", "standard"),
             "mapSeed": map_seed,
             "playerCount": len(seat_map),
             "rulesVersion": getattr(args, "rules_version", None),
@@ -1191,6 +1193,8 @@ def main():
             record = {
                 "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "map": args.map_id,
+                # 4.1.1 起地图可声明多模式：记录实际对局模式，榜单归榜不再只靠 mapId 推导。
+                "mode": detail["meta"]["mode"],
                 "players": seats,
                 "winner": winner_label,
                 "playerCount": len(seats),

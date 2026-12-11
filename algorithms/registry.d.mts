@@ -26,7 +26,15 @@ export interface AlgorithmMeta {
   description: string;
   version: string;
   modes: string[];
+  /** modes 展开后的规则轴归组键。 */
+  ruleKeys: string[];
   playerCounts: number[];
+}
+
+export interface RuleSetLike {
+  turn: 'sequential' | 'simultaneous';
+  elim: 'headquarters' | 'annihilation';
+  fog: boolean;
 }
 
 export declare const ALGORITHMS: Record<string, string>;
@@ -42,12 +50,14 @@ export declare const ALGORITHM_HISTORY: Record<string, Array<{
 
 export declare function loadAlgorithm(name: string): Promise<AlgorithmModule>;
 export declare function listAlgorithms(): string[];
-export declare function listAlgorithmInfo(): Array<{ name: string; displayName: string; description: string; version: string; modes: string[]; playerCounts: number[] }>;
+export declare function listAlgorithmInfo(): Array<{ name: string; displayName: string; description: string; version: string; modes: string[]; ruleKeys: string[]; playerCounts: number[] }>;
 export declare function listHistoricalAlgorithmInfo(): Array<{ name: string; displayName: string; description: string; version: string; modes: string[]; playerCounts: number[]; historical: true }>;
 export declare function algorithmVersion(name: string): string;
 export declare function algorithmModes(name: string): string[];
 export declare function algorithmPlayerCounts(name: string): number[];
 export declare function algorithmSupportsMode(name: string, mode: string): boolean;
+export declare function algorithmRuleKeys(name: string): string[];
+export declare function algorithmSupportsRules(name: string, rules: string | RuleSetLike): boolean;
 export declare function algorithmParticipantId(name: string): string;
 export declare function algorithmVersionedId(name: string, version?: string): string;
 export declare function getAlgorithmMeta(name: string): AlgorithmMeta | null;

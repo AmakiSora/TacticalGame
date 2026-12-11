@@ -80,6 +80,15 @@ export function sameRules(a: RuleSet, b: RuleSet): boolean {
   return a.turn === b.turn && a.elim === b.elim && a.fog === b.fog;
 }
 
+/** 规则集的稳定归组键（算法能力匹配与竞技场内部评分池共用口径）。 */
+export function rulesKey(rules: RuleSet): string {
+  return `${rules.turn}+${rules.elim}${rules.fog ? '+fog' : ''}`;
+}
+
+export function rulesKeyForMode(mode: GameMode): string {
+  return rulesKey(MODE_RULESETS[mode]);
+}
+
 /** 规则集是否为三条轴的合法组合（字段齐全、取值在枚举内）。 */
 export function isRuleSet(value: unknown): value is RuleSet {
   if (typeof value !== 'object' || value === null) return false;

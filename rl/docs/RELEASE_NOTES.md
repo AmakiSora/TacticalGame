@@ -11,6 +11,14 @@
 
 **测试与验证**：`tests/api/arena-eval.test.ts` 新增「显式传入与地图池不一致的 `mode` 返回 `400 mode_not_supported`」用例；`tests/script/generateArenaLeaderboard.test.ts` 的三人分榜标签断言保持通过。完整结果见根 `RELEASE_NOTES.md` 4.1.1。
 
+## 4.1.2（2026-12-10）— 规则轴适配，训练与评估零行为改动
+
+**一句话**：新增 `rl/evaluation/mode_rules.py`，跑批改用规则轴判断计划模式与三人规则版本；算法发现改调注册表的 `algorithmSupportsRules`。训练环境、模型接口、观测编码与 `arena/matches.jsonl` 格式均未改动。
+
+**评估口径**：`SUPPORTED_EVAL_MODES` / `EXCLUDED_EVAL_MODES` / `THREE_PLAYER_RULES_VERSIONS` / `RANDOM_MAP_MODES` 取值不变；`PLAN_MODES` 改为由规则表的 turn 轴推出（与新增的 `PLAN_RULE_KEYS`、`THREE_PLAYER_RULES_VERSIONS_BY_KEY` 同源，fog 计入），不再作为判定依据。`evaluate_cross._is_plan_mode` 优先读 `state.rules`、回退 `config.mode`，fog 若接入会天然走同一路径。三人 manifest 的 `rulesVersion` 仍写历史 id，已有 manifest 与断点续跑不受影响。
+
+**测试与验证**：`npm run test:rl` **414 passed / 17 skipped**；新增 `tests/rl/test_round_robin_modes.py` 三例，分别锁 Python/TS 两份规则表逐字一致、计划模式按 turn 轴判定、三人规则版本按轴取且 fog 仍被明确拒绝。真实 `arena/matches.jsonl` 重算榜单后评分与局数逐项与改前一致。
+
 ## 4.1.0（2026-12-10）— 模式拆解第 0 步，展示名改名，训练与评估零行为改动
 
 **一句话**：`rl/` 训练环境、模型接口、观测编码与评估编排零行为改动；仅注释与帮助文案里的模式展示名改为 4.1.0 口径（「标准」→「顺序」、「大逃杀」→「歼灭+同时」）。

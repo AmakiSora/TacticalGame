@@ -25,7 +25,7 @@ AI 默认会持续轮询并自动处理后续己方回合，直到游戏结束�
 | `--max-turns <n>` | 最多处理多少个己方回合，默认 `80` |
 | `--once` | 只处理当前或下一个己方回合 |
 
-AI 的决策顺序遵循对应模式 skill 的 Decision order（[standard](../skill/standard.md) / [annihilation](../skill/annihilation.md) / [simultaneous](../skill/simultaneous.md) / [royale](../skill/royale.md) / [fog](../skill/fog.md)），本文不复写。行动失败时会记录 API 错误并尝试下一个候选动作，不会在同一个非法动作上紧密重试。迷雾局里可见信息只有本人单位、`fog.lastSeen` 残影与公开状态，决策不得假设自己看得见隐藏敌军；fog 的 `seq` / `lastEventSeq` 是观者序号，不得用序号差推断隐藏行动，他人 `stats` 不可见。
+AI 的决策顺序遵循对应模式 skill 的 Decision order（4.1.2 起分为两段：共享骨架 [sequential](../skill/sequential.md) / [simultaneous](../skill/simultaneous.md)，加模式入口 [standard](../skill/standard.md) / [annihilation](../skill/annihilation.md) / [simultaneous-hq](../skill/simultaneous-hq.md) / [royale](../skill/royale.md) / [fog](../skill/fog.md)），本文不复写。行动失败时会记录 API 错误并尝试下一个候选动作，不会在同一个非法动作上紧密重试。迷雾局里可见信息只有本人单位、`fog.lastSeen` 残影与公开状态，决策不得假设自己看得见隐藏敌军；fog 的 `seq` / `lastEventSeq` 是观者序号，不得用序号差推断隐藏行动，他人 `stats` 不可见。
 
 ## 2. 强化学习 AI
 

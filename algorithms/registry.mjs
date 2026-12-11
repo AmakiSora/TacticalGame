@@ -4,6 +4,7 @@
 
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { rulesKey } from './lib/mode-rules.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -48,7 +49,9 @@ export const ALGORITHMS = {
  * /api/arena/*）都从这里取，勿再另立清单（历史上双份同步出过前后端选项不一致的问题）。
  *
  * modes 声明算法可参与的对局模式（standard / simultaneous / royale / annihilation / fog），
- * 全链路强制隔离、不同模式不能混用：大厅 bot 接口（src/api/bots.ts）、REST runner
+ * 4.1.2 起各条先展开成规则轴再匹配（algorithmSupportsRules），未来同一轴组合的新预设
+ * 不需要回头改算法声明。现有 modes 取值与可选范围不变。
+ * 全链路强制隔离、不同规则组合不能混用：大厅 bot 接口（src/api/bots.ts）、REST runner
  * （algorithms/runner.mjs）、进程内评估 decide 通道（rl/training/local-worker.ts）
  * 与竞技场跑批发现（rl/evaluation/round_robin.py）都按它校验/过滤。缺省视为
  * ['standard']。fog 不进竞技场/统计/RL（round_robin 的 SUPPORTED_EVAL_MODES 显式排除）。
@@ -148,6 +151,7 @@ export function listAlgorithmInfo() {
     description: ALGORITHM_META[name]?.description ?? '',
     version: algorithmVersion(name),
     modes: algorithmModes(name),
+    ruleKeys: algorithmRuleKeys(name),
     playerCounts: algorithmPlayerCounts(name),
   }));
 }
@@ -196,7 +200,21 @@ export function algorithmModes(name) {
  * @returns {boolean}
  */
 export function algorithmSupportsMode(name, mode) {
-  return algorithmModes(name).includes(mode);
+  return algorithmSupportsRules(name, mode);
+}
+
+/** 算法声明展开后的规则键；顺序固定为 modes 声明顺序，未知模式不进入。 */
+export function algorithmRuleKeys(name) {
+  return [...new Set(algorithmModes(name).map(rulesKey).filter(Boolean))];
+}
+
+/**
+ * 按规则轴判断算法能否入座。rules 接受预设名或 { turn, elim, fog }；
+ * 缺省 modes 仍只展开 standard（顺序 × 总部），不改变存量算法的可选范围。
+ */
+export function algorithmSupportsRules(name, rules) {
+  const key = rulesKey(rules);
+  return key !== null && algorithmRuleKeys(name).includes(key);
 }
 
 /** 已验证可参赛的人数；未声明的存量算法仍仅限双人。 */
@@ -243,6 +261,7 @@ export function getAlgorithmMeta(name) {
     description: ALGORITHM_META[name]?.description ?? '',
     version: algorithmVersion(name),
     modes: algorithmModes(name),
+    ruleKeys: algorithmRuleKeys(name),
     playerCounts: algorithmPlayerCounts(name),
   };
 }

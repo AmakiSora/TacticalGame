@@ -29,6 +29,7 @@ import {
   DEFAULT_MAPS_DIR,
   loadMapModes,
 } from './generateArenaLeaderboard.mjs';
+import { rulesKey } from '../algorithms/lib/mode-rules.mjs';
 import { MODEL_STATUS_BY_VERSION, RETIRED_VERSIONS } from './modelStatus.mjs';
 import { round2, round4 } from './generateStats.mjs';
 
@@ -147,11 +148,14 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
       };
     };
     const map = typeof record.map === 'string' ? record.map : 'unknown';
+    const mode = typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard');
     const cps = record?.controlPoints;
     matches.push({
       ts: record.ts ?? null,
       map,
-      mode: mapModes.get(map) ?? 'standard',
+      // 4.1.1 起记录自带 mode 优先；4.1.2 起内部按规则轴归组。
+      mode,
+      rulesKey: rulesKey(mode),
       playerA: a,
       playerB: b,
       winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,
@@ -877,10 +881,11 @@ function main() {
 
   // 玩法统计同样按模式隔离：页面切换模式时只读该模式的聚合，不把不同规则体系混在一起。
   const modes = GAME_MODES.map(meta => {
-    const modeMatches = matches.filter(m => m.mode === meta.id);
+    const modeMatches = matches.filter(m => m.rulesKey === meta.rulesKey);
     return {
       id: meta.id,
       label: meta.label,
+      rulesKey: meta.rulesKey,
       games: modeMatches.length,
       gameplay: aggregateGameplay(modeMatches),
     };
@@ -923,7 +928,7 @@ function main() {
       oldFormatMatchesDropped: formatDropped,
       multiplayerMatchesDropped: multiplayerDropped,
       mapDist: matches.map(m => m.map).reduce((o, map) => ({ ...o, [map]: (o[map] ?? 0) + 1 }), {}),
-      modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.mode === meta.id).length])),
+      modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       dateMin: tsList[0] ?? null,
       dateMax: tsList[tsList.length - 1] ?? null,
       // 从本地 detail 补到玩法明细的局数（matches.jsonl 不存这些字段）。

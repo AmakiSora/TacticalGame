@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import { authorizeControlRequest } from './controlAuth.js';
 import { ALGORITHM_BOTS, refreshRlModels } from './bots.js';
-import { algorithmParticipantId } from '../../algorithms/registry.mjs';
+import { algorithmParticipantId, algorithmSupportsRules } from '../../algorithms/registry.mjs';
+import { rulesKey } from '../../algorithms/lib/mode-rules.mjs';
 import { RANDOM_MAP_MODES } from '../config/randomMap.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -46,7 +47,7 @@ export const EVAL_MODES = [
   { id: 'annihilation', label: '歼灭模式', supported: true },
   { id: 'simultaneous', label: '同时模式', supported: true },
   { id: 'royale', label: '歼灭+同时', supported: true },
-] as const;
+].map(mode => ({ ...mode, rulesKey: rulesKey(mode.id)! }));
 
 /**
  * 已接入三人跑批的模式；与 `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES`
@@ -883,6 +884,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
       algorithm: config.algorithm,
       description: config.description,
       modes: config.modes,
+      ruleKeys: config.ruleKeys,
       playerCounts: config.playerCounts,
     })),
   }));
@@ -992,7 +994,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
         .filter(m => m.startsWith('algo:'))
         .filter(m => {
           const config = ALGORITHM_BOTS[algorithmParticipantId(m.slice('algo:'.length))];
-          return config && !config.modes.includes(mode);
+          return config && !algorithmSupportsRules(config.algorithm, mode);
         });
       if (unsupportedAlgo.length) {
         return reply.code(400).send({
@@ -1020,10 +1022,10 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     }
     if (playerCount === 3) {
       const eligibleCount = Object.values(ALGORITHM_BOTS)
-        .filter(config => config.modes.includes(mode) && config.playerCounts.includes(3)).length;
+        .filter(config => algorithmSupportsRules(config.algorithm, mode) && config.playerCounts.includes(3)).length;
       const selectedAlgos = participants?.filter(m => m.startsWith('algo:')) ?? [];
       const algos = selectedAlgos.length ? selectedAlgos : Object.entries(ALGORITHM_BOTS)
-        .filter(([, config]) => config.modes.includes(mode) && config.playerCounts.includes(3))
+        .filter(([, config]) => algorithmSupportsRules(config.algorithm, mode) && config.playerCounts.includes(3))
         .map(([id]) => id.replace(/^algo_/, 'algo:'));
       if (new Set(algos).size < 3) {
         return reply.code(400).send({
@@ -1038,7 +1040,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     // 歼灭+同时（random-royale + echelon + apex + ark）4 个。
     if (mode !== 'standard') {
       const modeAlgoCount = Object.values(ALGORITHM_BOTS)
-        .filter(config => config.modes.includes(mode)).length;
+        .filter(config => algorithmSupportsRules(config.algorithm, mode)).length;
       const selectedAlgoCount = participants
         ? participants.filter(m => m.startsWith('algo:')).length
         : modeAlgoCount;

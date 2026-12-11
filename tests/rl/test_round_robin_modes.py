@@ -14,6 +14,7 @@ RL_DIR = Path(__file__).resolve().parents[2] / "rl"
 sys.path.insert(0, str(RL_DIR / "evaluation"))
 
 import round_robin  # noqa: E402
+import mode_rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,8 +59,10 @@ def test_resolve_mode_accepts_mode_specific_random_maps():
 def test_supported_modes_cover_all_four_and_split_plan_modes():
     assert set(round_robin.SUPPORTED_EVAL_MODES) == {
         "standard", "simultaneous", "annihilation", "royale"}
-    # 计划队列模式（入队 + 全员提交后统一结算）只有这两种。
-    assert set(round_robin.PLAN_MODES) == {"simultaneous", "royale"}
+    # 计划队列模式（入队 + 全员提交后统一结算）由规则表的 turn 轴推出，与 PLAN_RULE_KEYS 同源；
+    # fog 同属计划回合，只是被 EXCLUDED_EVAL_MODES 排除在跑批之外。
+    assert set(round_robin.PLAN_MODES) == {"simultaneous", "royale", "fog"}
+    assert round_robin.PLAN_RULE_KEYS == {round_robin.rules_key(m) for m in round_robin.PLAN_MODES}
 
 
 def test_resolve_mode_infers_and_validates_requested_mode():
@@ -82,3 +85,58 @@ def test_resolve_mode_rejects_mixed_and_mismatched_pools():
         round_robin.resolve_mode(ROOT, ["nope"], "auto")
     with pytest.raises(ValueError, match="不能为空"):
         round_robin.resolve_mode(ROOT, [], "auto")
+
+
+def test_mode_rules_table_matches_typescript_registry():
+    """4.1.2 起跑批按规则轴判断计划模式与三人规则版本；表必须与 TS 侧同源。"""
+    import json
+    import shutil
+    import subprocess
+
+    import mode_rules
+
+    script = (
+        "import('./src/types.js').then(m => console.log(JSON.stringify({"
+        "  table: m.MODE_RULESETS,"
+        "  keys: Object.fromEntries(m.GAME_MODES.map(x => [x, m.rulesKeyForMode(x)])),"
+        "})))"
+    )
+    # Windows 下 npx 是 .cmd；用显式 node + tsx cli 入口，node 不在 PATH 时跳过。
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node 不在 PATH，跳过跨语言表对拍")
+    result = subprocess.run(
+        [node, str(ROOT / "node_modules" / "tsx" / "dist" / "cli.mjs"), "-e", script],
+        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert result.returncode == 0, result.stderr
+    data = json.loads(result.stdout.strip().splitlines()[-1])
+    assert mode_rules.MODE_RULESETS == data["table"]
+    for mode, key in data["keys"].items():
+        assert mode_rules.rules_key(mode) == key
+
+
+def test_plan_mode_follows_the_turn_axis():
+    for mode in mode_rules_modes():
+        assert round_robin.is_plan_mode(mode) is (mode in ("simultaneous", "royale", "fog"))
+    assert set(round_robin.PLAN_RULE_KEYS) == {round_robin.rules_key(m) for m in round_robin.PLAN_MODES}
+
+
+def test_three_player_rules_versions_stay_by_axis():
+    assert round_robin.THREE_PLAYER_RULES_VERSIONS_BY_KEY == {
+        "sequential+headquarters": "standard-3p-v1",
+        "sequential+annihilation": "annihilation-3p-v1",
+        "simultaneous+headquarters": "simultaneous-3p-v1",
+        "simultaneous+annihilation": "royale-3p-v1",
+    }
+    # fog 有规则轴组合但没有三人分榜：manifest 必须继续明确拒绝。
+    with pytest.raises(ValueError, match="不支持"):
+        round_robin.build_three_player_manifest(
+            [("algo:a", "a@v1"), ("algo:b", "b@v1"), ("algo:c", "c@v1")],
+            "fog-harbor", "seed", 6, mode="fog",
+        )
+
+
+def mode_rules_modes():
+    import mode_rules
+    return list(mode_rules.MODE_RULESETS)

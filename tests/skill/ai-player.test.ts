@@ -234,7 +234,7 @@ describe('AI player skill documentation', () => {
 
     expect(skill).toContain('legacy V1 production queues');
     expect(skill).toContain('Standard: income is awarded');
-    expect(skill).toContain('Simultaneous/royale/fog: income and repair are issued together');
+    expect(skill).toContain('Simultaneous games (simultaneous / royale / fog): income and repair are issued together');
     expect(simultaneous).toContain('plan.myQueue.length');
     expect(simultaneous).toContain('turn.currentPlayerId` and `turn.currentOwner` are always `null`');
     expect(simultaneous).toContain('Queue position = action point');
@@ -256,14 +256,16 @@ describe('AI player skill documentation', () => {
 
     expect(skill).toContain('Occupancy blocking depends on the mode');
     expect(skill).not.toContain('Pathfinding blocked by water, blockers, units, and HQs');
-    for (const doc of [standard, annihilation]) {
-      expect(doc).toContain('friendly and enemy');
-      expect(doc).toContain('no plan queue');
-    }
-    expect(standard).toContain('all living HQs');
+    // 4.1.2：移动阻挡等共用规则只在骨架里定义一次，入口文件只写自己那一层。
+    const sequentialSkeleton = await readFile('skill/sequential.md', 'utf8');
+    expect(sequentialSkeleton).toContain('friendly and enemy');
+    expect(sequentialSkeleton).toContain('no plan queue');
+    expect(sequentialSkeleton).toContain('Living HQs also block');
+    expect(standard).toContain('Runtime **creates headquarters**');
     expect(annihilation).toContain('There are no HQs at runtime');
-    for (const doc of [simultaneous, royale, fog]) {
-      expect(doc).toContain('Queued moves never unlock a path');
+    expect(simultaneous).toContain('Queued moves never unlock a path');
+    for (const doc of [royale, fog]) {
+      expect(doc).toContain('simultaneous.md');
     }
   });
 

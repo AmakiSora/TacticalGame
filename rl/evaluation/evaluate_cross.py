@@ -36,6 +36,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from mode_rules import is_plan_mode, normalize_mode_rules
+
 # torch / sb3 与各世代编码 helper 只在真正加载模型时导入（见 _load_ml）：
 # 纯算法对局不碰推理栈，省下每次子进程启动的数秒 import 开销。
 _ML: dict[str, Any] | None = None
@@ -777,8 +779,16 @@ class DetailWriter:
 
 
 def _is_plan_mode(state: dict[str, Any]) -> bool:
-    """同时回合机制：simultaneous 与 royale 共享计划队列语义（两者均已接入跑批）。"""
-    return (state.get("config") or {}).get("mode") in ("simultaneous", "royale")
+    """按 turn=simultaneous 轴选择计划队列循环；fog 若接入也天然走同一路径。
+
+    优先读 ``state.rules``，缺失或格式非法时回退 ``config.mode``——不能把非法的 rules
+    当成「非计划模式」静默走顺序循环，那会让同时局满盘非法动作。
+    """
+    config = state.get("config") or {}
+    rules = state.get("rules")
+    if normalize_mode_rules(rules) is None:
+        rules = config.get("mode")
+    return is_plan_mode(rules)
 
 
 def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, Any],

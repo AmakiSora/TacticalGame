@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:42:38.838Z",
+  "generatedAt": "2026-12-10T22:22:13.380Z",
   "source": {
     "file": "C:\\cosmos\\github\\game\\arena\\matches.jsonl",
     "matchCount": 52363,
@@ -1715,7 +1715,8 @@
   "modes": [
     {
       "id": "standard",
-      "label": "标准模式",
+      "label": "顺序模式",
+      "rulesKey": "sequential+headquarters",
       "games": 47323,
       "gameplay": {
         "overview": {
@@ -3395,6 +3396,7 @@
     {
       "id": "annihilation",
       "label": "歼灭模式",
+      "rulesKey": "sequential+annihilation",
       "games": 720,
       "gameplay": {
         "overview": {
@@ -3897,7 +3899,8 @@
     },
     {
       "id": "simultaneous",
-      "label": "同时回合",
+      "label": "同时模式",
+      "rulesKey": "simultaneous+headquarters",
       "games": 3360,
       "gameplay": {
         "overview": {
@@ -4595,7 +4598,8 @@
     },
     {
       "id": "royale",
-      "label": "大逃杀",
+      "label": "歼灭+同时",
+      "rulesKey": "simultaneous+annihilation",
       "games": 960,
       "gameplay": {
         "overview": {
@@ -5146,7 +5150,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 2224,
           "ratingLo": 2103,
           "ratingHi": 2133,
@@ -5158,10 +5162,10 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/parallax.md",
       "docStatus": "内置算法",
-      "notes": "标准：独立整回合行动组合搜索、反击情景检验与配置驱动的地图路径规划"
+      "notes": "顺序：独立整回合行动组合搜索、反击情景检验与配置驱动的地图路径规划"
     },
     {
       "id": "algo_sovereign@v1",
@@ -5230,7 +5234,7 @@
       "ratings": [
         {
           "mode": "royale",
-          "modeLabel": "大逃杀",
+          "modeLabel": "歼灭+同时",
           "rating": 2009,
           "ratingLo": 1900,
           "ratingHi": 1973,
@@ -5242,10 +5246,10 @@
         }
       ],
       "ratingMode": "royale",
-      "ratingModeLabel": "大逃杀",
+      "ratingModeLabel": "歼灭+同时",
       "docRef": "algorithms/docs/algorithms/apex.md",
       "docStatus": "内置算法",
-      "notes": "大逃杀：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验"
+      "notes": "歼灭+同时：缩圈时空寻路、兵力配比、多情境同步束搜索与对抗校验"
     },
     {
       "id": "algo_verdict@v2",
@@ -5272,7 +5276,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1929,
           "ratingLo": 1878,
           "ratingHi": 1903,
@@ -5284,7 +5288,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/verdict.md",
       "docStatus": "内置算法",
       "notes": "从终局倒推攻城排程与期限，全动作按裁决分计价"
@@ -5356,7 +5360,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1923,
           "ratingLo": 1850,
           "ratingHi": 1903,
@@ -5368,7 +5372,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/tempo-weave.md",
       "docStatus": "内置算法",
       "notes": "同时回合：任务竞价、变长行动排程与总部生存期限约束"
@@ -5398,7 +5402,7 @@
       "ratings": [
         {
           "mode": "royale",
-          "modeLabel": "大逃杀",
+          "modeLabel": "歼灭+同时",
           "rating": 1850,
           "ratingLo": 1765,
           "ratingHi": 1816,
@@ -5410,10 +5414,10 @@
         }
       ],
       "ratingMode": "royale",
-      "ratingModeLabel": "大逃杀",
+      "ratingModeLabel": "歼灭+同时",
       "docRef": "algorithms/docs/algorithms/ark.md",
       "docStatus": "内置算法",
-      "notes": "大逃杀：独立安全格容量分配、行动组合调度与缩圈增援负担评估"
+      "notes": "歼灭+同时：独立安全格容量分配、行动组合调度与缩圈增援负担评估"
     },
     {
       "id": "algo_threat@v1",
@@ -5440,7 +5444,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1780,
           "ratingLo": 1749,
           "ratingHi": 1769,
@@ -5452,7 +5456,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/threat.md",
       "docStatus": "内置算法",
       "notes": "威胁图统一效用评估：集火斩杀、避险走位"
@@ -5482,7 +5486,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1774,
           "ratingLo": 1723,
           "ratingHi": 1758,
@@ -5494,7 +5498,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/prism.md",
       "docStatus": "内置算法",
       "notes": "同时回合：多情境联合队列束搜索 + 同步结算镜像 + 风险约束终局评分"
@@ -5524,7 +5528,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1748,
           "ratingLo": 1721,
           "ratingHi": 1739,
@@ -5536,7 +5540,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/greedy.md",
       "docStatus": "内置算法",
       "notes": "攻击 > 治疗 > 爆破 > 部署 > 移动"
@@ -5566,7 +5570,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1706,
           "ratingLo": 1682,
           "ratingHi": 1701,
@@ -5578,7 +5582,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/field.md",
       "docStatus": "内置算法",
       "notes": "连续势场塑形：斥力井+引力井，风筝走位、分头抢点"
@@ -5650,7 +5654,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1665,
           "ratingLo": 1622,
           "ratingHi": 1656,
@@ -5662,7 +5666,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/horizon.md",
       "docStatus": "内置算法",
       "notes": "同时回合：分步结算镜像 + 多轮视界投影胜率评估 + 同构对手场景 + 束搜索 + 对抗探针"
@@ -5692,7 +5696,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1653,
           "ratingLo": 1634,
           "ratingHi": 1651,
@@ -5704,7 +5708,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.1.1.md",
       "docStatus": "验收未过线（forge 崩塌，非 champion；2026-09-19 起为线上选型建议）",
       "notes": "随机域拓宽后第一代：v3.0.4-8.44M 续训 250 万帧（random 0.7 + 静态各 0.05，锚点升级为 v3.0.3）。交付 best 实为 8.8M 断点。对 v3.0.3 总分 312:168（65.0%，历代最高）：dual-lanes 48:0 自愈、default 96:0 破座位锁、breach 48:0 保持，但 forge 0:48 崩塌（连续第二代）、desert 退回座位锁平"
@@ -5734,7 +5738,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1630,
           "ratingLo": 1612,
           "ratingHi": 1629,
@@ -5746,7 +5750,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/mcts.md",
       "docStatus": "内置算法",
       "notes": "蒙特卡洛树搜索：模拟推演选择最优动作"
@@ -5776,7 +5780,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1592,
           "ratingLo": 1578,
           "ratingHi": 1595,
@@ -5788,7 +5792,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.0.3.md",
       "docStatus": "当前推荐（全地图 champion）",
       "notes": "v3.0.2 1.4M 断点续训 356 万帧（全 7 图混合 + 锚点 v3.0.0 20% + best 选择键拆分）。对 v3.0.2 480 局 352:127（73.3%，下界 69.2%），danger-close 96:0（上代 28% 垫底）；对 v2.7.0 277:202（57.7%，下界 53.2%）。交付 5.0M 断点（已 sanitize）；记录在案退化：breach 35% / desert 46% 弱于 v3.0.2"
@@ -5818,7 +5822,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1589,
           "ratingLo": 1574,
           "ratingHi": 1592,
@@ -5830,7 +5834,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.0.4.md",
       "docStatus": "验收未过线（dual-lanes 崩塌，非 champion）",
       "notes": "v3.0.3-5M 续训 360 万帧（breach/desert 加权 0.10）。交付候选经互打筛选定为 8.44M 断点（对训练期 best 累计 157:131/288 局，2026-09-12 加赛复核后落选文件已删）。对 v3.0.3 全图 480 局总分 273:207（56.9%，下界 52.4%）：breach/desert 双 48:0 修复、random 57:39，但 dual-lanes 0:48 双座全崩（一票否决）；danger-close/default/forge 纯座位锁各平"
@@ -5860,7 +5864,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1572,
           "ratingLo": 1558,
           "ratingHi": 1576,
@@ -5872,7 +5876,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.2.0.md",
       "docStatus": "验收未过线（与 v3.1.1 打平，非 champion）",
       "notes": "v3.2.0 唯一交付产物。算法对手接入训练对手池（进程内 decide 通道，greedy/field/threat 共 20% 对局）+ 奖励补 HQ 伤害/推进项 + 兵种首部署 novelty + 评估场景与 best 选择键分离。从 A4 断点（内部 9.0M）续训 100 万帧，交付训练期 best 9.8M 断点（文件名末段 10.0M 是训练目标步数）。两套 192 局头对头对 v3.1.1 50.0% / 48.4%（均值 49.2%，单题 s.e.≈3.6pt），零假设恒 50.0% ⇒ 打平未超越；轨迹测试（同尺子）显示交付点比四个邻居高 4.2–9.9pt 但换套题后最大值换断点，剔除它的邻域均值仅 43.9% ⇒ 单题 192 局无法给 checkpoint 排序。机制发现：env.py:551 先 clip(reward,-1,1) 才乘 shaping_scale，HQ 项单步 ≥34 点伤害即顶满 1.0，抬权重只加深饱和；续训 LR 被累计口径锁在 1.4e-05→1.0e-05。七轮配方实验全部 40–50%、无正向位移 ⇒ 配方路线关闭。其余 7 个实验产物（ablation_a4/ablation_ent03/ablation_lrconst/phaseA/champ2/champ3/champ4）在 rl/models/_archive_v3.2.0/，未删除"
@@ -5902,7 +5906,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1569,
           "ratingLo": 1555,
           "ratingHi": 1573,
@@ -5914,7 +5918,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.3.0.md",
       "docStatus": "验收未过线（静态图三张 0%，非 champion）",
       "notes": "v3.3.0 候选产物（内部 num_timesteps = 11,400,000，文件名末段 14.0M 是训练目标步数）。从零训练：算法教师蒸馏冷启动（threat/greedy/field 经 decide 通道，不加载任何历史模型）+ hex_transformer 扩为 2 层×d128 / net_width 512（0.87M → 1.44M 参数，吞吐 240–260 fps）+ 无锚点（RL_NO_AUTO_ANCHOR=1）+ 随机域联合边角采样（RL_RANDOM_CORNER_BOOST）。S1 6M → S2 8M（7.15M 处宿主 OOM 后从 7.1M 无损恢复）→ S3 +3.0M 人工终止。对 v3.1.1 46.6%（lb 41.7%）、对 v3.0.3 53.6%（lb 48.6%），算法三场景 threat 41%/greedy 48%/field 53%；全图 480 局 default/breach/desert 三张静态图 0%（一票否决）、danger-close 96/96。病灶：步兵海复发（default 图步兵 81%/游侠 14%，对手 v3.1.1 为 53%/47%）——A5 novelty 是「每兵种首次部署」一次性奖励，14M 帧后失效。核心结论：「对算法 16.5%」是 7 图聚合假象（随机图上 v3.1.1 对同批算法 41%/45%/64%），静态图崩塌与算法对抗是同一个病。S1 中间产物与蒸馏断点已移入 rl/models/_archive_v3.3.0/（hex_ppo_v3.3.0_s1_6000000.zip 内部 5.7M、hex_ppo_v3.3.0_distilled.zip），未删除，可随时回滚"
@@ -5944,7 +5948,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1540,
           "ratingLo": 1502,
           "ratingHi": 1540,
@@ -5956,7 +5960,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/kriegspiel.md",
       "docStatus": "内置算法",
       "notes": "同时回合：分步结算 rollout + 整份计划联合搜索 + 风险规避"
@@ -5986,7 +5990,7 @@
       "ratings": [
         {
           "mode": "royale",
-          "modeLabel": "大逃杀",
+          "modeLabel": "歼灭+同时",
           "rating": 1537,
           "ratingLo": 1483,
           "ratingHi": 1539,
@@ -5998,10 +6002,10 @@
         }
       ],
       "ratingMode": "royale",
-      "ratingModeLabel": "大逃杀",
+      "ratingModeLabel": "歼灭+同时",
       "docRef": "algorithms/docs/algorithms/bastion.md",
       "docStatus": "内置算法",
-      "notes": "大逃杀：击杀价值与位置安全的效用权衡，威胁暴露与缩圈炮火约束下的逐拍规划"
+      "notes": "歼灭+同时：击杀价值与位置安全的效用权衡，威胁暴露与缩圈炮火约束下的逐拍规划"
     },
     {
       "id": "hex_ppo_v3.1.0_20260910_100K.zip",
@@ -6028,7 +6032,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1537,
           "ratingLo": 1525,
           "ratingHi": 1543,
@@ -6040,7 +6044,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.1.0.md",
       "docStatus": "验收未过线（forge 崩塌，非 champion）",
       "notes": "容量对照实验：仅把编码器扩为 3 层×128（其余与 v3.0.3 完全一致），whack-a-mole 未停止（forge 0:48 崩塌），容量假设证伪；文件名 1.5M 为训练终点，交付 best 为 10 万步断点（蒸馏克隆体跨场景平均胜率 52%【锚点场景 36%】即全程 best，之后 PPO 打散再爬回）"
@@ -6070,7 +6074,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1470,
           "ratingLo": 1463,
           "ratingHi": 1479,
@@ -6082,7 +6086,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.7.0.md",
       "docStatus": "上一代 champion（被 v3.0.2-1.4M 取代；v3.0 自对弈锚点）",
       "notes": "6205 维可观测性修复 + 混合地图 + 配对评估；随机图 96 局胜 v2.4.0 66:30，default 24:0，forge 19:5，dual-lanes 14:10"
@@ -6112,7 +6116,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1466,
           "ratingLo": 1459,
           "ratingHi": 1477,
@@ -6124,7 +6128,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.0.0.md",
       "docStatus": "与 champion 同水平（观察中）",
       "notes": "155 分层动作 + 6715 维观测 + hex_transformer；随机图 96 局对 v2.7.0 51:45（53.1%，CI [43.2%, 62.8%]），先手座 28:20、后手座 23:25（v2.8 仅 14:34）。交付断点实为 5 万步（蒸馏冷启动 + 少量 PPO），后续 PPO 因价值头尺度缺陷退化"
@@ -6154,7 +6158,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1465,
           "ratingLo": 1433,
           "ratingHi": 1467,
@@ -6166,7 +6170,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/matrix-eq.md",
       "docStatus": "内置算法",
       "notes": "同时回合：计划组合矩阵博弈 + CFR 均衡混合 + 事件史实证校正"
@@ -6196,7 +6200,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1463,
           "ratingLo": 1429,
           "ratingHi": 1470,
@@ -6208,7 +6212,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/dest-prob.md",
       "docStatus": "内置算法",
       "notes": "同时回合分步：建模敌军落点概率，预测射击并规避目的格冲突"
@@ -6238,7 +6242,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1444,
           "ratingLo": 1438,
           "ratingHi": 1456,
@@ -6250,7 +6254,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.8.0.md",
       "docStatus": "历史（不推荐替换）",
       "notes": "管线版：8 环境 300 fps、后台配对评估、Wilson 选 best、PFSP 自对弈、target_kl 0.02；随机图 96 局对 v2.7.0 43:53（下界 35.2%，先手座 29:19、后手座 14:34），同配方已到平台期"
@@ -6280,7 +6284,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1442,
           "ratingLo": 1436,
           "ratingHi": 1453,
@@ -6292,7 +6296,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.0.0.md",
       "docStatus": "基准/历史",
       "notes": "规则对手 + 固定意图槽（38 动作）；唯一能在主场满血出战的旧模型，v2.1.x 的模型对手与验收基准都是它"
@@ -6322,7 +6326,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 1441,
           "ratingLo": 1408,
           "ratingHi": 1449,
@@ -6334,7 +6338,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/tempo.md",
       "docStatus": "内置算法",
       "notes": "同时回合：敌方剧本逐拍投影 + 威胁时间线避险 + 裁决地平线姿态调节"
@@ -6364,7 +6368,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1427,
           "ratingLo": 1420,
           "ratingHi": 1440,
@@ -6376,7 +6380,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.3.1.md",
       "docStatus": "历史",
       "notes": "首个随机地图模型；随机图对 v2.2.0 7:1、对规则对手 14:6；竞技场大样本对 v2.3.2 149:19（历史「1:7 被压制」系座位 bug 修复前小样本噪声，已推翻）"
@@ -6406,7 +6410,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1427,
           "ratingLo": 1421,
           "ratingHi": 1440,
@@ -6418,7 +6422,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v3.0.2.md",
       "docStatus": "上一代 champion（被 v3.0.3 取代）",
       "notes": "1.4M 断点交付（已 sanitize）。对 v2.7.0 两批全新随机图各 96 局累计 123:69（64.1%，Wilson 下界 57.1%），先手座 76.0%（下界 66.6%）、后手座 52.1%（下界 42.2%）；批次一 61:35、批次二 62:34，为五代以来首次战胜 v2.7.0。后经全图 round_robin 复核总榜仅第 6、danger-close 垫底（28%）——「random 图验收上位、全图偏科」教训催生 v3.0.3 的全图混合与全图验收协议"
@@ -6448,7 +6452,7 @@
       "ratings": [
         {
           "mode": "royale",
-          "modeLabel": "大逃杀",
+          "modeLabel": "歼灭+同时",
           "rating": 1389,
           "ratingLo": 1351,
           "ratingHi": 1405,
@@ -6460,10 +6464,10 @@
         }
       ],
       "ratingMode": "royale",
-      "ratingModeLabel": "大逃杀",
+      "ratingModeLabel": "歼灭+同时",
       "docRef": "algorithms/docs/algorithms/echelon.md",
       "docStatus": "内置算法",
-      "notes": "大逃杀：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策"
+      "notes": "歼灭+同时：落点扩散预报 + 精确击杀概率 + 炮火圈生存调度的逐拍效用决策"
     },
     {
       "id": "hex_ppo_v2.2.0_20260827_120K.zip",
@@ -6490,7 +6494,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1378,
           "ratingLo": 1376,
           "ratingHi": 1394,
@@ -6502,7 +6506,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.2.0.md",
       "docStatus": "历史",
       "notes": "座位随机化；对 v2.0.0 真身 16:0，对 v2.1.3 累计 16:2；交付 best 为 12 万步断点"
@@ -6532,7 +6536,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1351,
           "ratingLo": 1350,
           "ratingHi": 1368,
@@ -6544,7 +6548,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.4.0.md",
       "docStatus": "历史 champion / v2.7 锚点",
       "notes": "256×256 大网络；曾连续胜 v2.5/v2.6，现被 v2.7 在随机图 96 局以 66:30 超越"
@@ -6574,7 +6578,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1337,
           "ratingLo": 1337,
           "ratingHi": 1356,
@@ -6586,7 +6590,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.1.3.md",
       "docStatus": "历史",
       "notes": "单一 defensive 对手 + 独特超参（lr 1e-4/gamma 0.995）；弱于 v2.0.0、强于 v2.1.4–v2.1.8"
@@ -6616,7 +6620,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1317,
           "ratingLo": 1318,
           "ratingHi": 1336,
@@ -6628,7 +6632,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.3.3.md",
       "docStatus": "历史",
       "notes": "续训+学习率衰减+锚点；小样本对 v2.4.0 3:5，竞技场大样本 73:95 仍处下风"
@@ -6658,7 +6662,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1273,
           "ratingLo": 1276,
           "ratingHi": 1297,
@@ -6670,7 +6674,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.6.0.md",
       "docStatus": "历史（不推荐）",
       "notes": "对手生态加压（自对弈 85%/近期加权/锚点 15%）；仍败于 v2.4.0（10:14），且 default 0:24 全崩（后手能力也丢），灾难性遗忘"
@@ -6700,7 +6704,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1270,
           "ratingLo": 1273,
           "ratingHi": 1294,
@@ -6712,7 +6716,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.5.0.md",
       "docStatus": "历史（不推荐）",
       "notes": "观测加对手上一回合动作历史（5974→6024 维），交付 200 万步终点断点。真换边 24 局复测 9:15 败于 v2.4.0；结论历经「8:0 碾压 → 同档 → 退步」三次反转，催生 --swap-sides 座位 bug 修复与大样本/分座位验收铁律"
@@ -6784,7 +6788,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 1158,
           "ratingLo": 1171,
           "ratingHi": 1194,
@@ -6796,7 +6800,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "models/v2.3.2.md",
       "docStatus": "历史",
       "notes": "首个任意地图可战模型（2026-09-16 复测：仅随机图成立，静态图 11%~24%）；竞技场全榜垫底（17/17，胜率 19.7%），对 v2.3.3 大样本 79:89 持平"
@@ -6826,7 +6830,7 @@
       "ratings": [
         {
           "mode": "simultaneous",
-          "modeLabel": "同时回合",
+          "modeLabel": "同时模式",
           "rating": 728,
           "ratingLo": 867,
           "ratingHi": 918,
@@ -6838,7 +6842,7 @@
         }
       ],
       "ratingMode": "simultaneous",
-      "ratingModeLabel": "同时回合",
+      "ratingModeLabel": "同时模式",
       "docRef": "algorithms/docs/algorithms/random-sim.md",
       "docStatus": "内置算法",
       "notes": "同时回合：从所有合法计划动作中随机选择入队，随后提交"
@@ -6846,7 +6850,7 @@
     {
       "id": "algo_random-royale@v1",
       "kind": "algorithm",
-      "short": "大逃杀随机算法",
+      "short": "同时随机算法（歼灭+同时）",
       "version": "v1",
       "trainDate": null,
       "trainMap": null,
@@ -6868,7 +6872,7 @@
       "ratings": [
         {
           "mode": "royale",
-          "modeLabel": "大逃杀",
+          "modeLabel": "歼灭+同时",
           "rating": 715,
           "ratingLo": 857,
           "ratingHi": 924,
@@ -6880,10 +6884,10 @@
         }
       ],
       "ratingMode": "royale",
-      "ratingModeLabel": "大逃杀",
+      "ratingModeLabel": "歼灭+同时",
       "docRef": "algorithms/docs/algorithms/random-royale.md",
       "docStatus": "内置算法",
-      "notes": "大逃杀：从所有合法计划动作中随机入队，随后提交"
+      "notes": "歼灭+同时：从所有合法计划动作中随机入队，随后提交"
     },
     {
       "id": "algo_random@v1",
@@ -6910,7 +6914,7 @@
       "ratings": [
         {
           "mode": "standard",
-          "modeLabel": "标准模式",
+          "modeLabel": "顺序模式",
           "rating": 713,
           "ratingLo": 840,
           "ratingHi": 866,
@@ -6922,7 +6926,7 @@
         }
       ],
       "ratingMode": "standard",
-      "ratingModeLabel": "标准模式",
+      "ratingModeLabel": "顺序模式",
       "docRef": "algorithms/docs/algorithms/random.md",
       "docStatus": "内置算法",
       "notes": "从所有合法动作中随机选择"
@@ -6996,7 +7000,7 @@
       "ratingModeLabel": null,
       "docRef": "algorithms/docs/algorithms/fog-scout.md",
       "docStatus": "内置算法",
-      "notes": "迷雾：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防"
+      "notes": "迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防"
     },
     {
       "id": "hex_ppo_v1.0.0_20260824_120K.zip",

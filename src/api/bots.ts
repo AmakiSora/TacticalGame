@@ -18,7 +18,7 @@ import { appendEvent } from '../engine/events.js';
 import { authenticateHost } from './auth.js';
 import { lobbySummary } from './games.js';
 // 算法展示元数据唯一来源（类型声明见 algorithms/registry.d.mts）。
-import { listAlgorithmInfo, algorithmParticipantId } from '../../algorithms/registry.mjs';
+import { listAlgorithmInfo, algorithmParticipantId, algorithmSupportsRules } from '../../algorithms/registry.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..');
@@ -163,6 +163,8 @@ export interface AlgorithmBotConfig {
   description: string;
   /** 算法声明支持的对局模式（注册表 ALGORITHM_META.modes），跨模式混用一律拒绝。 */
   modes: string[];
+  /** modes 展开后的规则轴归组键。 */
+  ruleKeys: string[];
   /** 已通过端到端验证的参赛人数；大厅不按人数拦截，评估控制台按它过滤参评算法。 */
   playerCounts: number[];
 }
@@ -172,6 +174,7 @@ export const ALGORITHM_BOTS: Record<string, AlgorithmBotConfig> = Object.fromEnt
     algorithm: info.name,
     description: info.description,
     modes: info.modes,
+    ruleKeys: info.ruleKeys,
     playerCounts: info.playerCounts,
   }]),
 );
@@ -559,6 +562,7 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
       algorithm: config.algorithm,
       description: config.description,
       modes: config.modes,
+      ruleKeys: config.ruleKeys,
       playerCounts: config.playerCounts,
     })),
   }));
@@ -622,8 +626,8 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
           code: 'bot_not_found',
         });
       }
-      // 算法按注册表声明的 modes 与对局模式匹配，不同模式不能混用。
-      if (!config.modes.includes(game.config.mode)) {
+      // 注册表声明先展开成规则轴再匹配；同一规则组合的不同预设名可复用算法。
+      if (!algorithmSupportsRules(config.algorithm, game.rules ?? game.config.mode)) {
         return reply.code(400).send({
           error: `算法「${config.name}」仅支持${config.modes.map(modeLabel).join('、')}模式，` +
             `当前对局为${modeLabel(game.config.mode)}模式`,

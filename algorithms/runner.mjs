@@ -6,17 +6,17 @@
 //       --game <gameId> --token <token> --side player_a
 
 import { pathToFileURL } from 'node:url';
-import { loadAlgorithm, listAlgorithms, getAlgorithmMeta } from './registry.mjs';
+import { loadAlgorithm, listAlgorithms, getAlgorithmMeta, algorithmSupportsRules } from './registry.mjs';
+import { normalizeModeRules } from './lib/mode-rules.mjs';
 import { GameApiClient } from './lib/api-client.mjs';
 import { runAlgorithm, validateAlgorithm } from './lib/interfaces.mjs';
 import * as utils from './lib/game-utils.mjs';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// 与 src/types.ts 的 isSimultaneousMode 同口径：simultaneous / royale / fog 共享
-// 计划/提交机制（runner.mjs 是纯 JS，不能直接 import TS 源码）。
+// 与 src/types.ts 的同轴判定共享同一映射：simultaneous / royale / fog 都是同时回合。
 function isSimultaneousMode(mode) {
-  return mode === 'simultaneous' || mode === 'royale' || mode === 'fog';
+  return normalizeModeRules(mode)?.turn === 'simultaneous';
 }
 
 /**
@@ -192,14 +192,13 @@ async function main() {
   // 创建 API 客户端
   const apiClient = new GameApiClient(args.url, args.game, args.token);
 
-  // 验证游戏模式：算法在注册表声明支持的模式（ALGORITHM_META.modes），
-  // 不同模式不能混用算法。
+  // 验证规则组合：注册表的 modes 先展开成规则轴；同一组合的未来预设无需改算法声明。
   log(`Connecting to game ${args.game}...`);
   const initialState = await apiClient.getState();
 
   const gameMode = initialState.config?.mode ?? 'standard';
   const supportedModes = getAlgorithmMeta(args.algorithm)?.modes ?? ['standard'];
-  if (!supportedModes.includes(gameMode)) {
+  if (!algorithmSupportsRules(args.algorithm, initialState.rules ?? gameMode)) {
     throw new Error(
       `Algorithm "${args.algorithm}" supports mode(s) [${supportedModes.join(', ')}], ` +
       `but this game is "${gameMode}". Pick an algorithm registered for that mode.`

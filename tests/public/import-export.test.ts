@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const appJs = () => readFileSync('public/app.js', 'utf-8');
 const versionJs = () => readFileSync('public/version.js', 'utf-8');
-const expectedAppVersion = '4.1.1';
+const expectedAppVersion = '4.1.2';
 
 function sliceBetween(source: string, startText: string, endText: string): string {
   const start = source.indexOf(startText);

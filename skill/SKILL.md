@@ -5,7 +5,7 @@ description: Use when an agent is asked to play, operate, control, or make decis
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.1`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.2`). Reason from live state, call REST endpoints yourself, refresh, repeat.
 
 **Freshness (mandatory):** this skill is served by the game server itself, and the server copy is the only source of truth. If you are reading a locally installed copy, it may be stale — before any game action, follow [Canonical fetch](#canonical-fetch-mandatory) once you know `BASE_URL`. The check is deliberately cheap: one small manifest, and you only re-read the full skill when your copy is actually outdated.
 
@@ -15,20 +15,23 @@ Do **not** run `ai-player.mjs` (fetched or local) to delegate turns. That script
 
 After the first successful `GET ${BASE_URL}/api/games/:id` in an active game:
 
-1. Read `game.config.mode`.
-2. **Immediately** fetch exactly one mode file from the server (see Canonical fetch):
-   - `standard` → `GET ${BASE_URL}/api/skill/files/standard.md`
-   - `annihilation` → `GET ${BASE_URL}/api/skill/files/annihilation.md`
-   - `simultaneous` → `GET ${BASE_URL}/api/skill/files/simultaneous.md`
-   - `royale` → `GET ${BASE_URL}/api/skill/files/royale.md` (同时回合 × 歼灭缩圈组合)
-   - `fog` → `GET ${BASE_URL}/api/skill/files/fog.md` (同时回合骨架 × 视野迷雾；有总部，无炮火)
-   Offline fallback only: read the same file from a local skill install ([`standard.md`](standard.md), [`annihilation.md`](annihilation.md), [`simultaneous.md`](simultaneous.md), [`royale.md`](royale.md), [`fog.md`](fog.md)).
-3. Follow **only** that mode file for turn checklists, deploy origins, win conditions, scoring priorities, and the decision order.
-4. If mode is missing or unknown, stop and report it. Do not guess HQ rules on annihilation maps.
+1. Read `game.config.mode` and, when present, `game.rules` (`turn` / `elim` / `fog`).
+2. **Immediately** fetch the mode entry plus its shared rule skeleton (see Canonical fetch):
+   - `standard` → `standard.md` + `sequential.md`
+   - `annihilation` → `annihilation.md` + `sequential.md`
+   - `simultaneous` → `simultaneous-hq.md` + `simultaneous.md`
+   - `royale` → `royale.md` + `simultaneous.md` (同时回合 × 歼灭缩圈组合)
+   - `fog` → `fog.md` + `simultaneous.md` (同时回合骨架 × 视野迷雾；有总部，无炮火)
+   Prefix each path with `GET ${BASE_URL}/api/skill/files/`. Offline fallback: read the same
+   files from a local skill install.
+3. Follow the entry's mode-specific layer and its shared skeleton together for turn checklists,
+   deploy origins, win conditions, scoring priorities and the decision order. The entry decides
+   which layers apply; do not activate another mode's headquarters / army-wipe / fog rules.
+4. If mode or rules are missing/unknown, stop and report it. Do not guess HQ rules on
+   annihilation maps.
 
-Do not keep both mode files in working memory as equal authority. The inactive mode's HQ or army-wipe rules do not apply.
-
-Re-read the mode file if you are about to deploy, attack a "base", or score near adjudication and are unsure.
+Do not load unrelated mode files as equal authority. Re-read the active entry and skeleton if
+you are about to deploy, attack a "base", or score near adjudication and are unsure.
 
 `simultaneous` (maps `standoff`, `molten-throne`, `mistpine` and `longbow-gallery`) changes the whole turn structure: there is no turn order — all
 players queue actions secretly in a planning phase, then the server resolves them in **action-point steps**:
@@ -106,7 +109,7 @@ The server serves this skill at `${BASE_URL}/api/skill*` — unauthenticated, re
 
 Always fetch these from the server regardless of the check (small files you have not read this game, so there is no double-read to save):
 
-- Mode file (Mode routing): `GET ${BASE_URL}/api/skill/files/standard.md` / `annihilation.md` / `simultaneous.md` / `royale.md` / `fog.md`.
+- Mode entry + shared skeleton (Mode routing): `sequential.md` (sequential games) or `simultaneous.md` (simultaneous games), plus your mode entry `standard.md` / `annihilation.md` / `simultaneous-hq.md` / `royale.md` / `fog.md`.
 - Wait script: `curl -fsS ${BASE_URL}/api/skill/files/wait-turn.mjs -o "$SCRATCH/wait-turn.mjs"` (optionally verify its sha256 against the manifest; `$SCRATCH` is defined in [Scratch files](#scratch-files-mandatory)).
 - Any other skill file: `GET ${BASE_URL}/api/skill/files/<name>`.
 
@@ -270,8 +273,8 @@ Mode-specific deploy origins, elimination, artillery, and scoring live in the mo
   gets nothing on turn 1, while every later seat receives a flat `balance.komi.supplies` grant
   before its first action (absent field = legacy one-income-tick payout) — count it before you
   choose the opening deploy.
-- Simultaneous/royale/fog: income and repair are issued together for every living player at the round
-  boundary; see [`simultaneous.md`](simultaneous.md) / [`royale.md`](royale.md) / [`fog.md`](fog.md).
+- Simultaneous games (simultaneous / royale / fog): income and repair are issued together for every
+  living player at the round boundary; see [`simultaneous.md`](simultaneous.md) plus your mode entry.
 
 ### Units — read stats every game (mandatory)
 

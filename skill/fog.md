@@ -5,10 +5,10 @@ Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2
 If the game is `standard`, `annihilation`, `simultaneous` or `royale`, stop and read that mode
 file instead — do not apply this file.
 
-Fog = **simultaneous skeleton** (secret plans, commit, step-by-step simultaneous resolution) ×
-**vision fog**. You have a headquarters, no artillery ring and no `komi`. The plan queue,
-`end-turn` commit, `/plan/wait` + `/plan/revoke` + `/plan/reorder` + `/plan/clear`, the host's
-`host/force-resolve` and the shared action rules all keep their simultaneous semantics.
+Fog = **simultaneous skeleton** × **vision fog**. You have a headquarters, no artillery ring
+and no `komi`. **Also fetch [`simultaneous.md`](simultaneous.md)** for the shared plan queue,
+`end-turn` commit, AP steps, `/plan/wait` + `/plan/revoke` + `/plan/reorder` + `/plan/clear`,
+conflict resolution and failure cascade; the host's `host/force-resolve` is shared too.
 
 **Secrecy is enforced by the server, not by the client.** The server only sends you your own units
 plus enemies inside your vision, and it projects events and adjudication per viewer. Do not expect a
@@ -232,56 +232,6 @@ is the full spectator view (see [Endgame reveal](#endgame-reveal)).
 - The public/spectator view and an exported replay are full information at endgame. A replay is not a
   player's in-game view: while writing a review, separate "what I could see then" from "what the
   replay shows now".
-
-## The round loop
-
-Same as simultaneous, plus a fog read step:
-
-1. `wait-turn.mjs` exits 0 → planning window open. `GET /api/games/:id`; confirm
-   `phase === "active"` and that `plan.committed` does not contain you.
-2. Read `units`, `fog.visibleCells`, `fog.lastSeen`, public HQ/CP state, supplies and AP.
-3. Queue actions (they do **not** execute): `/deploy`, `/move`, `/attack`, `/heal`, `/demolish`,
-   `/plan/wait`. Entry N settles with every player's entry N. A unit may act in several steps;
-   an earlier hard failure voids that unit's later queued actions (`previous_action_failed`) but
-   still spends their AP.
-4. Revise with `/plan/revoke` / `/plan/clear` / `/plan/reorder` before committing; then
-   `POST /end-turn` locks the plan. The last living player's commit resolves the round.
-5. Read `round_resolved` and the new events. Separate `executed` / `failed` / `missed` /
-   `fizzled`, and update your belief map: live sighting, stale sighting, or unknown.
-6. If the host forces resolution, uncommitted players participate with whatever was queued at
-   that moment. Once resolution begins, do not try to revoke.
-
-## Simultaneous rules that still apply
-
-Fog changes what you know, not how the round resolves. In particular:
-
-- **Deploy**: your HQ or an owned control point, into an adjacent plain cell. A map may set
-  `balance.deployFromHq: false` (HQ not a legal origin) or ban a CP kind with
-  `controlPointTypes.<kind>.canDeploy: false`. The deployed unit cannot move that round but may
-  attack or heal from its deploy cell.
-- **Attack/heal shapes**: attacks and heals aim at a cell; the shape comes from `config.units`
-  (`attackShape` / `healShape`, `single` by default; `attackLock` for locking rangers). Plan-time
-  range/shape is checked from the unit's projected position after its earlier queued moves.
-- **Attack limit**: a unit may queue at most `config.balance.attacksPerUnit` attacks per round
-  (default 1); further attacks are rejected with `attack_limit_reached`.
-- **Arrival in one step**: two or more moves/deploys onto the same cell all fail
-  (`destination_conflict`); a cell vacated in the same step can be entered; a destination that
-  stays occupied fails (`destination_occupied`). Movement range is a terrain-only path search at
-  plan time — `blocker`/`water` block the route, units do not. Queued moves never unlock a path or
-  change this search: an order queued earlier in the round does not open a route for a later one,
-  and fog sightings are not units — they never block either.
-- **Failure cascade**: an earlier hard failure voids that unit's later queued actions but still
-  spends their AP (`previous_action_failed`); a missed attack does not void later steps.
-- **Income, repair and capture**: round 1 has no income; from round 2 every living player receives
-  income and repair-CP healing at the round boundary. Capture resolves at the end of the round.
-- **Comeback supplies**: both launch maps enable `balance.comebackSupply`. After a non-final round
-  past its `startRound`, a living player whose adjudication total trails the shared leader by at
-  least `scoreGapPercent` receives `amountPerRound` extra supplies (fog-harbor: from round 5, 40%
-  gap, +12/round; fog-crossing: from round 6, 40% gap, +12/round). The grant itself is public; the
-  score totals behind it are not public to an anonymous viewer (see
-  [Public information boundary](#public-information-boundary)).
-- **No first player**: `turn.currentPlayerId` / `currentOwner` are always `null`; act when
-  `phase === "active"` and you are not in `plan.committed`.
 
 ## Maps
 

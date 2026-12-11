@@ -6,6 +6,18 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.1.2（2026-12-10）— 规则轴匹配，算法侧零行为变更
+
+### 变更
+
+- **算法能力改为按规则轴匹配**：注册表新增 `algorithmRuleKeys(name)` / `algorithmSupportsRules(name, rules)`，把既有 `modes` 声明展开为 `turn/elim/fog` 归组键。大厅 bot 接口、`algorithms/runner.mjs`、`rl/training/local-worker.ts` 与跑批发现全部改按轴校验；`algorithmSupportsMode` 保留为薄封装。
+- `listAlgorithmInfo()` / `getAlgorithmMeta()` 新增 `ruleKeys` 字段（`/api/algorithms` 与竞技场参与者清单一并带上）。`modes` / `version` / `playerCounts` 与算法实现均未改动，可选范围与历史参与 id 不变。
+
+### 测试与验证
+
+- `npm test` 全量 **178 文件 / 2,212 例全过**；新增 `tests/algorithms/mode-rules.test.ts` 锁三份规则表一致、五预设归组键唯一、每个算法在五种预设下的支持结果与改前逐项相同，并验证同轴组合可复用声明、不同组合绝不混用。
+- 整局自博弈合法性用例（echelon / shrinkroll / prism 等）仍全过，证明 runner 与 decide 通道切到轴判定后无行为变化。
+
 ## 4.1.0（2026-12-10）— 模式拆解第 0 步，展示名改名，算法侧零行为变更
 
 ### 变更

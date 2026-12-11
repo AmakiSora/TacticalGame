@@ -26,6 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wilsonLower, round2, round4 } from './generateStats.mjs';
 import { listAlgorithmInfo, listHistoricalAlgorithmInfo, algorithmVersionedId } from '../algorithms/registry.mjs';
+import { rulesKey } from '../algorithms/lib/mode-rules.mjs';
 import { MODEL_STATUS_BY_VERSION, RETIRED_VERSIONS } from './modelStatus.mjs';
 import { buildMultiplayerLeague } from './multiplayerRating.mjs';
 
@@ -45,7 +46,7 @@ export const GAME_MODES = [
   { id: 'annihilation', label: '歼灭模式' },
   { id: 'simultaneous', label: '同时模式' },
   { id: 'royale', label: '歼灭+同时' },
-];
+].map(mode => ({ ...mode, rulesKey: rulesKey(mode.id) }));
 
 export const MODE_LABELS = Object.fromEntries(GAME_MODES.map(mode => [mode.id, mode.label]));
 
@@ -330,6 +331,7 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
       ts: record.ts ?? null,
       map,
       mode,
+      rulesKey: rulesKey(mode),
       players: { ...players },
       playerCount: 3,
       rulesVersion: typeof record.rulesVersion === 'string' ? record.rulesVersion : `${mode}-3p-v1`,
@@ -405,6 +407,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       map,
       // 记录自带 mode（4.1.1 起写入）优先；历史 JSONL 没有该字段，以地图配置为准，未知地图按 standard 兼容。
       mode: typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard'),
+      rulesKey: rulesKey(typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard')),
       playerA: a,
       playerB: b,
       winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,
@@ -695,13 +698,13 @@ function main() {
 
   const maps = [...new Set(matches.map(m => m.map))].sort();
   const modes = GAME_MODES.map(modeMeta => {
-    const modeMatches = matches.filter(m => m.mode === modeMeta.id);
+    const modeMatches = matches.filter(m => m.rulesKey === modeMeta.rulesKey);
     const actualIds = new Set(modeMatches.flatMap(m => [m.playerA, m.playerB]));
     // 只让声明支持该模式的参与者进榜；历史对局里出现过的参与者即使元数据没标 modes
     // 也保留，避免旧数据因注册表升级而被静默丢出榜单。
     const ids = allIds.filter(id => {
       const meta = registry.get(id);
-      return (Array.isArray(meta.modes) && meta.modes.includes(modeMeta.id)) || actualIds.has(id);
+      return (Array.isArray(meta.modes) && meta.modes.some(mode => rulesKey(mode) === modeMeta.rulesKey)) || actualIds.has(id);
     });
     const indexOf = new Map(ids.map((id, i) => [id, i]));
     const modeMaps = [...new Set(modeMatches.map(m => m.map))].sort();
@@ -717,6 +720,7 @@ function main() {
     return {
       id: modeMeta.id,
       label: modeMeta.label,
+      rulesKey: modeMeta.rulesKey,
       games: modeMatches.length,
       maps: leagues,
     };
@@ -724,18 +728,19 @@ function main() {
   // （如刚接入歼灭/歼灭+同时、尚未跑批的 random）不应在页面上开一个 0 局的空榜。
   }).filter(mode => mode.games > 0);
 
-  const divisionKeys = [...new Set(multiplayerMatches.map(match => `${match.mode}|${match.rulesVersion}`))].sort();
+  const divisionKeys = [...new Set(multiplayerMatches.map(match => `${match.rulesKey}|${match.rulesVersion}`))].sort();
   const divisions = divisionKeys.map(key => {
     const separator = key.indexOf('|');
-    const mode = key.slice(0, separator);
+    const divisionRulesKey = key.slice(0, separator);
     const rulesVersion = key.slice(separator + 1);
-    const divisionMatches = multiplayerMatches.filter(match => match.mode === mode && match.rulesVersion === rulesVersion);
+    const divisionMatches = multiplayerMatches.filter(match => match.rulesKey === divisionRulesKey && match.rulesVersion === rulesVersion);
+    const mode = divisionMatches[0]?.mode ?? divisionRulesKey;
     const actualIds = new Set(divisionMatches.flatMap(match => Object.values(match.players)));
     // 分榜名册=本模式通过三人准入的参与者（外加本榜真实出现过的历史 id）：
     // 标准三人榜不拉歼灭算法，歼灭三人榜也不拉标准算法，否则两边各背一串 0 局的名字。
     const ids = allIds.filter(id => {
       const meta = registry.get(id);
-      return actualIds.has(id) || (meta?.playerCounts?.includes(3) && meta.modes?.includes(mode));
+      return actualIds.has(id) || (meta?.playerCounts?.includes(3) && meta.modes?.some(item => rulesKey(item) === divisionRulesKey));
     });
     const mapsForDivision = [...new Set(divisionMatches.map(match => match.map))].sort();
     const leagues = {
@@ -753,6 +758,7 @@ function main() {
     return {
       id: `${mode}-3p-${rulesVersion}`,
       mode,
+      rulesKey: divisionRulesKey,
       playerCount: 3,
       rulesVersion,
       label: `${MODE_LABELS[mode] ?? mode} · 三人`,
@@ -805,7 +811,7 @@ function main() {
       multiplayerMatchCount: multiplayerMatches.length,
       retiredMatchesDropped: retiredDropped,
       mapDist: Object.fromEntries(maps.map(map => [map, matches.filter(m => m.map === map).length])),
-      modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.mode === meta.id).length])),
+      modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       targetGamesPerPair: opts.targetGamesPerPair,
       dateMin: tsList[0] ?? null,
       dateMax: tsList[tsList.length - 1] ?? null,

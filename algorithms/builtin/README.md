@@ -125,7 +125,7 @@ export default {
 { type: 'demolish', payload: { unitId: 'u_123', q: 2, r: 1 } }
 ```
 
-**同时回合模式的额外约束**（详见 `skill/simultaneous.md`）：动作入队不立即执行；队列位置即行动点，第 N 条与所有玩家的第 N 条同时结算；单位可跨行动点多次行动（random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon 已适配）；每单位每轮攻击次数受 `balance.attacksPerUnit` 限制（默认 1）；己方队列长度即行动点用量（读 `game.plan.myQueue`，上限 `config.balance.actionsPerTurn`）；`endTurn` 即提交并锁定计划。
+**同时回合模式的额外约束**（详见 `skill/simultaneous.md` 共享骨架与 `skill/royale.md` / `skill/fog.md` 入口）：动作入队不立即执行；队列位置即行动点，第 N 条与所有玩家的第 N 条同时结算；单位可跨行动点多次行动（random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon 已适配）；每单位每轮攻击次数受 `balance.attacksPerUnit` 限制（默认 1）；己方队列长度即行动点用量（读 `game.plan.myQueue`，上限 `config.balance.actionsPerTurn`）；`endTurn` 即提交并锁定计划。
 
 #### 2. 完整控制接口
 
@@ -306,7 +306,7 @@ node algorithms/runner.mjs --algorithm my-algorithm ...
 ## 参考资料
 
 - `scripts/auto-standard-game.mjs` - 完整的决策逻辑参考
-- `skill/standard.md` - 顺序模式规则和决策优先级
+- `skill/sequential.md` - 顺序回合共享骨架；`skill/standard.md` - 顺序模式（总部层）规则与决策优先级
 - `README.md` - 游戏规则和 API 文档
 
 ## 示例：完整控制接口的 MCTS 算法框架

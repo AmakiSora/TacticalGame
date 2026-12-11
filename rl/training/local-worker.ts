@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { globalEventBus } from '../../src/events/bus.js';
 // 算法模块为 ESM .mjs，无类型声明（与 tests/algorithms 的引用方式一致）。
 // @ts-expect-error untyped .mjs module
-import { loadAlgorithm, ALGORITHM_META, algorithmPlayerCounts } from '../../algorithms/registry.mjs';
+import { loadAlgorithm, ALGORITHM_META, algorithmPlayerCounts, algorithmSupportsRules } from '../../algorithms/registry.mjs';
 // @ts-expect-error untyped .mjs module
 import * as algorithmUtils from '../../algorithms/lib/game-utils.mjs';
 // @ts-expect-error untyped .mjs module
@@ -253,12 +253,10 @@ async function decideAlgorithmAction(command: Record<string, unknown>): Promise<
   if (!game.players[who]) throw new Error(`owner is not seated in this game: ${who}`);
   const name = typeof command.algorithm === 'string' ? command.algorithm : '';
   if (!name) throw new Error('decide requires an algorithm name');
-  // 不同模式不能混用算法：注册表 ALGORITHM_META.modes 是唯一口径（缺省仅 standard）。
-  // reset 接受全部四种模式的地图，因此这里双向挡住混用：顺序算法进不了歼灭/歼灭+同时对局，
-  // 歼灭/歼灭+同时算法也坐不进顺序/同时对局。
+  // 注册表声明先展开成规则轴：同一组合的新预设无需修改这里；缺省仍仅 standard。
   const declared = ALGORITHM_META[name]?.modes;
   const modes = Array.isArray(declared) && declared.length ? declared : ['standard'];
-  if (!modes.includes(game.config.mode)) {
+  if (!algorithmSupportsRules(name, game.rules ?? game.config.mode)) {
     throw new Error(
       `algorithm "${name}" supports mode(s) [${modes.join(', ')}]; current game mode is "${game.config.mode}"`,
     );

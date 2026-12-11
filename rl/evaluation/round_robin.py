@@ -76,6 +76,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+from mode_rules import MODE_RULESETS, is_plan_mode, rules_key
+
 MODEL_RE = re.compile(r"^hex_ppo_(v\d+\.\d+\.\d+)_")
 # v1.0.0 为 512 动作旧格式，evaluate_cross.py 无法在进程内互打。
 EXCLUDED_VERSIONS = {"v1.0.0"}
@@ -88,8 +90,10 @@ DEFAULT_STATS_FILE = Path("arena/matches.jsonl")
 # 保留登记只为让 resolve_mode 给出「迷雾不参评」的明确错误，而不是被当成 standard。
 SUPPORTED_EVAL_MODES = ("standard", "simultaneous", "annihilation", "royale")
 EXCLUDED_EVAL_MODES = ("fog",)
-# 计划队列模式：动作入队、全员提交后统一结算（耗时兜底与模式校验共用）。
-PLAN_MODES = ("simultaneous", "royale")
+# 计划队列按 turn=simultaneous 轴判断；PLAN_MODES 与 PLAN_RULE_KEYS 由规则表同一轴推出，恒为同一组模式
+# （fog 也是计划回合，只是被 EXCLUDED_EVAL_MODES 排除在跑批之外）。
+PLAN_MODES = tuple(mode for mode, rules in MODE_RULESETS.items() if rules["turn"] == "simultaneous")
+PLAN_RULE_KEYS = {rules_key(mode) for mode in PLAN_MODES}
 # 虚拟随机图 id → 模式。一张随机图只能属于一种规则，故四种模式各有一个 id；
 # standard 沿用历史的 ``random``（存量 matches.jsonl 全是它）。
 # 与 src/config/randomMap.ts 的 RANDOM_MAP_MODES、evaluate_cross.RANDOM_MAP_MODES
@@ -120,6 +124,10 @@ THREE_PLAYER_RULES_VERSIONS = {
     "simultaneous": "simultaneous-3p-v1",
     "royale": "royale-3p-v1",
 }
+# 真正参与分榜的是规则轴；值保留历史 id，已有 manifest 与 matches.jsonl 无需迁移。
+THREE_PLAYER_RULES_VERSIONS_BY_KEY = {
+    rules_key(mode): version for mode, version in THREE_PLAYER_RULES_VERSIONS.items()
+}
 # 已接入三人跑批的模式。RL 模型是单对手观测编码，三人一律不含模型。
 THREE_PLAYER_MODES = tuple(THREE_PLAYER_RULES_VERSIONS)
 # 缺省（standard）规则版本；既有引用与历史 manifest 都指向它。
@@ -129,7 +137,7 @@ THREE_PLAYER_RULES_VERSION = THREE_PLAYER_RULES_VERSIONS["standard"]
 # 6s（轻量阵容）到数十秒（kriegspiel/matrix-eq 重搜索）不等，三人逃杀还要叠加缩圈与
 # 淘汰，取保守值只影响进度估算。
 THREE_PLAYER_COST_PER_GAME = {
-    mode: (SEC_PER_GAME_ALGO_PLAN if mode in PLAN_MODES
+    mode: (SEC_PER_GAME_ALGO_PLAN if is_plan_mode(mode)
            else SEC_PER_GAME_ALGO_SEQUENTIAL) * 1.5
     for mode in THREE_PLAYER_MODES
 }
@@ -241,7 +249,7 @@ def discover_algorithms(root: Path, mode: str = "standard", player_count: int = 
     mode_literal = json.dumps(mode)
     count_literal = json.dumps(player_count)
     script = (f"import('file:///{registry_url}').then(r => console.log("
-              f"r.listAlgorithmInfo().filter(i => i.modes.includes({mode_literal})"
+              f"r.listAlgorithmInfo().filter(i => r.algorithmSupportsRules(i.name, {mode_literal})"
               f" && (i.playerCounts || [2]).includes({count_literal}))"
               ".map(i => i.name + '@' + i.version).join(',')))")
     result = subprocess.run(
@@ -448,7 +456,7 @@ def build_three_player_manifest(ordered: list[tuple[str, str]], map_id: str,
         "schema": 1,
         "mode": mode,
         "playerCount": 3,
-        "rulesVersion": THREE_PLAYER_RULES_VERSIONS[mode],
+        "rulesVersion": THREE_PLAYER_RULES_VERSIONS_BY_KEY[rules_key(mode)],
         "map": map_id,
         "lineup": names,
         "lineupId": lineup_id,
@@ -581,7 +589,7 @@ def estimate_batch_seconds(task: dict, counts: dict, durations: dict,
     else:
         per_game = map_avgs.get(task["map"])
     if per_game is None:
-        per_game = (SEC_PER_GAME_ALGO_PLAN if mode in PLAN_MODES
+        per_game = (SEC_PER_GAME_ALGO_PLAN if is_plan_mode(mode)
                     else SEC_PER_GAME_ALGO_SEQUENTIAL)
     return TASK_OVERHEAD_SEC_ALGO + task["games"] * per_game
 
@@ -686,7 +694,7 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
     if unsupported:
         print(f"错误：以下地图没有三人布局：{', '.join(unsupported)}", file=sys.stderr)
         return 1
-    rules_version = THREE_PLAYER_RULES_VERSIONS[mode]
+    rules_version = THREE_PLAYER_RULES_VERSIONS_BY_KEY[rules_key(mode)]
     try:
         algorithm_infos, warning = resolve_algorithms(root, args.algorithms, mode, 3)
         if warning:
@@ -849,7 +857,7 @@ def main():
     estimates = [estimate_batch_seconds(task, counts, durations, map_avgs, mode)
                  for task in tasks]
     estimated = sum(estimates) / max(1, args.jobs)
-    algo_fallback = (SEC_PER_GAME_ALGO_PLAN if mode in PLAN_MODES
+    algo_fallback = (SEC_PER_GAME_ALGO_PLAN if is_plan_mode(mode)
                      else SEC_PER_GAME_ALGO_SEQUENTIAL)
     print(f"预估耗时：约 {format_eta(estimated)}"
           f"（jobs={args.jobs}，逐批按累积历史均速预估；缺历史时纯算法批 ~{algo_fallback:g}s/局、"

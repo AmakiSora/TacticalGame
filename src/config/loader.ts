@@ -257,11 +257,12 @@ const CONTROL_POINT_KINDS = ['supply', 'forward_base', 'repair'] as const satisf
 
 const maps = new Map<string, MapConfig>();
 /**
- * 多模式图的「覆盖前基线」：字段与 maps 中的默认配置相同，但尚未套用默认模式的 modeOverrides。
- * getMapConfigForMode / listMaps().previews 必须从它出发合并，否则未显式覆盖的字段会静默继承
- * 默认模式调过的数值，而不是地图文件里各模式共享的基线。单模式图没有这一份。
+ * 每张图各声明模式「套用覆盖、完整校验并归一化之后」的配置（单模式图即仅默认模式一份）。
+ * getMapConfigForMode / listMaps().previews 直接返回其副本：未显式覆盖的字段沿用地图文件里各模式
+ * 共享的基线，不会静默继承默认模式调过的数值；fog.vision 补全、revealFromRound 落 null 等归一化
+ * 结果也与加载期校验过的完全一致，运行时不必再合并一遍。与 maps 中的默认配置互不共享引用。
  */
-const mapBaselines = new Map<string, MapConfig>();
+const mapVariants = new Map<string, Map<GameMode, MapConfig>>();
 
 function normalizeMapConfig(config: unknown): unknown {
   const c = asRecord(config, 'Map');
@@ -495,22 +496,20 @@ function validateMap(id: string, config: unknown, checkVariants = true): asserts
   if (checkVariants) {
     validateModeMatrix(id, c);
     const overrides = c.modeOverrides;
-    // 覆盖前的基线必须是深拷贝：validateMap 会就地归一化变体（补全 fog.vision、重算 supportedPlayerCounts），
-    // 而下方还会用默认变体整体替换 c。
-    const baseline = structuredClone(c) as unknown as MapConfig;
-    const variants = (c.supportedModes as GameMode[]).map(variantMode => {
+    // 每个变体都从原始 c 出发合并并独立完整校验；resolveMapConfig 每次返回深拷贝，
+    // 校验时的就地归一化不会在变体之间或与 c 互相串改。
+    const variants = new Map<GameMode, MapConfig>();
+    for (const variantMode of c.supportedModes as GameMode[]) {
       const variant = resolveMapConfig(c as unknown as MapConfig, variantMode);
       validateMap(id, variant, false);
-      return variant;
-    });
+      variants.set(variantMode, variant);
+    }
     // 加载器对外的默认配置就是「默认模式覆盖已套用」的版本；保留原始覆盖表供其他模式解析。
-    const defaultVariant = variants.find(variant => variant.mode === c.mode)!;
+    const defaultVariant = variants.get(c.mode as GameMode)!;
     for (const key of Object.keys(c)) delete c[key];
-    Object.assign(c, defaultVariant);
+    Object.assign(c, structuredClone(defaultVariant));
     if (overrides !== undefined) c.modeOverrides = overrides;
-    // 布局跨模式共享，supportedPlayerCounts 由变体校验统一算出，基线直接沿用默认变体的结果。
-    baseline.supportedPlayerCounts = [...defaultVariant.supportedPlayerCounts];
-    mapBaselines.set(id, baseline);
+    mapVariants.set(id, variants);
     return;
   }
   const name = assertString(c, 'name', `Map "${id}"`);
@@ -863,8 +862,8 @@ function validateMap(id: string, config: unknown, checkVariants = true): asserts
 export function validateGeneratedMap(config: unknown, id = 'random'): MapConfig {
   const normalized = normalizeMapConfig(config);
   validateMap(id, normalized);
-  // 随机地图不注册进地图表，覆盖前基线也不保留。
-  mapBaselines.delete(id);
+  // 随机地图不注册进地图表，变体缓存也不保留。
+  mapVariants.delete(id);
   return normalized as MapConfig;
 }
 
@@ -878,7 +877,7 @@ export function loadMaps(mapsDir?: string): void {
   }
   if (files.length === 0) throw new Error(`No map files found in ${dir}`);
   maps.clear();
-  mapBaselines.clear();
+  mapVariants.clear();
   for (const file of files) {
     const id = basename(file, '.json');
     const raw = readFileSync(join(dir, file), 'utf-8');
@@ -895,17 +894,19 @@ export function getMapConfig(id: string): MapConfig {
 }
 
 /**
- * 取指定模式的完整地图配置。缺省仍返回地图原模式；未在 supportedModes 声明的组合一律拒绝。
- * 从「覆盖前基线」合并目标模式的覆盖，未写字段沿用地图文件里各模式共享的基线，
- * 而不是默认模式调过的数值。返回独立副本，调用方（建房 / 测试）可以安全持有。
+ * 取指定模式的完整地图配置：即加载期「套用覆盖、完整校验并归一化」过的那份的副本。
+ * 缺省仍返回地图原模式；未在 supportedModes 声明的组合一律拒绝。
+ * 未写字段沿用地图文件里各模式共享的基线，而不是默认模式调过的数值。
+ * 返回独立副本，调用方（建房 / 测试）可以安全持有。
  */
 export function getMapConfigForMode(id: string, mode?: GameMode): MapConfig {
-  const base = mapBaselines.get(id) ?? getMapConfig(id);
-  const selected = mode ?? base.mode;
-  if (!base.supportedModes.includes(selected)) {
-    throw new Error(`Map "${id}" does not support mode "${selected}"; supported: ${base.supportedModes.join(', ')}`);
+  const registered = getMapConfig(id);
+  const selected = mode ?? registered.mode;
+  const variant = mapVariants.get(id)?.get(selected);
+  if (!variant) {
+    throw new Error(`Map "${id}" does not support mode "${selected}"; supported: ${registered.supportedModes.join(', ')}`);
   }
-  return resolveMapConfig(base, selected);
+  return structuredClone(variant);
 }
 
 /** 由完整地图配置构造前端预览数据；静态地图列表与随机地图预览共用。 */
@@ -965,5 +966,5 @@ export function getDefaultMapConfig(): MapConfig {
 
 export function resetConfig(): void {
   maps.clear();
-  mapBaselines.clear();
+  mapVariants.clear();
 }

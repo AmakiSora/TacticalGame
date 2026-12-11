@@ -29,6 +29,33 @@ describe('map supportedModes and per-mode balance overrides', () => {
     }
   });
 
+  it('hands out exactly the config that was validated and normalized at load time', () => {
+    // 运行时直接取加载期校验过的变体，而不是从「覆盖前基线」重新合并：补全的 fog.vision、
+    // 落成 null 的 revealFromRound 必须与 getMapConfig 的归一化结果一致，建房拿到的才是校验过的那份。
+    loadMaps();
+    for (const map of listMaps()) {
+      expect(getMapConfigForMode(map.id), map.id).toEqual(getMapConfig(map.id));
+    }
+    // fog 为默认模式且没有任何 fog 覆盖；地图文件只写一个兵种的视野并省略 revealFromRound。
+    const map = multiModeMap();
+    map.mode = 'fog';
+    map.supportedModes = ['fog', 'standard'];
+    map.fog = { vision: { scout: 6 } };
+    delete (map.balance as Record<string, unknown>).komi;
+    map.modeOverrides = { standard: { fog: null, balance: { komi: { supplies: 12 } } } };
+    install(map);
+    const { modeOverrides, ...normalizedDefault } = getMapConfig(MULTI_MODE_MAP_ID);
+    expect(modeOverrides).toBeDefined();
+    for (const selected of [undefined, 'fog'] as const) {
+      const runtime = getMapConfigForMode(MULTI_MODE_MAP_ID, selected);
+      expect(runtime, String(selected)).toEqual(normalizedDefault);
+      expect(runtime.fog, String(selected)).toEqual({
+        vision: { scout: 6, ranger: 3, infantry: 2, support: 2, heavy: 1 },
+        revealFromRound: null,
+      });
+    }
+  });
+
   it('resolves independent unit and economy values for each supported mode', () => {
     install();
     const expected = [

@@ -2,7 +2,7 @@
 
 尖顶六边形、轴坐标 `q/r` 的回合制多人战棋。支持 2-8 名玩家自由混战，玩家争夺地图据点获取补给，在总部或己方据点部署单位，摧毁其他玩家总部并成为最后存活者。除逐人轮流的经典模式与歼灭模式外，`standoff`、`molten-throne`、`mistpine`、`longbow-gallery` 等地图提供**同时回合模式**：全员秘密下达指令，服务器统一同时结算，无先手优势、多人无需排队等待；`snowflake`（雪花）、`narrow-road`（狭路相逢）与 `mirror-lake`（镜湖）地图则提供**歼灭+同时（royale）**——同时回合的指令方式叠加歼灭缩圈规则；`fog-harbor`（雾港）与 `fog-crossing`（雾渡）提供**迷雾+同时（fog）**——同时回合骨架叠加视野迷雾，只隐藏敌方单位，地形、总部与据点公开。
 
-当前版本：`4.1.1`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
+当前版本：`4.1.2`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
 
 ## 技术栈
 
@@ -54,13 +54,13 @@ npm run export-state
 
 ## 核心规则
 
-规则唯一规范源是仓库根 `skill/`（服务器经 `GET /api/skill/files/:name` 下发同一份内容）；对局数值一律以本局 `config` 与 `GET /api/games/:id` 的实时状态为准。本节只做速览，不再复写细则：
+规则唯一规范源是仓库根 `skill/`（服务器经 `GET /api/skill/files/:name` 下发同一份内容）；对局数值一律以本局 `config` 与 `GET /api/games/:id` 的实时状态为准。每个模式由「模式入口 + 按回合轴共享的骨架」组成（顺序类入口配 [`sequential.md`](skill/sequential.md)，同时类入口配 [`simultaneous.md`](skill/simultaneous.md)），路由以 [`skill/SKILL.md`](skill/SKILL.md) 为准。本节只做速览，不再复写细则：
 
 | 模式 | 内置地图 | 核心机制 | 规范文件 |
 |---|---|---|---|
 | `standard` 顺序模式 | `default`、`breach`、`danger-close`、`dual-lanes`、`multiplayer-ring`、`whirlpool` | 有总部、有行动顺序；总部归零淘汰；达到 `maxTurns` 按裁决分定胜负 | [skill/standard.md](skill/standard.md) |
 | `annihilation` 歼灭 | `artillery-zone`、`trench-run`（战壕） | 无总部；炮火预告后逐轮向中心收缩；危险区禁部署/治疗/维修；最后存活者获胜 | [skill/annihilation.md](skill/annihilation.md) |
-| `simultaneous` 同时模式 | `standoff`、`molten-throne`、`mistpine`、`longbow-gallery`（长弓回廊） | 无行动顺序：先秘密排队，再按行动点分步同时结算；攻击/治疗瞄准格子或方向 | [skill/simultaneous.md](skill/simultaneous.md) |
+| `simultaneous` 同时模式 | `standoff`、`molten-throne`、`mistpine`、`longbow-gallery`（长弓回廊） | 无行动顺序：先秘密排队，再按行动点分步同时结算；攻击/治疗瞄准格子或方向 | [skill/simultaneous-hq.md](skill/simultaneous-hq.md) |
 | `royale` 歼灭+同时 | `snowflake`、`narrow-road`、`mirror-lake`（镜湖） | 同时回合结算 + 歼灭规则（无总部、炮火收缩、打光即淘汰） | [skill/royale.md](skill/royale.md) |
 | `fog` 迷雾+同时 | `fog-harbor`（雾港，2 人）、`fog-crossing`（雾渡，3 人） | 同时回合结算 + 视野迷雾；有总部，无炮火/贴目；只藏敌方单位 | [skill/fog.md](skill/fog.md) |
 

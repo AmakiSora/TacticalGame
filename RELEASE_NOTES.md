@@ -4,6 +4,25 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.1.2
+
+### 新增
+
+- **规则轴匹配代替模式名硬编码**：新增 `algorithms/lib/mode-rules.mjs` 与 `rl/evaluation/mode_rules.py`，与 `src/types.ts` 同表；算法能力（大厅 bot / REST runner / 评估 decide 通道 / 跑批发现）改为按 `turn` / `elim` / `fog` 三轴匹配，未来同一轴组合的新预设不必再回头改算法声明。
+- **`skill/` 按规则轴拆成两段**：新增 [`skill/sequential.md`](../skill/sequential.md) 与 [`skill/simultaneous.md`](../skill/simultaneous.md) 共享骨架，模式入口（`standard.md` / `annihilation.md` / `simultaneous-hq.md` / `royale.md` / `fog.md`）只写自己那一层，`SKILL.md` 路由改为“骨架 + 入口”。
+
+### 变更
+
+- **竞技场与统计按规则轴归组**：`arena/matches.jsonl` 读取时同步计算 `rulesKey`，双人榜与三人分榜内部按轴聚合，输出继续保留原 `mode` 与历史 `rulesVersion`（`standard-3p-v1` 等），并新增 `rulesKey` 字段供新客户端使用。
+- **修复统计脚本忽略记录模式**：`generateArenaStats` 的 `loadMatchDetails` 之前一律用地图配置推模式，现在与榜单一致，优先读记录自带的 `mode`；对局记录写过 `mode` 但地图已改名或下线的历史行不再被归错。
+- **遍历计划模式改按 turn 轴**：`round_robin.py` / `evaluate_cross.py` 的 `is_plan_mode` 由固定枚举改为读规则轴；`PLAN_MODES` 保留兼容既有调用方。
+
+### 测试与验证
+
+- `npm run build`、`npm run build:frontend` 通过；全量 `npm test` **178 文件 / 2,212 例全过**，`npm run test:rl` **414 passed / 17 skipped**，`npm run check-version` 6 处版本引用均为 4.1.2。
+- 新增跨语言一致性测试（`tests/algorithms/mode-rules.test.ts` / `tests/rl/test_round_robin_modes.py`）：三份规则表逐字对拍、五预设归组键唯一、算法不变更可选范围、fog 仍被三人分榜拒绝。
+- 用真实 `arena/matches.jsonl`（52,363 双人 + 6,264 三人）验证按轴归组结果与旧模式分类完全一致、无空键无告警；在本机有 `rl/models` 的环境重算榜单与统计，**评分、局数、分榜结构逐项与改动前一致**，仅展示名 label 为 4.1.0 新名。
+
 ## 4.1.1
 
 ### 新增

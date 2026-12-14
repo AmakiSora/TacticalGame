@@ -46,7 +46,7 @@ the shared turn loop, unit activation, movement, income/komi and pre-action chec
 
 At each **round boundary**, every living unit on a `dangerCells` cell takes `damage`
 (ignores defense). Walking into danger is legal but billed every round. `warningCells`
-is the evacuate-soon preview. **Illegal in danger**: deploy, heal, and control-point
+are the cells that become danger at the next shrink. **Illegal in danger**: deploy, heal, and control-point
 repair; combat and movement remain allowed. When `safeRadius` reaches
 `minimumSafeRadius`, `nextShrinkRound` becomes `null` and the ring holds.
 
@@ -56,23 +56,9 @@ repair; combat and movement remain allowed. When `safeRadius` reaches
   adjudicate at max round using the shared formula in `SKILL.md`.
 - On a `maxTurns: null` map the ring eventually holds at its minimum radius; only
   last-survivor or a host force-adjudicate ends it.
-- Always read this game's `adjudication.weights`. When HQ/CP/supply weights are 0,
-  army value + kill score are the real race; do not farm phantom point score or hoard
-  supplies. Artillery kills credit no one.
-
-## Decision layer
-
-Use the shared sequential order, with these overrides:
-
-1. Attack killable enemy units, especially seat-wiping finishers; never target an HQ.
-2. Evacuate friendlies on danger/warning cells before the next damaging boundary unless
-   a guaranteed kill is worth the risk.
-3. Heal only if support, target and aim cells are outside danger.
-4. Deploy from a safe owned CP into a safe adjacent cell; pre-shrink prioritize
-   capturers/economy, then heavy/ranger/support as the fight requires.
-5. Before the first shrink, secure safe income and deploy pads; afterwards advance on
-   the nearest enemy army inside the safe zone. Never stall for adjudication while a
-   useful kill, capture, trade or inward escape exists.
+- Always read this game's `adjudication.weights`. On built-in annihilation maps the
+  HQ/CP/supply weights are 0; `armyValue` and `killValue` are the non-zero terms.
+  Artillery kills credit no one.
 
 ## Pre-action checks
 

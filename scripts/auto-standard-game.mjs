@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 标准模式（game.config.mode === "standard"）自动游玩脚本。
 //
-// 目标：把 skill/SKILL.md + skill/standard.md 里描述的决策顺序，落地成一个
+// 目标：用脚本内置的贪心基线（历史实现，与 skill 规则层无关）落地一个
 // 单进程可以直接跑起来的自动游玩脚本。默认开一局 2 人 default 地图对局，
 // 由脚本分别扮演 player_a 与 player_b 自动打完（"人机 vs 人机"演示）；
 // 也支持 --human-side 把其中一席交给真人（"人机 1v1"）。
@@ -243,7 +243,7 @@ function deployOrigins(game, owner) {
 }
 
 // ---------------------------------------------------------------------------
-// 打分（简化自 skill/standard.md 决策顺序）
+// 打分（脚本内置的贪心基线）
 // ---------------------------------------------------------------------------
 const UNIT_VALUE = { support: 500, ranger: 420, scout: 350, infantry: 320, heavy: 180 };
 

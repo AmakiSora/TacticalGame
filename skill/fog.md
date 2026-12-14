@@ -241,52 +241,20 @@ Read `game.mapId`; the live `config` and `maps/*.json` always win over this summ
 
 Only when `game.mapId === "fog-harbor"`; 2 players. Radius 8, `maxTurns` 20, fog for the whole
 game (`revealFromRound: null`), 6 AP, comeback supplies from round 5 (40% gap → +12/round).
-Warehouses and containers cut sightlines; the central repair
-hub is worth contesting, but approaching it blind is a gamble. Expect the opening rounds to be a
-gathering of information rather than a straight race to the centre.
+Warehouses and containers cut sightlines.
 
 ### `fog-crossing` (雾渡)
 
 Only when `game.mapId === "fog-crossing"`; 3 players. Radius 9, `maxTurns` 24, last 3 rounds
 revealed (`revealFromRound: 22`, i.e. `maxTurns - 2`), 6 AP, comeback supplies from round 6
-(40% gap → +12/round). A three-way river crossing: the centre
-is a meeting point, not a safe one, and a brawl there can hand the game to the third player. Use
-the reveal window to convert a hidden lead into a decisive fight, and expect the others to do the
-same.
-
-## Decision order (run every planning window)
-
-1. **Re-establish the picture.** Refresh state; list your live units, visible enemies, stale
-   sightings and unknown regions. Never plan as if the last snapshot were current.
-2. **Price information first.** If you have no contact, spend the cheapest activation that expands
-   vision toward the objective or your likely attacker approach — usually a scout or ranger on a
-   flank, not the whole army.
-3. **Protect the sources.** Scouts and rangers are your eyes and are usually fragile. Do not push
-   them into a blind choke without a follow-up; a dead scout costs you the next rounds' picture,
-   not just its cost.
-4. **Choose the fight you can see.** Prefer attacks on confirmed, wounded or exposed units. A
-   confirmed kill is worth more than a speculative shot.
-5. **Blind fire only at priced cells.** Fire at a `lastSeen` cell, a choke the enemy must cross, or
-   an objective approach — not at random empty hexes. Account for the AP cost of a miss; area
-   shapes (`line`/`arc`) are usually better blind-fire tools than single shots because they cover
-   several plausible cells.
-6. **Respect public objectives.** HQ positions/HP and control points are public: defend your own
-   HQ approach, and use CP income/deploy rights even when the enemy is unseen.
-7. **Queue for the worst case.** The enemy moves simultaneously; aim at where they will be, not
-   only where they are. Keep a reserve activation for a reaction you cannot see yet.
-8. **Commit and re-read.** After `end-turn`, wait for the round, then update the belief map before
-   planning the next window.
+(40% gap → +12/round). A three-way river crossing.
 
 ## Common mistakes
 
-- Treating `fog.lastSeen` as a live enemy and planning a kill that is already gone.
+- Treating `fog.lastSeen` as a live enemy position.
 - Assuming the board in the response is the whole board; it is only what you are allowed to see.
-- Pushing a lone scout to the centre "for vision" and losing both the unit and the next picture.
-- Firing blind at empty hexes every round: misses reveal nothing and burn the AP you need to
-  defend.
 - Reading a `seq` gap, a `wait` timeout, or the difference between your sequence and the
   spectator's as "the opponent did nothing" / as a count of hidden actions. The cursor is
   viewer-scoped; it says what you were allowed to see, not what happened.
-- Forgetting that HQ/CP locations and HP are public — the enemy can see your HQ too, and will
-  push it while your army is chasing ghosts.
+- Forgetting that HQ/CP locations and HP are public to every viewer, including the enemy.
 - Applying `komi`, artillery or army-wipe rules from another mode. Fog has none of them.

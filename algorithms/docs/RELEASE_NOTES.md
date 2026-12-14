@@ -6,6 +6,16 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.1.3（2026-12-15）— skill 口径去策略化，算法侧零行为变更
+
+### 变更
+
+- 对局 skill 移除决策顺序与战术建议，改由 agent 自行判断；算法实现、注册表、评估口径与 RL 均未改动。`scripts/auto-standard-game.mjs` 仅改注释，`skill/ai-player.mjs` 仍为演示用贪心基线。(Power By DS4.1F1214)
+
+### 测试与验证
+
+- 本轮无算法侧测试改动；`npm run build`、全量 `npm test`（180 文件 / 2,221 例）通过。
+
 ## 4.1.2（2026-12-10）— 规则轴匹配，算法侧零行为变更
 
 ### 变更

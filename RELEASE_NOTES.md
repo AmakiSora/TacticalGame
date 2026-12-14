@@ -4,6 +4,23 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.1.3
+
+### 变更
+
+- **对局 skill 收敛为纯规则层**：8 个对局 skill 移除决策顺序、决策层与决策入口，地图注释、检查清单和迷雾 `Common mistakes` 中的战术建议改为规则事实；行动选择与风险由 agent 自主判断。见 [skill/SKILL.md](skill/SKILL.md)。
+- **前端提示词统一口径**：内置与已安装 skill 两种入口都写明规则只定义玩法、结算与操作协议，不规定战术；保留整局轮询与禁止代打约束。
+- **文档同步**：`docs/AI_PLAYERS.md`、`AGENTS.md` 与自动演示脚本注释不再称脚本遵循 skill 决策顺序；算法实现与 `ai-player.mjs` 行为未变。
+
+### 移除
+
+- 移除全部 `Decision order` / `Decision layer` / `Decision entry` 及“锁定优先”“先侦察”“先发育”等战术优先级句，并取消“没有有用合法动作才可结束回合”“每步必须说明理由”的硬性流程要求。
+
+### 测试与验证
+
+- 新增 `tests/skill/rules-only.test.ts` 守卫规则层与自主决策声明；更新 `tests/skill/ai-player.test.ts` 与 `tests/public/agent-prompt.test.ts` 对齐新口径。
+- `npm run build`、`npm test`（180 文件 / 2,221 例）与 `npm run check-version` 通过。
+
 ## 4.1.2
 
 ### 新增

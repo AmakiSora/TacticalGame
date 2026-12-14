@@ -5,7 +5,9 @@ description: Use when an agent is asked to play, operate, control, or make decis
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.2`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.3`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+
+This skill defines the rules, mechanics and operating protocol only. It does not rank actions, targets, timings or strategies; those decisions belong to you.
 
 **Freshness (mandatory):** this skill is served by the game server itself, and the server copy is the only source of truth. If you are reading a locally installed copy, it may be stale — before any game action, follow [Canonical fetch](#canonical-fetch-mandatory) once you know `BASE_URL`. The check is deliberately cheap: one small manifest, and you only re-read the full skill when your copy is actually outdated.
 
@@ -24,9 +26,11 @@ After the first successful `GET ${BASE_URL}/api/games/:id` in an active game:
    - `fog` → `fog.md` + `simultaneous.md` (同时回合骨架 × 视野迷雾；有总部，无炮火)
    Prefix each path with `GET ${BASE_URL}/api/skill/files/`. Offline fallback: read the same
    files from a local skill install.
-3. Follow the entry's mode-specific layer and its shared skeleton together for turn checklists,
-   deploy origins, win conditions, scoring priorities and the decision order. The entry decides
-   which layers apply; do not activate another mode's headquarters / army-wipe / fog rules.
+3. Follow the entry's mode-specific layer and its shared skeleton together for rules, turn
+   structures, deploy origins, win conditions, scoring mechanics and legality checks. They define
+   what is legal and how the game resolves — not what to choose. You decide your own actions from
+   the live state. The entry decides which layers apply; do not activate another mode's
+   headquarters / army-wipe / fog rules.
 4. If mode or rules are missing/unknown, stop and report it. Do not guess HQ rules on
    annihilation maps.
 
@@ -146,10 +150,10 @@ Run it in the **foreground as a blocking command** immediately after `/end-turn`
 3. `phase === "lobby"` → host starts with `X-Host-Token` when ready; joiners wait for `active`
 4. `players[you].status !== "active"` → stop, report elimination
 5. Not your turn → run `wait-turn.mjs` in the foreground (see Polling decision); do not hand-roll GET loops, do not background the script, do not ask the human to announce the turn
-6. Your turn → confirm mode file is loaded, run that mode's checklist, pick one legal action
-7. Brief rationale, then the matching endpoint
-8. Refresh state after every success and reason again
-9. `/end-turn` only when no useful legal action remains
+6. Your turn → confirm the mode entry and skeleton are loaded; choose any legal action
+7. Call the matching endpoint
+8. Refresh state after every success and decide the next action
+9. `/end-turn` ends your turn (or commits your plan in simultaneous games); unused AP does not carry over
 10. After `/end-turn`: follow the Polling decision — full-game intent means immediately running `wait-turn.mjs` again (foreground, blocking); single-turn intent means stopping with a report
 
 Player actions need a player token (`POST /api/games` with `participate: true`, or `POST /join`). That response is the only time the token is shown — save it to `$SCRATCH/token.txt` immediately (see [Player token](#player-token-mandatory)) and read it back from that file in every later call. Host token is separate; `participate: false` hosts never get a player token.
@@ -271,8 +275,7 @@ Mode-specific deploy origins, elimination, artillery, and scoring live in the mo
 - Standard: income is awarded when the turn is gained (base + owned CP income;
   per-kind amounts live in `controlPointTypes`). Sequential games pay a **komi**: the first seat
   gets nothing on turn 1, while every later seat receives a flat `balance.komi.supplies` grant
-  before its first action (absent field = legacy one-income-tick payout) — count it before you
-  choose the opening deploy.
+  before its first action (absent field = legacy one-income-tick payout).
 - Simultaneous games (simultaneous / royale / fog): income and repair are issued together for every
   living player at the round boundary; see [`simultaneous.md`](simultaneous.md) plus your mode entry.
 
@@ -285,7 +288,7 @@ Unit numbers are **per map**. Never reuse memorized move/attack/cost values from
 1. Read `game.config.units` for every type you might use (`infantry` / `scout` / `heavy` / `ranger` / `support` — a map may omit or retune any of them).
 2. For each living unit instance, prefer the **instance fields** on `game.units[]` (they are copied from config at spawn): `type`, `hp`, `maxHp`, `attack`, `defense`, `moveRange`, `attackRange`, `cost`, `canCapture`, optional `healPower`, plus turn flags `hasMoved` / `hasActed` / `actionSpent`.
 3. Compute legality from **those** values + hex distance + `game.cells` (and mode rules). Example pitfall: `heavy.moveRange` is often not the slowest body on the board — read it; do not assume "heavies crawl".
-4. **Combat math is stochastic — plan on the low roll.** Attack damage = `max(balance.minimumDamage, attack − defense + uniformInt(−balance.damageVarianceRange, +balance.damageVarianceRange))` — read `balance.damageVarianceRange` and `balance.minimumDamage` from **this game's config**; maps differ (e.g. molten-throne has a wider variance than standoff). Kill thresholds: `attack − defense − damageVarianceRange ≥ target.hp` is a **guaranteed** kill; `attack − defense ≥ target.hp` only means the kill fails on rolls below 0 (`damageVarianceRange / (2·damageVarianceRange + 1)`; for example 3/7 when the range is 3); if `attack − defense < target.hp` the kill needs a positive roll and lands with probability `(damageVarianceRange − needed + 1) / (2·damageVarianceRange + 1)` (needed = `target.hp − (attack − defense)`) — never bank a game-deciding trade on it without a follow-up attacker. Heals roll upward only: `healPower + uniformInt(0, balance.healVarianceRange)`.
+4. **Combat math is stochastic.** Attack damage = `max(balance.minimumDamage, attack − defense + uniformInt(−balance.damageVarianceRange, +balance.damageVarianceRange))` — read `balance.damageVarianceRange` and `balance.minimumDamage` from **this game's config**; maps differ (e.g. molten-throne has a wider variance than standoff). Kill thresholds: `attack − defense − damageVarianceRange ≥ target.hp` is a **guaranteed** kill; `attack − defense ≥ target.hp` only means the kill fails on rolls below 0 (`damageVarianceRange / (2·damageVarianceRange + 1)`; for example 3/7 when the range is 3); if `attack − defense < target.hp` the kill needs a positive roll and lands with probability `(damageVarianceRange − needed + 1) / (2·damageVarianceRange + 1)` (needed = `target.hp − (attack − defense)`). Heals roll upward only: `healPower + uniformInt(0, balance.healVarianceRange)`.
 
 **Role rules (capabilities, not numbers):**
 
@@ -299,8 +302,8 @@ Unit numbers are **per map**. Never reuse memorized move/attack/cost values from
 Deploy cost comes from `config.units[type].cost` minus the origin CP kind's `deployDiscount` from `controlPointTypes`. Instance `cost` is what army-value scoring uses.
 A map may also ban deploy per CP kind: `balance.controlPointTypes.<kind>.canDeploy: false` makes owned CPs of that kind illegal `fromId` (rejected `invalid_deploy`); kinds without the flag stay deployable — check before picking an origin.
 - Last survivor wins immediately (`last_player_standing`). Else adjudication at `maxTurns`.
-- When `maxTurns` is `null` the map has **no round cap** and auto-adjudication never fires: read live `adjudication` from `GET /api/games/:id` and plan for a host-forced end instead of running out the clock.
-- Trust live `adjudication` on `GET /api/games/:id`. Always read **weights** and per-player breakdown fields before prioritizing score levers.
+- When `maxTurns` is `null` the map has **no round cap** and auto-adjudication never fires: the game ends only by last-survivor elimination or the host's `/force-adjudicate` (read live `adjudication` from `GET /api/games/:id`).
+- Trust live `adjudication` on `GET /api/games/:id`; read **weights** and per-player breakdown fields rather than recomputing.
 - No V1 concepts: `x/y`, Manhattan, buildings, miners, legacy V1 production queues,
   walls, `/build`, `/produce`, `/sell`.
 
@@ -328,7 +331,7 @@ Where:
 - `killValue` = total **cost of enemy units you killed**, credited to whoever landed the killing blow (last hit). Artillery/environment kills credit no one. Damaging without killing scores **0** directly (it only lowers the victim's `armyValue`).
 - There is **no action/merit score anymore** (removed in 3.6.0): deploys, demolishes, captures, damage and heals earn score only through the six terms above — never through an activity counter. Legacy map keys `effectiveActions` / `actionPoints` are ignored.
 - Eliminated players keep the frozen `adjudicationScore` snapshot from elimination time.
-- **On finite maps, near max round:** read which weights are non-zero. Hoarding supplies only helps if `weights.supplies > 0` (all built-in maps now use `0`); convert supplies into units/fights when AP allows, secure kills (not just damage), and keep CPs held rather than trading them late.
+- **On finite maps, at `maxTurns`** the game adjudicates by the formula above; read live `weights` and per-player breakdown from `adjudication`. Supplies contribute only when `weights.supplies > 0` (built-in maps currently set it to `0`).
 
 ### Action points
 
@@ -345,18 +348,22 @@ Read `config.balance.actionsPerTurn` per map.
 - `baseIncome`, per-CP income by kind: `supply` · `forward_base` · `repair` (every CP is typed; `controlPointTypes`).
 - Optional `comebackSupply`: after non-final rounds past `startRound`, living players far enough behind the shared leader snapshot get `amountPerRound`.
 - CPs may still matter for **income and deploy** even when `weights.controlPoint === 0`.
-- Spend supplies when AP and legal deploy hexes exist; hoarding does not auto-convert under a tight AP cap.
+- Supplies are spent only via deploy; they never auto-convert into units, and they count toward adjudication only when `weights.supplies > 0`.
 
-## Decision entry
+## Decision autonomy
 
 1. Load the mode file for `config.mode` (see Mode routing).
-2. Run that file's checklist every action.
-3. Follow that file's numbered decision order unless the user asked for another style.
-4. Before every call: re-check **this unit's** instance stats / `config.units`, availability flags, range, cell exists, mode-legal origin/target (including artillery safety when required), capture/heal/demolish role rules, AP budget.
+2. This skill defines rules, mechanics and the operating protocol only. It does not rank actions,
+   targets, timings or strategies. Action selection, positioning, tempo and risk trade-offs are
+   yours: reason from the live state and your own evaluation of the position.
+3. Before every call, verify legality: re-check **this unit's** instance stats / `config.units`,
+   availability flags, range, cell exists, mode-legal origin/target (including artillery safety
+   when required), capture/heal/demolish role rules and the AP budget.
+4. Any legal action is permissible. The only mandatory constraints are game legality, the
+   operating protocol in this file and explicit user instructions.
 
 ## Multiplayer notes
 
 - Multiple living rivals; never hardcode `player_b`.
 - Taking a CP denies its previous owner income (and, in annihilation, a deploy pad).
-- Eliminating a weak neighbor can feed a stronger third party.
 - Host skip/eliminate only when the user requests operator control.

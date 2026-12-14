@@ -17,4 +17,3 @@ loop, unit activation, income/komi, movement, deployment and pre-action checks.
 - **Adjudication** uses the shared formula in `SKILL.md`: HQ damage, own HQ HP, CPs
   (time-averaged hold + final snapshot), army value, supplies, and `killValue`. Enemy
   HQ damage accumulates across opponents in multiplayer.
-- Prefer HQ pressure when board state and non-zero HQ weights reward it.

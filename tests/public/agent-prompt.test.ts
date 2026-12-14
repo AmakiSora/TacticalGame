@@ -56,6 +56,9 @@ describe('agent prompt tab module', () => {
       expect(text).toContain('ai-player.mjs');
       expect(text).toContain('wait-turn.mjs');
       expect(text).toContain('打完为止');
+      expect(text).toContain('规则只定义玩法、结算与操作协议，不规定战术');
+      expect(text).toContain('战术决策由你自己判断');
+      expect(text).not.toContain('之后只按');
     }
   });
 

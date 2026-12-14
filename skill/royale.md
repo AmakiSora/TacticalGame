@@ -41,27 +41,12 @@ control-point spawns, artillery ring, army-wipe elimination).
 control-point repair are illegal in danger; combat and movement remain allowed. At
 `minimumSafeRadius`, `nextShrinkRound` is `null` and the ring holds.
 
-## Decision layer
-
-Use the shared simultaneous order, with these priorities:
-
-1. Read the previous `round_resolved`: misses reveal enemy aim habits and contested
-   inward routes.
-2. Lethal shots first, especially seat-wiping finishers; army-wipe elimination is instant.
-3. Evacuate danger/warning cells toward the current safe radius unless a guaranteed
-   kill justifies the risk.
-4. Heal only outside danger; deploy only from safe owned CPs into safe cells.
-5. Before the first shrink, secure income and deploy pads and build an army; afterwards
-   move inward ahead of the ring and fight inside the safe zone. Re-read
-   `nextShrinkRound` and `warningCells` every plan.
-6. Commit (`/end-turn`) when the plan is set; do not hold the table hostage.
-
 ## Snowflake map (雪花) specifics
 
 - Radius-9 snowflake: six radial corridors cut by blockers and water. Spawn: owned
   `forward_base` CP + 2 heavy + 1 scout; ranger and support are deploy-only.
 - Exactly six `forward_base` pads, no supply/repair points. Losing your pad removes
-  reinforcements; supports are the only sustain.
+  deploy rights; supports are the only healing source on this map.
 - Always re-read `config.units`; the current roster is infantry 90 HP / 31 atk / line 2,
   scout 70 / 16, heavy 140 / 40 / arc, ranger 68 / 34 / attackLock, support 76 / heal 20 / arc.
 - Economy: startingSupplies 500, baseIncome 20, forward_base income 20, actionsPerTurn 8.
@@ -74,13 +59,14 @@ Use the shared simultaneous order, with these priorities:
 
 - Two-player radius-6 duel: two pockets joined by a one-cell-wide road; heavy demolition
   opens side lanes.
-- Spawn: owned `forward_base` CP and **zero starting units**. Queue a deploy in round 1
-  or army-wipe eliminates you at resolution; there is no HQ fallback.
+- Spawn: owned `forward_base` CP and **zero starting units**. A seat with no living unit at
+  resolution is army-wipe eliminated; a round-1 deploy is the only way to have a unit at the
+  first resolution, and there is no HQ fallback.
 - Cheap roster: infantry 5 / scout 4 / support 7 / ranger 9 / heavy 10 cost; always
   re-read HP and stats from `config.units`. startingSupplies 20, baseIncome 5,
   actionsPerTurn 5.
-- Artillery: startRound 10, intervalRounds 1, damage 5, minimumSafeRadius 1. Build early;
-  the deploy pads become unsafe as the ring contracts.
+- Artillery: startRound 10, intervalRounds 1, damage 5, minimumSafeRadius 1. Deploy pads can
+  become danger cells as the ring contracts.
 - Scoring is armyValue 1 + killValue 1; HQ/CP/supply weights are 0.
 
 ## Mirror-lake map (镜湖) specifics

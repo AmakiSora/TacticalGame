@@ -32,6 +32,8 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
      removed one (e.g. attack only in range after its move), the revoke is rejected and the queue is unchanged —
      remove the dependent action first.
 3. `POST /api/games/:id/end-turn` = **commit and lock**. Response `{ committed: true, resolved, roundNumber }`.
+   A plan may be committed at any queue length, including empty; `wait` entries still cost AP
+   and unused AP does not carry over.
    - After committing: further queueing returns `403 not_your_turn`; committing again returns `409 already_committed`.
    - When the **last** living player commits, `resolved: true` and the server resolves the round immediately.
 4. Re-fetch state and read the new events (or `/events`). `round_resolved` summarizes every
@@ -83,11 +85,11 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
     **Every enemy in the covered cells takes a full independent damage roll** — dodging a line
     means clearing the whole ray, not sidestepping one hex.
   - `arc` (heavy) — click an adjacent cell to pick a direction; the shot covers that cell and
-    its two adjacent neighbours (3 cells around the attacker). Sweeps clumped enemies.
+    its two adjacent neighbours (3 cells around the attacker).
   - `attackLock` (ranger) — if an **enemy unit** stands on the clicked cell at plan time, the
     shot **locks onto it**: at settlement it hits that unit wherever it ended up, as long as it
     did not escape the attacker's `attackRange` bubble; escaping the bubble is the only dodge
-    (`missed`, reason `target_escaped`). Locked shots on movers are the anti-kite tool.
+    (`missed`, reason `target_escaped`).
     If no enemy unit is on the clicked cell at plan time, the shot is a normal cell attack: at
     settlement it hits any enemy unit or headquarters in the covered cells; locking is only the
     extra tracking effect.
@@ -141,57 +143,37 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
 
 ## Planning checklist
 
-Before queuing each action:
+Mechanical constraints to verify before queuing each action (which actions to queue is your decision):
 
 - Read unit **instance** stats from this map's config (`config.units`), not memory — and do not
   reuse another map's roster.
-- Count your queue vs `actionsPerTurn`; each action (including `wait`) = 1 AP, failed or not.
-- Remember the queue is a timeline: entry N settles with everyone else's entry N. Put setup moves
-  before the attacks/heals that depend on them; use `wait` to delay when you need a later step.
-- A unit may appear several times, but if its earlier action hard-fails the rest of that unit's
-  entries are void (and still cost AP). Keep contingency moves on other units.
-- A unit may queue at most `config.balance.attacksPerUnit` attacks per round (default 1); do not
-  spend multiple AP on repeat-firing the same unit.
-- Attack ranges/coverage are measured from the attacker's **projected** hex after its earlier
-  queued moves; check the unit's `attackShape` before picking a cell.
-- Lock every shot you can: rangers clicking a cell an enemy occupies NOW cannot be dodged
-  inside the range bubble. Infantry lines cover the enemy's straight escape lanes; heavy arcs
-  punish clumps around CPs and choke cells. (On maps without these shapes, all shots are
-  `single` — check the map subsection.)
-- Keep supports adjacent to the line: arc heals only cover the 3 cells around the aim
-  direction, and targets must still be on them at settlement. On maps with the default
-  `single` heal shape, aim directly at the wounded unit's cell.
-- Commit early when your plan is set; the round only resolves when everyone has.
-
-## Decision order
-
-Unless the user asks for a different style:
-
-1. Read the previous `round_resolved` results: your misses reveal enemy movement patterns;
-   `action_failed destination_conflict` / `destination_occupied` cells reveal contested destinations.
-2. **Lethal shots first**: ranger **locks** on killable enemies (undodgeable inside the
-   bubble); infantry lines along the enemy's likely retreat lane; heavy arcs on clumped
-   killables. On maps without lock/line/arc, concentrate `single` shots on the best target.
-   HQ cells never move — always guaranteed hits when in range/coverage.
-3. **Headquarters variants only — HQ pressure**: line/arc/single fire onto enemy HQ hexes.
-   In annihilation variants there is no HQ; skip this step and focus on army-wipe targets.
-4. **Zone denial**: sweep contested CP cells / choke cells where enemy capturers must stand —
-   area shapes make standing there costly even if they dodge one hex.
-5. **Heal** the unit most likely to be focused (net-HP can save it through the volley).
-6. **Deploy** to hold or contest (new unit doubles as a body-block; it cannot be referenced again
-   this round). In annihilation variants, only safe owned CPs are legal origins.
-7. **Move** capturers onto CPs; vacate cells for your own later steps; move threatened units off
-   cells enemies will predictably shell; remember enemies see YOUR board too — avoid the obvious hex.
-8. **Demolish** when a blocker removal opens a lane for a later step (the terrain lands next step).
-9. Commit (`/end-turn`) when the queue is set — do not hold the table hostage.
+- Queue length ≤ `config.balance.actionsPerTurn`; every entry (including `wait`) costs 1 AP,
+  failed or not. Use `plan.myQueue.length`, not `turn.actionsUsed`.
+- Queue position is the step: entry N settles with everyone else's entry N. An action that
+  depends on an earlier move/demolish of the same unit must be queued after it; plan-time
+  range/shape checks use the attacker's **projected** position after its earlier queued moves.
+- If a unit's earlier action hard-fails, its later entries this round are void
+  (`previous_action_failed`) and still cost their AP.
+- A unit may queue at most `config.balance.attacksPerUnit` attacks per round (default 1;
+  `attack_limit_reached`).
+- Check the unit's `attackShape` / `healShape` / `attackLock` in `config.units` before picking
+  an aim cell; on maps without these fields every attack/heal is `single`.
+- Heal coverage: `arc` covers the 3 cells around the aim direction, `single` the aimed cell.
+  At settlement each wounded friendly on a covered cell is healed; targets that moved off the
+  coverage fizzle (`out_of_range`).
+- The round resolves only when every living player has committed (or the host force-resolves);
+  an uncommitted plan holds the round for everyone.
 
 ## Pre-commit sanity pass
 
-- Queue length ≤ AP budget; remember one action per player per step.
-- Check the step order: setup moves (or `wait`) must come before the actions that depend on them.
+These checks describe what is legal to queue and what can still fail at settlement; they are not
+action recommendations.
+
+- Queue length ≤ AP budget; one action per player per step.
+- Dependent actions (move→attack, demolish→move) appear after the actions they depend on.
 - Every attack cell matches that attacker's shape (ray cell for `line`, adjacent for `arc`,
-  in-range for `single`) from its **projected** position; heals aim at cells whose arc still
-  covers wounded allies after their likely move.
-- Occupied destination cells are allowed, but they fail unless vacated earlier in the round; do
-  not rely on an enemy moving out at the same step unless you are deliberately swapping.
-- You are not stacking your whole army into cells enemies can predictably shell.
+  in-range for `single`) from its **projected** position; heal aim covers the intended cells
+  under the support's `healShape`.
+- Occupied destinations are legal to queue but fail at settlement unless vacated earlier in
+  the round (departures resolve first; same-step swaps and chains are allowed).
+- Failed, missed and fizzled entries still consume their step and AP.

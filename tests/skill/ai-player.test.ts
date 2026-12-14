@@ -161,15 +161,17 @@ describe('AI player setup', () => {
 });
 
 describe('AI player skill documentation', () => {
-  it('teaches manual turn reasoning instead of delegating play to the script', async () => {
+  it('teaches the manual turn loop and decision autonomy instead of delegating play to the script', async () => {
     const skill = await readFile('skill/SKILL.md', 'utf8');
 
     expect(skill).toContain('## Manual Turn Loop');
+    expect(skill).toContain('## Decision autonomy');
     expect(skill).toContain('Do **not** run `ai-player.mjs`');
-    expect(skill).toContain('run that mode\'s checklist, pick one legal action');
-    expect(skill).toContain('Brief rationale, then the matching endpoint');
-    expect(skill).toContain('Refresh state after every success and reason again');
-    expect(skill).toContain('no useful legal action remains');
+    expect(skill).toContain('confirm the mode entry and skeleton are loaded; choose any legal action');
+    expect(skill).toContain('/end-turn` ends your turn (or commits your plan in simultaneous games); unused AP does not carry over');
+    expect(skill).toContain('Refresh state after every success and decide the next action');
+    expect(skill).not.toContain('Brief rationale, then the matching endpoint');
+    expect(skill).not.toContain('no useful legal action remains');
   });
 
   it('is written for general agents instead of a Codex-specific client', async () => {

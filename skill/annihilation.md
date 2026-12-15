@@ -46,9 +46,16 @@ the shared turn loop, unit activation, movement, income/komi and pre-action chec
 
 At each **round boundary**, every living unit on a `dangerCells` cell takes `damage`
 (ignores defense). Walking into danger is legal but billed every round. `warningCells`
-are the cells that become danger at the next shrink. **Illegal in danger**: deploy, heal, and control-point
+are the cells that become danger at the next shrink; it is populated only when the next
+shrink is exactly one round away (`nextShrinkRound === turn.roundNumber + 1`), and is
+empty when the next shrink is further out. **Illegal in danger**: deploy, heal, and control-point
 repair; combat and movement remain allowed. When `safeRadius` reaches
 `minimumSafeRadius`, `nextShrinkRound` becomes `null` and the ring holds.
+
+```text
+pre_shrink = turn.roundNumber < startRound
+shrinking  = turn.roundNumber >= startRound
+```
 
 ## Win / score
 

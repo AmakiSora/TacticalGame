@@ -49,7 +49,7 @@ describe('skill routes', () => {
     expect(body.appVersion).toBe(pkg.version);
 
     const byName = new Map(body.files.map((f: any) => [f.name, f]));
-    for (const name of ['SKILL.md', 'standard.md', 'annihilation.md', 'simultaneous.md', 'royale.md', 'review.md', 'review-standard.md', 'review-annihilation.md', 'review-simultaneous.md', 'review-royale.md', 'wait-turn.mjs', 'ai-player.mjs', 'example-game.sh']) {
+    for (const name of ['SKILL.md', 'standard.md', 'annihilation.md', 'simultaneous.md', 'simultaneous-hq.md', 'sequential.md', 'fog.md', 'royale.md', 'review.md', 'review-standard.md', 'review-annihilation.md', 'review-simultaneous.md', 'review-royale.md', 'review-fog.md', 'wait-turn.mjs', 'ai-player.mjs', 'example-game.sh']) {
       const entry = byName.get(name) as any;
       expect(entry, `manifest missing ${name}`).toBeDefined();
       expect(entry.sha256).toBe(sha256Of(name));
@@ -65,6 +65,19 @@ describe('skill routes', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('text/javascript');
     expect(res.body).toBe(readFileSync(join(SKILL_DIR, 'wait-turn.mjs'), 'utf8'));
+    await app.close();
+  });
+
+  it('serves every mode entry and shared skeleton named by SKILL.md', async () => {
+    const app = await buildServer();
+    for (const name of [
+      'standard.md', 'annihilation.md', 'simultaneous-hq.md', 'royale.md', 'fog.md',
+      'sequential.md', 'simultaneous.md',
+    ]) {
+      const res = await app.inject({ method: 'GET', url: `/api/skill/files/${name}` });
+      expect(res.statusCode, name).toBe(200);
+      expect(res.body, name).toBe(readFileSync(join(SKILL_DIR, name), 'utf8'));
+    }
     await app.close();
   });
 

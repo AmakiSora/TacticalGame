@@ -37,7 +37,8 @@ control-point spawns, artillery ring, army-wipe elimination).
 
 **2. Live state** — `game.artillery`: `safeRadius`, `dangerCells`, `warningCells`,
 `nextShrinkRound`. At each round boundary every living unit on a danger cell takes
-`damage` (ignores defense). Warning is only the next-ring preview. Deploy, heal and
+`damage` (ignores defense). `warningCells` is populated only when the next shrink is
+exactly one round away (`nextShrinkRound === turn.roundNumber + 1`). Deploy, heal and
 control-point repair are illegal in danger; combat and movement remain allowed. At
 `minimumSafeRadius`, `nextShrinkRound` is `null` and the ring holds.
 
@@ -50,7 +51,8 @@ control-point repair are illegal in danger; combat and movement remain allowed. 
 - Always re-read `config.units`; the current roster is infantry 90 HP / 31 atk / line 2,
   scout 70 / 16, heavy 140 / 40 / arc, ranger 68 / 34 / attackLock, support 76 / heal 20 / arc.
 - Economy: startingSupplies 500, baseIncome 20, forward_base income 20, actionsPerTurn 8.
-- Artillery: startRound 6, intervalRounds 1, damage 25, minimumSafeRadius 1. The center
+- Artillery: startRound 6, intervalRounds 1, damage 25, minimumSafeRadius 1. At round
+  R ≥ 6 the safe radius is `14 − R`, flooring at 1 from round 13. The center
   is impassable, so the final ground is the six inner-ring cells. `maxTurns: null`.
 - HQ/CP/supply weights are 0: armyValue 5 + killValue 1.5 decide adjudication; artillery
   kills credit no one.
@@ -65,8 +67,9 @@ control-point repair are illegal in danger; combat and movement remain allowed. 
 - Cheap roster: infantry 5 / scout 4 / support 7 / ranger 9 / heavy 10 cost; always
   re-read HP and stats from `config.units`. startingSupplies 20, baseIncome 5,
   actionsPerTurn 5.
-- Artillery: startRound 10, intervalRounds 1, damage 5, minimumSafeRadius 1. Deploy pads can
-  become danger cells as the ring contracts.
+- Artillery: startRound 10, intervalRounds 1, damage 5, minimumSafeRadius 1. Pads sit at
+  distance 5: they are safe through round 10 (the last round they can be a deploy
+  origin); from round 11 the pads are danger cells, and from round 12 no safe cell borders them.
 - Scoring is armyValue 1 + killValue 1; HQ/CP/supply weights are 0.
 
 ## Mirror-lake map (镜湖) specifics
@@ -76,5 +79,7 @@ control-point repair are illegal in danger; combat and movement remain allowed. 
 - `cp_east` / `cp_west` are forward bases; `cp_northeast` / `cp_southwest` are supplies;
   `cp_isle` is a weak repair point in the final safe ring.
 - Spawn: 2 heavy + 1 scout, startingSupplies 260, baseIncome 20, actionsPerTurn 8.
-- Artillery: startRound 6, intervalRounds 1, damage 25, minimumSafeRadius 1. The centre
-  seven cells stay safe. `maxTurns 30`; adjudication uses armyValue 5 + killValue 1.5.
+- Artillery: startRound 6, intervalRounds 1, damage 25, minimumSafeRadius 1. Rounds 1–5
+  are safe (`safeRadius 6`); from round 6 the ring loses one per round (6→5→…→1) and
+  holds at 1 from round 10. The centre seven cells stay safe. `maxTurns 30`; adjudication
+  uses armyValue 5 + killValue 1.5.

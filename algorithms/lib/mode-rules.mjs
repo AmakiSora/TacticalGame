@@ -14,6 +14,7 @@ export const MODE_RULESETS = Object.freeze({
 /** RuleSet | GameMode → RuleSet；非法输入返回 null，不默认成 standard。 */
 export function normalizeModeRules(value) {
   if (typeof value === 'string') {
+    if (!Object.hasOwn(MODE_RULESETS, value)) return null;
     const rules = MODE_RULESETS[value];
     return rules ? { ...rules } : null;
   }

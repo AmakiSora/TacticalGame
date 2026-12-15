@@ -36,8 +36,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mode_rules import is_plan_mode, normalize_mode_rules
-
 # torch / sb3 与各世代编码 helper 只在真正加载模型时导入（见 _load_ml）：
 # 纯算法对局不碰推理栈，省下每次子进程启动的数秒 import 开销。
 _ML: dict[str, Any] | None = None
@@ -130,6 +128,8 @@ for _sub in ("envs", "runners", "training", "evaluation"):
     _p = str(_RL_ROOT / _sub)
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+from mode_rules import is_plan_mode, normalize_mode_rules
 
 # 明细数据默认目录：arena/details/<批次>.jsonl，一局一行。
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent

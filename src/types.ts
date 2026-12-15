@@ -144,9 +144,16 @@ export function isFogEnabled(rules: RuleSet | GameMode | GameState): boolean {
 }
 
 function resolveRules(rules: RuleSet | GameMode | GameState): RuleSet {
-  if (typeof rules === 'string') return MODE_RULESETS[rules];
-  if ('config' in rules) return rules.rules ?? MODE_RULESETS[rules.config.mode];
-  return rules;
+  // 旧快照可能既没有 rules，也没有 config.mode（4.0.5 用字符串比较，缺省按 standard
+  // 处理而不抛错）。这里保持同样的保守回退，避免历史存档被误判为损坏。
+  if (typeof rules === 'string') return MODE_RULESETS[rules] ?? MODE_RULESETS.standard;
+  if (rules && typeof rules === 'object' && 'config' in rules) {
+    const game = rules as GameState;
+    return game.rules
+      ?? (game.config?.mode ? MODE_RULESETS[game.config.mode] : undefined)
+      ?? MODE_RULESETS.standard;
+  }
+  return (rules as RuleSet | undefined) ?? MODE_RULESETS.standard;
 }
 
 /** @deprecated 4.1.0 起改名 `isSimultaneousTurn`；保留别名以免旧调用点漏改。 */

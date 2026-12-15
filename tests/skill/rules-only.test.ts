@@ -120,7 +120,8 @@ describe('play skill is a rules-only layer', () => {
   });
 
   it('keeps rule facts that the removed strategy sections carried', async () => {
-    const [sequential, simultaneous, annihilation, royale, fog] = await Promise.all([
+    const [skill, sequential, simultaneous, annihilation, royale, fog] = await Promise.all([
+      readFile('skill/SKILL.md', 'utf8'),
       readFile('skill/sequential.md', 'utf8'),
       readFile('skill/simultaneous.md', 'utf8'),
       readFile('skill/annihilation.md', 'utf8'),
@@ -128,14 +129,22 @@ describe('play skill is a rules-only layer', () => {
       readFile('skill/fog.md', 'utf8'),
     ]);
 
+    expect(skill).toContain('Headquarters damage already dealt');
+    expect(skill).toContain('Eligibility is recomputed every round');
     expect(sequential).toContain('controlPointFlowRatio');
     expect(sequential).toContain('Non-lethal damage scores');
+    expect(sequential).toContain('Eliminated seats are no longer active');
+    expect(sequential).toContain('pays from your next turn onward.');
     expect(simultaneous).toContain('previous_action_failed');
     expect(simultaneous).toContain('destination_conflict');
+    expect(simultaneous).toContain('phase === "active"');
     expect(annihilation).toContain('minimumSafeRadius');
     expect(annihilation).toContain('warningCells');
+    expect(annihilation).toContain('exactly one round away');
     expect(royale).toContain('zero starting units');
     expect(royale).toContain('army-wipe eliminated');
+    expect(royale).toContain('`14 − R`');
+    expect(royale).toContain('holds at 1 from round 10');
     expect(fog).toContain('fog.lastSeen');
     expect(fog).toContain('viewer-scoped');
   });

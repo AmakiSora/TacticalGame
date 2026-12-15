@@ -482,11 +482,16 @@ export function pairKey(a, b) {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
-/** 把共享的 strata（(pair,map) → 结果名数组）建好，所有池的 bootstrap 复用。 */
+/** bootstrap 分层键：规则轴也必须在键里，同一 mapId 的不同模式对局不能混池。 */
+function strataKey(match) {
+  return `${match.rulesKey ?? ''}|${pairKey(match.playerA, match.playerB)}|${match.map}`;
+}
+
+/** 把共享的 strata（(rulesKey,pair,map) → 结果名数组）建好，所有池的 bootstrap 复用。 */
 export function buildStrata(matches) {
   const strata = new Map();
   for (const g of matches) {
-    const key = `${pairKey(g.playerA, g.playerB)}|${g.map}`;
+    const key = strataKey(g);
     let arr = strata.get(key);
     if (!arr) { arr = []; strata.set(key, arr); }
     arr.push(g.winner ?? 'draw');
@@ -587,16 +592,20 @@ export function buildLeague(games, ids, indexOf, strata, bootstrapN, rngFactory)
   const lnP = n > 0 ? solveBT(pairs, n) : new Float64Array(0);
   const ratings = lnP.map(ln => 1500 + 400 / Math.LN10 * ln);
 
-  // Bootstrap：按（对, 图）分层重采样该池的全部对局。
-  const leagueStrataKeys = new Set(games.map(g => `${pairKey(g.playerA, g.playerB)}|${g.map}`));
-  const strataList = [...leagueStrataKeys].map(key => ({ key, outcomes: strata.get(key) }));
+  // Bootstrap：按（规则轴, 对, 图）分层重采样该池的全部对局。
+  const leagueStrata = new Map();
+  for (const g of games) {
+    const key = strataKey(g);
+    if (leagueStrata.has(key)) continue;
+    const [x, y] = pairKey(g.playerA, g.playerB).split('|');
+    leagueStrata.set(key, { x, y, outcomes: strata.get(key) ?? [] });
+  }
   const bootstrap = ids.map(() => []);
-  if (bootstrapN > 0 && strataList.length > 0) {
+  if (bootstrapN > 0 && leagueStrata.size > 0) {
     const rng = rngFactory();
     for (let b = 0; b < bootstrapN; b++) {
       const pairsB = [];
-      for (const { key, outcomes } of strataList) {
-        const [x, y] = key.split('|');
+      for (const { x, y, outcomes } of leagueStrata.values()) {
         const len = outcomes.length;
         let aScore = 0;
         for (let s = 0; s < len; s++) {

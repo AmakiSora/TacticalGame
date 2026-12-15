@@ -5,9 +5,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  buildLeague,
+  buildStrata,
   collectRegistry,
   loadMatches,
   loadMapModes,
+  mulberry32,
 } from '../../script/generateArenaLeaderboard.mjs';
 import { RETIRED_VERSIONS } from '../../script/modelStatus.mjs';
 
@@ -522,5 +525,27 @@ describe('端到端冒烟：spawn 真脚本覆盖 main() 独有路径', () => {
     expect(payload.registry[VALID].status).toBe('legacy');
     expect(payload.registry[EXTRA_ZIP].status).toBe('legacy');
     expect(payload.registry['algo_threat@v1'].status).toBe('builtin');
+  });
+});
+
+describe('bootstrap 分层包含规则轴', () => {
+  it('does not let another rulesKey on the same pair/map contaminate the confidence interval', () => {
+    const ids = ['apex', 'rival'];
+    const indexOf = new Map(ids.map((id, index) => [id, index]));
+    const gamesA = Array.from({ length: 20 }, () => ({
+      playerA: 'apex', playerB: 'rival', map: 'shared-map',
+      rulesKey: 'sequential+headquarters', winner: 'apex',
+    }));
+    const gamesB = Array.from({ length: 20 }, () => ({
+      playerA: 'apex', playerB: 'rival', map: 'shared-map',
+      rulesKey: 'simultaneous+annihilation', winner: 'rival',
+    }));
+    const strata = buildStrata([...gamesA, ...gamesB]);
+    expect(strata.size).toBe(2);
+    const league = buildLeague(gamesA, ids, indexOf, strata, 200, () => mulberry32(123));
+    const apex = league.models.find(model => model.id === 'apex')!;
+    expect(apex.rating).toBe(1823);
+    expect(apex.rating!).toBeGreaterThanOrEqual(apex.ratingLo!);
+    expect(apex.rating!).toBeLessThanOrEqual(apex.ratingHi!);
   });
 });

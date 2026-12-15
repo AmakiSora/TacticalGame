@@ -8,6 +8,8 @@ Turn order is settled at start: read `turnOrder` from the opening `game_start` e
 (or `game.turn`) instead of assuming join order — the host may reorder lobby seats,
 which reorders turns. Seat ids (`player_a`…) and tokens never change, only the order.
 `turn.currentPlayerId` is the only legal acting seat.
+Eliminated seats are no longer active: they are skipped when turns advance and
+have no living units or headquarters left to target.
 
 ## Turn checklist
 
@@ -38,6 +40,7 @@ Every action on your turn, inspect:
   - `actionsUsed >= actionsPerTurn` blocks only **new activations**
     (`action_limit_reached`); units already activated keep their free follow-up action.
 - **Income and komi:** income is paid when your turn starts (base + every CP you own).
+  A CP you capture on your turn pays from your next turn onward.
   The first seat gets nothing on turn 1; every later seat receives a flat
   `balance.komi.supplies` grant (absent = legacy one-income-tick payout, `0` = none)
   before its first action — check the amount before assuming who is ahead on supplies.

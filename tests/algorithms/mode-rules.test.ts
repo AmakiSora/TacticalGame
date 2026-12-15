@@ -3,7 +3,6 @@
 // 任何一处漏改都会让算法能力匹配或评分分池在某条路径上漂移。
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODE_RULESETS as TS_RULESETS, GAME_MODES, rulesKey as tsRulesKey, rulesKeyForMode } from '../../src/types.js';
 // @ts-expect-error 纯 ESM 工具模块，类型声明见 mode-rules.d.mts
@@ -13,15 +12,24 @@ import { algorithmSupportsMode, algorithmSupportsRules, algorithmRuleKeys } from
 
 const REPO_ROOT = join(__dirname, '..', '..');
 
-/** 用 RL 虚拟环境跑一小段 Python，返回 JSON 结果。没有 venv 时跳过。 */
-function runPython(code: string): string | null {
+/** 优先用 rl/.venv，其次 PATH 上的 Python；找不到解释器时直接失败，避免 CI 静默跳过。 */
+function resolvePython(): string {
   const win = process.platform === 'win32';
-  const python = join(REPO_ROOT, 'rl', '.venv', win ? 'Scripts' : 'bin', win ? 'python.exe' : 'python');
-  try {
-    readFileSync(python);
-  } catch {
-    return null;
+  const candidates = [
+    join(REPO_ROOT, 'rl', '.venv', win ? 'Scripts' : 'bin', win ? 'python.exe' : 'python'),
+    ...(win ? ['python', 'py'] : ['python3', 'python']),
+  ];
+  for (const candidate of candidates) {
+    const probe = spawnSync(candidate, ['-c', 'import sys; sys.exit(0)'], {
+      cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true, timeout: 10_000,
+    });
+    if (!probe.error && probe.status === 0) return candidate;
   }
+  throw new Error('mode-rules parity test requires Python (rl/.venv or python3/python on PATH)');
+}
+
+function runPython(code: string): string {
+  const python = resolvePython();
   const result = spawnSync(python, ['-c', code], {
     cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
   });
@@ -47,7 +55,7 @@ describe('mode rule axes are identical across TypeScript, Node and Python', () =
   });
 
   it('rejects malformed rule sets instead of silently defaulting to standard', () => {
-    for (const bad of [null, undefined, 1, 'nope', {}, { turn: 'sequential' }, { turn: 'both', elim: 'headquarters', fog: false }, { turn: 'sequential', elim: 'headquarters', fog: 'yes' }]) {
+    for (const bad of [null, undefined, 1, 'nope', 'constructor', 'toString', '__proto__', {}, { turn: 'sequential' }, { turn: 'both', elim: 'headquarters', fog: false }, { turn: 'sequential', elim: 'headquarters', fog: 'yes' }]) {
       expect(normalizeModeRules(bad), JSON.stringify(bad)).toBeNull();
     }
   });
@@ -95,7 +103,6 @@ describe('mode rule axes are identical across TypeScript, Node and Python', () =
       '  "plan": [m for m in mode_rules.MODE_RULESETS if mode_rules.is_plan_mode(m)],',
       '}))',
     ].join('\n'));
-    if (!out) return;
     const data = JSON.parse(out) as {
       table: Record<string, { turn: string; elim: string; fog: boolean }>;
       keys: Record<string, string>;

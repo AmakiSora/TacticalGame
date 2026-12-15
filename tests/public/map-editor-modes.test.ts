@@ -103,4 +103,63 @@ describe('map editor preserves multi-mode declarations', () => {
       'Map "editor".modeOverrides.simultaneous.fog must be null to remove fog in simultaneous mode',
     );
   });
+
+  it('keeps every default-mode switch exportable when the new default owns annihilation/fog blocks', () => {
+    const core = loadCore();
+    for (const target of ['simultaneous', 'royale', 'annihilation', 'fog']) {
+      const imported = core.normalizeImportedMap(multiModeMap());
+      const switched = core.configureMapMode(imported, target);
+      if (core.isSimultaneousMode(target)) expect(switched.balance.komi).toBeUndefined();
+      const exported = core.serializeMapConfig(switched);
+      expect(core.validateMapConfig(exported, 'editor'), target).toEqual([]);
+      expect(() => validateGeneratedMap(structuredClone(exported), `switch-${target}`), target).not.toThrow();
+    }
+    const simultaneousDefault = core.configureMapMode(core.normalizeImportedMap(multiModeMap()), 'simultaneous');
+    const royale = core.serializeMapConfig(core.configureMapMode(simultaneousDefault, 'royale'));
+    expect(core.validateMapConfig(royale, 'editor')).toEqual([]);
+    expect(() => validateGeneratedMap(structuredClone(royale), 'switch-sim-royale')).not.toThrow();
+  });
+
+  it('mirrors the server mode matrix and per-variant validation instead of marking bad maps exportable', () => {
+    const core = loadCore();
+    const base = core.serializeMapConfig(core.normalizeImportedMap(multiModeMap()));
+    expect(core.validateMapConfig(base, 'editor')).toEqual([]);
+    const cases: Array<[string, (map: any) => void]> = [
+      ['unknown override key', map => { map.modeOverrides.bogus = {}; }],
+      ['unknown unit type', map => { map.modeOverrides.simultaneous.units.bogus = { attack: 1 }; }],
+      ['duplicate supported mode', map => { map.supportedModes = ['standard', 'standard']; }],
+      ['invalid supported mode', map => { map.supportedModes = ['standard', 'bogus']; }],
+      ['supportedModes missing default', map => { map.supportedModes = ['simultaneous']; }],
+      ['fog override vision out of range', map => { map.modeOverrides.fog.fog.vision.scout = 99; }],
+      ['shape length exceeds attackRange', map => {
+        map.modeOverrides.simultaneous.units.infantry.attackShape = { type: 'line', length: 9 };
+      }],
+      ['default simultaneous override adds komi', map => {
+        map.mode = 'simultaneous';
+        map.supportedModes = ['simultaneous', 'standard'];
+        delete map.balance.komi;
+        map.modeOverrides = { simultaneous: { balance: { komi: { supplies: 5 } } } };
+      }],
+      ['annihilation variant has no control point', map => {
+        map.controlPoints = [];
+        for (const slot of map.spawnSlots) delete slot.controlPointId;
+        map.modeOverrides = {
+          annihilation: {
+            annihilation: { artillery: { startRound: 3, intervalRounds: 1, damage: 25, minimumSafeRadius: 1 } },
+            balance: { komi: null },
+          },
+        };
+        map.supportedModes = ['standard', 'annihilation'];
+      }],
+      ['annihilation variant minimumSafeRadius is not below radius', map => {
+        map.modeOverrides.annihilation.annihilation.artillery.minimumSafeRadius = 99;
+      }],
+    ];
+    for (const [index, [label, mutate]] of cases.entries()) {
+      const map = structuredClone(base);
+      mutate(map);
+      expect(core.validateMapConfig(map, 'editor').length, label).toBeGreaterThan(0);
+      expect(() => validateGeneratedMap(structuredClone(map), `editor-case-${index}`), label).toThrow();
+    }
+  });
 });

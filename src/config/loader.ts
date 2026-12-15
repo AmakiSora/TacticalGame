@@ -442,7 +442,17 @@ export function resolveMapConfig(base: MapConfig, mode: GameMode): MapConfig {
   const override = base.modeOverrides?.[mode];
   delete resolved.modeOverrides;
   resolved.mode = mode;
-  if (!override) return resolved;
+  const normalizeResolvedFog = (): void => {
+    if (!resolved.fog) return;
+    resolved.fog = {
+      vision: { ...FOG_VISION_DEFAULTS, ...resolved.fog.vision },
+      revealFromRound: resolved.fog.revealFromRound ?? null,
+    };
+  };
+  if (!override) {
+    normalizeResolvedFog();
+    return resolved;
+  }
   if (override.units) {
     for (const [type, spec] of Object.entries(override.units)) {
       resolved.units[type as UnitType] = { ...resolved.units[type as UnitType], ...spec };
@@ -458,9 +468,13 @@ export function resolveMapConfig(base: MapConfig, mode: GameMode): MapConfig {
       resolved.balance.adjudicationWeights = { ...resolved.balance.adjudicationWeights, ...adjudicationWeights };
     }
     if (controlPointTypes) {
-      for (const [kind, spec] of Object.entries(controlPointTypes)) {
-        const key = kind as ControlPointKind;
-        resolved.balance.controlPointTypes![key] = { ...resolved.balance.controlPointTypes![key], ...spec };
+      // 基线缺少 controlPointTypes 时不要在这里解引用；留给后面的完整校验报
+      // 「controlPointTypes is required」，而不是抛 TypeError。
+      if (resolved.balance.controlPointTypes) {
+        for (const [kind, spec] of Object.entries(controlPointTypes)) {
+          const key = kind as ControlPointKind;
+          resolved.balance.controlPointTypes![key] = { ...resolved.balance.controlPointTypes![key], ...spec };
+        }
       }
     }
     if (komi === null) delete resolved.balance.komi;
@@ -481,11 +495,19 @@ export function resolveMapConfig(base: MapConfig, mode: GameMode): MapConfig {
         : (resolved.fog?.revealFromRound ?? null),
     };
   }
+  normalizeResolvedFog();
   return resolved;
 }
 
-function validateMap(id: string, config: unknown, checkVariants = true): asserts config is MapConfig {
+function validateMap(
+  id: string,
+  config: unknown,
+  checkVariants = true,
+  options: { registerVariants?: boolean; applyDefault?: boolean } = {},
+): asserts config is MapConfig {
   const c = asRecord(config, `Map "${id}"`);
+  const registerVariants = options.registerVariants !== false;
+  const applyDefault = options.applyDefault !== false;
   if (c.mode !== 'standard' && c.mode !== 'annihilation' && c.mode !== 'simultaneous'
     && c.mode !== 'royale' && c.mode !== 'fog') {
     throw new Error(`Map "${id}".mode must be standard, annihilation, simultaneous, royale, or fog`);
@@ -495,7 +517,7 @@ function validateMap(id: string, config: unknown, checkVariants = true): asserts
   // 不会出现只在某个模式下才暴露的非法配置。
   if (checkVariants) {
     validateModeMatrix(id, c);
-    const overrides = c.modeOverrides;
+    const overrides = c.modeOverrides as Partial<Record<GameMode, MapModeOverride>> | undefined;
     // 每个变体都从原始 c 出发合并并独立完整校验；resolveMapConfig 每次返回深拷贝，
     // 校验时的就地归一化不会在变体之间或与 c 互相串改。
     const variants = new Map<GameMode, MapConfig>();
@@ -506,10 +528,25 @@ function validateMap(id: string, config: unknown, checkVariants = true): asserts
     }
     // 加载器对外的默认配置就是「默认模式覆盖已套用」的版本；保留原始覆盖表供其他模式解析。
     const defaultVariant = variants.get(c.mode as GameMode)!;
-    for (const key of Object.keys(c)) delete c[key];
-    Object.assign(c, structuredClone(defaultVariant));
-    if (overrides !== undefined) c.modeOverrides = overrides;
-    mapVariants.set(id, variants);
+    if (applyDefault) {
+      for (const key of Object.keys(c)) delete c[key];
+      Object.assign(c, structuredClone(defaultVariant));
+      if (overrides !== undefined) c.modeOverrides = overrides;
+    } else if (!overrides?.[c.mode as GameMode]) {
+      // 没有默认模式覆盖时，默认变体就是套用共享归一化（fog 默认值、supportedPlayerCounts）
+      // 后的配置；保留覆盖表，供调用方继续用 resolveMapConfig 解析其他模式。
+      for (const key of Object.keys(c)) delete c[key];
+      Object.assign(c, structuredClone(defaultVariant));
+      if (overrides !== undefined) c.modeOverrides = overrides;
+    } else {
+      // 默认模式有自己的覆盖：不能把它套进基线，否则其他模式会继承默认覆盖。
+      // 只同步跨模式共享且不受覆盖影响的归一化结果。
+      c.supportedPlayerCounts = [...defaultVariant.supportedPlayerCounts];
+      if (c.mode === 'fog' && !('fog' in (overrides?.[c.mode as GameMode] ?? {}))) {
+        c.fog = structuredClone(defaultVariant.fog);
+      }
+    }
+    if (registerVariants) mapVariants.set(id, variants);
     return;
   }
   const name = assertString(c, 'name', `Map "${id}"`);
@@ -861,9 +898,9 @@ function validateMap(id: string, config: unknown, checkVariants = true): asserts
 /** 随机地图等运行时生成的配置复用与静态地图相同的完整校验。 */
 export function validateGeneratedMap(config: unknown, id = 'random'): MapConfig {
   const normalized = normalizeMapConfig(config);
-  validateMap(id, normalized);
-  // 随机地图不注册进地图表，变体缓存也不保留。
-  mapVariants.delete(id);
+  // 随机/脚本生成的配置不注册进地图表，也不覆盖同名已注册地图的变体缓存。
+  // 返回值保留覆盖前的基线（及 modeOverrides），调用方用 resolveMapConfig 选择模式。
+  validateMap(id, normalized, true, { registerVariants: false, applyDefault: false });
   return normalized as MapConfig;
 }
 

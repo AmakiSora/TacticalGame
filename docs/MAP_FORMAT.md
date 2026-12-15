@@ -68,7 +68,7 @@
 }
 ```
 
-这段示例只展示了覆盖表，套到具体地图前还要满足各变体的**前置条件**（上例套到 17 张内置图只有 `mistpine` 能直接通过）：
+这段示例只展示了覆盖表，套到具体地图前还要满足各变体的**前置条件**（上例套到 17 张内置图没有一张能直接通过；即使 `mistpine` 也缺少可绑定出生槽的据点）：
 
 - `simultaneous` 的 `attackShape: line / length 2` 要求基线步兵 `attackRange >= 2`（内置顺序图多为 1，会报 `length must not exceed attackRange`）；要么同时覆盖 `attackRange`，要么改用 `{ "type": "arc" }`。
 - 声明 `royale`（或 `annihilation`）要求基线已有显式 `spawnSlots`，且每个槽绑定唯一、真实存在的 `controlPointId`，地图至少有一个据点。旧格式（只写 `headquarters` / `startingUnits`）与没有出生据点的图不能直接开歼灭规则，先用地图编辑器转成出生槽布局并绑定据点。
@@ -84,7 +84,7 @@
 
 加载器会对**默认模式和每个声明的变体分别执行完整校验**：歼灭规则变体必须有 `annihilation.artillery`，地图至少有一个据点，且每个出生槽必须绑定唯一 `controlPointId`；fog 变体必须有 `fog`；同时变体不得残留 `komi`；形状、射程、数值范围等约束也逐变体检查。覆盖表的键必须在 `supportedModes` 内，未知字段或越界数值会在加载时直接报错。
 
-`GET /api/maps` 的列表项新增 `supportedModes`；多模式图另有 `previews.<mode>`，每项是与默认 `preview` 同构的该模式完整预览。地图编辑器本期只编辑与校验默认模式（面板显示的是基线值，不套用覆盖），导入 / 导出会原样保留 `supportedModes` 与 `modeOverrides`；更换默认模式时，旧默认模式的炮火 / 迷雾 / 贴目会自动下沉到它（及其他仍需要这些块的变体）的覆盖里，不会再丢失。逐模式数值请在 JSON 中维护，全部变体由服务端加载时统一校验。
+`GET /api/maps` 的列表项新增 `supportedModes`；多模式图另有 `previews.<mode>`，每项是与默认 `preview` 同构的该模式完整预览。地图编辑器面板只编辑默认模式（显示的是基线值，不套用覆盖），导入 / 导出会原样保留 `supportedModes` 与 `modeOverrides`；导出前会按服务端同口径校验覆盖表并逐个校验声明的变体，不合法时标红而不是显示可导出。更换默认模式时，旧默认模式的炮火 / 迷雾 / 贴目会自动下沉到它（及其他仍需要这些块的变体）的覆盖里，新默认模式自带的 annihilation / fog 块也会向不需要它的变体补显式 null。逐模式数值请在 JSON 中维护，服务端加载时仍会完整校验全部变体。
 
 ## 异形地图
 

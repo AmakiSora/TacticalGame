@@ -11,7 +11,7 @@ import type {
   GameMode, GameState, Headquarters, MapCell, PlayerId, PlayerState, SeatPlan, Unit, UnitType,
 } from '../types.js';
 import {
-  isAnnihilationElim, isFogEnabled, isPlayerId, isSimultaneousTurn, normalizePlayerName, PLAYER_IDS,
+  isAnnihilationElim, isFogEnabled, isGameMode, isPlayerId, isSimultaneousTurn, normalizePlayerName, PLAYER_IDS,
   rulesForMode,
 } from '../types.js';
 import { getMapConfig, getMapConfigForMode } from '../config/loader.js';
@@ -591,7 +591,10 @@ function restoreActionStats(game: GameState): void {
 
 function normalizeLoadedGame(game: GameState): void {
   // 4.1.0 起规则集独立于 mode 预设名：旧档没有该字段时按 config.mode 推导，与推导前的判定完全一致。
-  if (!game.rules && game.config?.mode) game.rules = rulesForMode(game.config.mode);
+  // 4.0.5 及更早的快照可能连 config.mode 也没有；按旧版字符串比较的缺省语义回退到 standard。
+  if (game.config && !game.config.mode) game.config.mode = 'standard';
+  const loadedMode = game.config?.mode;
+  if (!game.rules) game.rules = rulesForMode(isGameMode(loadedMode) ? loadedMode : 'standard');
   // 旧版本持久化档案没有 plan 字段，统一补默认值。
   if (game.plan === undefined) game.plan = null;
   // 3.8.8 起大厅可编排座位：旧存档没有这两个字段，补默认（缺省 = 未编排 = 开局随机）。

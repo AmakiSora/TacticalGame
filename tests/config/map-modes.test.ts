@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  getMapConfig, getMapConfigForMode, listMaps, loadMaps, resetConfig,
+  getMapConfig, getMapConfigForMode, listMaps, loadMaps, resetConfig, resolveMapConfig, validateGeneratedMap,
 } from '../../src/config/loader.js';
 import { multiModeMap, MULTI_MODE_MAP_ID } from '../fixtures/multiModeMap.js';
 
@@ -252,5 +252,50 @@ describe('map supportedModes and per-mode balance overrides', () => {
     expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').balance.startingSupplies).toBe(100);
     expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').controlPoints).toHaveLength(3);
     expect(listMaps()[0].previews?.royale?.controlPoints).toHaveLength(3);
+  });
+
+  it('validateGeneratedMap with a registered map id keeps the registered variant cache intact', () => {
+    install();
+    expect(() => validateGeneratedMap(multiModeMap(), MULTI_MODE_MAP_ID)).not.toThrow();
+    expect(getMapConfigForMode(MULTI_MODE_MAP_ID, 'royale').units.infantry.attack).toBe(20);
+    expect(() => listMaps()).not.toThrow();
+  });
+
+  it('validateGeneratedMap with a built-in map id keeps the built-in variant cache', () => {
+    loadMaps();
+    expect(() => validateGeneratedMap(multiModeMap(), 'default')).not.toThrow();
+    expect(getMapConfigForMode('default').mode).toBe('standard');
+    expect(() => listMaps()).not.toThrow();
+  });
+
+  it('does not leak a default-mode override through validateGeneratedMap + resolveMapConfig', () => {
+    const map = multiModeMap();
+    (map.modeOverrides as any).standard = { balance: { baseIncome: 99, startingSupplies: 123 } };
+    const base = validateGeneratedMap(map, 'generated-default-override');
+    expect(base.modeOverrides?.standard).toBeDefined();
+    const standard = resolveMapConfig(base, 'standard');
+    expect(standard.balance.baseIncome).toBe(99);
+    expect(standard.balance.startingSupplies).toBe(123);
+    const royale = resolveMapConfig(base, 'royale');
+    expect(royale.balance.baseIncome).toBe(10);
+    expect(royale.balance.startingSupplies).toBe(100);
+  });
+
+  it('reports missing baseline controlPointTypes instead of throwing when an override supplies it', () => {
+    const map = multiModeMap();
+    delete (map.balance as any).controlPointTypes;
+    map.supportedModes = ['standard'];
+    map.modeOverrides = {
+      standard: {
+        balance: {
+          controlPointTypes: {
+            supply: { income: 12, deployDiscount: 0, repairAmount: 0 },
+            forward_base: { income: 8, deployDiscount: 8, repairAmount: 0 },
+            repair: { income: 8, deployDiscount: 0, repairAmount: 10 },
+          },
+        },
+      },
+    };
+    expect(() => install(map)).toThrow('controlPointTypes is required');
   });
 });

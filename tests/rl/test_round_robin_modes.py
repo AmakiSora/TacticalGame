@@ -5,6 +5,7 @@ Run with:  rl/.venv/Scripts/python.exe -m pytest tests/rl -q
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -140,3 +141,18 @@ def test_three_player_rules_versions_stay_by_axis():
 def mode_rules_modes():
     import mode_rules
     return list(mode_rules.MODE_RULESETS)
+
+
+def test_module_entrypoints_import_mode_rules_after_sys_path_bootstrap():
+    """`python -m rl.evaluation.*` 在 sys.path[0] 为项目根时也必须能导入 mode_rules。"""
+    for module in ("rl.evaluation.round_robin", "rl.evaluation.evaluate_cross"):
+        result = subprocess.run(
+            [sys.executable, "-m", module, "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+        )
+        assert result.returncode == 0, result.stderr

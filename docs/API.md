@@ -172,7 +172,7 @@
 | 方法 | 路径 | 请求体 | 说明 |
 |---|---|---|---|
 | `GET` | `/api/rl/models` | - | `{ models, python, runner, requiredActionSpace, supportedActionSpaces }`，带 ETag |
-| `GET` | `/api/algorithms` | - | `{ algorithms: [{ id, name, algorithm, description, modes }] }` |
+| `GET` | `/api/algorithms` | - | `{ algorithms: [{ id, name, algorithm, description, modes, ruleKeys, playerCounts }] }` |
 | `POST` | `/api/games/:id/bots` | `{ name?, model }` + host token | 加入 RL 模型 bot，返回 `{ ok, bot, lobby }` |
 | `POST` | `/api/games/:id/bots/algorithm` | `{ botType?, name? }` + host token | 加入内置算法 bot，返回 `{ ok, bot, lobby }` |
 
@@ -196,7 +196,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/api/arena/participants` | `{ models, algorithms }`，每条含 `modes` 与 `playerCounts` 的完整参评者清单，由客户端按模式与参赛人数过滤（RL 模型的 `playerCounts` 恒为 `[2]`） |
+| `GET` | `/api/arena/participants` | `{ models, algorithms }`：算法条目含 `modes`、`ruleKeys`、`playerCounts`，模型条目含 `modes`、`playerCounts`（RL 模型恒为 `['standard']` / `[2]`），客户端按模式与参赛人数过滤 |
 | `GET` | `/api/arena/eval/status` | 当前跑批状态快照（含命令行、路径、输出尾与维护任务 `auxTask`） |
 | `POST` | `/api/arena/eval/start` | 启动跑批，返回 `{ ok, status }` |
 | `POST` | `/api/arena/eval/stop` | 停止当前跑批，返回 `{ ok: true }` |
@@ -208,6 +208,7 @@
 | 字段 | 约束 |
 |---|---|
 | `maps` | 已知地图的非空子集；同一批只能属于同一模式。随机图按模式拆成四个虚拟 id：`random`（标准）、`random-annihilation`、`random-simultaneous`、`random-royale` |
+| `mode` | 可选；批次模式由 `maps` 推导，只接受与该批地图模式相同的值，不一致返回 400 `mode_not_supported` |
 | `playerCount` | 参赛人数，`2`（默认）或 `3`。竞技场三人批支持顺序、歼灭、同时与歼灭+同时（**不含 fog**），只收注册表同时声明该模式且 `playerCounts` 含 3 的算法（现有 RL 模型是单对手观测编码，不参评），至少 3 个不同算法且不能重复占座，`games` 必须是 6 的倍数 |
 | `games` | 2–500，默认 24 |
 | `jobs` | 1–16，默认 1 |

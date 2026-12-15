@@ -76,6 +76,14 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# 支持 ``python -m rl.evaluation.round_robin``：模块方式启动时 sys.path[0] 是项目根，
+# 需要先把 rl 下的代码目录挂上来，才能导入扁平的 mode_rules / env 等模块。
+_RL_ROOT = Path(__file__).resolve().parent.parent
+for _sub in ("envs", "runners", "training", "evaluation"):
+    _p = str(_RL_ROOT / _sub)
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
 from mode_rules import MODE_RULESETS, is_plan_mode, rules_key
 
 MODEL_RE = re.compile(r"^hex_ppo_(v\d+\.\d+\.\d+)_")

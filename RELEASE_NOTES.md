@@ -4,6 +4,20 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.1.4
+
+### 修复
+
+- **地图编辑器多模式导出**：切换默认模式到 `royale` / `annihilation` / `fog` 时为新默认规则块补显式 `null`，并让编辑器校验覆盖表与每个声明变体，不再把服务端会拒绝的配置标为可导出。见 [MAP_FORMAT.md](docs/MAP_FORMAT.md)。
+- **多模式地图与旧快照**：修复 `validateGeneratedMap` 撞 id 清空变体缓存、默认模式覆盖泄漏到其他变体、旧快照缺 `config.mode` 被误归档，以及缺失 `controlPointTypes` 时抛 `TypeError`。
+- **skill 与规则文档**：补回炮火预警时机、占点收入、淘汰座位、总部伤害与 royale 推导等规则事实，消除 fog 与共享骨架的可见性矛盾；修正地图示例与 API 字段说明。见 [skill/SKILL.md](skill/SKILL.md)。
+- **评估链路**：`python -m rl.evaluation.*` 恢复可启动；榜单 bootstrap 分层加入 `rulesKey`，不同规则轴不再混池；规则轴匹配拒绝原型键。
+
+### 测试与验证
+
+- 新增/更新地图编辑器、加载器、旧快照、skill 拉取、Python 模块入口与跨规则轴 bootstrap 回归用例；`npm run test:rl` **415 passed / 17 skipped**。
+- `npm run build`、`npm run build:frontend`、`npm run check-version` 通过；全量 `npm test`（4 并发）**180 文件 / 2,232 例全过**。
+
 ## 4.1.3
 
 ### 变更

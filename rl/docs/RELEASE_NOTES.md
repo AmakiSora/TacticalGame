@@ -3,6 +3,14 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
+## 4.1.4（2026-12-15）— 修复评估脚本模块入口
+
+**一句话**：`python -m rl.evaluation.round_robin` / `python -m rl.evaluation.evaluate_cross` 现在会在导入 `mode_rules` 前挂载 rl 代码目录，模块方式启动不再 `ModuleNotFoundError`；训练环境、模型接口、观测编码与评估口径未改。
+
+**评估口径**：按脚本路径调用、`round_robin.py` 启动 `evaluate_cross.py` 与 `src/api/arenaEval.ts` 的调用方式保持原样；`SUPPORTED_EVAL_MODES`、随机图模式表与榜单统计口径不变。
+
+**测试与验证**：`tests/rl/test_round_robin_modes.py` 新增 `-m` 模块入口回归用例（覆盖两个脚本）；`npm run test:rl` **415 passed / 17 skipped**，完整结果见根 `RELEASE_NOTES.md` 4.1.4。
+
 ## 4.1.1（2026-12-10）— 多模式地图：对局记录落 mode，训练环境零改动
 
 **一句话**：`rl/` 训练环境、模型接口与观测编码零改动；配合根版本「地图与玩法模式解绑」（地图可用 `supportedModes` 声明多种模式），评估编排补上对局模式的记录与校验，避免未来非默认模式跑批时静默归进默认分榜。

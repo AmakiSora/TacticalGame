@@ -6,6 +6,17 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.1.4（2026-12-15）— 地图/规则缺陷修复，榜单 bootstrap 按规则轴分层
+
+### 变更
+
+- **榜单 bootstrap 分层加入规则轴**：`buildStrata` / `buildLeague` 的分层键从 `pair|map` 扩为 `rulesKey|pair|map`，同一 mapId 下不同模式的历史对局不再互相污染置信区间；算法实现、版本号与现行数据评分不变。
+- **规则轴工具拒绝原型键**：`normalizeModeRules` 对 `constructor` / `toString` / `__proto__` 等字符串返回 `null`，非法模式继续 fail-closed。
+
+### 测试与验证
+
+- 新增跨规则轴 bootstrap 隔离与原型键回归用例；`npm run test:rl` **415 passed / 17 skipped**，完整结果见根 `RELEASE_NOTES.md` 4.1.4。
+
 ## 4.1.3（2026-12-15）— skill 口径去策略化，算法侧零行为变更
 
 ### 变更

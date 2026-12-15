@@ -229,7 +229,10 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
             code: 'mode_not_supported',
           });
         }
-        if (!map.preview.supportedPlayerCounts.includes(maxPlayers)) {
+        const selectedPreview = requestedMode && map.previews?.[requestedMode]
+          ? map.previews[requestedMode]
+          : map.preview;
+        if (!selectedPreview.supportedPlayerCounts.includes(maxPlayers)) {
           return reply.code(400).send({ error: '不支持该玩家人数', code: 'unsupported_player_count' });
         }
         game = createLobby(randomUUID(), mapId, lobbyOptions, requestedMode);

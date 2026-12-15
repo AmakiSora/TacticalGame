@@ -50,6 +50,8 @@ async function listen(app: FastifyInstance): Promise<string> {
 
 async function get(url: string, headers: Record<string, string> = {}) {
   const res = await fetch(url, { headers });
+  // 只关心状态码；显式取消响应体，避免 keep-alive 连接拖住 afterEach 的 app.close()。
+  await res.body?.cancel();
   return res.status;
 }
 
@@ -204,7 +206,10 @@ describe('control auth over a real socket (do not switch back to inject)', () =>
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': forwardedFor },
       body: JSON.stringify({ playerName: 'A', maxPlayers: 2 }),
-    }).then(res => res.status);
+    }).then(async res => {
+      await res.body?.cancel();
+      return res.status;
+    });
     expect(await create('198.51.100.7')).toBe(200);
     // 同一 XFF 第二次超限。
     expect(await create('198.51.100.7')).toBe(429);

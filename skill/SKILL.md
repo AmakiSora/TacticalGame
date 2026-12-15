@@ -5,7 +5,7 @@ description: Use when an agent is asked to play, operate, control, or make decis
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.3`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.4`). Reason from live state, call REST endpoints yourself, refresh, repeat.
 
 This skill defines the rules, mechanics and operating protocol only. It does not rank actions, targets, timings or strategies; those decisions belong to you.
 
@@ -223,7 +223,7 @@ Join: `{ player: { id, token }, lobby }`.
 
 ### State response shape
 
-`GET /api/games/:id` returns the game object **directly** — there is no `{ "game": ... }` wrapper. Top-level fields include `id`, `mapId`, `phase`, `players`, `units`, `cells`, `controlPoints`, `headquarters`, `resources`, `turn`, `plan`, `config`, `adjudication` and `events`; fog games also carry `fog` (`{ enabled, revealed, visibleCells, lastSeen }`).
+`GET /api/games/:id` returns the game object **directly** — there is no `{ "game": ... }` wrapper. Top-level fields include `id`, `mapId`, `phase`, `players`, `units`, `cells`, `controlPoints`, `headquarters`, `resources`, `turn`, `plan`, `config`, `rules`, `adjudication` and `events`; fog games also carry `fog` (`{ enabled, revealed, visibleCells, lastSeen }`).
 
 **Viewer-scoped responses (fog only).** The server resolves the viewer in this order: valid `X-Player-Token` (or `?token=`) → valid `X-Spectator-Token` (or `?spectatorToken=`) → public. A player token always wins when both are sent. **While a fog game is in progress**, no token gives the **public safe view**, not a 401: `units: []`, `fog.visibleCells: []`, `fog.revealed: false`, and public events only. The fog `units` array contains your own units plus enemies inside your vision; hidden enemies are absent from `units`, `fog.lastSeen`, event payloads and `adjudication` breakdowns. Event disclosure is frozen at the moment each event happens while in progress: a mid-game reveal never backfills history, and for fog players and the public view `seq` / `lastEventSeq` are viewer sequences (the lobby's `stateVersion` is still global; after `game_start` it becomes viewer-scoped too). Non-self `players[].stats` are removed for players, and for the public view while in progress (absence means unknown, not zero); at `game_over` the public view matches the spectator view. `lastActivityAt` is removed for fog players and the in-progress public view because it moves with hidden actions; the spectator view and the post-game public view keep it. `ETag` is viewer-specific and `Vary: X-Player-Token, X-Spectator-Token` is set, so never reuse a cached body across viewers. **Once `phase === "game_over"`**, an anonymous/public read is the full spectator view — all units, the original full event stream (including a complete `game_start`), full adjudication and complete scores — with global `seq` / `lastEventSeq` / `stateVersion`, and the spectator token is no longer needed; an invalid or stale spectator token is ignored at `game_over` (public full, not a `401`), and strict validation applies only in progress; this is endgame publicity, not a mid-game unfreeze. A seated player's own event history still replays its frozen decisions. Non-fog games keep their previous behavior: state still requires a player token, while event backfill keeps its old anonymous behavior.
 
@@ -331,6 +331,7 @@ Where:
 - `killValue` = total **cost of enemy units you killed**, credited to whoever landed the killing blow (last hit). Artillery/environment kills credit no one. Damaging without killing scores **0** directly (it only lowers the victim's `armyValue`).
 - There is **no action/merit score anymore** (removed in 3.6.0): deploys, demolishes, captures, damage and heals earn score only through the six terms above — never through an activity counter. Legacy map keys `effectiveActions` / `actionPoints` are ignored.
 - Eliminated players keep the frozen `adjudicationScore` snapshot from elimination time.
+- Headquarters damage already dealt to a rival still counts after that rival is eliminated.
 - **On finite maps, at `maxTurns`** the game adjudicates by the formula above; read live `weights` and per-player breakdown from `adjudication`. Supplies contribute only when `weights.supplies > 0` (built-in maps currently set it to `0`).
 
 ### Action points
@@ -346,7 +347,7 @@ Read `config.balance.actionsPerTurn` per map.
 ### Economy (shared mechanics)
 
 - `baseIncome`, per-CP income by kind: `supply` · `forward_base` · `repair` (every CP is typed; `controlPointTypes`).
-- Optional `comebackSupply`: after non-final rounds past `startRound`, living players far enough behind the shared leader snapshot get `amountPerRound`.
+- Optional `comebackSupply`: after non-final rounds past `startRound`, living players far enough behind the shared leader snapshot get `amountPerRound`. Eligibility is recomputed every round, so grants stop once the gap closes.
 - CPs may still matter for **income and deploy** even when `weights.controlPoint === 0`.
 - Supplies are spent only via deploy; they never auto-convert into units, and they count toward adjudication only when `weights.supplies > 0`.
 

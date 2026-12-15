@@ -26,7 +26,7 @@ describe('simultaneous skill documentation', () => {
     }
 
     // 共享骨架按规则轴判定，不重复写逐图数值；逐图说明只在总部变体入口。
-    const skeleton = await readFile(SHARED_SKELETON, 'utf8');
+    const skeleton = (await readFile(SHARED_SKELETON, 'utf8')).replace(/\r\n/g, '\n');
     expect(skeleton).toContain('simultaneous');
     expect(skeleton).toContain("turn");
     expect(skeleton).not.toContain('Only when `game.mapId === "standoff"`');
@@ -68,7 +68,7 @@ describe('simultaneous skill documentation', () => {
       ['skill/royale.md', 'simultaneous.md'],
       ['skill/fog.md', 'simultaneous.md'],
     ] as const) {
-      const text = await readFile(entry, 'utf8');
+      const text = (await readFile(entry, 'utf8')).replace(/\r\n/g, '\n');
       expect(text, `${entry} must link ${skeleton}`).toContain(skeleton);
     }
   });
@@ -76,25 +76,32 @@ describe('simultaneous skill documentation', () => {
   it('keeps the shared checklist in the skeleton only, not copied into mode entries', async () => {
     // 入口只写自己那一层：骨架的清单 / 提交前检查正文不得在入口里再出现一份，否则两份权威会漂移，
     // agent 按 SKILL.md 同时拉两个文件时也会拿到重复清单。
-    const skeleton = await readFile(SHARED_SKELETON, 'utf8');
+    const skeleton = (await readFile(SHARED_SKELETON, 'utf8')).replace(/\r\n/g, '\n');
     const sharedBodies = ['## Planning checklist', '## Pre-commit sanity pass'].map(heading => {
       expect(skeleton).toContain(heading);
       return sectionBody(skeleton, heading);
     });
     for (const entry of ['skill/simultaneous-hq.md', 'skill/royale.md', 'skill/fog.md']) {
-      const text = await readFile(entry, 'utf8');
+      const text = (await readFile(entry, 'utf8')).replace(/\r\n/g, '\n');
       for (const body of sharedBodies) {
         expect(text, `${entry} must not duplicate the skeleton checklist`).not.toContain(body);
       }
     }
   });
+
+  it('extracts shared sections even when markdown is checked out with CRLF', () => {
+    const markdown = '## Planning checklist\r\n- line one\r\n## Pre-commit sanity pass\r\n- line two\r\n';
+    expect(sectionBody(markdown, '## Planning checklist')).toBe('- line one');
+    expect(sectionBody(markdown, '## Pre-commit sanity pass')).toBe('- line two');
+  });
 });
 
 /** 取 `## 标题` 到下一个二级标题之间的正文（去掉首尾空白）。 */
 function sectionBody(markdown: string, heading: string): string {
-  const start = markdown.indexOf(`${heading}\n`);
+  const normalized = markdown.replace(/\r\n/g, '\n');
+  const start = normalized.indexOf(`${heading}\n`);
   if (start < 0) return '';
-  const rest = markdown.slice(start + heading.length);
+  const rest = normalized.slice(start + heading.length);
   const end = rest.search(/\n## /);
   return (end < 0 ? rest : rest.slice(0, end)).trim();
 }

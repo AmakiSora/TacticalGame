@@ -13,7 +13,8 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
 
 ## The round loop
 
-1. `wait-turn.mjs` exits 0 → your planning window is open. `GET /api/games/:id`, study the board.
+1. `wait-turn.mjs` exits 0 → your planning window is open (`phase === "active"` and your
+   seat is not in `plan.committed`). `GET /api/games/:id`, study the board.
 2. Queue actions one by one (they do **not** execute): `/deploy`, `/move`, `/attack`, `/heal`, `/demolish`, `/plan/wait`.
    - **Queue position is the action point.** The 1st entry settles at step 1, the 2nd at step 2, and so on. A unit may appear in several steps (move at step 1, attack at step 2, …); only one action per player per step.
    - Every response returns `{ ok, queued, queue }` — `queue` is your current plan (only you can see it).
@@ -137,7 +138,8 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
   income + repair-CP healing at the round boundary, all at once.
 - **Capture**: at the end of resolution, any of your `canCapture` units standing on a CP you do
   not own flips it (same as sequential end-of-turn capture, but for everyone at once).
-- **Visibility**: full board is public, but other players' queues are hidden. `GET /api/games/:id`
+- **Visibility**: in `simultaneous` and `royale` the full board is public; in `fog`,
+  [`fog.md`](fog.md) overrides this with the server-side vision projection. Other players' queues are hidden in every mode. `GET /api/games/:id`
   shows `plan.myQueue` (yours), `plan.committed` (who locked in — public), never their contents.
   Do NOT try to infer enemy plans from the API; reason from the board.
 

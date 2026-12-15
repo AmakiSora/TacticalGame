@@ -173,4 +173,36 @@ describe('persistence recovery', () => {
     expect(verifyToken('plain-player-b', loaded.tokens.player_b)).toBe(true);
     expect(verifyToken('wrong-token', loaded.tokens.player_a)).toBe(false);
   });
+
+  it('loads a pre-rules snapshot whose config has no mode instead of archiving it as corrupt', async () => {
+    const file = tempFile();
+    const game = createInitialGame('legacy-no-mode');
+    delete (game as any).rules;
+    delete (game.config as any).mode;
+    writeFileSync(file, persisted(game));
+
+    const store = new GameStore({ persistenceFile: file });
+    await store.loadFromDisk();
+
+    const loaded = store.get('legacy-no-mode');
+    expect(loaded).toBeDefined();
+    expect(loaded?.config.mode).toBe('standard');
+    expect(loaded?.rules).toEqual({ turn: 'sequential', elim: 'headquarters', fog: false });
+    expect(readdirSync(tempDir!).some(name => name.includes('.corrupt-'))).toBe(false);
+  });
+
+  it('loads a pre-rules per-game snapshot without a mode instead of archiving it as corrupt', async () => {
+    const file = tempFile();
+    const store = new GameStore({ persistenceFile: file });
+    const game = createInitialGame('legacy-no-mode-snapshot');
+    delete (game as any).rules;
+    delete (game.config as any).mode;
+    await store.save(game);
+
+    const restored = new GameStore({ persistenceFile: file });
+    await restored.loadFromDisk();
+
+    expect(restored.get('legacy-no-mode-snapshot')).toBeDefined();
+    expect(readdirSync(join(tempDir!, 'store')).some(name => name.includes('.corrupt-'))).toBe(false);
+  });
 });

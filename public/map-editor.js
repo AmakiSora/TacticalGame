@@ -260,6 +260,33 @@ import './error-text.js';
     }
   }
 
+  /**
+   * 新默认模式自带 annihilation / fog 块时，其他变体必须显式写 null 才能通过服务端
+   * 逐变体校验。这里只补缺失的键，保留作者已写的 null 或自定义覆盖。
+   */
+  function ensureVariantBlockOverrides(configured) {
+    if (!Array.isArray(configured.supportedModes) || configured.supportedModes.length <= 1) return;
+    const overrides = configured.modeOverrides
+      && typeof configured.modeOverrides === 'object'
+      && !Array.isArray(configured.modeOverrides)
+      ? configured.modeOverrides : {};
+    configured.modeOverrides = overrides;
+    const hasAnnihilation = configured.annihilation !== undefined;
+    const hasFog = configured.fog !== undefined;
+    for (const mode of configured.supportedModes) {
+      if (mode === configured.mode || !MAP_MODES.includes(mode)) continue;
+      const override = overrides[mode] && typeof overrides[mode] === 'object' && !Array.isArray(overrides[mode])
+        ? overrides[mode] : {};
+      overrides[mode] = override;
+      if (hasAnnihilation && !isAnnihilationMode(mode) && override.annihilation === undefined) {
+        override.annihilation = null;
+      }
+      if (hasFog && !isFogMode(mode) && override.fog === undefined) {
+        override.fog = null;
+      }
+    }
+  }
+
   function configureMapMode(input, mode, annihilationDraft = null) {
     if (!MAP_MODES.includes(mode)) {
       throw new Error('玩法模式必须是 standard、annihilation、simultaneous、royale 或 fog');
@@ -295,10 +322,12 @@ import './error-text.js';
       delete configured.modelEval;
       delete configured.modelEvalNote;
     }
-    if (previousMode !== mode && !isAnnihilationMode(mode)) {
-      // 顺序贴目只对顺序模式有意义；切到同时类模式后基线不得残留（各顺序变体已在下沉时各自拿到一份）。
-      if (isSimultaneousMode(mode)) delete configured.balance?.komi;
+    if (previousMode !== mode && isSimultaneousMode(mode)) {
+      // 顺序贴目只对顺序模式有意义；切到同时类模式（含 royale）后基线不得残留
+      // （各顺序变体已在下沉时各自拿到一份）。
+      delete configured.balance?.komi;
     }
+    if (multiMode) ensureVariantBlockOverrides(configured);
     return configured;
   }
 
@@ -569,8 +598,7 @@ import './error-text.js';
     return serialized;
   }
 
-  function validateMapConfig(config, id = 'map') {
-    const errors = [];
+  function validateSingleMapConfig(config, id = 'map', errors = []) {
     const c = config && typeof config === 'object' ? deepClone(config) : {};
     if (Array.isArray(c.spawnSlots)) {
       const first = c.spawnSlots[0];
@@ -670,6 +698,31 @@ import './error-text.js';
       if ('healRange' in spec) num(spec, 'healRange', `units.${type}`, 0);
       if (typeof spec.canCapture !== 'boolean') errors.push(`units.${type}.canCapture must be boolean`);
       if ('healPower' in spec) num(spec, 'healPower', `units.${type}`, 0);
+      if ('attackLock' in spec && typeof spec.attackLock !== 'boolean') {
+        errors.push(`units.${type}.attackLock must be boolean`);
+      }
+      for (const shapeKey of ['attackShape', 'healShape']) {
+        if (!(shapeKey in spec)) continue;
+        const shape = record(spec[shapeKey], `units.${type}.${shapeKey}`);
+        if (!['single', 'line', 'arc'].includes(shape.type)) {
+          errors.push(`units.${type}.${shapeKey}.type must be single, line, or arc`);
+        }
+        if ('length' in shape) {
+          const length = num(shape, 'length', `units.${type}.${shapeKey}`, 1);
+          if (!Number.isInteger(length) || length > 6) {
+            errors.push(`units.${type}.${shapeKey}.length must be an integer from 1 to 6`);
+          }
+          if (shape.type === 'line') {
+            const range = shapeKey === 'healShape'
+              ? ((spec.healRange ?? spec.attackRange))
+              : spec.attackRange;
+            const rangeName = shapeKey === 'healShape' && 'healRange' in spec ? 'healRange' : 'attackRange';
+            if (typeof length === 'number' && typeof range === 'number' && length > range) {
+              errors.push(`units.${type}.${shapeKey}.length must not exceed ${rangeName}`);
+            }
+          }
+        }
+      }
     }
 
     const hqSpec = record(c.headquartersSpec, `${mapName}.headquartersSpec`);
@@ -814,18 +867,18 @@ import './error-text.js';
         if (ids.has(slot.id)) errors.push(`spawnSlots[${slotIndex}].id must be unique`);
         ids.add(slot.id);
         if (isAnnihilationMode(mode)) {
-          if (Array.isArray(c.controlPoints) && c.controlPoints.length > 0) {
-            str(slot, 'controlPointId', `spawnSlots[${slotIndex}]`);
-            if (
-              typeof slot.controlPointId === 'string' && slot.controlPointId.length > 0
-              && !c.controlPoints.some(point => point?.id === slot.controlPointId)
-            ) {
+          if (!Array.isArray(c.controlPoints) || c.controlPoints.length === 0) {
+            errors.push(`${mapName}.controlPoints must contain at least one spawn control point in ${mode} mode`);
+          }
+          str(slot, 'controlPointId', `spawnSlots[${slotIndex}]`);
+          if (typeof slot.controlPointId === 'string' && slot.controlPointId.length > 0) {
+            if (!Array.isArray(c.controlPoints) || !c.controlPoints.some(point => point?.id === slot.controlPointId)) {
               errors.push(`spawnSlots[${slotIndex}].controlPointId must reference a control point`);
             }
-            if (typeof slot.controlPointId === 'string' && slot.controlPointId.length > 0 && spawnControlPointIds.has(slot.controlPointId)) {
+            if (spawnControlPointIds.has(slot.controlPointId)) {
               errors.push(`spawnSlots[${slotIndex}].controlPointId must be unique`);
             }
-            if (typeof slot.controlPointId === 'string' && slot.controlPointId.length > 0) spawnControlPointIds.add(slot.controlPointId);
+            spawnControlPointIds.add(slot.controlPointId);
           }
         }
         pos(record(slot.headquarters, `spawnSlots[${slotIndex}].headquarters`), `spawnSlots[${slotIndex}].headquarters`, radius);
@@ -869,42 +922,259 @@ import './error-text.js';
       }
     }
 
-    // 多模式图：每个声明模式都要有该模式必需的规则块（与服务端逐变体校验同口径）。
-    if (Array.isArray(c.supportedModes) && c.supportedModes.length > 1) {
-      const overrides = c.modeOverrides && typeof c.modeOverrides === 'object' ? c.modeOverrides : {};
-      for (const declared of c.supportedModes) {
-        if (declared === mode || !MAP_MODES.includes(declared)) continue;
-        const override = overrides[declared] && typeof overrides[declared] === 'object' ? overrides[declared] : {};
-        const ctx = `${mapName}.modeOverrides.${declared}`;
-        if (isAnnihilationMode(declared)) {
-          const hasArtillery = override.annihilation && typeof override.annihilation === 'object'
-            ? Boolean(override.annihilation.artillery) : Boolean(c.annihilation);
-          if (override.annihilation === null || !hasArtillery) {
-            errors.push(`${ctx}.annihilation.artillery is required in ${declared} mode`);
+    return errors;
+  }
+
+  const OVERRIDE_KEYS = new Set(['units', 'headquartersSpec', 'balance', 'annihilation', 'fog']);
+  const UNIT_OVERRIDE_KEYS = new Set([
+    'hp', 'attack', 'defense', 'moveRange', 'attackRange', 'cost', 'canCapture',
+    'healPower', 'healRange', 'attackShape', 'healShape', 'attackLock',
+  ]);
+  const BALANCE_OVERRIDE_KEYS = new Set([
+    'startingSupplies', 'baseIncome', 'controlPointIncome', 'damageVarianceRange', 'minimumDamage',
+    'healVarianceRange', 'actionsPerTurn', 'attacksPerUnit', 'maxTurns', 'deployFromHq',
+    'adjudicationWeights', 'controlPointTypes', 'comebackSupply', 'komi',
+  ]);
+  const WEIGHT_OVERRIDE_KEYS = new Set([
+    'enemyHqDamage', 'ownHqHp', 'controlPoint', 'armyValue', 'supplies', 'killValue',
+    'controlPointFlowRatio', 'effectiveActions', 'actionPoints',
+  ]);
+  const CONTROL_POINT_OVERRIDE_KEYS = new Set(['income', 'deployDiscount', 'repairAmount', 'canDeploy']);
+  const ANNIHILATION_OVERRIDE_KEYS = new Set(['artillery']);
+  const ARTILLERY_OVERRIDE_KEYS = new Set(['startRound', 'intervalRounds', 'damage', 'minimumSafeRadius']);
+  const FOG_OVERRIDE_KEYS = new Set(['vision', 'revealFromRound']);
+
+  function isRecord(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function checkAllowedKeys(record, allowed, ctx, errors) {
+    if (!isRecord(record)) {
+      errors.push(`${ctx} must be an object`);
+      return;
+    }
+    for (const key of Object.keys(record)) {
+      if (!allowed.has(key)) errors.push(`${ctx}.${key} is not an allowed override field`);
+    }
+  }
+
+  // 与 src/config/loader.ts 的 validateModeMatrix 同口径：覆盖表本身的结构和键
+  // 先校验，数值与逐变体不变量再由 resolve + validateSingleMapConfig 完整校验。
+  function validateModeMatrixEditor(c, id, mode, errors) {
+    const mapName = `Map "${id}"`;
+    if (c.supportedModes !== undefined) {
+      if (!Array.isArray(c.supportedModes) || c.supportedModes.length === 0) {
+        errors.push(`${mapName}.supportedModes must be a non-empty array`);
+      } else {
+        const seen = new Set();
+        for (const value of c.supportedModes) {
+          if (!MAP_MODES.includes(value)) {
+            errors.push(`${mapName}.supportedModes contains an invalid mode`);
+            continue;
           }
-        } else if (override.annihilation !== null && c.annihilation && !('annihilation' in override)) {
-          errors.push(`${ctx}.annihilation must be null to remove artillery in ${declared} mode`);
+          if (seen.has(value)) errors.push(`${mapName}.supportedModes contains duplicate ${value}`);
+          seen.add(value);
         }
-        if (isFogMode(declared)) {
-          const hasFog = override.fog && typeof override.fog === 'object'
-            ? Boolean(override.fog.vision) : 'fog' in c;
-          if (override.fog === null || !hasFog) errors.push(`${ctx}.fog is required in ${declared} mode`);
-        } else if (override.fog !== null && 'fog' in c && !('fog' in override)) {
-          errors.push(`${ctx}.fog must be null to remove fog in ${declared} mode`);
+        if (MAP_MODES.includes(mode) && !seen.has(mode)) {
+          errors.push(`${mapName}.supportedModes must contain the default mode ${mode}`);
         }
-        const overrideBalance = override.balance && typeof override.balance === 'object' ? override.balance : {};
-        if (isSimultaneousMode(declared)) {
-          // 同时类变体不得有贴目：基线有则覆盖必须显式写 null，覆盖也不得写出非 null 贴目。
-          if (overrideBalance.komi != null) {
-            errors.push(`${ctx}.balance.komi is only valid in sequential modes`);
-          } else if ('komi' in balance && !('komi' in overrideBalance)) {
-            errors.push(`${ctx}.balance.komi must be null to remove komi in ${declared} mode`);
+      }
+    }
+    if (c.modeOverrides === undefined) return;
+    if (!isRecord(c.modeOverrides)) {
+      errors.push(`${mapName}.modeOverrides must be an object`);
+      return;
+    }
+    const allowedModes = new Set(Array.isArray(c.supportedModes) ? c.supportedModes : [mode]);
+    for (const [overrideMode, raw] of Object.entries(c.modeOverrides)) {
+      const ctx = `${mapName}.modeOverrides.${overrideMode}`;
+      if (!MAP_MODES.includes(overrideMode) || !allowedModes.has(overrideMode)) {
+        errors.push(`${ctx} must name a mode in supportedModes`);
+        continue;
+      }
+      if (!isRecord(raw)) {
+        errors.push(`${ctx} must be an object`);
+        continue;
+      }
+      for (const key of Object.keys(raw)) {
+        if (!OVERRIDE_KEYS.has(key)) errors.push(`${ctx}.${key} is not an allowed override field`);
+      }
+      if ('units' in raw) {
+        if (!isRecord(raw.units)) errors.push(`${ctx}.units must be an object`);
+        else for (const [type, spec] of Object.entries(raw.units)) {
+          if (!UNIT_TYPES.includes(type)) errors.push(`${ctx}.units.${type} is not a unit type`);
+          checkAllowedKeys(spec, UNIT_OVERRIDE_KEYS, `${ctx}.units.${type}`, errors);
+        }
+      }
+      if ('headquartersSpec' in raw) {
+        checkAllowedKeys(raw.headquartersSpec, new Set(['hp', 'defense']), `${ctx}.headquartersSpec`, errors);
+      }
+      if ('balance' in raw) {
+        checkAllowedKeys(raw.balance, BALANCE_OVERRIDE_KEYS, `${ctx}.balance`, errors);
+        if (isRecord(raw.balance)) {
+          if ('adjudicationWeights' in raw.balance) {
+            checkAllowedKeys(raw.balance.adjudicationWeights, WEIGHT_OVERRIDE_KEYS, `${ctx}.balance.adjudicationWeights`, errors);
+          }
+          if ('controlPointTypes' in raw.balance) {
+            if (!isRecord(raw.balance.controlPointTypes)) {
+              errors.push(`${ctx}.balance.controlPointTypes must be an object`);
+            } else {
+              for (const [kind, spec] of Object.entries(raw.balance.controlPointTypes)) {
+                if (!CONTROL_POINT_KINDS.includes(kind)) {
+                  errors.push(`${ctx}.balance.controlPointTypes.${kind} is not a control point kind`);
+                }
+                checkAllowedKeys(spec, CONTROL_POINT_OVERRIDE_KEYS, `${ctx}.balance.controlPointTypes.${kind}`, errors);
+              }
+            }
+          }
+        }
+      }
+      if ('annihilation' in raw && raw.annihilation !== null) {
+        checkAllowedKeys(raw.annihilation, ANNIHILATION_OVERRIDE_KEYS, `${ctx}.annihilation`, errors);
+        if (isRecord(raw.annihilation) && 'artillery' in raw.annihilation) {
+          checkAllowedKeys(raw.annihilation.artillery, ARTILLERY_OVERRIDE_KEYS, `${ctx}.annihilation.artillery`, errors);
+        }
+      }
+      if ('fog' in raw && raw.fog !== null) {
+        checkAllowedKeys(raw.fog, FOG_OVERRIDE_KEYS, `${ctx}.fog`, errors);
+        if (isRecord(raw.fog) && 'vision' in raw.fog) {
+          if (!isRecord(raw.fog.vision)) {
+            errors.push(`${ctx}.fog.vision must be an object`);
+          } else {
+            for (const type of Object.keys(raw.fog.vision)) {
+              if (!UNIT_TYPES.includes(type)) errors.push(`${ctx}.fog.vision.${type} is not a unit type`);
+            }
           }
         }
       }
     }
+  }
 
-    return errors;
+  // 与 src/config/loader.ts 的 resolveMapConfig 同口径：从覆盖前基线合并目标模式。
+  function resolveEditorModeConfig(base, mode) {
+    const resolved = deepClone(base);
+    const override = isRecord(base.modeOverrides) ? base.modeOverrides[mode] : undefined;
+    delete resolved.modeOverrides;
+    resolved.mode = mode;
+    if (!isRecord(override)) return resolved;
+    if (isRecord(override.units) && isRecord(resolved.units)) {
+      for (const [type, spec] of Object.entries(override.units)) {
+        if (!isRecord(spec)) continue;
+        const current = isRecord(resolved.units[type]) ? resolved.units[type] : {};
+        resolved.units[type] = { ...current, ...spec };
+      }
+    }
+    if (isRecord(override.headquartersSpec) && isRecord(resolved.headquartersSpec)) {
+      resolved.headquartersSpec = { ...resolved.headquartersSpec, ...override.headquartersSpec };
+    }
+    if (isRecord(override.balance)) {
+      if (!isRecord(resolved.balance)) resolved.balance = {};
+      const { adjudicationWeights, controlPointTypes, komi, ...scalar } = override.balance;
+      Object.assign(resolved.balance, scalar);
+      if (isRecord(adjudicationWeights)) {
+        resolved.balance.adjudicationWeights = {
+          ...(isRecord(resolved.balance.adjudicationWeights) ? resolved.balance.adjudicationWeights : {}),
+          ...adjudicationWeights,
+        };
+      }
+      if (isRecord(controlPointTypes) && isRecord(resolved.balance.controlPointTypes)) {
+        for (const [kind, spec] of Object.entries(controlPointTypes)) {
+          if (!isRecord(spec)) continue;
+          const current = isRecord(resolved.balance.controlPointTypes[kind]) ? resolved.balance.controlPointTypes[kind] : {};
+          resolved.balance.controlPointTypes[kind] = { ...current, ...spec };
+        }
+      }
+      if (komi === null) delete resolved.balance.komi;
+      else if (isRecord(komi)) resolved.balance.komi = { ...komi };
+    }
+    if (override.annihilation === null) delete resolved.annihilation;
+    else if (isRecord(override.annihilation)) {
+      resolved.annihilation = {
+        artillery: {
+          ...(isRecord(resolved.annihilation?.artillery) ? resolved.annihilation.artillery : {}),
+          ...(isRecord(override.annihilation.artillery) ? override.annihilation.artillery : {}),
+        },
+      };
+    }
+    if (override.fog === null) delete resolved.fog;
+    else if (isRecord(override.fog)) {
+      resolved.fog = {
+        vision: {
+          ...FOG_VISION_DEFAULTS,
+          ...(isRecord(resolved.fog?.vision) ? resolved.fog.vision : {}),
+          ...(isRecord(override.fog.vision) ? override.fog.vision : {}),
+        },
+        revealFromRound: 'revealFromRound' in override.fog
+          ? (override.fog.revealFromRound ?? null)
+          : (resolved.fog?.revealFromRound ?? null),
+      };
+    }
+    return resolved;
+  }
+
+  // 保留原有逐条规则块的提示（多模式图必需块缺失 / 显式 null），与完整变体校验互补。
+  function validateDeclaredVariantRequirements(c, mode, id, errors) {
+    if (!Array.isArray(c.supportedModes) || c.supportedModes.length <= 1) return;
+    const mapName = `Map "${id}"`;
+    const overrides = isRecord(c.modeOverrides) ? c.modeOverrides : {};
+    const balance = isRecord(c.balance) ? c.balance : {};
+    for (const declared of c.supportedModes) {
+      if (declared === mode || !MAP_MODES.includes(declared)) continue;
+      const override = isRecord(overrides[declared]) ? overrides[declared] : {};
+      const ctx = `${mapName}.modeOverrides.${declared}`;
+      if (isAnnihilationMode(declared)) {
+        const hasArtillery = isRecord(override.annihilation) && isRecord(override.annihilation.artillery)
+          ? Boolean(override.annihilation.artillery) : Boolean(c.annihilation);
+        if (override.annihilation === null || !hasArtillery) {
+          errors.push(`${ctx}.annihilation.artillery is required in ${declared} mode`);
+        }
+      } else if (override.annihilation !== null && c.annihilation && !('annihilation' in override)) {
+        errors.push(`${ctx}.annihilation must be null to remove artillery in ${declared} mode`);
+      }
+      if (isFogMode(declared)) {
+        const hasFog = isRecord(override.fog)
+          ? Boolean(override.fog.vision) : 'fog' in c;
+        if (override.fog === null || !hasFog) errors.push(`${ctx}.fog is required in ${declared} mode`);
+      } else if (override.fog !== null && 'fog' in c && !('fog' in override)) {
+        errors.push(`${ctx}.fog must be null to remove fog in ${declared} mode`);
+      }
+      const overrideBalance = isRecord(override.balance) ? override.balance : {};
+      if (isSimultaneousMode(declared)) {
+        if (overrideBalance.komi != null) {
+          errors.push(`${ctx}.balance.komi is only valid in sequential modes`);
+        } else if ('komi' in balance && !('komi' in overrideBalance)) {
+          errors.push(`${ctx}.balance.komi must be null to remove komi in ${declared} mode`);
+        }
+      }
+    }
+  }
+
+  function validateMapConfig(config, id = 'map') {
+    const errors = [];
+    const c = config && typeof config === 'object' ? deepClone(config) : {};
+    const mapName = `Map "${id}"`;
+    const mode = c.mode === undefined ? 'standard' : c.mode;
+    if (!MAP_MODES.includes(mode)) {
+      errors.push(`${mapName}.mode must be standard, annihilation, simultaneous, royale, or fog`);
+    }
+    validateModeMatrixEditor(c, id, mode, errors);
+    const hasVariantConfig = c.supportedModes !== undefined || c.modeOverrides !== undefined;
+    const declaredModes = Array.isArray(c.supportedModes) && c.supportedModes.length > 0
+      ? [...new Set(c.supportedModes)].filter(value => MAP_MODES.includes(value))
+      : [mode].filter(value => MAP_MODES.includes(value));
+    if (!hasVariantConfig || declaredModes.length === 0) {
+      validateSingleMapConfig(c, id, errors);
+    } else {
+      for (const variantMode of declaredModes) {
+        const variant = resolveEditorModeConfig(c, variantMode);
+        const variantErrors = validateSingleMapConfig(variant, id);
+        for (const error of variantErrors) {
+          errors.push(declaredModes.length > 1 ? `[${variantMode}] ${error}` : error);
+        }
+      }
+    }
+    validateDeclaredVariantRequirements(c, mode, id, errors);
+    return [...new Set(errors)];
   }
 
   function itemNumber(text) {

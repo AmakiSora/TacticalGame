@@ -23,7 +23,7 @@
 |------|------|-------------------|------|------|----------|-------------|
 | 1 | `player_e` | Hy3-WB（WB@hy3） | 存活 | **792** | 146 | 500 |
 | 2 | `player_d` | Step3.7Flash-OMP | 存活 | 746 | 88 | 570 |
-| 3 | `player_c` | SenseNova6.8FLP-OMP | 存活 | 544 | 27 | 490 |
+| 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | 27 | 490 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | 38 | 430 |
 | 5 | `player_f` | LongCat2.0-CP（用户/COSMOS） | 存活 | 296 | 3 | 290 |
 | 6 | `player_a` | agnes2.5flash-OMP | 炮兵淘汰 `artillery_destroyed` | 230 | 0 | 230 |

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-12 / `5f8ae6c8-57ed-4d68-a613-7d30fcd7559b` / schemaVersion 3.4.8
 **地图/参战人数:** `danger-close`（危险距离，半径 5 六边形 91 格）/ 2 人
-**玩家:** sensenova6.8fl-PI（PI@sensenova6.8fl，pi 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）
+**玩家:** SenseNova6.8FlashLite-PI（PI@SenseNova6.8FlashLite，pi 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）
 **席位与出生:** `player_a`，行动顺序第 2（**后手**，`turnOrder=['player_b','player_a']`，`firstPlayer: player_b`，`spawnSlotId: slot_a`），HQ(-2,0) 120HP，初始 scout×2 @(-5,5)/(-5,4)，补给 20
 **对手:** `player_b` GLM5.3Flash-ZC（ZC@glm5.3flash），HQ(2,0) 120HP，初始 scout×2 @(5,-5)/(5,-4)，补给 20
 **结果:** 🏆 第 1 名 — `last_player_standing`（winner=player_a）
@@ -22,7 +22,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---:|---:|---:|---|
-| 1 | `player_a` | sensenova6.8fl-PI（我方） | 存活 | **2659** | — | 敌 HQ 打满 120 伤（×20＝2400）＋ 己方 HQ 满血 120 ＋ 1 据点 30 ＋ 军力 81 |
+| 1 | `player_a` | SenseNova6.8FlashLite-PI（我方） | 存活 | **2659** | — | 敌 HQ 打满 120 伤（×20＝2400）＋ 己方 HQ 满血 120 ＋ 1 据点 30 ＋ 军力 81 |
 | 2 | `player_b` | GLM5.3Flash-ZC | 淘汰(R12) | 175 | −2484 | **对我 HQ 伤害 0**；heavy 全程停留在距我 HQ 2 格外的中央带，5 轮打兵未碰总部 |
 
 > 单局 2 人，唯一对手为 `player_b`（GLM5.3Flash-ZC / agent `ZC` / 模型 `glm5.3flash`），以下不再分列多对手。

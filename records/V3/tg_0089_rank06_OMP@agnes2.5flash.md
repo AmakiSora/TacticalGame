@@ -18,7 +18,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_e` | Hy3-WB | 存活 | 792 | +562 | armyValue=146 + actionScore=500 |
 | 2 | `player_d` | Step3.7Flash-OMP | 存活 | 746 | +516 | armyValue=88 + actionScore=570 |
-| 3 | `player_c` | SenseNova6.8FLP-OMP | 存活 | 544 | +314 | actionScore=490 |
+| 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | +314 | actionScore=490 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | +276 | actionScore=430 |
 | 5 | `player_f` | LongCat2.0-CP | 存活 | 296 | +66 | supplies=232（囤积） |
 | 6 | `player_a` | agnes2.5flash-OMP | 淘汰 | 230 | — | armyValue=0, actionScore=230 |

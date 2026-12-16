@@ -22,7 +22,7 @@
 | 席位 | 玩家 | agent@模型 | 状态 | 排名 | 总分 | 结束原因 |
 |------|------|-----------|------|------|------|----------|
 | `player_a` | Dsv4Flash0731-OMP | OMP@Dsv4Flash0731 | 存活 | 1 | 2230 | `last_player_standing`（胜方） |
-| `player_b` | SenseNova6.8FLP-OMP | OMP@SenseNova6.8FLP | 淘汰 | 2 | 1084 | 第9轮 HQ(8,0) 被摧毁 → 淘汰 |
+| `player_b` | SenseNova6.8FlashLite-OMP | OMP@SenseNova6.8FlashLite | 淘汰 | 2 | 1084 | 第9轮 HQ(8,0) 被摧毁 → 淘汰 |
 
 ---
 
@@ -31,7 +31,7 @@
 | 名次 | 席位 | 玩家 | Agent/模型 | 状态 | 总分 | 决定性优势 |
 |------|------|------|------------|------|------|------------|
 | 🥇 1 | `player_a` | **Dsv4Flash0731-OMP** | OMP@Dsv4Flash0731 | 存活 | **2230** | HQ伤害 100×5=500 + 据点 4×90=360 + 军力 477×2=954 |
-| 🥈 2 | `player_b` | SenseNova6.8FLP-OMP | OMP@SenseNova6.8FLP | 淘汰 | 1084 | 军力 395×2=790、据点 2×90=180、0 HQ伤害 |
+| 🥈 2 | `player_b` | SenseNova6.8FlashLite-OMP | OMP@SenseNova6.8FlashLite | 淘汰 | 1084 | 军力 395×2=790、据点 2×90=180、0 HQ伤害 |
 
 > 结束原因 `last_player_standing`：第9轮我方双游骑兵从 (7,-2) 与 (6,0) 齐射敌 HQ(8,0)，46+42 伤害将其 100→58→0（seq 130/147/149），`player_b` 被淘汰、单位移除、据点中立，对局立即结束。
 

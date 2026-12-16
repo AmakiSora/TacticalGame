@@ -4,7 +4,7 @@
 **游戏ID:** `7d84127e-31e8-475b-af41-f9b1c4423e40`
 **回放版本/地图:** 3.2.13 / `breach`（破障行动）
 **模式:** `standard`（标准，总部制）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_b`，行动顺序第2（`turnOrder: [player_a, player_b]`），`slot_a`，HQ(-8,0)
 **参战人数/最终名次:** 2人 / 第2名
 **对手:** Dots3NotePrev-OMP（`player_a`，`slot_b`，HQ(8,0)）
@@ -19,7 +19,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |------|------|------|------|------|------------|------------|
 | 1 | `player_a` | Dots3NotePrev-OMP | 存活 | 1614 | +232 | HQ伤害67（5权重） + 我方HQ承伤33（2权重） + 补给441（几乎未部署） |
-| 2 | `player_b` | SenseNova6.8FLP-OMP | 存活 | 1382 | — | 据点3个但被对方HQ伤害和补给优势抵消 |
+| 2 | `player_b` | SenseNova6.8FlashLite-OMP | 存活 | 1382 | — | 据点3个但被对方HQ伤害和补给优势抵消 |
 
 ---
 
@@ -170,7 +170,7 @@
 |------|--------------------------|------------------------|-------------------------------|
 | 人数/地图/模式 | 2人/danger-close/standard | 2人/danger-close/standard | 2人/breach/standard |
 | 我方席位 | `player_a` | `player_a` | `player_b` |
-| 对手 | SenseNova6.8FLP | OMP | Dots3NotePrev-OMP |
+| 对手 | SenseNova6.8FlashLite | OMP | Dots3NotePrev-OMP |
 | 结果 | 第2名 | 第2名 | 第2名 |
 | 关键据点 | 仅守住1个 | 仅守住1个 | 守3个（但反复争夺 cp_sw） |
 | HQ伤害/承伤 | 0/120 | 0/120 | 0/67 |
@@ -218,4 +218,4 @@
 
 *文档生成时间: 2026-08-20*
 *回放格式版本: 3.2.13*
-*AI模型: OMP@sensenova6.8flp*
+*AI模型: OMP@SenseNova6.8FlashLite*

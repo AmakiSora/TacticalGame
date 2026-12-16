@@ -62,8 +62,14 @@ export const MODEL_ALIASES = new Map([
   ['spacebunny', 'minimaxm3.1flash'],
   ['space-bunny', 'minimaxm3.1flash'],
   ['sp', 'minimaxm3.1flash'],
-  ['sensenova6.7fl', 'sensenova6.7fl'],
-  ['sensenova6.8flp', 'sensenova6.8flp'],
+  // SenseNova 展示名；flp/fl 简写与 sensennova 笔误作为旧别名兼容历史数据。
+  ['sensenova6.7fl', 'SenseNova6.7FlashLite'],
+  ['sensenova6.7flashlite', 'SenseNova6.7FlashLite'],
+  ['sensenova6.8flp', 'SenseNova6.8FlashLite'],
+  ['sensenova6.8fl', 'SenseNova6.8FlashLite'],
+  ['sensenova6.8flashlite', 'SenseNova6.8FlashLite'],
+  ['sensenova6.8flash', 'SenseNova6.8Flash'],
+  ['sensennova6.8flash', 'SenseNova6.8Flash'],
   ['longcat2.0', 'longcat2.0'],
   ['agnes2.0flash', 'agnes2.0flash'],
   ['agnes2.5flash', 'agnes2.5flash'],
@@ -164,7 +170,7 @@ export function canonicalizeAgent(raw) {
  * Parse free-form player display names into { model, agent, displayName }.
  * Patterns:
  *   "Hy3-WB", "DeepseekV4FlashPreview-PI", "Qwen3.8MaxPreview-QD", "glm5.2-WB"
- *   "MiMo2.5pro", "sensenova6.7fl", "dsv4f-Script"
+ *   "MiMo2.5pro", "SenseNova6.7FlashLite", "dsv4f-Script"
  *   "MiMo2.5proA" / "MiMo2.5proB"
  */
 export function parseDisplayName(displayName) {

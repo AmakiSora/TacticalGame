@@ -8,7 +8,7 @@
 **玩家:** Qwen3.8v27b-OMP（OMP@qwen3.8v27b）
 **席位与出生:** `player_a`，行动顺序第1（先手，`turnOrder: [player_a, player_b]`），slot_a，HQ(-2,0) 120HP/def4，初始 scout×2 @(-5,5)、(-5,4)，初始补给 20
 **参战人数:** 2
-**对手:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp），`player_b`，后手，slot_b，HQ(2,0) 120HP/def4，初始 scout×2 @(5,-5)、(5,-4)
+**对手:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite），`player_b`，后手，slot_b，HQ(2,0) 120HP/def4，初始 scout×2 @(5,-5)、(5,-4)
 **结果:** 🏆 第1名 — `last_player_standing`
 **结束轮次:** 第12/30整轮（第12轮我方席位回合中结束，seq 107-111）
 **最终状态:** 存活
@@ -25,7 +25,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 关键项（本局权重） |
 |------|------|------|------|------|----------------|
 | **1** | **`player_a`** | **Qwen3.8v27b-OMP（我）** | 存活 | **2662** | HQ伤害 120（×20=2400）、HQ HP 120（×1）、CP 1（×30）、军力 88（×1）、补给 116（×0）、actionScore 24 |
-| 2 | `player_b` | SenseNova6.8FLP-OMP | 淘汰（第12轮 `headquarters_destroyed`，被我方淘汰，seq 110） | 162 | CP 1（×30=30，淘汰后 cp_2 中立化）、军力 114（冻结）、补给 120（冻结，×0）、actionScore 18 |
+| 2 | `player_b` | SenseNova6.8FlashLite-OMP | 淘汰（第12轮 `headquarters_destroyed`，被我方淘汰，seq 110） | 162 | CP 1（×30=30，淘汰后 cp_2 中立化）、军力 114（冻结）、补给 120（冻结，×0）、actionScore 18 |
 
 本局裁决权重（`config.balance.adjudicationWeights`）：`enemyHqDamage=20`、`ownHqHp=1`、`controlPoint=30`、`armyValue=1`、`supplies=0`；`effectiveActions` 未在本局配置中给出 → 取 standard 模式默认 2（回放反推验证：我方 actionScore 24 = merit 12 × 2，对方 18 = merit 9 × 2，精确吻合）。
 有效赛道只有两条半：**HQ伤害×20（绝对主导，占我方总分 90%）**、CP×30（保险分）、军力×1；补给权重 0。

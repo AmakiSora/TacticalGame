@@ -8,7 +8,7 @@
 **玩家:** GLM5.1-OMP（OMP@glm5.1）
 **席位与出生:** `player_b`，行动顺序第2（后手，`turnOrder: [player_a, player_b]`），slot_b，HQ(2,0) 120HP/def4，初始 scout×2 @(5,-5)、(5,-4)，初始补给 20
 **参战人数:** 2
-**对手:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp），`player_a`，先手，slot_a，HQ(-2,0) 120HP/def4，初始 scout×2 @(-5,5)、(-5,4)
+**对手:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite），`player_a`，先手，slot_a，HQ(-2,0) 120HP/def4，初始 scout×2 @(-5,5)、(-5,4)
 **结果:** 🏆 第1名 — `last_player_standing`
 **结束轮次:** 第25/30整轮（第25轮我方席位回合中结束，seq 225-229）
 **最终状态:** 存活
@@ -24,7 +24,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 关键项（本局权重） |
 |------|------|------|------|------|------------------|
 | **1** | **`player_b`** | **GLM5.1-OMP（我）** | 存活 | **2813** | HQ伤害 120（×20=2400）、HQ HP 120（×1=120）、CP 1（×30=30）、军力 221（×1=221）、补给 193（×0）、actionScore 42 |
-| 2 | `player_a` | SenseNova6.8FLP-OMP | 淘汰（第25轮 `headquarters_destroyed`，被我方淘汰，seq 226） | 276 | CP 1（×30=30，淘汰后 cp_1 中立化）、军力 226（冻结）、补给 144（冻结，×0）、actionScore 20 |
+| 2 | `player_a` | SenseNova6.8FlashLite-OMP | 淘汰（第25轮 `headquarters_destroyed`，被我方淘汰，seq 226） | 276 | CP 1（×30=30，淘汰后 cp_1 中立化）、军力 226（冻结）、补给 144（冻结，×0）、actionScore 20 |
 
 本局裁决权重（`config.balance.adjudicationWeights`）：`enemyHqDamage=20`、`ownHqHp=1`、`controlPoint=30`、`armyValue=1`、`supplies=0`；`effectiveActions` 未在本局配置中给出 → 取 standard 模式默认 2（回放反推验证：我方 actionScore 42 = merit 21 × 2，对方 20 = merit 10 × 2，精确吻合）。
 

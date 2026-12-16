@@ -5,7 +5,7 @@
 **回放版本/地图:** 3.2.9 / `artillery-zone`（炮火禁区，半径6全平地六边形，127格；歼灭模式，炮火按整轮收缩）
 **玩家:** Step3.7Flash-OMP（OMP@step3.7flash）
 **席位与出生:** `player_a`，行动顺序第2（后手），出生 `slot_east`：步兵(5,0)、步兵(5,-1)、重装(4,1)；初始据点 `cp_east`(4,0)；**无 HQ（歼灭模式）**
-**对手:** `player_b` = SenseNova6.8FLP-OMP，行动顺序第1（先手），出生 `slot_west`：步兵(-5,0)、步兵(-5,1)、重装(-4,-1)；初始据点 `cp_west`(-4,0)
+**对手:** `player_b` = SenseNova6.8FlashLite-OMP，行动顺序第1（先手），出生 `slot_west`：步兵(-5,0)、步兵(-5,1)、重装(-4,-1)；初始据点 `cp_west`(-4,0)
 **参战人数/最终名次:** 2 人 / 第 2 名
 **结果:** ❌ 存活至第 12 整轮（轮数上限），裁决落后 194 分
 **结束原因:** `turn_limit_score`（544 vs 738，唯一最高分玩家 `player_b`）
@@ -17,7 +17,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |------|------|------|------|------|------------|------------|
-| 1 | `player_b` | SenseNova6.8FLP-OMP | 存活 | 738 | +194 | 军力 209:162（×2=418:324，分差 94）、行动分 320:220（分差 100） |
+| 1 | `player_b` | SenseNova6.8FlashLite-OMP | 存活 | 738 | +194 | 军力 209:162（×2=418:324，分差 94）、行动分 320:220（分差 100） |
 | **2** | **`player_a`** | **Step3.7Flash-OMP（我方）** | **存活** | **544** | **—** | 4 据点控制但军力保存不足，炮火承伤 350 高于对手 305 |
 
 > 六项裁决分（权重取本局 `config.balance.adjudicationWeights`：`enemyHqDamage` 0 / `ownHqHp` 0 / `controlPoint` 0 / `armyValue` 2 / `supplies` 0；`effectiveActions` 10）：

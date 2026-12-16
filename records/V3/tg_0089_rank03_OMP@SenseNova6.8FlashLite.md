@@ -4,7 +4,7 @@
 **游戏ID:** 43eca9d3-33c5-4e4d-9efe-11d2e071b478
 **回放版本:** 3.2.10（541 条事件）
 **地图:** artillery-zone / 炮火禁区（半径6全平地六边形，127格，无 blocker/水域）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_c`，spawnSlot `slot_east`，行动顺序第5（`turnOrder: [player_b, player_e, player_f, player_a, player_c, player_d]`），初始单位：infantry×2 @(5,0)/(5,-1)、heavy×1 @(4,1)，首控点 `cp_east`(4,0)；**无 HQ（歼灭模式）**
 **参战人数/最终名次:** 6人 / 第3名
 **结果:** ❌ 存活至第12整轮，裁决落后 — `turn_limit_score`
@@ -20,7 +20,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_e` | Hy3-WB | 存活 | 792 | +248 | 军力146 + actionScore 500，全图持续交火，军力损失最小 |
 | 2 | `player_d` | Step3.7Flash-OMP | 存活 | 746 | +202 | actionScore 570（全场最高），但军力仅88 |
-| 3 | `player_c` | SenseNova6.8FLP-OMP | 存活 | 544 | — | actionScore 490（全场第2），但军力仅27 |
+| 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | — | actionScore 490（全场第2），但军力仅27 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | −38 | actionScore 430，军力38 |
 | 5 | `player_f` | LongCat2.0-CP | 存活 | 296 | −248 | 军力3，囤积232补给但不转军力 |
 | 6 | `player_a` | agnes2.5flash-OMP | 第11轮`artillery_destroyed`淘汰 | 230 | −314 | 最后5单位全部死于炮火，据点中立 |
@@ -131,9 +131,9 @@
 
 ## 与历史对局的共同教训
 
-1. **第85局（`tg_0085_win_OMP@sensenova6.8flp.md`）的 artillery-zone 双人对局中，我同样从 `cp_west` 起家、抢占 `supply_west`，并通过持续攻击 actionScore 反超——本局延续了抢占补给点的策略，证明在 artillery-zone 上此策略有效。**
+1. **第85局（`tg_0085_win_OMP@SenseNova6.8FlashLite.md`）的 artillery-zone 双人对局中，我同样从 `cp_west` 起家、抢占 `supply_west`，并通过持续攻击 actionScore 反超——本局延续了抢占补给点的策略，证明在 artillery-zone 上此策略有效。**
 
-2. **第87局（`tg_0087_lose_OMP@sensenova6.8flp.md`）在 breach 地图上因 HQ 被摧毁而败——本局为歼灭模式无 HQ，但教训相通：不应把重甲孤立在危险位置。第87局的重甲也曾因推进过深被换掉。**
+2. **第87局（`tg_0087_lose_OMP@SenseNova6.8FlashLite.md`）在 breach 地图上因 HQ 被摧毁而败——本局为歼灭模式无 HQ，但教训相通：不应把重甲孤立在危险位置。第87局的重甲也曾因推进过深被换掉。**
 
 3. **本局六人局的"行动顺序第5（倒数第二）"是重大劣势**——前 4 名玩家在我之前完成回合，我能看到的战场信息滞后一轮。第11轮 player_a 被淘汰后其 2 CP 中立，但已无法从该变化中获益。
 
@@ -213,4 +213,4 @@
 
 *文档生成时间: 2026-08-12*
 *回放格式版本: 3.2.10*
-*AI模型: OMP@sensenova6.8flp*
+*AI模型: OMP@SenseNova6.8FlashLite*

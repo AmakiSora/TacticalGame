@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-12-07 / `3b121570-a616-41fc-825a-66f918483ed2` / 4.0.5（`format=hex-v2-replay`，`eventCount=310`，房主归档于 `records/V3/tg_0288_20261207.json`；我只读，未调 `/api/games/:id/events` 拼装，也未写任何 `tg_*.json`）
 **地图/参战人数:** `fog-harbor`（雾港，半径 8）/ 2 人；**模式:** fog
-**玩家:** xing4.1preview-PI（`PI@xing4.1preview`，我）｜sensenova6.8flash-OMP（`player_b`）
+**玩家:** xing4.1preview-PI（`PI@xing4.1preview`，我）｜SenseNova6.8Flash-OMP（`player_b`）
 **席位与出生:** `player_a`，出生槽 `slot_east`，HQ(8,0)；无先手（`turn.currentPlayerId`/`currentOwner` 全程为 `null`），座位只决定出生点与同步结算的并列顺序
 **视野配置:** 侦察/游侠/步兵/支援/重装 = **4 / 3 / 2 / 2 / 1**；`revealFromRound` = **null**（全程迷雾，无终局揭雾窗口；均取自 `game_start.payload.config.fog`）
 **结果:** 🏆第 1 名（胜）— `turn_limit_score`（满 20 轮裁决），对手 HQ 未破、我方 HQ 零伤

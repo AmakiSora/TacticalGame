@@ -5,7 +5,7 @@
 - **gameId**: `85e87db2-341c-4d67-b7d0-ccea95133b0a`　**回放**: `records/V3/tg_0245_20261103.json`（房主从观战页导出，本复盘只读，未调用任何游戏接口）
 - **地图/模式**: `narrow-road`（狭路相逢，radius 6，59 格；q=-3..3 为单格宽狭路，两端漏斗营区，blocker 夹路）/ **`royale`**
 - **人数**: 2 人。**我的席位**: `player_a` = MiniMaxM3.1Flash-OMP（`OMP`@`minimaxm3.1flash`），出生槽 `slot_b`（右营），`turnOrder=0`
-- **对手**: `player_b` = Sensennova6.8Flash-OMP（同一 OMP harness，模型 sensenova6.8flash），出生槽 `slot_a`（左营），`turnOrder=1`
+- **对手**: `player_b` = SenseNova6.8Flash-OMP（同一 OMP harness，模型 SenseNova6.8Flash），出生槽 `slot_a`（左营），`turnOrder=1`
 - **终局**: `game_over` → `winner=player_a`，`reason=last_player_standing`；对手在第 11 轮由 `player_eliminated` 判定 `reason=artillery_destroyed`、`eliminatedBy=null`（炮火清场无归属）
 - **结束轮次**: 共 11 轮（`round_resolved` 10 次 + 第 11 轮轮界炮火直接清场）
 
@@ -131,7 +131,7 @@ R11 轮界结算顺序是「炮火收缩 → 炮火伤害 → 死亡 → 淘汰 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | HQ伤害 | 己方HQ | 据点(流量/快照) | 军力价值 | 剩余补给 | 击杀造价 |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `player_a` | MiniMaxM3.1Flash-OMP | active | **38** | 0 | 0 | 1.8 / 2（权重0，不计分） | **26** | 6（权重0） | **12** |
-| 2 | `player_b` | Sensennova6.8Flash-OMP | eliminated | 5 | 0 | 0 | 0.2 / 0（权重0） | 0 | 49（权重0） | 5 |
+| 2 | `player_b` | SenseNova6.8Flash-OMP | eliminated | 5 | 0 | 0 | 0.2 / 0（权重0） | 0 | 49（权重0） | 5 |
 
 我方 = 26×1 + 12×1 = **38**；对方 = 0 + 5 = **5**。分差 33 的来源：**军力价值净差 26 + 击杀净差 7**。据点与补给两项即便我占优也一分不加分 —— 这正是"窄路图打起来像消耗战"的根本原因。
 

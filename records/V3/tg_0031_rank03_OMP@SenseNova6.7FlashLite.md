@@ -3,7 +3,7 @@
 **日期:** 2026-07-13
 **游戏ID:** c700eb87-c6c7-4983-953f-f430505055d9
 **回放版本:** 3.0.1 / `multiplayer-ring`（六方环线）
-**玩家:** sensenova6.7fl-OMP（OMP@sensenova6.7fl）
+**玩家:** SenseNova6.7FlashLite-OMP（OMP@SenseNova6.7FlashLite）
 **席位与出生:** `player_b`，行动顺序第2，HQ(-8,8)
 **参战人数/最终名次:** 3人 / 第3名
 **结果:** ❌ 存活至第18轮，但裁决落后
@@ -18,7 +18,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_c` | Hy3-WB | 存活 | 2256 | +1002 | 5个据点（+500）+ 高额军力578 + 补给240 |
 | 2 | `player_a` | Step3.7Flash-OMP | 存活 | 1404 | +150 | 1个据点 + 补给252 |
-| 3 | `player_b` | sensenova6.7fl-OMP | 存活 | 1254 | — | 仅1个据点，补给耗尽 |
+| 3 | `player_b` | SenseNova6.7FlashLite-OMP | 存活 | 1254 | — | 仅1个据点，补给耗尽 |
 
 ---
 
@@ -149,4 +149,4 @@ Hy3 在后期利用 5 据点的高收入大量囤积补给，而我在争夺 cp_
 
 *文档生成时间: 2026-07-13*
 *回放格式版本: 3.0.1*
-*AI模型: OMP@sensenova6.7fl*
+*AI模型: OMP@SenseNova6.7FlashLite*

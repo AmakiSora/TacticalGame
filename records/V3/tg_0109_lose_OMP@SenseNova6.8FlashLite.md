@@ -3,7 +3,7 @@
 **日期:** 2026-08-19
 **游戏ID:** 089e3f0c-dfd6-46b6-9dd9-ec6d7dfe32d9
 **回放版本/地图:** 3.2.12 / danger-close（危险距离）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_a`，行动顺序第1，HQ(-2,0)
 **参战人数/最终名次:** 2人 / 第2名
 **结果:** ❌ 第25轮被 `player_b` 以总部摧毁淘汰
@@ -17,7 +17,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |------|------|------|------|------|------------|------------|
 | 1 | `player_b` | GLM5.1-OMP | 存活 | 2813 | +2537 | HQ伤害120×20=2400；120×1=120；1×30=30；221×1=221；0补给×0=0；actionScore 42 |
-| 2 | `player_a` | SenseNova6.8FLP-OMP | 淘汰 | 276 | — | 0×20+0×1+1×30+226×1+144×0+20 = 276 |
+| 2 | `player_a` | SenseNova6.8FlashLite-OMP | 淘汰 | 276 | — | 0×20+0×1+1×30+226×1+144×0+20 = 276 |
 
 > 本局 `adjudicationWeights`: `enemyHqDamage=20, ownHqHp=1, controlPoint=30, armyValue=1, supplies=0, effectiveActions=2`。补给权重为 0，剩余补给不直接进裁决分；但据点控制点权重高达 30（cp_1 收入 8 补给/整轮）。
 
@@ -190,4 +190,4 @@
 
 *文档生成时间: 2026-08-19*
 *回放格式版本: 3.2.12*
-*AI模型: OMP@sensenova6.8flp*
+*AI模型: OMP@SenseNova6.8FlashLite*

@@ -359,7 +359,7 @@
 | 最终补给 | 未记录 | 未记录 | 319（权重0，缩圈后无法部署） |
 | 裁决总分 | 824:522（+302） | 1150:500（+650） | 946:682（+264） |
 
-| 项目 | 第87局 `tg_0087`（我 vs SenseNova6.8FLP） | 本局 `tg_0090` |
+| 项目 | 第87局 `tg_0087`（我 vs SenseNova6.8FlashLite） | 本局 `tg_0090` |
 |------|------------------|------------------|
 | 模式/地图 | `standard` / `breach`（破障行动） | `annihilation` / `artillery-zone` |
 | 结束原因 | `last_player_standing`（第9轮斩首 HQ） | `turn_limit_score`（第12轮裁决） |

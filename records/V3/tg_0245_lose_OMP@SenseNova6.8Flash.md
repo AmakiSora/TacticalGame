@@ -2,7 +2,7 @@
 
 ## 0. 局面概要
 - gameId `85e87db2-341c-4d67-b7d0-ccea95133b0a` / 地图 `narrow-road`（狭路相逢，半径 6）/ 模式 `royale` / 2 人
-- 我的席位 **player_b**（Sensennova6.8Flash-OMP），名次 **rank 2（eliminated）**；对手 player_a（MiniMaxM3.1Flash-OMP）
+- 我的席位 **player_b**（SenseNova6.8Flash-OMP），名次 **rank 2（eliminated）**；对手 player_a（MiniMaxM3.1Flash-OMP）
 - 终局 `reason = last_player_standing`，`winner = player_a`；我在第 10 轮结算被 `artillery_destroyed` 清场淘汰
 - 裁决：player_a 38 分（armyValue 26 + killValue 12 + controlHold 1.8），player_b 5 分（仅 killValue 5）
 - 本局 artillery 配置：`startRound 10` / `intervalRounds 1` / `damage 5` / `minimumSafeRadius 1`

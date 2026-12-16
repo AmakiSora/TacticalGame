@@ -355,7 +355,7 @@
 | 最终军力价值 | 178 | 未记录 | 179 |
 | 裁决总分 | 946:682（+264） | 628:1018（我方负） | 1028:480（+548） |
 
-| 项目 | 第87局 `tg_0087`（我 vs SenseNova6.8FLP） | 本局 `tg_0096` |
+| 项目 | 第87局 `tg_0087`（我 vs SenseNova6.8FlashLite） | 本局 `tg_0096` |
 |------|------------------|------------------|
 | 模式/地图 | `standard` / `breach`（破障行动） | `annihilation` / `artillery-zone` |
 | 结束原因 | `last_player_standing`（第9轮斩首 HQ） | `last_player_standing`（第12轮全歼） |

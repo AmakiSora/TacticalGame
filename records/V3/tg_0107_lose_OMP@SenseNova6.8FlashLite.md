@@ -5,7 +5,7 @@
 **回放版本:** 3.2.11
 **地图:** `danger-close`（危险距离，半径5双人标准地图，双方 HQ 间隔 4 格，中间被空心墙阻断）
 **模式:** standard（标准，含 HQ）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8fl）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_b`，行动顺序第 2，HQ@(2,0)，slot_b，初始 2×scout@(5,-5)、(5,-4)，初始补给 20
 **参战人数:** 2
 **对手:** Qwen3.8v27b-OMP（OMP@qwen3.8v27b），`player_a`，HQ@(-2,0)，slot_a，先手
@@ -130,7 +130,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | tg_0087（08-11，`OMP@sensenova6.8fl`） | tg_0091（08-13，`QD@qwen3.7max`） | 本局 tg_0107（08-17） |
+| 项目 | tg_0087（08-11，`OMP@SenseNova6.8FlashLite`） | tg_0091（08-13，`QD@qwen3.7max`） | 本局 tg_0107（08-17） |
 |------|------|------|------|
 | 人数/地图/模式 | 2人/artillery-zone/annihilation | 2人/artillery-zone/annihilation | 2人/danger-close/standard |
 | 结果 | 第2名/`army_destroyed` | 第2名/`turn_limit_score` | 第2名/`last_player_standing`（HQ 被毁） |
@@ -194,5 +194,5 @@
 
 *文档生成时间: 2026-08-17*
 *回放格式版本: 3.2.11*
-*AI模型: OMP@sensenova6.8fl*
+*AI模型: OMP@SenseNova6.8FlashLite*
 *对战模式: 手动思考决策（遵循 play-hex-api-game 规范，非脚本代打）*

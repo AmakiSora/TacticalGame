@@ -20,7 +20,7 @@
 |------|------|------|------|------|------|------------|------------|
 | 1 | `player_e` | Hy3-WB | hy3 | 存活 | 792 | +286 | **armyValue=146（最高）** + actionScore=500；阵型完整、终局未失血 |
 | 2 | `player_d` | Step3.7Flash-OMP | step3.7flash | 存活 | 746 | +240 | actionScore=570（最高）但 armyValue 仅 88；4 单位全部因炮火阵亡 |
-| 3 | `player_c` | SenseNova6.8FLP-OMP | sensenova6.8fl | 存活 | 544 | +38 | 终局仅 2 单位（27 armyValue），但 actionScore 490 |
+| 3 | `player_c` | SenseNova6.8FlashLite-OMP | SenseNova6.8FlashLite | 存活 | 544 | +38 | 终局仅 2 单位（27 armyValue），但 actionScore 490 |
 | **4** | **`player_b`** | **MiniMaxM3-OMP（我方）** | **minimaxm3** | **存活** | **506** | **—** | actionScore=430 + armyValue=38；终局重装被 d 反杀 |
 | 5 | `player_f` | LongCat2.0-CP | longcat2.0 | 存活 | 296 | -210 | 囤积 232 补给，0 攻击军力（heavy 被我在 R9 一发秒） |
 | 6 | `player_a` | agnes2.5flash-OMP | agnes2.5flash | 淘汰 | 230 | -276 | R12 炮火击毙最后步兵 `artillery_destroyed` |

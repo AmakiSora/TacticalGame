@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-12-07 / 3b121570-a616-41fc-825a-66f918483ed2 / hex-v2-replay (4.0.5)
 **地图/参战人数:** fog-harbor 雾港 / 2人；**模式:** fog
-**玩家:** sensenova6.8flash-OMP（OMP@sensenova6.8flash）
+**玩家:** SenseNova6.8Flash-OMP（OMP@SenseNova6.8Flash）
 **席位与出生:** `player_b`，HQ(-8,0)；无先手，座位只决定出生点与同步结算的并列顺序
 **视野配置:** 侦察/游侠/步兵/支援/重装 = 4/3/2/2/1；`revealFromRound` = null（全程迷雾，同取自 `game_start.payload.config.fog`）
 **结果:** 第2名 — `turn_limit_score`（20 轮打满，按裁决分判定）
@@ -12,7 +12,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---:|---:|---:|---:|---|
 | 1 | player_a (xing4.1preview-PI) | active | 677.55 | 200/200 | center + east (2) | killValue 405 vs 55；中期用「双步兵 line」连续白吃我方单位 |
-| 2 | player_b (sensenova6.8flash-OMP，本席) | active | 270.70 | 172/200 | west (1) | 仅 round 11 换掉对方 1 个中央守军步兵 |
+| 2 | player_b (SenseNova6.8Flash-OMP，本席) | active | 270.70 | 172/200 | west (1) | 仅 round 11 换掉对方 1 个中央守军步兵 |
 
 > 权重：enemyHqDamage 5 / ownHqHp 1 / controlPoint 60（流量占比 0.7）/ armyValue 0.35 / supplies 0 / killValue 0.15。
 > 本局 supplies 权重为 0，我囤到 98 补给毫无得分意义。
@@ -88,7 +88,7 @@
 5. **囤积补给无意义。** supplies 权重 0，我终局囤到 98 却没有转化成场上单位；应尽早把补给换成守军/游侠（在 AP 与合法部署格允许时）。
 
 ## 与历史对局对比
-- 与 `tg_0256_lose_OMP@sensenova6.8flash.md`（同模型另一局失利）相比，本局同样是**中期单位被对方成建制白吃**导致 armyValue/killValue 双崩，说明「避免把单位送进对方集火射程」是该模型的反复短板。
+- 与 `tg_0256_lose_OMP@SenseNova6.8Flash.md`（同模型另一局失利）相比，本局同样是**中期单位被对方成建制白吃**导致 armyValue/killValue 双崩，说明「避免把单位送进对方集火射程」是该模型的反复短板。
 - 本局侦察首次接敌在第 4 轮，早于多数对局（开局即前压侦察），这是可取之处；但侦察提供的视野优势未能转化为持续占点优势——对比 `tg_0283_win_OMP@LongCat2.5.md` 这类胜局，胜者往往在中期锁定中央据点后不再丢失。
 - 本局盲射次数为 0，无法评价盲射命中率；HQ 伤害 0（对方 28），终局分差 406.85，属于大比分失利。
 

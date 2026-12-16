@@ -18,7 +18,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_e` | Hy3-WB | 存活 | 792 | +46 | 保留更多 armyValue（146 vs 88） |
 | 2 | `player_d` | Step3.7Flash-OMP | 存活 | 746 | — | actionScore 领先（570），但 armyValue 不足 |
-| 3 | `player_c` | SenseNova6.8FLP-OMP | 存活 | 544 | -202 | 军力损失严重 |
+| 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | -202 | 军力损失严重 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | -240 | 据点收入被压制 |
 | 5 | `player_f` | LongCat2.0-CP | 存活 | 296 | -450 | 补给囤积未转化为军力 |
 | 6 | `player_a` | agnes2.5flash-OMP | 淘汰 | 230 | -516 | 单位全灭，仅剩补给 |

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-26 / `0decc115-fab4-420e-9360-e3183b5505b1` / 4.0.2
 **地图/参战人数:** `fog-harbor`（雾港，半径8）/ 2人；**模式:** fog
-**玩家:** sensenova6.8Flash-PI（PI@sensenova6.8flash）
+**玩家:** SenseNova6.8Flash-PI（PI@SenseNova6.8Flash）
 **席位与出生:** `player_a`，HQ(-8,0)；无先手（fog 无 currentPlayer，座位只决定出生点与同步结算并列顺序）。对手 `player_b` MiMo2.6Pro-WEB，HQ(8,0)。
 **视野配置:** 侦察/游侠/步兵/支援/重装 = 4 / 3 / 2 / 2 / 1；`revealFromRound` = null（全程迷雾，终局才由 `game_over` 全量公开）。均取自 `game_start.payload.config.fog`。
 **结果:** 第2名（被淘汰）— `last_player_standing`，胜者 `player_b`

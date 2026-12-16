@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-10 / `51946e14-26b5-4bf0-87c9-412a3e0ae80f` / schema 3.9.5
 **地图/参战人数:** `trench-run` / 2人；**模式:** annihilation
-**玩家:** sensennova6.8flash-OMP（`OMP@sensenova6.8flash`）
+**玩家:** SenseNova6.8Flash-OMP（`OMP@SenseNova6.8Flash`）
 **席位与出生:** `player_b`（东壕），初始单位 步兵×2 + 重装×1，出生控制点 `fb_e`(7,-4)；HQ：不适用（无HQ）
 **结果:** ❌ 第2名（败） — `last_player_standing`（我被 `army_destroyed` 淘汰）
 **结束轮次:** 第13/22整轮；**最终存活单位/补给:** 0 / 263

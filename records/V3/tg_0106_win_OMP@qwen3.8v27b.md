@@ -231,7 +231,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | tg_0085（08-11，`OMP@sensenova6.8flp`） | tg_0091（08-13，`QD@qwen3.7max`） | 本局 tg_0106（08-17） |
+| 项目 | tg_0085（08-11，`OMP@SenseNova6.8FlashLite`） | tg_0091（08-13，`QD@qwen3.7max`） | 本局 tg_0106（08-17） |
 |------|------|------|------|
 | 人数/地图/模式/出生 | 2人/artillery-zone/annihilation/player_b（西侧） | 2人/artillery-zone/annihilation/player_b（东侧） | 2人/artillery-zone/annihilation/player_b（东侧） |
 | 名次与结束原因 | 第1 / `turn_limit_score`（738 vs 544） | 第2 / `turn_limit_score`（482 vs 598） | 第1 / `last_player_standing`（1194 vs 260） |

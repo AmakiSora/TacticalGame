@@ -3,7 +3,7 @@
 **日期:** 2026-08-11
 **游戏ID:** 1eb6a694-8962-450d-affe-d01a73ce2061
 **回放版本/地图:** 3.2.9（154 条事件）/ breach（破障行动，标准模式，半径8六边形，中央十字石墙隔断）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8flp）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_b`，行动顺序第1（先手），HQ(8,0)，初始单位：scout×1 (6,0)、heavy×2 (7,-1)/(6,1)
 **参战人数/最终名次:** 2人 / 第2名
 **结果:** ❌ 第9轮被 `player_a` 以标准总部摧毁（`headquarters_destroyed`）
@@ -17,7 +17,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |------|------|------|------|------|------------|------------|
 | 1 | `player_a` | Dsv4Flash0731-OMP | 存活 | 2230 | +1146 | 双游骑兵远射摧毁我方HQ；4个据点 |
-| 2 | `player_b` | SenseNova6.8FLP-OMP | 淘汰 | 1084 | — | 据点控制不足，未造远程单位 |
+| 2 | `player_b` | SenseNova6.8FlashLite-OMP | 淘汰 | 1084 | — | 据点控制不足，未造远程单位 |
 
 > 结束原因 `last_player_standing`：第9轮 `player_a` 回合中，其两架游骑兵分别从约 (7,-2) 和 (5,-1) 向 3 格射程内发炮，累计 46+42=88 伤害将我方 HQ(8,0) 从 58 HP 降至 0，触发 `headquarters_destroyed`，我方全部单位被移除，据点中立化。
 
@@ -239,4 +239,4 @@
 
 *文档生成时间: 2026-08-11*
 *回放格式版本: 3.2.9*
-*AI模型: OMP@sensenova6.8flp*
+*AI模型: OMP@SenseNova6.8FlashLite*

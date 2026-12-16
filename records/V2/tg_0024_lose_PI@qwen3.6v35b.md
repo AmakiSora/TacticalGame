@@ -5,7 +5,7 @@
 **玩家名:** Qwen3.6v35b-PI
 **角色:** Player B (HQ位于(8,0)，右侧)
 **结果:** ❌ **失败** — 第15回合分数判定（turn_limit_score）
-**对手:** sensenova6.7fl-PI
+**对手:** SenseNova6.7FlashLite-PI
 
 ---
 

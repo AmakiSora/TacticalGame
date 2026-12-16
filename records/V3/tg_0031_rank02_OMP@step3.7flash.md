@@ -18,7 +18,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_c` | Hy3-WB | 存活 | 2256 | +852 | 控制5个据点，军力578 |
 | 2 | `player_a` | Step3.7Flash-OMP | 存活 | 1404 | — | 控制1个据点，军力346 |
-| 3 | `player_b` | sensenova6.7fl-OMP | 存活 | 1254 | -150 | 控制1个据点，军力388 |
+| 3 | `player_b` | SenseNova6.7FlashLite-OMP | 存活 | 1254 | -150 | 控制1个据点，军力388 |
 
 ---
 
@@ -115,7 +115,7 @@
 |------|----------|------|------|
 | HQ | `player_a` | (8,0) | 我方出生位 |
 | HQ | `player_c` | (0,-8) | Hy3-WB 出生位 |
-| HQ | `player_b` | (-8,8) | sensenova6.7fl-OMP 出生位 |
+| HQ | `player_b` | (-8,8) | SenseNova6.7FlashLite-OMP 出生位 |
 | cp_e | `player_a` | (3,0) | 东部补给站，我方唯一据点 |
 | cp_center | `player_c` | (0,0) | 中央指挥区 |
 | cp_nw | `player_c` | (0,-3) | 西北补给站 |

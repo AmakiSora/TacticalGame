@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-10 / `51946e14-26b5-4bf0-87c9-412a3e0ae80f` / `3.9.5`
 **地图/参战人数:** `trench-run`（战壕，pointy-top 半径 8、三格宽蛇形长廊；8 个据点：`fb_w`/`fb_e` 前沿基地、`sup_a0`/`sup_a1`/`sup_c0`/`sup_c1` 补给站、`rep_w`/`rep_e` 维修站）/ 2 人；**模式:** `annihilation`
-**玩家:** Hy3-WB（`WB`@`hy3`）；对手：`sensennova6.8flash-OMP`（`player_b`）
+**玩家:** Hy3-WB（`WB`@`hy3`）；对手：`SenseNova6.8Flash-OMP`（`player_b`）
 **回放:** `records/V3/tg_0256_20261110.json`（房主从观战页导出并归档，本复盘只读，未调用任何游戏接口拼装回放）
 **席位与出生:** `player_a`，初始单位 步兵 `eda27c44`@`(-8,3)`、步兵 `990a53e3`@`(-7,5)`、重型 `c44a79f2`@`(-8,5)`；出生控制点 `fb_w`(`-7,4`, owner=`player_a`)；`firstPlayer=player_b`、`turnOrder=["player_b","player_a"]`；HQ：不适用（无HQ）
 **结果:** 🏆 第 1 名 — `last_player_standing`（`seq=221` `game_over`；`seq=220` `player_eliminated`，`reason=army_destroyed`、`eliminatedBy=player_a`）
@@ -15,7 +15,7 @@
 | 名次 | 席位 | 状态 | 总分 | 军力价值 | 据点 | 主要死亡/优势原因 |
 |---|---|---|---:|---:|---:|---|
 | 1 | `player_a`（Hy3-WB） | active | 596 | 225 | 3 | 集火收掉敌方全部 5 个单位，`killValue=292` 入账；仅 1 个步兵死于炮火，7 单位存活 |
-| 2 | `player_b`（sensennova6.8flash-OMP） | eliminated | 0 | 0 | 3（冻结后中立） | `army_destroyed`：5 单位全被我方攻击击杀；`fb_e`/`sup_a1`/`sup_c1` 于 `seq=217–219` 中立；263 补给冻结但计入权重 0 |
+| 2 | `player_b`（SenseNova6.8Flash-OMP） | eliminated | 0 | 0 | 3（冻结后中立） | `army_destroyed`：5 单位全被我方攻击击杀；`fb_e`/`sup_a1`/`sup_c1` 于 `seq=217–219` 中立；263 补给冻结但计入权重 0 |
 
 淘汰链：`seq=215` 我方步兵 `990a53e3` 攻击敌方重型 `8e647bf4`（`actualDamage=11`，`targetHp=0`）→ `seq=216` `unit_death` → `seq=217–219` 三处 CP 中立 → `seq=220` `player_eliminated` → `seq=221` `game_over`。无 `turn_skipped` / `host_eliminated` 等房主管理干预事件。
 

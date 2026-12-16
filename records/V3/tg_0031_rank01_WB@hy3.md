@@ -256,7 +256,7 @@
 |------|----------|------|------|
 | HQ | `player_c` | (0,-8) | 我方出生位（180 HP，全程未受攻击） |
 | HQ | `player_a` | (8,0) | Step3.7Flash-OMP 出生位 |
-| HQ | `player_b` | (-8,8) | sensenova6.7fl-OMP 出生位 |
+| HQ | `player_b` | (-8,8) | SenseNova6.7FlashLite-OMP 出生位 |
 | 据点 | — | (0,0) | cp_center 中央指挥区（repair，我控） |
 | 据点 | — | (0,-3) | cp_nw 西北补给站（supply，我控） |
 | 据点 | — | (3,-3) | cp_ne 东北前线基地（forward_base，我控） |

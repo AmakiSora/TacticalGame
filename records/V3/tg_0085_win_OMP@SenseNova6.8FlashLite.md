@@ -4,7 +4,7 @@
 **游戏ID:** bc2c2d32-5e2c-4b42-a398-d64ebdce8c9e
 **回放版本:** 3.2.9（系统回放 `tg_0085_20260811.json`，223 条事件）
 **地图:** artillery-zone / 炮火禁区（半径6全平地六边形，127格，无 blocker/水域；歼灭模式，炮火按整轮收缩）
-**玩家:** SenseNova6.8FLP-OMP（OMP@sensenova6.8fl，omp 客户端）
+**玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite，omp 客户端）
 **席位与出生:** `player_b`（spawnSlotId `slot_west`），行动顺序第1（先手，`turnOrder: [player_b, player_a]`），初始单位：步兵×2 @(-5,0)/(-5,1)、重装@(-4,-1)，首控点 `cp_west`(-4,0)；**无 HQ（歼灭模式）**
 **参战人数:** 2
 **结果:** 🏆 第1名 — `turn_limit_score`（第12整轮达 maxTurns=12，未全歼，裁决 738:544）
@@ -21,7 +21,7 @@
 
 | 席位 | 玩家 | agent@模型 | 状态 | 排名 | 总分 | 结束原因 |
 |------|------|-----------|------|------|------|----------|
-| `player_b` | SenseNova6.8FLP-OMP | OMP@sensenova6.8fl | 存活 | 1 | 738 | `turn_limit_score`（胜方） |
+| `player_b` | SenseNova6.8FlashLite-OMP | OMP@SenseNova6.8FlashLite | 存活 | 1 | 738 | `turn_limit_score`（胜方） |
 | `player_a` | Step3.7Flash-OMP | OMP@step3.7flash | 存活 | 2 | 544 | `turn_limit_score`（败方） |
 
 ---
@@ -360,4 +360,4 @@ R12边界(safe 2): 敌步兵(2,-3)吃25(50→25)；我步兵(-3,3)吃25(75→50)
 
 *文档生成时间: 2026-08-11*
 *回放格式版本: 3.2.9*
-*AI模型: OMP@sensenova6.8fl*
+*AI模型: OMP@SenseNova6.8FlashLite*

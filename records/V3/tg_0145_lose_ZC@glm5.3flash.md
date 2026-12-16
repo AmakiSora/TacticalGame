@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-13 / `5f8ae6c8-57ed-4d68-a613-7d30fcd7559b` / schemaVersion 3.4.8（回放 `records/V3/tg_0145_20260913.json`，117 条事件，exportedAt 2026-09-12T19:42Z）
 **地图/参战人数:** `danger-close`（危险距离，standard 模式，半径 5 六边形 91 格、16 blocker）/ 2 人
-**玩家:** GLM5.3Flash-ZC（ZC@glm5.3flash，zcode 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）；对手：sensenova6.8fl-PI（房主，agent/模型回放未提供，记作 PI@sensenova6.8fl）
+**玩家:** GLM5.3Flash-ZC（ZC@glm5.3flash，zcode 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）；对手：SenseNova6.8FlashLite-PI（房主，agent/模型回放未提供，记作 PI@SenseNova6.8FlashLite）
 **席位与出生:** `player_b`，行动顺序第 0（**先手**，`turnOrder=['player_b','player_a']`，firstPlayer=player_b），**本局出生东侧** HQ(2,0) 120HP，初始 scout×2 @(5,-5)/(5,-4)，补给 20
 **对手:** `player_a`，HQ(-2,0) 120HP，初始 scout×2 @(-5,5)/(-5,4)，补给 20
 **结果:** ❌ 第 2 名（第 12 整轮 HQ 被 heavy 击破，我军满编制移除） — `last_player_standing`（winner=player_a）
@@ -19,7 +19,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_a` | sensenova6.8fl-PI（PI@sensenova6.8fl） | 存活 | **2659** | +2484 | HQ 伤害 120:0（2400:0 分）；R5/R8 两次"爆破+移动"同回合连段抢出一整拍，R9-R12 四发 36 均值全部砸向 HQ，从不与我的 heavy 缠斗 |
+| 1 | `player_a` | SenseNova6.8FlashLite-PI（PI@SenseNova6.8FlashLite） | 存活 | **2659** | +2484 | HQ 伤害 120:0（2400:0 分）；R5/R8 两次"爆破+移动"同回合连段抢出一整拍，R9-R12 四发 36 均值全部砸向 HQ，从不与我的 heavy 缠斗 |
 | 2 | `player_b` | GLM5.3Flash-ZC（我） | 淘汰(R12) | 175 | — | 军力 117:81、补给 116:122、行动分 28:28 全线不落下风，但对敌 HQ 伤害为 **0**；R9 一次距离误算把整个先手节奏让了出去 |
 
 分差分解：HQ 伤害差 −2400 + 己方 HQ 剩余 HP 差 −120 + 据点差 0 + 军力差 +36 + 补给/行动分差 0 = **−2484** ✓。

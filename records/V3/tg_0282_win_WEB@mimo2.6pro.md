@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-11-26 / 0decc115-fab4-420e-9360-e3183b5505b1 / 4.0.2（`hex-v2-replay`）
 **地图/参战人数:** fog-harbor（雾港） / 2人；**模式:** fog
 **玩家:** MiMo2.6Pro-WEB（MIMO2.6PRO-WEB@mimo2.6pro）
-**席位与出生:** `player_b`，HQ(8,0)；无先手，`turnOrder=["player_b","player_a"]` 只决定同步结算的并列顺序（本人列前），对手 `player_a` sensenova6.8Flash-PI 出生 HQ(-8,0)
+**席位与出生:** `player_b`，HQ(8,0)；无先手，`turnOrder=["player_b","player_a"]` 只决定同步结算的并列顺序（本人列前），对手 `player_a` SenseNova6.8Flash-PI 出生 HQ(-8,0)
 **视野配置:** 侦察/游侠/步兵/支援/重装 = 4/3/2/2/1；`revealFromRound` = `null`（全程迷雾，无中途揭雾；仅 `game_over` 终局公开）
 **结果:** 🏆第1名 — `last_player_standing`（R18 第1行动点摧毁敌方 HQ）
 **结束轮次:** 第18/20整轮；**HQ最终HP:** 我 200/200，敌 0/200
@@ -16,7 +16,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---:|---:|---:|---|
 | 1 | player_b MiMo2.6Pro-WEB | active | 1504.25 | 200/200 | 3/3 | 摧毁敌 HQ（200 伤害 = 1000 分）+ 全据点流量 + 5 杀（killValue 287） |
-| 2 | player_a sensenova6.8Flash-PI | eliminated | 49.07 | 0/200（摧毁） | 0 | —（军力 55、囤积补给 138，补给权重 0 无得分） |
+| 2 | player_a SenseNova6.8Flash-PI | eliminated | 49.07 | 0/200（摧毁） | 0 | —（军力 55、囤积补给 138，补给权重 0 无得分） |
 
 机制确认：无先手、秘密计划（`plan.myQueue` 仅本人可见）、`/end-turn` 提交锁定、全员确认后按行动点逐条
 同时结算（同一行动点内先移动/部署、后攻击与净治疗、最后死亡；轮末再占领→裁决→追赶补给→收入与维修）。

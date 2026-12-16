@@ -82,9 +82,25 @@ describe('stats aggregation', () => {
     expect(canonicalizeModel('gemini3.5flash-PI')).toBe('gemini3.5flash');
     expect(canonicalizeModel('gptoss120b-PI')).toBe('gptoss120b');
     expect(canonicalizeModel('GPT5.6luna-OMP')).toBe('gpt5.6luna');
-    expect(canonicalizeModel('SenseNova6.8FLP-OMP')).toBe('sensenova6.8flp');
+    expect(canonicalizeModel('SenseNova6.8FLP-OMP')).toBe('SenseNova6.8FlashLite');
     expect(canonicalizeModel('Ring2.6-OMP')).toBe('ring2.6');
     expect(canonicalizeModel('DeepseekV4FlashPrevi')).toBe('DeepseekV4FlashPreview');
+  });
+
+  it('canonicalizes SenseNova display names and legacy spellings', () => {
+    expect(canonicalizeModel('sensenova6.8flash-OMP')).toBe('SenseNova6.8Flash');
+    expect(canonicalizeModel('sensennova6.8flash-OMP')).toBe('SenseNova6.8Flash');
+    expect(canonicalizeModel('SenseNova6.8Flash-PI')).toBe('SenseNova6.8Flash');
+    expect(canonicalizeModel('sensenova6.8flp-OMP')).toBe('SenseNova6.8FlashLite');
+    expect(canonicalizeModel('sensenova6.8fl-PI')).toBe('SenseNova6.8FlashLite');
+    expect(canonicalizeModel('SenseNova6.8FLP-OMP')).toBe('SenseNova6.8FlashLite');
+    expect(canonicalizeModel('SenseNova6.8FlashLite-OMP')).toBe('SenseNova6.8FlashLite');
+    expect(canonicalizeModel('sensenova6.7fl-OMP')).toBe('SenseNova6.7FlashLite');
+    expect(canonicalizeModel('SenseNova6.7FlashLite-PI')).toBe('SenseNova6.7FlashLite');
+    expect(parseReviewFileName('tg_0288_lose_OMP@SenseNova6.8Flash.md')).toMatchObject({
+      agent: 'OMP',
+      model: 'SenseNova6.8Flash',
+    });
   });
 
   it('canonicalizes the Space Bunny codename to MiniMaxM3.1Flash', () => {

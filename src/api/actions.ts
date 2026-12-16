@@ -13,7 +13,7 @@ import {
   clearPlanActions, queueAttackAction, queueDeployAction, queueDemolishAction,
   queueHealAction, queueMoveAction, queueWaitAction, reorderPlanActions, revokePlanAction,
 } from '../engine/planning.js';
-import type { Result } from '../engine/result.js';
+import type { Failure, Result } from '../engine/result.js';
 import type { AuthContext } from './auth.js';
 import type { GameState, IdempotencyRecord, PlayerId, UnitType } from '../types.js';
 import { isSimultaneousTurn } from '../types.js';
@@ -22,6 +22,14 @@ import { inc, observe } from '../utils/metrics.js';
 
 function badRequest(reply: FastifyReply, msg: string) {
   return reply.code(400).send({ error: msg, code: 'invalid_move' });
+}
+
+function actionError(result: Failure) {
+  return {
+    error: result.message,
+    code: result.code,
+    ...(result.details ? { details: result.details } : {}),
+  };
 }
 
 /**
@@ -198,7 +206,7 @@ async function dispatchAction(
       const result = planAction(ctx);
       if (!result.ok) {
         inc('tactical_action_failed_total', { action, mode, code: result.code });
-        return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
+        return reply.code(statusForCode(result.code)).send(actionError(result));
       }
       const response = {
         ok: true,
@@ -217,7 +225,7 @@ async function dispatchAction(
     const result = sequentialAction(ctx);
     if (!result.ok) {
       inc('tactical_action_failed_total', { action, mode, code: result.code });
-      return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
+      return reply.code(statusForCode(result.code)).send(actionError(result));
     }
     const response = { ok: true };
     const record = remember(response);

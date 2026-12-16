@@ -5,7 +5,7 @@ description: Use when an agent is asked to play, operate, control, or make decis
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.4`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.5`). Reason from live state, call REST endpoints yourself, refresh, repeat.
 
 This skill defines the rules, mechanics and operating protocol only. It does not rank actions, targets, timings or strategies; those decisions belong to you.
 
@@ -242,7 +242,7 @@ Use `players[you].status`; use `Object.values(players)` when iterating all seats
 
 ### Errors, retries, and idempotency
 
-Action failures return JSON `{ "error": "<human-readable reason>", "code": "<machine code>" }` — e.g. `{ "error": "需要 45 补给", "code": "insufficient_supplies" }` or `{ "error": "炮火区内无法部署", "code": "invalid_deploy" }`. Read the body, not just the HTTP status.
+Action failures return JSON `{ "error": "<human-readable reason>", "code": "<machine code>" }` — e.g. `{ "error": "需要 45 补给", "code": "insufficient_supplies" }` or `{ "error": "炮火区内无法部署", "code": "invalid_deploy" }`. A `/move` rejected by the rules also carries `details.reason` (e.g. `out_of_bounds`, `terrain_blocked`, `out_of_range`, `destination_occupied`, `path_blocked`, `unit_already_moved`, `same_cell`, `unit_not_found`, `action_limit_reached`) plus context such as `moveRange`, `distance`, `terrain`, `occupant` and `owner`. Read the body, not just the HTTP status.
 
 `curl -f` **discards the response body on HTTP 4xx/5xx**, so a failed action can look like an empty file plus exit code 22. When diagnosing, use `curl -sS` (no `-f`) or `curl -sS --fail-with-body`; reserve `-f` for script downloads where an error page must not be written to the target file.
 

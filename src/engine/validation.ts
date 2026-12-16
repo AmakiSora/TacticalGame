@@ -1,6 +1,6 @@
 // src/engine/validation.ts
 import type { GameState, PlayerId, Position, Unit, Headquarters, TerrainType } from '../types.js';
-import type { Result } from './result.js';
+import type { Failure, Result } from './result.js';
 import { hexDistance, hexKey, hexNeighbors } from './hex.js';
 import { cacheReachableText, getGameIndex } from './gameIndex.js';
 import { kindAllowsDeploy } from './controlPoints.js';
@@ -31,6 +31,21 @@ export function getCellOccupant(game: GameState, q: number, r: number): Occupant
   return getGameIndex(game).occupants.get(hexKey({ q, r })) ?? null;
 }
 
+export function terrainLabel(terrain: TerrainType): string {
+  if (terrain === 'water') return '水域';
+  if (terrain === 'blocker') return '障碍地形';
+  return '平原';
+}
+
+/** 移动失败的统一返回：code 保持 invalid_move，details.reason 给出可编程判断的具体原因。 */
+export function invalidMoveFailure(
+  reason: string,
+  message: string,
+  extra: Record<string, unknown> = {},
+): Failure {
+  return { ok: false, code: 'invalid_move', message, details: { reason, ...extra } };
+}
+
 export function findReachableCells(game: GameState, unit: Unit): Position[] {
   const index = getGameIndex(game);
   const cacheKey = `${unit.id}:${unit.q},${unit.r}:${unit.moveRange}`;
@@ -57,6 +72,29 @@ export function findReachableCells(game: GameState, unit: Unit): Position[] {
   }
 
   return cacheReachableText(index, cacheKey, result);
+}
+
+/** 只看地形与移动力的可达格（忽略所有占位）；仅在报错时用于区分地形/单位阻挡。 */
+export function findReachableCellsIgnoringUnits(game: GameState, unit: Unit): Position[] {
+  const index = getGameIndex(game);
+  const visited = new Set<string>([hexKey(unit)]);
+  const result: Position[] = [];
+  const queue: { pos: Position; distance: number }[] = [{ pos: { q: unit.q, r: unit.r }, distance: 0 }];
+
+  for (let index2 = 0; index2 < queue.length; index2++) {
+    const current = queue[index2]!;
+    if (current.distance >= unit.moveRange) continue;
+    for (const next of hexNeighbors(current.pos)) {
+      const key = hexKey(next);
+      if (visited.has(key)) continue;
+      visited.add(key);
+      if (!index.cells.has(key)) continue;
+      if ((index.terrain.get(key) ?? 'blocker') !== 'plain') continue;
+      result.push(next);
+      queue.push({ pos: next, distance: current.distance + 1 });
+    }
+  }
+  return result;
 }
 
 export function findAdjacentDeployCell(game: GameState, origin: Position): Position | null {
@@ -87,7 +125,12 @@ export function consumeAction(game: GameState, unit: Unit): Result {
   if (unit.actionSpent) return { ok: true };
   const limit = game.config.balance.actionsPerTurn;
   if (game.turn.actionsUsed >= limit) {
-    return { ok: false, code: 'action_limit_reached', message: `每回合最多行动 ${limit} 次` };
+    return {
+      ok: false,
+      code: 'action_limit_reached',
+      message: `每回合最多行动 ${limit} 次`,
+      details: { reason: 'action_limit_reached', actionsPerTurn: limit, actionsUsed: game.turn.actionsUsed },
+    };
   }
   game.turn.actionsUsed += 1;
   const stats = game.players[unit.owner]?.stats;

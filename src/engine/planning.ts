@@ -14,7 +14,9 @@ import type { EventBus } from '../events/bus.js';
 import type { Result, Failure } from './result.js';
 import { appendEvent } from './events.js';
 import { hexDistance, hexKey, hexNeighbors, HEX_DIRECTIONS } from './hex.js';
-import { isInBounds, getTerrain, deployOriginFor } from './validation.js';
+import {
+  isInBounds, getTerrain, deployOriginFor, invalidMoveFailure, terrainLabel,
+} from './validation.js';
 import { getGameIndex } from './gameIndex.js';
 import { deployDiscountForOrigin } from './controlPoints.js';
 import { isArtilleryDanger } from './artillery.js';
@@ -368,17 +370,49 @@ function checkMove(
   queue: PendingAction[],
 ): Failure | null {
   const unit = findOwnUnit(game, owner, unitId);
-  if (!unit) return { ok: false, code: 'unit_not_found', message: '找不到该单位' };
+  if (!unit) {
+    return {
+      ok: false,
+      code: 'unit_not_found',
+      message: '找不到该单位（不存在、不属于你或已阵亡）',
+      details: { reason: 'unit_not_found' },
+    };
+  }
   const projection = projectPlanQueue(game, owner, queue);
   const from = projectedPosition(game, projection, unitId);
-  if (!from) return { ok: false, code: 'unit_not_found', message: '找不到该单位' };
-  if (from.q === q && from.r === r) return { ok: false, code: 'invalid_move', message: '目标格就是当前所在格' };
-  if (!isInBounds(game, q, r)) return { ok: false, code: 'invalid_move', message: '目标格在地图之外' };
+  if (!from) {
+    return {
+      ok: false,
+      code: 'unit_not_found',
+      message: '找不到该单位（不存在、不属于你或已阵亡）',
+      details: { reason: 'unit_not_found' },
+    };
+  }
+  if (from.q === q && from.r === r) return invalidMoveFailure('same_cell', '目标格就是当前所在格');
+  if (!isInBounds(game, q, r)) {
+    return invalidMoveFailure('out_of_bounds', `目标格 (${q},${r}) 在地图之外`);
+  }
+  const terrain = projectedTerrain(game, projection, q, r);
+  if (terrain !== 'plain') {
+    return invalidMoveFailure('terrain_blocked', `目标格是${terrainLabel(terrain)}，无法进入`, { terrain });
+  }
   // 路径只受地形限制：其他单位可能在本轮移动，不能把它们当成墙。目的地是否
   // 仍被占用（或是否被同一步腾空）由结算时的到达判定负责。
   const reachable = planningReachableCells(game, from, unit.moveRange, projection);
   if (!reachable.some(pos => pos.q === q && pos.r === r)) {
-    return { ok: false, code: 'invalid_move', message: '目标格无法到达' };
+    const distance = hexDistance(from, { q, r });
+    if (distance > unit.moveRange) {
+      return invalidMoveFailure(
+        'out_of_range',
+        `目标格超出该单位的移动范围（移动力 ${unit.moveRange}，距离 ${distance}）`,
+        { moveRange: unit.moveRange, distance },
+      );
+    }
+    return invalidMoveFailure(
+      'terrain_blocked',
+      `路径被地形阻挡，无法在移动力 ${unit.moveRange} 内到达目标格`,
+      { moveRange: unit.moveRange, distance },
+    );
   }
   return null;
 }

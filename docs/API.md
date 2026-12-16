@@ -16,7 +16,7 @@
 - 控制权限由环境变量 `AUTO_CONTROL_TOKEN` 决定。设置后所有控制请求都必须携带控制 token（常量时间比较；空白值等同未设置），经反向代理转来的请求也一样；未设置时只放行「本机直连」——socket 对端必须是回环地址（`::1`、`::ffff:127.0.0.1`、整段 `127.0.0.0/8`）**且**请求不带任何转发头（`X-Forwarded-For` / `Forwarded` / `X-Real-IP`），与 `TRUST_PROXY` 取值无关；socket 地址缺失（unix socket、已断连）按非本机处理。未配置 token 且非本机 → 401 `control_token_required`；凭证不符 → 401 `invalid_control_token`。
 - `TRUST_PROXY=true` 时 `req.ip` 取自客户端可写的转发头，只影响限流分桶与 SSE 的每 IP 配额（控制鉴权不看它）；因此它只能接在你信任的反向代理后面，由代理自己写入转发头，且不要直接暴露应用端口。
 - 控制权限覆盖删除对局、强制裁决、管理员改名与竞技场评估的 5 个端点（`/api/arena/eval/status`、`/start`、`/stop`、`/clear-matches`、`/api/arena/leaderboard/regenerate`）；`?token=` 形式仅用于调试，会随请求 URL 进访问日志。
-- 失败响应统一为 `{ "error": "<中文说明>", "code": "<英文错误码>" }`。
+- 失败响应统一为 `{ "error": "<中文说明>", "code": "<英文错误码>" }`，部分失败另带可选的 `details`（移动失败见下文「移动失败详情」）。
 - 玩法动作接口与 `host/force-resolve`、`host/skip-turn` 支持可选 `Idempotency-Key` 请求头（最长 200 字符，超长 → 400 `invalid_idempotency_key`）：同键同 body 回放首次成功响应、不重复执行（记录保留 24 小时），同键不同 body 返回 409 `idempotency_conflict`；动作按玩家、房主接口按房主分别隔离。
 - 读接口支持 `If-None-Match` / `ETag`（`GET /api/games/:id`、skill、回放、RL 模型），命中返回 304。
 
@@ -88,6 +88,24 @@
 - 部署/移动/攻击/治疗/爆破/结束回合、计划撤回/清空/重排均支持 `Idempotency-Key`。
 - `host/force-resolve` 是同时回合骨架专用（simultaneous / royale / fog；其它模式 400 `not_simultaneous_game`），响应 `{ ok, resolved, roundNumber, repeated, phase }`。同一轮已结算、之后又没有新输入（入队 / 提交）时返回 409 `round_already_resolved`（文案「本轮已经结算，等待下一次行动提交后再结算」）；房主可带 `{ "repeat": true }` 显式跳过这一次守卫（响应 `repeated: true`，计入 `tactical_round_force_repeat_total` 并写 warning），用于人工解锁推不动的存量对局。该参数只作用于本次请求（不带它仍然 409），房主可连续调用多次、每次推进一轮，服务端不设次数上限。
 - 服务端不提供旧版 `/build`、`/produce`、`/sell` 接口。
+
+### 移动失败详情
+
+`POST /api/games/:id/move` 通过参数校验后被玩法规则拒绝时，响应保留 `error` / `code`，同时用 `details.reason` 给出机器可读的具体原因。除 `unit_not_found` 和 `action_limit_reached`（其 `code` 与 `reason` 相同）外，其余 `code` 均为 `invalid_move`；缺少参数等请求格式错误仍只有原有的 `error` / `code`。
+
+| `details.reason` | 含义 | 附加字段 |
+|---|---|---|
+| `unit_not_found` | 找不到可操作的本方存活单位（不存在、不属于你或已阵亡） | — |
+| `unit_already_moved` | 该单位本回合已经移动过 | — |
+| `same_cell` | 目标格就是当前所在格 | — |
+| `out_of_bounds` | 目标格不在地图内 | — |
+| `terrain_blocked` | 目标格是水域/障碍，或路径被地形阻挡 | 目标格不可进入时带 `terrain`；路径被阻挡时带 `moveRange`、`distance` |
+| `destination_occupied` | 目标格被单位或总部占用（顺序模式；同时模式计划期按规则不判占位） | `occupant`（`unit` / `headquarters`）、`owner` |
+| `out_of_range` | 目标格与单位的六角距离超出移动力 | `moveRange`、`distance` |
+| `path_blocked` | 地形上可达，但路径被单位或总部挡住（顺序模式） | `moveRange`、`distance` |
+| `action_limit_reached` | 单位尚未激活且本回合行动点已用完 | `actionsPerTurn`、`actionsUsed` |
+
+例如：`{ "error": "目标格超出该单位的移动范围（移动力 3，距离 4）", "code": "invalid_move", "details": { "reason": "out_of_range", "moveRange": 3, "distance": 4 } }`。同时模式的计划期仍只按地形与射程校验（不检查占位，也不会借错误详情透露隐藏单位）；结算阶段的失败继续看 `action_failed.reason`。
 
 ## 状态、等待与事件
 

@@ -547,6 +547,8 @@ export interface GameState {
 export interface ApiError {
   error: string;
   code: ApiErrorCode;
+  /** 可选的结构化失败细节，例如移动失败的 `{ reason, ... }`。 */
+  details?: Record<string, unknown>;
 }
 
 export type ApiErrorCode =

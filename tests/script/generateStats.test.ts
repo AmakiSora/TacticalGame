@@ -97,9 +97,15 @@ describe('stats aggregation', () => {
     expect(canonicalizeModel('SenseNova6.8FlashLite-OMP')).toBe('SenseNova6.8FlashLite');
     expect(canonicalizeModel('sensenova6.7fl-OMP')).toBe('SenseNova6.7FlashLite');
     expect(canonicalizeModel('SenseNova6.7FlashLite-PI')).toBe('SenseNova6.7FlashLite');
+    expect(canonicalizeModel('sensenova6.9flash-PI')).toBe('SenseNova6.9Flash');
+    expect(canonicalizeModel('SenseNova6.9Flash-PI')).toBe('SenseNova6.9Flash');
     expect(parseReviewFileName('tg_0288_lose_OMP@SenseNova6.8Flash.md')).toMatchObject({
       agent: 'OMP',
       model: 'SenseNova6.8Flash',
+    });
+    expect(parseReviewFileName('tg_0304_win_PI@SenseNova6.9Flash.md')).toMatchObject({
+      agent: 'PI',
+      model: 'SenseNova6.9Flash',
     });
   });
 

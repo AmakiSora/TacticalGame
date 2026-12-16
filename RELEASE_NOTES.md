@@ -10,6 +10,8 @@
 
 - **复盘规范默认简版**：五种模式的复盘默认结论先行，开头 15 行可独立阅读、正文不超过 60 行；逐轮时间线、完整裁决账本与历史对比改为可选附录。见 [skill/review.md](skill/review.md)。
 - **关键决策思路成为主体**：复盘模板用 1–3 条写清“当时信息 → 判断与权衡 → 选择理由 → 结果”；迷雾局继续强制区分当时可见与回放事后揭示。见 [skill/review-fog.md](skill/review-fog.md)。
+- **SenseNova 模型名统一**：统计看板使用 `SenseNova6.8Flash` / `SenseNova6.8FlashLite` / `SenseNova6.7FlashLite` / `SenseNova6.9Flash` 展示名并合并旧拼写统计；历史回放与复盘同步更名，解析层保留旧别名兼容。见 [script/generateStats.mjs](script/generateStats.mjs)。
+- **回放统计更新**：归档 `tg_0301`~`tg_0304` 回放与复盘并刷新统计看板，回放口径增至 **302 局 / 67 模型**。
 
 ### 修复
 
@@ -21,7 +23,7 @@
 ### 测试与验证
 
 - 新增/更新地图编辑器、加载器、旧快照、skill 拉取、Python 模块入口与跨规则轴 bootstrap 回归用例；`npm run test:rl` **415 passed / 17 skipped**。
-- `npm run build`、`npm run build:frontend`、`npm run check-version` 通过；全量 `npm test`（4 并发）**180 文件 / 2,232 例全过**。
+- 统计脚本新增 SenseNova 展示名与旧别名兼容用例；`npm run build`、`npm run build:frontend`、`npm run check-version` 通过，全量 `npm test`（4 并发）**180 文件 / 2,233 例全过**。
 - 复盘规范文档改动无运行时代码影响；技能相关测试通过。
 
 ## 4.1.3

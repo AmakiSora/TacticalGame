@@ -70,6 +70,7 @@ export const MODEL_ALIASES = new Map([
   ['sensenova6.8flashlite', 'SenseNova6.8FlashLite'],
   ['sensenova6.8flash', 'SenseNova6.8Flash'],
   ['sensennova6.8flash', 'SenseNova6.8Flash'],
+  ['sensenova6.9flash', 'SenseNova6.9Flash'],
   ['longcat2.0', 'longcat2.0'],
   ['agnes2.0flash', 'agnes2.0flash'],
   ['agnes2.5flash', 'agnes2.5flash'],

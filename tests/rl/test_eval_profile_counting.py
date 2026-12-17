@@ -51,6 +51,39 @@ def test_build_eval_profile_fills_rules_and_engine_version():
     assert three["rulesVersion"] == "royale-3p-v1"
 
 
+def test_eval_profile_key_changes_with_salt_stats_limits_and_jobs():
+    """审计 #72 补充：影响结果的评估参数必须全部进档案键，换一门配置不能复用旧名额。"""
+    base = eval_profile.build_eval_profile("standard", 2)
+    assert len(base["engineFingerprint"]) == 64
+    variants = [
+        eval_profile.build_eval_profile("standard", 2, seed_salt="salt-a"),
+        eval_profile.build_eval_profile("standard", 2, policy_stats=True),
+        eval_profile.build_eval_profile("standard", 2, max_rounds=80),
+        eval_profile.build_eval_profile("standard", 2, max_actions=3000),
+        eval_profile.build_eval_profile("standard", 2, stochastic=True),
+        eval_profile.build_eval_profile("standard", 2, jobs=4),
+    ]
+    keys = {eval_profile.profile_key(base), *[eval_profile.profile_key(v) for v in variants]}
+    assert len(keys) == len(variants) + 1
+
+
+def test_round_robin_command_carries_batch_salt(tmp_path):
+    command = round_robin.build_command(
+        "python", tmp_path / "evaluate_cross.py", "algo:greedy@v1", "algo:threat@v1",
+        "default", 2, tmp_path / "matches.jsonl", "rr-salt-0-1", "cpu", jobs=3,
+        eval_salt="salt-2026")
+    assert command[command.index("--eval-salt") + 1] == "salt-2026"
+    assert command[command.index("--jobs") + 1] == "3"
+    three = round_robin.build_three_player_command(
+        "python", tmp_path / "evaluate_cross.py",
+        {"specs": ["algo:a@v1", "algo:b@v1", "algo:c@v1"],
+         "names": ["algo_a@v1", "algo_b@v1", "algo_c@v1"], "map": "default",
+         "games": 6, "schedule_file": str(tmp_path / "schedule.json"),
+         "manifestHash": "h", "seed_prefix": "rr-salt-0-1"}, tmp_path / "matches.jsonl",
+        "cpu", jobs=2, eval_salt="salt-2026")
+    assert three[three.index("--eval-salt") + 1] == "salt-2026"
+
+
 def test_count_existing_isolates_mode_rules_and_engine(tmp_path):
     current = eval_profile.build_eval_profile("standard", 2)
     other_mode = eval_profile.build_eval_profile("annihilation", 2)

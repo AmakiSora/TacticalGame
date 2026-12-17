@@ -163,12 +163,14 @@ def backup_filename(timestamp):
 
 
 def retention_cleanup_command(remote_base, keep):
-    """只保留最近 keep 份卷备份（含校验文件）的远端 shell 命令。"""
+    """只保留最近 keep 份有效卷备份（校验通过的才计数）的远端 shell 命令。"""
     keep = max(1, int(keep))
     q = shlex.quote
     return (
         f"cd {q(remote_base)}/backups && "
-        f"ls -t tactical-game-runtime-*.tgz 2>/dev/null | tail -n +{keep + 1} | "
+        "for f in $(ls -t tactical-game-runtime-*.tgz 2>/dev/null); do "
+        "[ -f \"$f.sha256\" ] && sha256sum -c \"$f.sha256\" >/dev/null 2>&1 && echo \"$f\"; "
+        f"done | tail -n +{keep + 1} | "
         "while read -r f; do rm -f \"$f\" \"$f.sha256\"; done; true"
     )
 
@@ -179,7 +181,7 @@ def rollback_commands(remote_base, old_image_id, image_name, failed_tag):
     return [
         f"docker tag $(cd {q(remote_base)} && docker compose images -q app) {q(failed_tag)} 2>/dev/null || true",
         f"docker tag {q(old_image_id)} {q(image_name)}",
-        f"cd {q(remote_base)} && docker compose up --detach --no-build",
+        f"cd {q(remote_base)} && docker compose up --detach --no-build --force-recreate",
     ]
 
 
@@ -512,14 +514,24 @@ def backup_state_volume(client, log, timestamp):
         return None
     filename = backup_filename(timestamp)
     run_cmd(client, log, f"mkdir -p {q(REMOTE_BASE)}/backups")
+    # 先写临时档，校验 SUM 写在最终 .sha256，全部成功后才改名并复核；任一步失败由
+    # trap 清理临时/最终残档，避免截断的 .tgz 在下次清理时按时间挤掉有效备份。
+    backup_sh = (
+        f"set -eu; cd /backup; tmp=.{filename}.tmp; out={filename}; "
+        "trap 'rm -f \"$tmp\" \"$out\" \"$out.sha256\"' 0; "
+        "tar czf \"$tmp\" -C /data .; "
+        "sum=$(sha256sum \"$tmp\" | cut -d' ' -f1); "
+        f"printf '%s  %s\\n' \"$sum\" \"{filename}\" > \"$out.sha256\"; "
+        "mv \"$tmp\" \"$out\"; "
+        "sha256sum -c \"$out.sha256\"; "
+        "trap - 0"
+    )
     run_cmd(
         client, log,
         "docker run --rm "
         "-v tactical-game-runtime:/data:ro "
         f"-v {q(REMOTE_BASE)}/backups:/backup "
-        f"alpine:3.21 sh -c 'tar czf /backup/{filename} -C /data . "
-        f"&& cd /backup && sha256sum {filename} > {filename}.sha256 "
-        f"&& sha256sum -c {filename}.sha256'")
+        f"alpine:3.21 sh -c {q(backup_sh)}")
     run_cmd(client, log, retention_cleanup_command(REMOTE_BASE, BACKUP_KEEP), check=False)
     log.line(f"状态卷已备份并校验：backups/{filename}（保留最近 {BACKUP_KEEP} 份）")
     return filename
@@ -605,13 +617,19 @@ def run_deploy(log):
     log.stage_done()
 
     log.stage("启动新版本")
-    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --detach 2>&1",
-                           stream=True, check=False)
+    up_code = run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --detach 2>&1",
+                      stream=True, check=False)
     log.stage_done()
 
     log.stage("健康检查")
-    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose ps", check=False)
-    healthy, codes = wait_healthy(client, log)
+    if up_code != 0:
+        # 旧容器可能仍在返回 200；不能用它的健康结果给一次失败的 up 放行。
+        healthy = False
+        codes = {"compose up": f"exit {up_code}"}
+        log.line(f"docker compose up 失败（exit {up_code}），不探测旧容器健康状态，进入回滚")
+    else:
+        run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose ps", check=False)
+        healthy, codes = wait_healthy(client, log)
     if healthy:
         log.stage_done(" ".join(f"{k} {v}" for k, v in codes.items()))
         client.close()

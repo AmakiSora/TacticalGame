@@ -24,6 +24,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectRegistry,
+  evalProfileKeyOf,
+  filterLatestProfiles,
   registryHasModels,
   parseModelFile,
   shortName,
@@ -170,6 +172,7 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
       // 4.1.1 起记录自带 mode 优先；4.1.2 起内部按规则轴归组。
       mode,
       rulesKey: rulesKey(mode),
+      evalProfileKey: evalProfileKeyOf(record.evalProfile),
       playerA: a,
       playerB: b,
       winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,
@@ -890,10 +893,12 @@ function main() {
   const { registry, warning } = collectRegistry(modelsDir);
   const warnings = warning ? [warning] : [];
   const mapModes = loadMapModes(opts.mapsDir);
+  const loaded = loadMatchDetails(opts.statsFile, registry, mapModes);
+  let { matches } = loaded;
   const {
-    matches, warnings: loadWarnings, retiredDropped, formatDropped, multiplayerDropped,
+    warnings: loadWarnings, retiredDropped, formatDropped, multiplayerDropped,
     totalLines, unknownDropped,
-  } = loadMatchDetails(opts.statsFile, registry, mapModes);
+  } = loaded;
   warnings.push(...loadWarnings);
 
   // 预检（审计 78）：源缺失/有效局数为 0/未知参与者占比异常时拒绝覆盖已跟踪产物。
@@ -911,6 +916,11 @@ function main() {
     );
   }
   warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
+  const profileSelection = filterLatestProfiles(matches);
+  matches = profileSelection.matches;
+  if (profileSelection.dropped > 0) {
+    warnings.push(`evalProfile 口径过滤：排除了 ${profileSelection.dropped} 局旧口径/无档案对局`);
+  }
 
   // 玩法明细（裁决分项 / 动作分布 / 控制点易手）不在 matches.jsonl 里，从本地 detail 补。
   const detailInfo = opts.details

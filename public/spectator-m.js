@@ -3359,17 +3359,8 @@ document.getElementById('drawer-backdrop')?.addEventListener('click', closeDrawe
 window.RulesSheet?.attach({ triggerEl: document.getElementById('btn-rules'), getConfig: () => gameConfig });
 document.getElementById('btn-refresh-list-drawer')?.addEventListener('click', () => refreshBtn?.click());
 document.getElementById('drawer-game-filter')?.addEventListener('input', renderDrawerGameList);
-// 抽屉筛选框 Esc：先清筛选，再关抽屉（与桌面端筛选框连续 Esc 体验一致）。
-document.getElementById('drawer-game-filter')?.addEventListener('keydown', e => {
-  e.stopPropagation();
-  if (e.key !== 'Escape') return;
-  const input = document.getElementById('drawer-game-filter');
-  if (input.value) {
-    input.value = '';
-    renderDrawerGameList();
-    input.focus();
-  } else closeDrawer();
-});
+// 抽屉筛选框的 Esc 统一由 FocusTrap.onEscape 处理：先清筛选，再关抽屉；不要再挂
+// 第二份 keydown，否则一次 Esc 会在 trap 清空后又被这里当成“空输入”直接关抽屉。
 document.getElementById('btn-delete-drawer')?.addEventListener('click', () => deleteGameBtn?.click());
 document.getElementById('btn-export-drawer')?.addEventListener('click', () => btnExportJson?.click());
 document.getElementById('btn-import-drawer')?.addEventListener('click', () => btnImport?.click());

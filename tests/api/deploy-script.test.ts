@@ -2,7 +2,14 @@
 // 这里用 AST 抽取目标函数单独执行，验证备份保留与回滚命令的生成逻辑。
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+
+function pythonCommand(): string {
+  if (process.env.PYTHON) return process.env.PYTHON;
+  if (process.platform === 'win32') return 'python';
+  return existsSync('/usr/bin/python3') ? '/usr/bin/python3' : 'python3';
+}
 
 function evalDeployHelpers(expression: string): unknown {
   const script = `
@@ -15,7 +22,7 @@ ns = {'shlex': shlex}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), 'deploy.py', 'exec'), ns)
 print(json.dumps(eval(${JSON.stringify(expression)}, ns)))
 `;
-  return JSON.parse(execFileSync('python3', ['-c', script], { encoding: 'utf8' }));
+  return JSON.parse(execFileSync(pythonCommand(), ['-c', script], { encoding: 'utf8' }));
 }
 
 describe('deploy.py backup/rollback helpers', () => {

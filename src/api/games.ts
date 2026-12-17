@@ -268,11 +268,24 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         }
         game = createLobby(randomUUID(), mapId, lobbyOptions, requestedMode);
       }
+      const creatorId = joinedPlayerIds(game)[0];
+      const createdResponse = {
+        gameId: game.id,
+        hostToken: getRawHostToken(game) ?? '',
+        player: creatorId ? { id: creatorId, token: getRawPlayerToken(game, creatorId) ?? '' } : null,
+        // 观战令牌（只读全量视角）：明文只在建房响应出现这一次，落盘只有哈希。
+        // 非迷雾图没有令牌，返回空串，前端可据此隐藏观战令牌入口。
+        spectatorToken: getRawSpectatorToken(game) ?? '',
+        lobby: lobbySummary(game),
+      };
       try {
         await globalStore.save(game);
       } catch (err) {
-        // 房间已建并占内存：明确告知已生效并带 gameId，避免客户端盲目重试再建一间。
-        sendPersistenceDegraded(reply, game.id, err, { action: 'create_game', extra: { gameId: game.id } });
+        // 房间已建、凭证只存在内存：503 也必须带齐创建响应的凭证，否则这个房间无人可管。
+        sendPersistenceDegraded(reply, game.id, err, {
+          action: 'create_game',
+          extra: { ...createdResponse, applied: true },
+        });
         return;
       }
       // 总对局数（大厅 + 进行中 + 终局）超阈值时也要提醒：磁盘与内存都是按局数线性增长的，
@@ -282,16 +295,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         inc('tactical_games_over_threshold_total');
         logger.warn(`对局总数 ${totalGames} 已超过 ${lobbyLimit * 2}（大厅上限 ${lobbyLimit} 的 2 倍），请检查归档 TTL 与磁盘占用`, { tag: 'game:capacity' });
       }
-      const creatorId = joinedPlayerIds(game)[0];
-      return {
-        gameId: game.id,
-        hostToken: getRawHostToken(game) ?? '',
-        player: creatorId ? { id: creatorId, token: getRawPlayerToken(game, creatorId) ?? '' } : null,
-        // 观战令牌（只读全量视角）：明文只在建房响应出现这一次，落盘只有哈希。
-        // 非迷雾图没有令牌，返回空串，前端可据此隐藏观战令牌入口。
-        spectatorToken: getRawSpectatorToken(game) ?? '',
-        lobby: lobbySummary(game),
-      };
+      return createdResponse;
     },
   );
 

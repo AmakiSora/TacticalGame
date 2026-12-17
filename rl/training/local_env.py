@@ -50,6 +50,8 @@ class LocalHexGameEnv(HexGameEnv):
             self.map_mix = [(name, weight / total) for name, weight in self.map_mix]
         # 最近一次 reset/apply 返回的快照；None 表示必须真正向 worker 查询。
         self._cached_state: dict[str, Any] | None = None
+        self._episode_seed = ""
+        self._decision_serial = 0
         # v3.2.0 消融（阶段 A 复盘补）：算法通道的**累计**诊断计数器。
         # 与 env.py 里逐局清零的那三个不同，这三个跨局累加、只在 reset 时把"已结束局"
         # 的读数搬进来。原因：训练日志按 2 万帧一个窗口采样，采样时刻各并行环境都停在
@@ -101,7 +103,17 @@ class LocalHexGameEnv(HexGameEnv):
         与 ``rl/evaluation/evaluate_cross.py`` 的 ``AlgorithmController`` 同源：
         worker 内部为整个对局持有唯一 game 实例，算法每次 decide 从快照重建上下文。
         """
-        return self._rpc({"cmd": "decide", "owner": owner, "algorithm": algorithm})
+        state = self._cached_state if self._cached_state is not None else self.state
+        turn = (state or {}).get("turn") or {}
+        round_number = turn.get("roundNumber", turn.get("turnNumber", 0))
+        serial = self._decision_serial
+        self._decision_serial = serial + 1
+        # 训练期的算法对手也走 decisionSeed：MCTS/随机类算法不再依赖随机 game.id 或
+        # 全局 Math.random，固定 RL_SEED 下对手的每一串决策都可复现。
+        seed = f"train|{self._episode_seed}|{owner}|{algorithm}|r{round_number}|d{serial}"
+        return self._rpc({
+            "cmd": "decide", "owner": owner, "algorithm": algorithm, "decisionSeed": seed,
+        })
 
     def _algorithm_decide(self) -> dict[str, Any]:
         return self.decide(self.opponent, self.active_algorithm)
@@ -138,8 +150,11 @@ class LocalHexGameEnv(HexGameEnv):
             probabilities = [weight for _, weight in self.map_mix]
             active_map = str(self.np_random.choice(names, p=probabilities))
         # 当前观测不读事件日志，让 worker 不再序列化事件尾部。
-        # gameSeed 每局从 np_random 派生（见 _combat_game_seed）。
-        command: dict[str, Any] = {"cmd": "reset", "mapId": active_map, "eventTail": 0, "gameSeed": self._combat_game_seed()}
+        # gameSeed 每局从 np_random 派生（见 _combat_game_seed），同时作为算法对手
+        # decisionSeed 的局标识；每个 decide 再用轮号/序号区分。
+        self._episode_seed = self._combat_game_seed()
+        self._decision_serial = 0
+        command: dict[str, Any] = {"cmd": "reset", "mapId": active_map, "eventTail": 0, "gameSeed": self._episode_seed}
         random_options = self._random_options_for(active_map)
         if random_options is not None:
             command["random"] = random_options

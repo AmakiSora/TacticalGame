@@ -8,6 +8,8 @@ import {
   buildLeague,
   buildStrata,
   collectRegistry,
+  evalProfileKeyOf,
+  filterLatestProfiles,
   loadMatches,
   loadMapModes,
   mulberry32,
@@ -38,6 +40,31 @@ function makeModelsDir(files: string[]) {
 describe('RETIRED_VERSIONS', () => {
   it('派生自 MODEL_STATUS_BY_VERSION 的 retired 条目', () => {
     expect([...RETIRED_VERSIONS].sort()).toEqual(['v2.1.1', 'v2.1.4', 'v2.1.5', 'v2.1.6', 'v2.1.8']);
+  });
+});
+
+describe('evalProfile 最新档案过滤', () => {
+  it('每个模式只保留最新出现的档案，旧口径对局不再混池；无档案模式兼容旧数据', () => {
+    const rows = [
+      { rulesKey: 'sequential+headquarters', evalProfileKey: 'old' },
+      { rulesKey: 'sequential+headquarters', evalProfileKey: 'new' },
+      { rulesKey: 'sequential+headquarters', evalProfileKey: null },
+      { rulesKey: 'sequential+headquarters', evalProfileKey: 'old-2' },
+      { rulesKey: 'sequential+headquarters', evalProfileKey: 'new' },
+      { rulesKey: 'simultaneous+headquarters', evalProfileKey: null },
+      { rulesKey: 'simultaneous+headquarters', evalProfileKey: null },
+    ];
+    const result = filterLatestProfiles(rows);
+    expect(result.dropped).toBe(3);
+    expect(result.matches.map(row => row.evalProfileKey)).toEqual(['new', 'new', null, null]);
+    expect(result.profiles.get('sequential+headquarters')).toBe('new');
+    expect(result.profiles.has('simultaneous+headquarters')).toBe(false);
+  });
+
+  it('档案键以键序无关的规范 JSON 表示，无档案/非法档案返回 null', () => {
+    expect(evalProfileKeyOf({ b: 2, a: 1 })).toBe(evalProfileKeyOf({ a: 1, b: 2 }));
+    expect(evalProfileKeyOf(null)).toBeNull();
+    expect(evalProfileKeyOf([])).toBeNull();
   });
 });
 

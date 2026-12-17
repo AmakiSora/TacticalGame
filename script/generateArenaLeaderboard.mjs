@@ -356,6 +356,7 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
       map,
       mode,
       rulesKey: rulesKey(mode),
+      evalProfileKey: evalProfileKeyOf(record.evalProfile),
       players: { ...players },
       playerCount: 3,
       rulesVersion: typeof record.rulesVersion === 'string' ? record.rulesVersion : `${mode}-3p-v1`,
@@ -370,6 +371,40 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
   };
 }
 
+/** 评估口径档案的规范键；旧记录没有档案返回 null。 */
+export function evalProfileKeyOf(profile) {
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return null;
+  try {
+    const canonical = value => {
+      if (Array.isArray(value)) return value.map(canonical);
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+      }
+      return value;
+    };
+    return JSON.stringify(canonical(profile));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 榜单只使用每个模式「最新出现的一份 evalProfile」：新旧口径重跑产生的旧局留在
+ * JSONL 里，但不再和新口径同池计分。没有任何带档案记录的模式继续用全部旧局兼容。
+ */
+export function filterLatestProfiles(matches) {
+  const latest = new Map();
+  for (const match of matches) {
+    if (match.evalProfileKey) latest.set(match.rulesKey, match.evalProfileKey);
+  }
+  const kept = [];
+  for (const match of matches) {
+    const wanted = latest.get(match.rulesKey);
+    if (wanted ? match.evalProfileKey === wanted : !match.evalProfileKey) kept.push(match);
+  }
+  return { matches: kept, dropped: matches.length - kept.length, profiles: latest };
+}
+
 /**
  * 读 JSONL，丢弃玩家名不在注册表/格式非法的行；作废模型（已归档）的对局不计分，
  * 按 retiredDropped 计数。mapModes 为 mapId → 玩法模式；未知地图按 standard 归类。
@@ -381,9 +416,10 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
   let retiredDropped = 0;
   let totalLines = 0;
   let unknownDropped = 0;
+  let invalidWinnerDropped = 0;
   if (!existsSync(statsFile)) {
     warnings.push(`stats file not found: ${statsFile}`);
-    return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped };
+    return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped, invalidWinnerDropped };
   }
   const lines = readFileSync(statsFile, 'utf8').split('\n');
   for (let idx = 0; idx < lines.length; idx++) {
@@ -403,6 +439,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       if (normalized.warning) {
         warnings.push(normalized.warning);
         if (normalized.warning.includes('unknown three-player participant')) unknownDropped += 1;
+        if (normalized.warning.includes('three-player winner inconsistent')) invalidWinnerDropped += 1;
       }
       else multiplayerMatches.push(normalized.match);
       continue;
@@ -435,6 +472,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
     // winner 必须是座位选手之一、'draw' 或 null（审计 #76）：第三名已注册选手/未知名字/
     // 缺失/非字符串若放行，下游聚合会把非 player_a 一律当 player_b 获胜，静默污染榜单。
     if (record.winner !== a && record.winner !== b && record.winner !== 'draw' && record.winner !== null) {
+      invalidWinnerDropped += 1;
       warnings.push(`line ${idx + 1}: winner must be a seat participant, 'draw' or null: ${JSON.stringify(record.winner) ?? 'undefined'}`);
       continue;
     }
@@ -445,6 +483,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       // 记录自带 mode（4.1.1 起写入）优先；历史 JSONL 没有该字段，以地图配置为准，未知地图按 standard 兼容。
       mode: typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard'),
       rulesKey: rulesKey(typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard')),
+      evalProfileKey: evalProfileKeyOf(record.evalProfile),
       playerA: a,
       playerB: b,
       winner: record.winner,
@@ -454,7 +493,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       decisionCount: numericSeatMap(record.decisionCount),
     });
   }
-  return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped };
+  return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped, invalidWinnerDropped };
 }
 
 /**
@@ -732,9 +771,9 @@ function main() {
   const { registry, excluded, warning } = collectRegistry(modelsDir);
   const warnings = warning ? [warning] : [];
   const mapModes = loadMapModes(opts.mapsDir);
-  const {
-    matches, multiplayerMatches, warnings: loadWarnings, retiredDropped, totalLines, unknownDropped,
-  } = loadMatches(opts.statsFile, registry, mapModes);
+  const loaded = loadMatches(opts.statsFile, registry, mapModes);
+  let { matches, multiplayerMatches } = loaded;
+  const { warnings: loadWarnings, retiredDropped, totalLines, unknownDropped, invalidWinnerDropped } = loaded;
   warnings.push(...loadWarnings);
 
   // 预检（审计 78）：源缺失/有效局数为 0/未知参与者占比异常时拒绝覆盖
@@ -754,7 +793,23 @@ function main() {
       + '多半是 rl/models 缺失或注册表与记录不一致',
     );
   }
+  if (totalLines > 0 && invalidWinnerDropped / totalLines > UNKNOWN_PARTICIPANT_RATIO_LIMIT) {
+    problems.push(
+      `winner 非法行 ${invalidWinnerDropped}/${totalLines} 行（>${UNKNOWN_PARTICIPANT_RATIO_LIMIT * 100}%），`
+      + '数据可能损坏，拒绝静默截断评分池',
+    );
+  }
   warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
+
+  // 新旧 evalProfile 不同池：每个模式只认最新出现的档案（没有任何档案的旧数据保持兼容）。
+  const twoPlayerProfile = filterLatestProfiles(matches);
+  const multiplayerProfile = filterLatestProfiles(multiplayerMatches);
+  matches = twoPlayerProfile.matches;
+  multiplayerMatches = multiplayerProfile.matches;
+  const profileFilteredDropped = twoPlayerProfile.dropped + multiplayerProfile.dropped;
+  if (profileFilteredDropped > 0) {
+    warnings.push(`evalProfile 口径过滤：排除了 ${profileFilteredDropped} 局旧口径/无档案对局`);
+  }
 
   const playedIds = new Set(matches.flatMap(m => [m.playerA, m.playerB]));
   const allIds = [...registry.keys()]
@@ -883,6 +938,8 @@ function main() {
       retiredMatchesDropped: retiredDropped,
       totalLines,
       unknownParticipantDropped: unknownDropped,
+      invalidWinnerDropped,
+      evalProfileFilteredDropped: profileFilteredDropped,
       mapDist: Object.fromEntries(maps.map(map => [map, matches.filter(m => m.map === map).length])),
       modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       targetGamesPerPair: opts.targetGamesPerPair,

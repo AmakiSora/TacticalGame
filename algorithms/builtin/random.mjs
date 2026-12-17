@@ -20,7 +20,7 @@ export default {
   /**
    * 决策函数：随机选择一个合法动作；null 表示结束回合。
    */
-  async decide(game, utils) {
-    return decideImmediateAction(game, utils);
+  async decide(game, utils, ctx) {
+    return decideImmediateAction(game, utils, ctx);
   },
 };

@@ -479,4 +479,20 @@ describe('local engine worker decision seed (audit #74)', () => {
     expect(typeof result.decisionMs).toBe('number');
     expect(result.action?.type).toBeTruthy();
   });
+
+  it('random family follows decisionSeed instead of global Math.random', async () => {
+    const shape = (r: DecideMeta) => r.action
+      ? `${r.action.type}:${r.action.payload.q},${r.action.payload.r}`
+      : 'endTurn';
+    for (const [mapId, algorithm] of [
+      ['default', 'random'],
+      ['artillery-zone', 'random-annihilation'],
+      ['standoff', 'random-sim'],
+      ['snowflake', 'random-royale'],
+    ] as const) {
+      const first = await decideSeeded(mapId, algorithm, 'rr-salt|random|player_a|r1');
+      const second = await decideSeeded(mapId, algorithm, 'rr-salt|random|player_a|r1');
+      expect(shape(second), `${algorithm} same seed`).toBe(shape(first));
+    }
+  });
 });

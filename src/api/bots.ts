@@ -135,6 +135,8 @@ interface AlgorithmBotRecord {
 interface BotDeps {
   // 测试注入点：默认在 VITEST 环境下不真正拉起 python 进程。
   spawner?: (cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv) => ChildProcess | null;
+  /** 生产启动用：路由注册阶段只恢复绑定，等 HTTP 真正 listen 后再调 launchRestoredBots。 */
+  deferRestoreLaunch?: boolean;
 }
 
 /**
@@ -606,6 +608,25 @@ function launchAlgorithmRecord(baseUrl: string, logger: FastifyBaseLogger, game:
 }
 
 export function launchBotsForGame(baseUrl: string, logger: FastifyBaseLogger, game: GameState): void {
+  const pending = [
+    ...botsForGame(game.id).filter(record => !record.failed && !record.child && !record.restartTimer),
+    ...algorithmBotsForGame(game.id).filter(record => !record.failed && !record.child && !record.restartTimer),
+  ];
+  if (pending.length && reservedBotMemoryMb() > botMemoryBudgetMb()) {
+    // 重启时历史绑定可能超过后来调低的预算；宁可让待启动 bot 明确失败并写 bot_failed，
+    // 也不能再 spawn 一批进程把容器打爆。已运行/待重启的 record 不重复判失败。
+    logger.error({
+      gameId: game.id,
+      reservedMb: reservedBotMemoryMb(),
+      budgetMb: botMemoryBudgetMb(),
+      pending: pending.length,
+    }, 'bot memory budget exceeded; refusing to launch pending bots');
+    for (const record of pending) {
+      record.failed = true;
+      notifyBotFailed(game, record, 'memory_budget');
+    }
+    return;
+  }
   for (const record of botsForGame(game.id)) {
     record.baseUrl = baseUrl;
     launchRlRecord(baseUrl, logger, game, record);
@@ -623,8 +644,7 @@ export function launchBotsForGame(baseUrl: string, logger: FastifyBaseLogger, ga
  * 大厅对局只登记、等开局 launchBotsForGame 拉起。已登记座位跳过（不重复轮换/拉起）。
  * 模型/算法已不存在时标记 failed 并发 bot_failed，不留无人控制的沉默座位。
  */
-export async function restoreBotBindings(logger: FastifyBaseLogger, baseUrl?: string): Promise<void> {
-  const url = baseUrl ?? `http://127.0.0.1:${Number(process.env.PORT) || 3100}`;
+export async function restoreBotBindings(logger: FastifyBaseLogger): Promise<void> {
   for (const gameId of globalStore.list()) {
     const game = globalStore.get(gameId);
     if (!game?.bots?.length || game.phase === 'game_over') continue;
@@ -675,7 +695,18 @@ export async function restoreBotBindings(logger: FastifyBaseLogger, baseUrl?: st
         logger.error({ gameId: game.id, err }, 'failed to persist rotated bot token');
       }
     }
-    if (game.phase === 'active') launchBotsForGame(url, logger, game);
+  }
+}
+
+/**
+ * 在 HTTP 已 listen、路由已就绪后调用：为 active 对局的恢复绑定拉起子进程。
+ * 预算不足时由 launchBotsForGame 明确标记失败，不静默超卖。
+ */
+export function launchRestoredBots(logger: FastifyBaseLogger, baseUrl?: string): void {
+  const url = baseUrl ?? `http://127.0.0.1:${Number(process.env.PORT) || 3100}`;
+  for (const gameId of globalStore.list()) {
+    const game = globalStore.get(gameId);
+    if (game?.phase === 'active' && game.bots?.length) launchBotsForGame(url, logger, game);
   }
 }
 
@@ -683,8 +714,11 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
   botMemoryBudgetMb(); // 预算配置错误在启动时暴露，而不是第一次加 bot 时 500
   refreshRlModels();
   if (deps.spawner) activeSpawner = deps.spawner;
-  // 服务启动恢复（server.ts 已先 loadFromDisk）：active 对局的 bot 立即重新拉起。
+  // 服务启动恢复（server.ts 已先 loadFromDisk）：只恢复绑定/轮换 token。
+  // 生产入口通过 deferRestoreLaunch 等 listen 后再 launchRestoredBots，避免 runner
+  // 的首个 getState 在 HTTP 尚未监听时被拒并消耗重启预算。
   await restoreBotBindings(app.log);
+  if (!deps.deferRestoreLaunch) launchRestoredBots(app.log);
   app.log.info({ dir: MODELS_DIR, count: modelsCache.length }, 'RL models indexed');
 
   if (deps.spawner) {

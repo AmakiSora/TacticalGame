@@ -4,49 +4,27 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
-## 未发布（审计第二批）
-
-### 变更
-
-- **控制面与子进程安全**：本机免令牌控制面加 Host 白名单与 Origin/Referer 校验防 DNS rebinding；控制接口禁用 `?token=`；bot/arena 子进程环境白名单，控制/指标/pepper 密钥不再进入子进程；观战 token 摄取后清理 URL，全站 `Referrer-Policy: no-referrer`。
-- **Bot 绑定持久化**：bot 席位绑定随对局落盘，服务重启恢复注册表、轮换 token 并自动拉起 active 对局的 bot；spawn 异步 error 走统一退避重试。
-- **持久化降级语义**：全部写路由落盘失败统一返回 `503 persistence_degraded + applied + requestId` 并落结构化日志与指标；房主 skip/force 幂等记录先记后落盘，重启同键重试不重复推进。
-- **Arena 与部署**：跑批/清空/重算统一互斥（冲突 409、dirty 补跑），清空按记录 `mode` 判定且清空后 regen 自动放行预检；POSIX 进程组 kill 整组；部署前状态卷快照备份，健康检查失败自动回滚旧镜像。见 [docs/STATS.md](docs/STATS.md)、[deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md)。
-- **评估与训练可复现**：`RL_SEED` 统一播种并写 run manifest；续跑计数键纳入 evalProfile（mode/rulesVersion/engineVersion）；评估向算法传 decisionSeed 并记录截断/耗时/jobs。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)、[algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
-- **工程门禁**：CI 新增 Python RL 与 Playwright E2E job；Python 依赖精确钉版并生成带哈希 lock，node 基础镜像 digest 固定；vitest 超时放宽治 I/O 抖动。
-
-### 修复
-
-- **限流与指标**：限流补 PUT 与高成本匿名 GET，records 详情哈希改指纹缓存；`/metrics` 令牌常量时间比较且未设 token 时无条件告警。
-- **前端**：切局竞态、弹层/抽屉焦点陷阱与恢复、live region、对比度达 WCAG AA、玩家页数值转义对齐观战页、手机重定向前移；五处画布支持 DPR（cap 2）与坐标换算。
-- **榜单与指纹**：winner 严格校验，非法整行丢弃；地图指纹镜像公式修正为 `[-q-r, r]` 并重新生成产物（6 张地图 `fullySymmetric` 翻转），新增几何/地形对称子标志。
-
-### 测试与验证
-
-- `npm run build`、`npm run build:frontend` 通过；全量 `npm test` **191 文件 / 2,352 例全过**。`npm run test:rl` 待 CI 新 job 首跑覆盖；部署回滚/备份未做真实 VPS 验证。
-
 ## 4.1.5
 
 ### 变更
 
-- **移动失败给出具体原因**：`/api/games/:id/move` 的失败响应新增 `details.reason`，区分单位不存在、已移动、原地、越界、地形阻挡、目的地占用、超出移动力、路径阻挡与行动点不足，`error` 同步给出中文具体说明；同时模式计划期仍只校验地形与射程。见 [docs/API.md](docs/API.md)。
-- **Bot 子进程内存预算**：RL/算法 bot 按统一内存预算预留（默认 1280MB，与容器 `mem_limit` 匹配，`TACTICAL_GAME_BOT_MEMORY_BUDGET_MB` 可调），超限添加座位返回 503 `bot_capacity`，不再靠 OOM 拖垮全服；跨对局并发请求先同步占位，容器加 `pids_limit`。见 [docs/API.md](docs/API.md)。
-- **统计生成防覆盖**：源数据缺失、有效局数为 0、未知参与者占比过高或明细覆盖率不足时生成脚本拒绝覆盖已跟踪产物并以非零退出，`--allow-incomplete` 显式放行；产物改原子写，`stats-all` 全阶段暂存成功后统一发布，参数改为严格解析。见 [docs/STATS.md](docs/STATS.md)。
-- **评估口径修正**：评估胜率分母改用计划局数、失败局计负且阻断 best 选择；评估触发改间隔判断，不再因环境数不整除而永不评估；双人评估逐局派生战斗种子播种掷骰（与历史批次序列不同，跨批次比较口径已变）。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。
-- **算法 runner 异常处置**：同时/迷雾模式异常不再 `endTurn` 提交残缺计划，改为退避重连、连败退出交监管重拉；API 客户端加超时与 429/502/503/504 同幂等键退避重试。见 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
+- **对局与 Bot**：`/api/games/:id/move` 失败响应新增 `details.reason`，给出单位不存在、地形阻挡、路径阻挡等具体原因；Bot 席位绑定随对局持久化，重启在 HTTP 监听后按全局内存预算恢复并轮换令牌，新增 bot 内存预算与容器 `pids_limit`。见 [docs/API.md](docs/API.md)。
+- **控制面与持久化安全**：本机免令牌控制面加 Host/Origin 校验，控制接口只接受 `X-Control-Token`；bot/arena 子进程环境白名单隔离密钥，观战 token 摄取后清理 URL，全站 `Referrer-Policy: no-referrer`。写路由落盘失败统一 `503 persistence_degraded + applied + requestId`，建房失败仍返回一次性凭证，房主幂等记录重启后不重复执行。
+- **Arena 与部署**：跑批/清空/重算统一互斥并支持 dirty 补跑，清空到 0 局才放行一次空榜重算；部署前状态卷先写临时备份、校验后原子替换，`docker compose up` 非零退出即按失败回滚旧镜像。见 [docs/STATS.md](docs/STATS.md)、[deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md)。
+- **评估与训练可复现**：`RL_SEED` 统一播种并写 run manifest；`evalProfile` 纳入口径、种子盐、评估参数与引擎/地图内容指纹，续跑与榜单按最新档案隔离；decisionSeed 覆盖 random 系列、kriegspiel、MCTS 等评估与训练算法。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)、[algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
+- **统计与工程门禁**：生成脚本对源缺失、异常占比、明细覆盖不足拒绝覆盖并原子写产物，winner 非法行计入预检；CI 新增 Python RL 与 Playwright E2E，Python 依赖按带哈希 lock 安装，Node 基础镜像 digest 固定。
 
 ### 修复
 
-- **同时回合叠格**：到达求解遗漏 `path_blocked` 时依赖腾格的移动/部署仍被批准，两单位可叠同一格；现预计算路径可达性并传播失败。见 [skill/simultaneous.md](skill/simultaneous.md)。
-- **锁定射击退化**：锁定目标在更早步骤死亡后攻击退化为格射击并命中新占格者；现保持锁定语义按落空处理，royale 镜像模型同步对齐。
-- **迷雾投影旁路**：第三方投影剥离 `step/actionsUsed/actionsRemaining`，`wait` 只给本人，`unit_death` 对第三方删 `killer`，隐藏攻击者/爆破者删 `locked/owner/actionId`；旧版本已固化在 `fogViews` 里的载荷也会在读取时重新脱敏。见 [skill/fog.md](skill/fog.md)。
-- **部署密钥进日志**：远端 `.env` 改经 SSH stdin 传输，部署日志对控制/指标 token 与 pepper 统一脱敏，写入失败不再明文落盘。
-- **前端 API 错误处理**：玩家页双端统一捕获断网与非 JSON 响应，失败有提示且保留旧棋盘，不再产生未处理 Promise。
+- **规则与算法**：修复同时回合求解遗漏 `path_blocked` 导致的叠格、锁定目标提前死亡后退化为格射击，以及迷雾三观者投影旁路；算法 runner 同时/迷雾异常改为退避重连，API 客户端对超时与 429/502/503/504 用同幂等键重试。见 [skill/simultaneous.md](skill/simultaneous.md)、[skill/fog.md](skill/fog.md)。
+- **评估口径**：胜率分母改用计划局数、失败局计负且阻断 best 选择，评估触发改间隔判断，双人评估逐局派生战斗种子；换 salt、评估参数或引擎指纹后续跑不再复用旧名额。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。
+- **接口与前端**：限流补 PUT 与高成本匿名 GET，回放详情跨 ID 共用计数桶，`/metrics` 常量时间比较；修复玩家页断网/非 JSON 错误、切局竞态、焦点陷阱、数值转义、手机 DPR/重定向与观战 Esc 处理。见 [docs/API.md](docs/API.md)。
+- **部署、榜单与地图**：部署密钥不再进日志，备份先写临时文件、校验后替换，清理只计有效备份；地图指纹镜像公式修正为 `[-q-r, r]` 并重生成产物，新增几何/地形对称子标志。
 
 ### 测试与验证
 
-- 新增移动错误详情与审计修复回归（叠格、锁定落空、三观者迷雾脱敏、bot 预算、统计防覆盖、评估失败/触发/RNG、runner 恢复、前端错误处理）。
-- `npm run build`、`npm run build:frontend`、`npm run check-version` 通过；全量 `npm test -- --minWorkers=2 --maxWorkers=4` **188 文件 / 2,310 例全过**，`npm run test:rl` **424 passed / 17 skipped**。
+- 新增/更新 Bot 恢复与预算、持久化降级与幂等、Arena 清空/重算、限流、evalProfile/榜单过滤/决策种子、部署脚本与地图指纹回归；`npm run build`、`npm run build:frontend`、`npm run check-version` 通过。
+- 全量 `npm test -- --minWorkers=2 --maxWorkers=4` **191 文件 / 2,360 例全过**，`npm run test:rl` **446 passed / 17 skipped**；部署回滚/备份未做真实 VPS 验证。
 
 ## 4.1.4
 

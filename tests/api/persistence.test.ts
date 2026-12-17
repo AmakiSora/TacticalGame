@@ -100,6 +100,44 @@ describe('game persistence API', () => {
     }
   });
 
+  it('returns usable credentials when the initial save fails after creating the lobby', async () => {
+    const file = tempStateFile();
+    process.env.TACTICAL_GAME_STATE_FILE = file;
+    const app = await buildServer();
+    const originalPersist = globalStore.persist.bind(globalStore);
+    const save = vi.spyOn(globalStore, 'persist').mockImplementationOnce(async game => {
+      // 先完成内存注册再模拟落盘失败：房间保留、凭证只在内存里，是 503 需要返回凭证的场景。
+      await originalPersist(game);
+      throw new Error('disk full');
+    });
+    try {
+      const res = await app.inject({
+        method: 'POST', url: '/api/games',
+        payload: { playerName: 'A', maxPlayers: 2 },
+      });
+      expect(res.statusCode).toBe(503);
+      const body = res.json() as {
+        code: string; applied: boolean; gameId: string; hostToken: string;
+        player: { id: string; token: string }; spectatorToken: string; lobby: unknown;
+      };
+      expect(body.code).toBe('persistence_degraded');
+      expect(body.applied).toBe(true);
+      expect(body.hostToken).toMatch(/^[0-9a-f]{32}$/);
+      expect(body.player.token).toMatch(/^[0-9a-f]{32}$/);
+      expect(body.spectatorToken).toBe('');
+      expect(body.lobby).toBeTruthy();
+      // 返回的 host token 必须真能管理这个已占内存的大厅，否则丢失凭证后房间不可控。
+      const rename = await app.inject({
+        method: 'PATCH', url: `/api/games/${body.gameId}/rename`,
+        headers: { 'x-host-token': body.hostToken }, payload: { playerId: body.player.id, name: 'Renamed' },
+      });
+      expect(rename.statusCode).toBe(200);
+    } finally {
+      save.mockRestore();
+      await app.close();
+    }
+  });
+
   it('host skip-turn idempotency record survives restart and does not skip twice', async () => {
     const file = tempStateFile();
     process.env.TACTICAL_GAME_STATE_FILE = file;
@@ -116,6 +154,8 @@ describe('game persistence API', () => {
 
     const restoredApp = await buildServer();
     try {
+      // 快照里加载回来的记录已经是“已落盘”状态，不能每次重启都用 persisted:false 触发重写。
+      expect(Object.values(globalStore.get(gameId)!.idempotency ?? {}).every(record => record.persisted === true)).toBe(true);
       const retry = await restoredApp.inject({
         method: 'POST', url: `/api/games/${gameId}/host/skip-turn`,
         headers: { 'x-host-token': hostToken, 'idempotency-key': key }, payload: {},

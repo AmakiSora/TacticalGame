@@ -105,8 +105,18 @@ function mulberry32(seed) {
   };
 }
 
-/** 从棋盘状态派生一个稳定种子（决策可复现，不依赖 Math.random）。 */
-function stateSeed(game, owner, roundNumber) {
+/** 从 decisionSeed 派生 32 位种子；评估/训练注入时优先于棋盘状态。 */
+function seedFromText(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+  return h >>> 0;
+}
+
+/** 从棋盘状态/评估 decisionSeed 派生一个稳定种子（决策可复现，不依赖 Math.random）。 */
+function stateSeed(game, owner, roundNumber, decisionSeed) {
+  if (typeof decisionSeed === 'string' && decisionSeed) return seedFromText(decisionSeed);
+  // local-worker 快照为防泄露剥离了 rngState，这里不会读到线上掷骰状态；评估应走
+  // decisionSeed 分支，无种子的旧调用仍用 (roundNumber, owner) 稳定兜底。
   let h = (game.rngState >>> 0) ^ Math.imul(roundNumber + 1, 0x9e3779b9);
   for (let i = 0; i < owner.length; i++) h = (Math.imul(h, 31) + owner.charCodeAt(i)) >>> 0;
   return h >>> 0;
@@ -1542,7 +1552,7 @@ function objectiveFor(ctx, unit) {
   return best;
 }
 
-function buildContext(game, owner, utils) {
+function buildContext(game, owner, utils, decisionSeed) {
   const cps = game.controlPoints ?? [];
   const queue = game.plan?.myQueue ?? game.plan?.queues?.[owner] ?? [];
   const myUnits = utils.livingUnits(game, owner);
@@ -1608,7 +1618,7 @@ function buildContext(game, owner, utils) {
     healVariance: game.config?.balance?.healVarianceRange ?? 6,
     minDamage: game.config?.balance?.minimumDamage ?? 1,
     volleyFactor: 1,
-    seed: stateSeed(game, owner, roundNumber),
+    seed: stateSeed(game, owner, roundNumber, decisionSeed),
     cellSet,
     terrainByCell,
     terrainOverride,
@@ -1694,7 +1704,7 @@ export default {
     let entry = planCache.get(key);
     if (!entry) {
       pruneCache(key);
-      const context = buildContext(game, owner, utils);
+      const context = buildContext(game, owner, utils, ctx.decisionSeed);
       // 截断诊断只在真正搜索的 decide 上自报；缓存命中不重复计数。
       context.diagnostics = ctx.diagnostics ?? null;
       const actions = context.myUnits.length || context.deployOrigins.length

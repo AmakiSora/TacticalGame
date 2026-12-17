@@ -120,4 +120,20 @@ describe('production server configuration', () => {
       await app.close();
     }
   });
+
+  it('keeps different record ids in one rate-limit bucket', async () => {
+    const previous = process.env.TACTICAL_GAME_RATE_LIMIT;
+    process.env.TACTICAL_GAME_RATE_LIMIT = '1';
+    const app = await buildServer();
+    try {
+      const first = await app.inject({ method: 'GET', url: '/api/records/V3/not-a-record-a.json' });
+      const second = await app.inject({ method: 'GET', url: '/api/records/V3/not-a-record-b.json' });
+      expect(first.statusCode).toBe(404);
+      expect(second.statusCode).toBe(429);
+    } finally {
+      if (previous === undefined) delete process.env.TACTICAL_GAME_RATE_LIMIT;
+      else process.env.TACTICAL_GAME_RATE_LIMIT = previous;
+      await app.close();
+    }
+  });
 });

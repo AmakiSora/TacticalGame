@@ -3,35 +3,15 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
-## 未发布（2026-12-17）— Python 依赖精确锁定与带哈希 lock（审计第 82 条）
+## 4.1.5（2026-12-17）— 评估/训练可复现与评估口径审计修复
 
-**一句话**：`rl/requirements.txt` 直接依赖由下界改精确钉版（gymnasium 1.4.0 / numpy 2.4.6 / requests 2.34.2 / stable-baselines3 与 sb3-contrib 2.9.2 / pytest 8.4.2），新增 uv 生成的 universal 带哈希 `rl/requirements.lock`（Linux/Windows、Python >=3.11）；Dockerfile 与 CI 按 `--require-hashes` 安装 lock，torch 仍单独钉 `2.13.0+cpu` 先装、lock 排除 torch 及其 CUDA 子树。训练环境、观测编码与模型接口未改；注意钉版取的是当前解析到的最新版，本地旧 venv 升级后需留意 gymnasium/numpy 大版本行为差异。
+**一句话**：评估续跑与榜单按完整 `evalProfile` 隔离，评估和训练算法对手统一使用可复现 decisionSeed，`RL_SEED` 统一播种；同时修正评估失败/触发/战斗种子口径，Python 依赖改精确钉版并新增带哈希 lock。观测编码与模型接口未改。
 
-**测试与验证**：本机 Python 3.12 临时 venv 以 `pip install --require-hashes --no-deps -r rl/requirements.lock` 实装通过（哈希与版本清单核对无误）；CI 新增 rl-test job（Python 3.11 + lock + `npm run test:rl`）待推送后首跑验证。
+**评估口径**：`evalProfile` 纳入 mode、rulesVersion、engineVersion、engineFingerprint、playerCount、seedSalt、policyStats、maxRounds、maxActions、stochastic、jobs；续跑只认规范 JSON 完全一致的记录，榜单与玩法统计按各模式最新档案过滤（无档案旧数据兼容）。评估失败按计划局数计负且阻断 best，评估触发按间隔判断，双人评估逐局播种战斗 RNG。`decisionSeed` 覆盖 mcts、matrix-eq、random 系列、kriegspiel 与训练 local_env 算法对手；worker 记录 decisionMs、truncated、jobs。
 
-## 未发布（2026-12-17）— 评估计数纳入 evalProfile、算法决策种子与截断记录（审计第 72/74 条）
+**训练与依赖**：`RL_SEED` 统一播种 python/NumPy/PyTorch 并写 run manifest，训练战斗掷骰逐局从 np_random 派生。`rl/requirements.txt` 改精确钉版并新增 universal 带哈希 `rl/requirements.lock`（Linux/Windows、Python >=3.11），torch 仍单独装 `2.13.0+cpu`；Dockerfile/CI 按 lock 安装。
 
-**一句话**：断点续跑计数键纳入评估口径档案，规则/引擎升版后旧局不再占新名额；评估向算法传可复现的 decisionSeed，墙钟截断与并发数写入对局记录。训练环境、观测编码与模型接口未改。
-
-**评估口径**：新增 `rl/evaluation/eval_profile.py`，每局记录（matches.jsonl 摘要行与 details 明细 meta）写入完整 `evalProfile`（mode / rulesVersion / engineVersion=package.json 版本 / playerCount），双人 `rulesVersion` 自此填派生值 `<mode>-2p-v1` 不再为空。`round_robin.count_existing/plan_tasks`（含三人 `count_three_player_existing`）只认与当前档案完全一致的记录：同图同对但 mode/rulesVersion/引擎版本不同的旧局、以及无档案的存量记录都不占名额，升版后自动全量重跑；`evaluate_cross.load_stats` 累计汇总同口径。榜单脚本（`script/`）分池未改：旧记录仍按其既有口径进榜，新旧口径同池评分的问题待榜单侧按 evalProfile 分池。decisionSeed 由 `seedPrefix|参与者对（排序）|g<局号>|<座位>` 派生、act 时拼轮号（同轮稳定保计划缓存），经 `evaluate_cross → local-worker decide` 以 `ctx.decisionSeed/ctx.rng/ctx.diagnostics` 注入算法；worker 实测 `decisionMs` 与算法自报 `truncated` 随动作日志落明细，摘要行新增 `jobs`（编排器 `--jobs` 透传）与各座位 `decisionTruncated` 计数，明细 meta 另记 `decisionSeedBase` 与单次耗时峰值 `maxDecisionMs`。未自报截断的算法（apex/horizon 等本批范围外）`decisionTruncated` 恒为 0，不等于未截断；确定性节点预算改造未做，墙钟截止仍在。
-
-**测试与验证**：新增 `tests/rl/test_eval_profile_counting.py`（档案填充、同图同对不同 mode/rulesVersion/引擎版本分别计数、旧记录不占名额、三人过滤、种子派生与透传诊断），更新 `test_round_robin_model_eval.py` 计数键；`tests/rl/local-worker.test.ts` 新增 decisionSeed 回显/耗时/截断字段与 matrix-eq 同种子跨 reset 同计划用例。本机无 `rl/.venv`：py_compile + 桩跑 Python 用例全过，evaluate_cross 真实 2 局与 round_robin dry-run（新口径跳过/旧口径补跑）冒烟通过；`npm run test:rl` 待有 venv 的机器补跑。
-
-## 未发布（2026-12-17）— PPO 训练种子统一入口（审计第 68 条）
-
-**一句话**：`train.py` 此前从不播种，同一配置两次训练不可复现；现在 `RL_SEED` 为统一入口（未设用固定默认种子 42 并记录，换种子做方差估计时显式设置），创建向量环境/模型前统一播种 python random / NumPy / PyTorch（含 CUDA），训练战斗掷骰逐局派生种子。观测编码与模型接口未改；注意默认种子下多次训练同源，日志每次打印实际 seed。
-
-**训练口径**：各并行环境种子为 `RL_SEED + rank`（与 SB3 `VecEnv.seed` 首次 reset 下发值一致），工厂在子进程内先播种再建环境并播种动作/观测空间，覆盖对手随机采样等子进程随机源；新训构造传 `seed=`（sb3 建策略前 `set_random_seed`），续训 load 后 `model.set_random_seed(RL_SEED)`。seed、来源、各环境种子与 python/numpy/torch/gymnasium/sb3 版本打印到日志并写入 checkpoint 目录 `run_manifest.json`（复用目录时改写带时间戳文件名、不覆盖旧清单）。`local_env.reset` 新增 `gameSeed="train-{np_random 派生}"`，训练战斗 RNG 不再逐局从引擎默认状态同源起步（下条 69/70/73 记录中「训练环境不传 gameSeed」自此 supersede；评估配对种子口径不变，内联评估逐局种子仍走固定 `seed_prefix`）。checkpoint RNG 契约：SB3 zip 含 seed 字段、策略/优化器、空间与 system_info，但不含各 RNG 状态、子环境 `np_random` 状态、rollout buffer 与进行中对局，续训按本次 `RL_SEED` 重播种并新开对局——同断点+同 seed+同配置可复现，非不间断训练的逐位延续；`PYTHONHASHSEED` 与 GPU 非确定性 kernel 仍不在保证内。
-
-**测试与验证**：新增 `tests/rl/test_training_seed.py`（默认/显式/非法 `RL_SEED`、环境种子派生、`seed_everything` 全 RNG 含 CUDA 与流复现、空间播种、manifest 内容与不覆盖、战斗种子派生去相关）。本机无 `rl/.venv`：`py_compile` 通过，桩模块（torch/sb3/env 等）轻量验证种子函数、工厂播种与 manifest 逻辑通过；`npm run test:rl` 待有 venv 的机器补跑。
-
-## 未发布（2026-12-17）— 评估失败口径、评估触发与双人战斗 RNG 播种（审计第 69/70/73 条）
-
-**一句话**：修复三处评估可信度问题——评估单局失败不再从胜率分母删除且阻断 best 选择；评估触发改按距上次触发步数判定，环境数不整除间隔时不再永不评估；双人评估局的战斗掷骰按局播种，不再全批同源。训练环境、观测编码与模型接口未改。
-
-**评估口径**：`eval_worker.play_scenario` 结果新增 `planned_games`/`completed_games`（分座位同理），胜率与 Wilson 下界分母改用计划局数、失败局按未胜计；参与 best 选择的场景有失败局时 `selection_score` 返回哨兵键、该 checkpoint 不得成为 best（只记录的算法/分布外场景失败不阻断），worker 写完结果 JSON 后以 rc=2 退出，`train.py` 照常解析记录并记 `eval/failures`；内联 `MaskableEvalCallback` 同口径。`AsyncEvalCallback`/`MaskableEvalCallback` 触发改 `eval_due`（`>= last_eval_step + eval_freq`，续训基线向下对齐原网格，上一轮未结束时推迟不丢轮次）。双人评估 `reset_command` 新增 `gameSeed="{seed_prefix}-combat-{game_index}"`（逐局不同、换座配对亦不同、与布局种子 `random.seed` 分开派生），`local-worker` 双人 reset 据此以 `combat:` 命名空间播种战斗 RNG，明细 `meta` 新增 `combatSeed`；不传 `gameSeed` 的训练环境与线上对局行为不变。注意：双人评估掷骰序列自此与历史批次不同，跨批次比较胜率时口径已变（旧批次为同源序列）。
-
-**测试与验证**：新增 `tests/rl/test_eval_failures_and_trigger.py`（失败分母/全失败/best 阻断/只记录场景不阻断/不整除触发/续训对齐/推迟不丢轮次/终局读数失败不重复入账）、`tests/rl/local-worker.test.ts` 战斗种子剧本（同种子复现、异种子异掷骰、无种子保持旧口径），更新 `tests/rl/test_evaluate_cross_random_maps.py` 的 reset 命令断言并新增战斗种子用例。合入后本地 `npm run test:rl` **424 passed / 17 skipped**，全量 `npm test` **188 文件 / 2,310 例全过**。
+**测试与验证**：`npm run test:rl` **446 passed / 17 skipped**；`npm run build`、`npm run build:frontend`、`npm run check-version` 通过，全量 `npm test -- --minWorkers=2 --maxWorkers=4` **191 文件 / 2,360 例全过**。新增/更新 evalProfile 参数与计数、榜单档案过滤、random 系列与训练算法 decisionSeed、训练种子、评估失败/触发/战斗种子回归；部署回滚未做真实 VPS 验证。
 
 ## 4.1.4（2026-12-15）— 修复评估脚本模块入口
 

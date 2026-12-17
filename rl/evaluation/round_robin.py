@@ -428,7 +428,8 @@ def count_existing(stats_file: Path) -> tuple[dict[tuple, int], dict[tuple, floa
 
 def build_command(python: str, script: Path, spec_a: str, spec_b: str,
                   map_id: str, games: int, stats_file: Path, seed_prefix: str,
-                  device: str, policy_stats: bool = False, jobs: int = 1) -> list[str]:
+                  device: str, policy_stats: bool = False, jobs: int = 1,
+                  eval_salt: str | None = None) -> list[str]:
     command = [
         python, str(script),
         "--player-a", spec_a,
@@ -445,6 +446,8 @@ def build_command(python: str, script: Path, spec_a: str, spec_b: str,
     ]
     if policy_stats:
         command.append("--policy-stats")
+    if eval_salt:
+        command += ["--eval-salt", eval_salt]
     return command
 
 
@@ -589,7 +592,8 @@ def plan_three_player_tasks(ordered: list[tuple[str, str]], maps: list[str], sal
 
 
 def build_three_player_command(python: str, script: Path, task: dict, stats_file: Path,
-                               device: str, jobs: int = 1) -> list[str]:
+                               device: str, jobs: int = 1,
+                               eval_salt: str | None = None) -> list[str]:
     command = [python, str(script)]
     for seat, spec, name in zip(("a", "b", "c"), task["specs"], task["names"]):
         command += [f"--player-{seat}", spec, f"--name-{seat}", name]
@@ -599,6 +603,8 @@ def build_three_player_command(python: str, script: Path, task: dict, stats_file
         "--stats-file", str(stats_file), "--seed-prefix", task["seed_prefix"],
         "--device", device, "--jobs", str(jobs),
     ]
+    if eval_salt:
+        command += ["--eval-salt", eval_salt]
     return command
 
 
@@ -732,9 +738,13 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
             (f"algo:{name}@{version}", f"algo_{name}@{version}")
             for name, version in algorithm_infos
         ]
-        existing = count_three_player_existing(
-            stats_file, current_profile_key(mode, 3, rules_version))
         salt = args.salt or f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
+        profile = build_eval_profile(
+            mode, 3, rules_version, seed_salt=salt,
+            policy_stats=False, max_rounds=100, max_actions=5000,
+            stochastic=False, jobs=int(args.jobs))
+        existing = count_three_player_existing(
+            stats_file, profile_key(profile))
         tasks, skipped = plan_three_player_tasks(
             sorted(participants, key=lambda part: part[1]), maps, salt, existing,
             args.games, stats_file, mode)
@@ -764,7 +774,8 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
     script = root / "rl" / "evaluation" / "evaluate_cross.py"
     progress = Progress(len(tasks), estimates, args.jobs)
     commands = [
-        (build_three_player_command(python, script, task, stats_file, args.device, args.jobs),
+        (build_three_player_command(python, script, task, stats_file, args.device, args.jobs,
+                                    eval_salt=salt),
          f"{' vs '.join(task['names'])} @ {task['map']}", task["games"])
         for task in tasks
     ]
@@ -858,7 +869,9 @@ def main():
     print(f"目标：每对 × 每图 {args.games} 局；累积文件：{stats_file}")
     print(f"seed 盐：{salt}（断点续跑时请固定 --salt 以跳过已有局数）")
 
-    profile = build_eval_profile(mode, 2)
+    profile = build_eval_profile(
+        mode, 2, seed_salt=salt, policy_stats=bool(args.policy_stats),
+        max_rounds=100, max_actions=5000, stochastic=False, jobs=int(args.jobs))
     profile_id = profile_key(profile)
     print(f"评估口径：mode={profile['mode']} rulesVersion={profile['rulesVersion']} "
           f"engineVersion={profile['engineVersion']}（旧口径记录不占名额）")
@@ -908,7 +921,8 @@ def main():
     commands = [
         (build_command(python, evaluate_script, task["spec_a"], task["spec_b"],
                        task["map"], task["games"], stats_file,
-                       task["seed_prefix"], args.device, args.policy_stats, args.jobs),
+                       task["seed_prefix"], args.device, args.policy_stats, args.jobs,
+                       eval_salt=salt),
          f"{task['name_a']} vs {task['name_b']} @ {task['map']}",
          task["games"])
         for task in tasks

@@ -158,3 +158,32 @@ def test_combat_game_seed_is_derived_from_env_np_random():
     # 逐局派生新种子，战斗掷骰不再逐局同源。
     assert len(set(sequence_first)) == 3
     assert _CombatSeedHost(12)._combat_game_seed() != sequence_first[0]
+
+
+class _DecideSeedHost:
+    """只持有 decide 需要的环境字段，避免真的拉起 worker。"""
+
+    decide = local_env.LocalHexGameEnv.decide
+
+    def __init__(self) -> None:
+        self._cached_state = {"turn": {"roundNumber": 3}}
+        self._episode_seed = "train-123"
+        self._decision_serial = 0
+        self.commands: list[dict] = []
+
+    def _rpc(self, command):
+        self.commands.append(command)
+        return {"action": {"type": "wait", "payload": {}}}
+
+
+def test_algorithm_opponent_decide_carries_deterministic_decision_seed():
+    first, second = _DecideSeedHost(), _DecideSeedHost()
+    for host in (first, second):
+        host.decide("player_b", "mcts")
+        host.decide("player_b", "mcts")
+    seeds_a = [command["decisionSeed"] for command in first.commands]
+    seeds_b = [command["decisionSeed"] for command in second.commands]
+    assert seeds_a == seeds_b
+    assert len(set(seeds_a)) == 2  # 同一轮多次 decide 用序号区分
+    assert seeds_a[0].startswith("train|train-123|player_b|mcts|r3|d0")
+    assert first._decision_serial == 2

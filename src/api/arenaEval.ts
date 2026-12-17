@@ -621,8 +621,8 @@ export class EvalRunner {
     writeFileSync(tmpFile, staying.join('\n'), 'utf8');
     renameSync(tmpFile, this.statsFile);
     this.gamesCache = null;
-    // 操作者显式清空后，下一次重算应能生成空榜：放行 --allow-incomplete 一次。
-    this.regenAllowIncompleteOnce = true;
+    // 仅当清空后确实没有对局时才放行一次空榜重算；部分清空不应降级生成。
+    this.regenAllowIncompleteOnce = this.countGames() === 0;
     this.pushNote(`已删除 ${removed.length}/${total} 局旧对局；新跑批将从零累积（带决策计时）。`);
     this.persist();
     return { removed: removed.length, total };
@@ -685,6 +685,8 @@ export class EvalRunner {
       notes: this.state.notes,
     };
     this.stopping = false;
+    // 新跑批会重新产生数据；之前清空留下的一次性空榜豁免必须作废，自动重算也不得继承。
+    this.regenAllowIncompleteOnce = false;
     this.pushOutput(`$ ${this.pythonPath} ${args.join(' ')}`);
 
     const child = this.spawner(this.pythonPath, args, PROJECT_ROOT);
@@ -805,8 +807,9 @@ export class EvalRunner {
   }
 
   private async runRegenTask(): Promise<{ ok: boolean; code: number | null; output: string[] }> {
-    // 显式清空后的第一次重算放行降级生成（空榜）；普通重算保持预检拒绝。
-    const allowIncomplete = this.regenAllowIncompleteOnce;
+    // 只有“显式清空后、文件仍为空”的第一次重算放行 --allow-incomplete；
+    // 一旦有了新数据、或启动过新跑批，豁免立即失效，自动重算也绝不继承。
+    const allowIncomplete = this.regenAllowIncompleteOnce && this.countGames() === 0;
     this.regenAllowIncompleteOnce = false;
     const output: string[] = [];
     this.beginAux('regen', 2, '生成榜单数据（generateArenaLeaderboard）');
@@ -906,8 +909,8 @@ export class EvalRunner {
         this.gamesCache = null;
         this.auxStep(2, `已重写 matches.jsonl，删除 ${removed.length} 局`);
         this.auxLog(`已删除 ${removed.length}/${total} 局，保留 ${total - removed.length} 局`);
-        // 操作者显式清空后，下一次重算应能生成空榜：放行 --allow-incomplete 一次。
-        this.regenAllowIncompleteOnce = true;
+        // 只有清空到 0 局才需要放行空榜重算；部分清空仍应走正常预检。
+        this.regenAllowIncompleteOnce = this.countGames() === 0;
         this.pushNote(`已删除 ${removed.length}/${total} 局旧对局；新跑批将从零累积（带决策计时）。`);
         this.persist();
       } else {
@@ -1238,6 +1241,14 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
       return reply.code(409).send({ error: '跑批进行中，请等跑批结束再重算榜单', code: 'eval_already_running' });
     }
     if (runner.isAuxRunning) {
+      const auxTask = runner.auxTaskSnapshot();
+      if (auxTask?.kind === 'regen' && auxTask.status === 'running') {
+        // 重算进行中再次点击：合并到当前任务并置 dirty，当前轮结束后补跑一次。
+        void runner.regenLeaderboard().catch(() => {
+          // 失败已写进维护任务状态。
+        });
+        return { ok: true, auxTask: runner.auxTaskSnapshot() };
+      }
       return reply.code(409).send({
         error: '已有维护任务在进行中（重算榜单或清空旧局），请等它结束',
         code: 'aux_task_running',

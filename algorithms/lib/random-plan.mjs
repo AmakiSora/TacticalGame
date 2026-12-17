@@ -273,5 +273,7 @@ export function decidePlanAction(game, utils, ctx) {
   ];
 
   if (allActions.length === 0) return null;
-  return allActions[Math.floor(Math.random() * allActions.length)];
+  // 评估/训练注入 ctx.rng 时用 decisionSeed 派生的 RNG（可复现）；线上无种子保持随机。
+  const rng = typeof ctx?.rng === 'function' ? ctx.rng : Math.random;
+  return allActions[Math.floor(rng() * allActions.length)];
 }

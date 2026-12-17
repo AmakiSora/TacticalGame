@@ -153,7 +153,7 @@ function collectDeployActions(game, owner, utils) {
  * 随机选一个立即执行的动作；null 表示结束回合。
  * 座位从 `game.turn.currentPlayerId` / `currentOwner` 取（轮流模式恒有值）。
  */
-export function decideImmediateAction(game, utils) {
+export function decideImmediateAction(game, utils, ctx) {
   const owner = game.turn?.currentPlayerId || game.turn?.currentOwner;
   if (!owner) return null;
 
@@ -170,7 +170,8 @@ export function decideImmediateAction(game, utils) {
     return null;
   }
 
-  // 随机选择一个动作
-  const randomIndex = Math.floor(Math.random() * allActions.length);
+  // 评估/训练注入 ctx.rng 时用 decisionSeed 派生的 RNG（可复现）；线上无种子保持随机。
+  const rng = typeof ctx?.rng === 'function' ? ctx.rng : Math.random;
+  const randomIndex = Math.floor(rng() * allActions.length);
   return allActions[randomIndex];
 }

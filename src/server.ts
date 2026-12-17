@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { loadMaps, mapCount } from './config/loader.js';
 import { gamesRoutes } from './api/games.js';
 import { controlTokenWarnings } from './api/controlAuth.js';
-import { botsRoutes } from './api/bots.js';
+import { botsRoutes, launchRestoredBots } from './api/bots.js';
 import { arenaEvalRoutes } from './api/arenaEval.js';
 import { actionsRoutes } from './api/actions.js';
 import { closeSseConnections, eventsRoutes } from './api/events.js';
@@ -185,9 +185,11 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
   app.addHook('onRequest', async (req, reply) => {
     const url = req.url.split('?')[0]!;
     if (!isRateLimitedPath(req.method, url)) return;
-    const key = `${req.ip}:${req.method}:${url
+    // 回放详情按 URL 模板归并到一个桶：否则每个 records/<id> 都是独立预算，轮换 id 即绕过。
+    const bucketUrl = url.startsWith('/api/records/') ? '/api/records/:id' : url
       .replace(/\/api\/games\/[^/]+/, '/api/games/:id')
-      .replace(/\/players\/[^/]+/, '/players/:playerId')}`;
+      .replace(/\/players\/[^/]+/, '/players/:playerId');
+    const key = `${req.ip}:${req.method}:${bucketUrl}`;
     const now = Date.now();
     const entry = requestCounts.get(key);
     if (!entry || entry.resetAt <= now) {
@@ -281,7 +283,8 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
 
   await app.register(mapsRoutes);
   await app.register(gamesRoutes);
-  await app.register(botsRoutes);
+  // Bot 恢复只登记绑定；真实 spawn 要等 HTTP listen 成功，否则 runner 首请求会连接失败。
+  await app.register(botsRoutes, { deferRestoreLaunch: true });
   await app.register(arenaEvalRoutes);
   await app.register(actionsRoutes);
   await app.register(eventsRoutes);
@@ -368,6 +371,7 @@ if (isMain) {
       process.once('SIGTERM', () => shutdown('SIGTERM'));
       process.once('SIGINT', () => shutdown('SIGINT'));
       const addr = await app.listen({ port: config.port, host: config.host });
+      launchRestoredBots(app.log, `http://127.0.0.1:${config.port}`);
       app.log.info({ addr, host: config.host, port: config.port }, 'Tactical Game server listening');
     })
     .catch(err => { logger.error('Server startup failed', err); process.exit(1); });

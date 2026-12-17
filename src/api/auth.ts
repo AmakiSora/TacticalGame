@@ -279,6 +279,7 @@ export function sanitizeGameForResponse(
   const {
     tokens: _tokens, hostToken: _hostToken, rngState: _rngState,
     idempotency: _idempotency, events, config, spectatorTokenHash: _spectatorTokenHash,
+    bots: _bots,
     ...rest
   } = game;
   const body = structuredClone(rest) as Record<string, unknown>;

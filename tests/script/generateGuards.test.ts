@@ -123,6 +123,25 @@ describe('审计 78：源数据缺失拒绝覆盖已跟踪产物', () => {
     expect(hash(out)).toBe(before);
   });
 
+  it('榜单：winner 非法行占比异常时拒绝，不能静默截断评分池', () => {
+    const dir = makeTempDir();
+    const modelsDir = join(dir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    const statsFile = join(dir, 'matches.jsonl');
+    let content = line(VALID, 'algo_threat@v1', VALID);
+    for (let i = 0; i < 9; i++) content += line(VALID, 'algo_threat@v1', 'algo_greedy@v1');
+    writeFileSync(statsFile, content);
+    const { out, before } = sentinelOut(dir);
+    const result = run('script/generateArenaLeaderboard.mjs', [
+      '--stats-file', statsFile, '--out', out, '--models-dir', modelsDir,
+      '--bootstrap', '0', '--bootstrap-per-map', '0',
+    ]);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('winner 非法行');
+    expect(hash(out)).toBe(before);
+  });
+
   it('玩法统计：明细覆盖率不足时拒绝，--no-details 显式降级可生成', () => {
     const dir = makeTempDir();
     const modelsDir = join(dir, 'models');

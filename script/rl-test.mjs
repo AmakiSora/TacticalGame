@@ -12,7 +12,9 @@ const python = join(root, 'rl', '.venv', win ? 'Scripts' : 'bin', win ? 'python.
 
 if (!existsSync(python)) {
   console.error(`未找到 RL 虚拟环境解释器：${python}`);
-  console.error('先创建：python -m venv rl/.venv && rl/.venv/Scripts/python.exe -m pip install -r rl/requirements.txt');
+  console.error('先创建：python -m venv rl/.venv');
+  console.error('再装 CPU torch：rl/.venv/Scripts/python.exe -m pip install torch==2.13.0+cpu --index-url https://download.pytorch.org/whl/cpu');
+  console.error('最后按带哈希 lock 安装：rl/.venv/Scripts/python.exe -m pip install --require-hashes -r rl/requirements.lock');
   process.exit(1);
 }
 

@@ -662,6 +662,11 @@ function normalizeLoadedGame(game: GameState): void {
   }
   // 迷雾局旧档（含本功能上线前误存的 fog 局）补齐 fog.lastSeen；其它模式不碰。
   if (game.config && isFogEnabled(game)) normalizeFogState(game);
+  // 能出现在已成功读取的快照里，就说明这份幂等记录已经随快照落过盘。旧快照里
+  // 写出的 persisted:false 是序列化时序遗留，不能在重启后误当“未落盘”反复补写。
+  if (game.idempotency) {
+    for (const record of Object.values(game.idempotency)) record.persisted = true;
+  }
   restoreActionStats(game);
 }
 

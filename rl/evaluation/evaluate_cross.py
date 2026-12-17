@@ -173,6 +173,8 @@ def parse_args():
                         help="每步额外记录模型内部信号（价值估计/策略熵）；需对每个动作多做一次策略前向，跑批耗时约翻倍")
     parser.add_argument("--verbose", action="store_true", help="打印每个动作")
     parser.add_argument("--seed-prefix", default="cross", help="随机图评估种子前缀；配对换边局共享同一种子")
+    parser.add_argument("--eval-salt", default=None,
+                        help="批次级种子盐（round_robin 传入，写入 evalProfile 供续跑计数）")
     parser.add_argument("--jobs", type=int, default=1,
                         help="编排器并行批次数（round_robin --jobs 透传）；写入每局记录，"
                              "供墙钟截止算法的截断率归因（审计第 74 条）")
@@ -868,7 +870,14 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
 
     profile = build_eval_profile(
         (state.get("config") or {}).get("mode", "standard"),
-        len(seat_map), getattr(args, "rules_version", None))
+        len(seat_map), getattr(args, "rules_version", None),
+        seed_salt=getattr(args, "eval_salt", None),
+        policy_stats=bool(getattr(args, "policy_stats", False)),
+        max_rounds=int(getattr(args, "max_rounds", 100)),
+        max_actions=int(getattr(args, "max_actions", 5000)),
+        stochastic=bool(getattr(args, "stochastic", False)),
+        jobs=int(getattr(args, "jobs", 1) or 1),
+    )
     final = _final_summary(state)
     final["rankGroups"] = rank_groups(
         state, {seat: controller.label for seat, controller in seat_map.items()})

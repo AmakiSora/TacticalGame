@@ -15,6 +15,7 @@ import {
   buildBotChildEnv,
   clearBotsForGame,
   launchBotsForGame,
+  launchRestoredBots,
 } from '../../src/api/bots.js';
 interface CreatedGame {
   gameId: string;
@@ -128,6 +129,13 @@ describe('RL bot endpoints', () => {
       if (playerId === created.player.id) continue;
       expect(serialized).not.toContain(token as string);
     }
+    // 持久化用的 bots 绑定是服务端内部元数据，不随观者状态响应外泄（含模型/算法身份）。
+    const stateRes = await app.inject({
+      method: 'GET', url: `/api/games/${created.gameId}`,
+      headers: { 'X-Player-Token': created.player.token },
+    });
+    expect(stateRes.statusCode).toBe(200);
+    expect(stateRes.json()).not.toHaveProperty('bots');
   });
 
   it('rejects bots on simultaneous maps and multi-player lobbies', async () => {
@@ -772,8 +780,9 @@ describe('Bot 环境白名单 / 绑定持久化 / spawn error（审计 #12/#24/#
     }
   });
 
+  let seedSeq = 0;
   function seedBotGame(phase: 'lobby' | 'active') {
-    const game = createLobby(`bot-restore-${phase}-${Date.now()}`, 'default', {
+    const game = createLobby(`bot-restore-${phase}-${Date.now()}-${seedSeq++}`, 'default', {
       maxPlayers: 2, participate: true, playerName: 'Host',
     });
     const joined = addLobbyPlayer(game, '算法AI')!;
@@ -837,6 +846,61 @@ describe('Bot 环境白名单 / 绑定持久化 / spawn error（审计 #12/#24/#
       launchBotsForGame('http://127.0.0.1:3100', app.log, game);
       expect(spawns).toHaveLength(1);
     } finally {
+      await app.close();
+    }
+  });
+
+  it('deferRestoreLaunch 把 active bot 的 spawn 推迟到 listen 之后显式调用', async () => {
+    const { game } = seedBotGame('active');
+    await globalStore.persist(game);
+    const spawns: string[] = [];
+    const app = Fastify();
+    await app.register(botsRoutes, {
+      deferRestoreLaunch: true,
+      spawner: (cmd: string) => {
+        spawns.push(cmd);
+        const child = new EventEmitter() as never as Record<string, unknown>;
+        child.stdout = null; child.stderr = null; child.kill = () => true;
+        return child as never;
+      },
+    });
+    await app.ready();
+    try {
+      expect(spawns).toHaveLength(0);
+      launchRestoredBots(app.log);
+      expect(spawns).toHaveLength(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('重启恢复超预算时不 spawn 所有待启动 bot，而是写 bot_failed', async () => {
+    const previous = process.env.TACTICAL_GAME_BOT_MEMORY_BUDGET_MB;
+    process.env.TACTICAL_GAME_BOT_MEMORY_BUDGET_MB = String(ALGORITHM_BOT_MEMORY_MB);
+    const first = seedBotGame('active');
+    const second = seedBotGame('active');
+    await globalStore.persist(first.game);
+    await globalStore.persist(second.game);
+    const spawns: string[] = [];
+    const app = Fastify();
+    await app.register(botsRoutes, {
+      spawner: (cmd: string) => {
+        spawns.push(cmd);
+        const child = new EventEmitter() as never as Record<string, unknown>;
+        child.stdout = null; child.stderr = null; child.kill = () => true;
+        return child as never;
+      },
+    });
+    await app.ready();
+    try {
+      expect(spawns).toHaveLength(1);
+      const failed = [first.game, second.game]
+        .flatMap(game => game.events.filter(event => event.type === 'bot_failed').map(event => ({ game, event })));
+      expect(failed).toHaveLength(1);
+      expect(failed[0]!.event.payload.reason).toBe('memory_budget');
+    } finally {
+      if (previous === undefined) delete process.env.TACTICAL_GAME_BOT_MEMORY_BUDGET_MB;
+      else process.env.TACTICAL_GAME_BOT_MEMORY_BUDGET_MB = previous;
       await app.close();
     }
   });

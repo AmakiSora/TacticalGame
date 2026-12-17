@@ -933,19 +933,26 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(spawner.calls).toHaveLength(1);
   });
 
-  it('rejects a second maintenance task while one is running', async () => {
+  it('merges a repeated regeneration into one dirty rerun and rejects other maintenance tasks', async () => {
     await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
     const regen = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
-    expect(regen.statusCode).toBe(409);
-    expect(regen.json().code).toBe('aux_task_running');
+    expect(regen.statusCode).toBe(200);
     expect(regen.json().auxTask).toMatchObject({ kind: 'regen', status: 'running' });
 
     const clear = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
     expect(clear.statusCode).toBe(409);
     expect(clear.json().code).toBe('aux_task_running');
-    // 放掉挂起的重算脚本，避免影响 afterEach 关闭。
+
+    // 第二轮请求置 dirty；第一轮失败后自动补跑第二轮（榜单 + 统计两个脚本都被拉起）。
     spawner.children[0].emit('exit', 1, null);
-    await waitForAuxTask(app);
+    for (let i = 0; i < 100 && spawner.calls.length < 2; i++) await delay(10);
+    expect(spawner.calls).toHaveLength(2);
+    spawner.children[1].emit('exit', 0, null);
+    for (let i = 0; i < 100 && spawner.calls.length < 3; i++) await delay(10);
+    expect(spawner.calls).toHaveLength(3);
+    spawner.children[2].emit('exit', 0, null);
+    const { task } = await waitForAuxTask(app);
+    expect(task.status).toBe('finished');
   });
 
   it('mutexes eval, regen and clear against each other with 409', async () => {

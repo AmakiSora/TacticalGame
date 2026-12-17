@@ -2,7 +2,7 @@
 // 这里用 AST 抽取目标函数单独执行，验证备份保留与回滚命令的生成逻辑。
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 function pythonCommand(): string {
@@ -50,5 +50,12 @@ describe('deploy.py backup/rollback helpers', () => {
     expect(cmds[0]).toContain('tactical-game:failed-1');
     expect(cmds[1]).toBe('docker tag sha256:old tactical-game-app');
     expect(cmds[2]).toContain('docker compose up --detach --no-build');
+  });
+
+  it('unpacks run_cmd result before checking docker compose up exit code', () => {
+    // run_cmd 返回 (exit_code, stdout, stderr)；直接和 0 比较会把成功启动误判为失败并触发回滚。
+    const source = readFileSync(join(process.cwd(), 'deploy/deploy.py'), 'utf8');
+    expect(source).toMatch(/up_code,\s*_,\s*_\s*=\s*run_cmd\(/);
+    expect(source).not.toMatch(/\bup_code\s*=\s*run_cmd\(/);
   });
 });

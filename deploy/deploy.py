@@ -617,8 +617,8 @@ def run_deploy(log):
     log.stage_done()
 
     log.stage("启动新版本")
-    up_code = run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --detach 2>&1",
-                      stream=True, check=False)
+    up_code, _, _ = run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --detach 2>&1",
+                            stream=True, check=False)
     log.stage_done()
 
     log.stage("健康检查")

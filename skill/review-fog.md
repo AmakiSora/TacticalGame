@@ -2,10 +2,10 @@
 
 **版本:** 1.2（V3）  
 **模式:** `fog`（同时回合秘密计划 × 视野迷雾；有总部，无炮火、无贴目）  
-**最后更新:** 2026-12-16
+**最后更新:** 2026-12-18
 
 本文件只适用于 `game_start.payload.config.mode === "fog"`（内置地图 `fog-harbor` 雾港 2 人、
-`fog-crossing` 雾渡 3 人；支持人数、布局、视野与揭雾轮次仍以本局 `game_start.payload.mapId` /
+`fog-crossing` 雾渡 3 人、`dual-lanes` 双线抉择 2 人；支持人数、布局、视野与揭雾轮次仍以本局 `game_start.payload.mapId` /
 `game_start.payload.config` 为准）。它是同时回合的输入方式 + 不完全信息：读
 [`review-simultaneous.md`](review-simultaneous.md) 的“秘密计划 / 按行动点结算”视角后，按本文的
 信息战口径写作。本文件由游戏服务器经 `GET ${BASE_URL}/api/skill/files/review-fog.md` 提供；

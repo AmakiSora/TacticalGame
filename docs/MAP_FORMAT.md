@@ -39,7 +39,7 @@
 
 ## 多模式与逐模式平衡数值（4.1.1）
 
-地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择）显式声明 `["standard", "simultaneous"]`，其余内置图仍保持单模式，可选模式与旧版一致。
+地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择）显式声明 `["standard", "simultaneous", "fog"]`，其余内置图仍保持单模式，可选模式与旧版一致。
 
 `supportedModes` 自身的约束（加载时直接报错）：非空、不重复、每项都是五个合法模式之一，且必须包含默认 `mode`。声明顺序不影响语义，`GET /api/maps` 原样返回；玩家页的选择器始终把默认模式排在首位。
 
@@ -106,7 +106,7 @@
 
 `dual-lanes`（双线抉择）是首个不按旧口径、按实测平衡目标标定的贴目：该图 208 起始补给 + 0 初始单位 + 5 行动点，贴目 10 会让后手第 1 回合多出一种 5 兵组合（211 / 212 / 218 三个可负担门槛），实测先手胜率被压到 36%，3.9.11 起改为 2。回归用例 [tests/public/map-editor.test.ts](../tests/public/map-editor.test.ts) 只要求内置顺序图贴目等于旧口径一跳，例外图须在 `TUNED_KOMI` 白名单显式登记——新增标定图补一行，其余图不要顺手放宽这条断言。
 
-`dual-lanes` 的默认模式仍是顺序模式（保留 `komi.supplies = 2`）；同时模式变体通过 `modeOverrides.simultaneous.balance.komi: null` 移除贴目，地形、据点、出生位与兵种经济沿用共享基线，所有兵种未配置 `attackShape` / `healShape` / `attackLock`，按同时回合默认的 `single` 形状攻击或治疗。
+`dual-lanes` 的默认模式仍是顺序模式（保留 `komi.supplies = 2`）；同时模式与迷雾模式变体都通过 `balance.komi: null` 移除贴目，地形、据点、出生位与兵种经济沿用共享基线，所有兵种未配置 `attackShape` / `healShape` / `attackLock`，按同时回合默认的 `single` 形状攻击或治疗。`modeOverrides.fog.fog` 为该图 fog 变体提供默认视野 4/3/2/2/1 与 `revealFromRound: null`（全程迷雾）。
 
 没写 `komi` 的图在地图编辑器里仍会预填「先手贴目（补给）」输入框，值就是这套历史折算（`baseIncome` + 出生据点收入）：各座出生据点同类型时该值等价于旧口径，**类型不一致时按最低额度预填并在标签里标出区间**，因为单个 `supplies` 无法同时等于多个座位的第一跳。预填只用于回显，不改动输入框就不会写入 `komi`，导出后依旧走历史结算。
 
@@ -144,9 +144,9 @@
 - `fog.revealFromRound` 为 `null`（全程迷雾）或 `>= 1` 的整数；地图有 `maxTurns` 时不得大于它。到达该轮时玩家自己的视野全开（public 状态仍按安全投影）；`phase === "game_over"` 后 public 也全量公开，与观战同权。
 - `fog` 字段只允许出现在 `mode === "fog"` 的图上；非 fog 图出现 `fog` → 加载错误（错误信息带 `Map "<id>".fog...` 前缀）。
 - fog 图**禁止** `annihilation` 与 `balance.komi`；必须有总部与出生槽（总部可随 `spawnSlots[].headquarters` 声明）；`controlPoints` 允许。动作点仍由 `balance.actionsPerTurn` 决定。
-- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 为 `[2]`，`fog-crossing` 为 `[3]`；未显式声明时由 `layouts` 推导。
+- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体为 `[2]`；未显式声明时由 `layouts` 推导。
 - 随机地图明确拒绝 `random.mode: "fog"`（本期不生成随机迷雾图，报错信息会提示改用内置 fog 图）。
-- 本期 fog 图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；字段本身仍按上节规则生效。
+- fog 专用图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；多模式图沿用图级开关，`dual-lanes` 的 fog 变体同样不进入竞技场/RL 评估（该图默认模式仍是 `standard`）。字段本身仍按上节规则生效。
 
 首批内置地图（数值以 `maps/*.json` 为准）：
 
@@ -154,6 +154,7 @@
 |---|---|---|---:|---:|---|---:|
 | `fog-harbor` | 雾港 | 2 | 8 | 20 | 全程（`revealFromRound: null`） | 6 |
 | `fog-crossing` | 雾渡 | 3 | 9 | 24 | 最后 3 轮（`revealFromRound: 22`，即 `maxTurns - 2`） | 6 |
+| `dual-lanes`（fog 变体） | 双线抉择 | 2 | 8 | 15 | 全程（`revealFromRound: null`） | 5 |
 
 地图编辑器提供迷雾+同时与 `fog` 配置区（五兵种视野、揭雾轮次），导出 JSON 必须先通过与服务端加载器相同的校验：非 fog 图不得带 `fog`，fog 图不得带 `komi` / `annihilation`，`revealFromRound` 不得超出 `maxTurns`。
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  getMapConfig, loadMaps, resetConfig, type MapConfig,
+  getMapConfig, getMapConfigForMode, loadMaps, resetConfig, type MapConfig,
 } from '../../src/config/loader.js';
 import {
   generateRandomMapConfig, randomMapIdForMode, sanitizeRandomOptions,
@@ -236,6 +236,32 @@ describe('first-party fog maps', () => {
           expect(game.fog!.lastSeen[viewer]).toEqual({});
         }
       }
+    } finally {
+      resetConfig();
+    }
+  });
+
+  it('loads the dual-lanes fog variant with default full-game fog and no komi', () => {
+    loadMaps();
+    try {
+      const standard = getMapConfig('dual-lanes');
+      const fog = getMapConfigForMode('dual-lanes', 'fog');
+      expect(standard.supportedModes).toEqual(['standard', 'simultaneous', 'fog']);
+      expect(standard.mode).toBe('standard');
+      expect(standard.annihilation).toBeUndefined();
+      expect(fog.mode).toBe('fog');
+      expect(fog.supportedPlayerCounts).toEqual([2]);
+      expect(fog.fog).toEqual({ vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: null });
+      expect(fog.balance.komi).toBeUndefined();
+      expect(fog.annihilation).toBeUndefined();
+      expect(fog.balance.startingSupplies).toBe(208);
+      expect(fog.balance.actionsPerTurn).toBe(5);
+      expect(fog.balance.maxTurns).toBe(15);
+      expect(fog.units).toEqual(standard.units);
+      expect(fog.terrainCells).toEqual(standard.terrainCells);
+      expect(fog.controlPoints).toEqual(standard.controlPoints);
+      expect(fog.spawnSlots).toEqual(standard.spawnSlots);
+      expect(standard.balance.komi).toEqual({ supplies: 2 });
     } finally {
       resetConfig();
     }

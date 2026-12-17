@@ -25,10 +25,11 @@ describe('map supportedModes and per-mode balance overrides', () => {
     loadMaps();
     for (const map of listMaps()) {
       if (map.id === 'dual-lanes') {
-        expect(map.supportedModes).toEqual(['standard', 'simultaneous']);
+        expect(map.supportedModes).toEqual(['standard', 'simultaneous', 'fog']);
         expect(map.preview.mode).toBe('standard');
         expect(map.previews?.standard).toEqual(map.preview);
         expect(map.previews?.simultaneous?.mode).toBe('simultaneous');
+        expect(map.previews?.fog?.mode).toBe('fog');
         continue;
       }
       expect(map.supportedModes, map.id).toEqual([map.preview.mode]);

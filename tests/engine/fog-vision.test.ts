@@ -6,8 +6,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EventBus } from '../../src/events/bus.js';
-import { addLobbyPlayer, createLobby, createLobbyWithConfig, GameStore } from '../../src/state/store.js';
-import { loadMaps } from '../../src/config/loader.js';
+import { addLobbyPlayer, createLobby, createLobbyWithConfig, createUnitFromConfig, GameStore } from '../../src/state/store.js';
+import { loadMaps, resetConfig } from '../../src/config/loader.js';
 import { startGame, eliminatePlayer, endGame } from '../../src/engine/engine.js';
 import {
   FOG_VISION_DEFAULTS, createFogState, fogProjectionFor, isCellVisible, isFogRevealed,
@@ -614,5 +614,43 @@ describe('spectator vision (visionByPlayer + event freeze)', () => {
     // 之后的无变化事件恢复为省略（基线已重建）。
     const fourth = appendEvent(reloaded, new EventBus(), 'income', { roundNumber: 1 });
     expect(fourth.vision).toBeUndefined();
+  });
+});
+
+describe('dual-lanes fog variant', () => {
+  it('starts in fog with default full-game vision and hides enemy scouts across the lanes', () => {
+    loadMaps();
+    try {
+      const game = createLobby('fog-vision-dual-lanes', 'dual-lanes', {
+        maxPlayers: 2, participate: true, playerName: 'A',
+      }, 'fog');
+      addLobbyPlayer(game, 'B');
+      const started = startGame(game, new EventBus(), () => 0.42);
+      expect(started.ok).toBe(true);
+      expect(game.config.mode).toBe('fog');
+      expect(game.config.balance.komi).toBeUndefined();
+      expect(game.config.fog).toMatchObject({ vision: FOG_VISION_DEFAULTS, revealFromRound: null });
+      expect(game.fog).toBeTruthy();
+      expect(isFogRevealed(game)).toBe(false);
+      expect(game.units).toEqual([]);
+
+      // 零初始单位；在两条线的远端各放一名侦察兵，验证视野按阵营隐藏敌军。
+      const hqA = game.headquarters.player_a!;
+      const hqB = game.headquarters.player_b!;
+      const aScout = createUnitFromConfig(
+        game.config, 'player_a', 'scout', hqA.q + (hqA.q < 0 ? 1 : -1), hqA.r,
+      );
+      const bScout = createUnitFromConfig(
+        game.config, 'player_b', 'scout', hqB.q + (hqB.q < 0 ? 1 : -1), hqB.r,
+      );
+      game.units.push(aScout, bScout);
+      game.stateVersion = (game.stateVersion ?? 0) + 1;
+      expect(unitsForViewer(game, 'player_a').map(unit => unit.id)).toEqual([aScout.id]);
+      expect(unitsForViewer(game, 'player_b').map(unit => unit.id)).toEqual([bScout.id]);
+      expect(visionByPlayer(game)!.player_a).not.toContain(`${bScout.q},${bScout.r}`);
+      expect(visionByPlayer(game)!.player_b).not.toContain(`${aScout.q},${aScout.r}`);
+    } finally {
+      resetConfig();
+    }
   });
 });

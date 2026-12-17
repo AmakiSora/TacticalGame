@@ -80,6 +80,21 @@ describe('map editor fog mode', () => {
     }
   });
 
+  it('round-trips the dual-lanes fog variant inside its multi-mode override table', () => {
+    const core = loadCore();
+    const source = JSON.parse(read('maps/dual-lanes.json'));
+    const normalized = core.normalizeImportedMap(source);
+    const serialized = core.serializeMapConfig(normalized);
+
+    expect(normalized.mode).toBe('standard');
+    expect(serialized.supportedModes).toEqual(['standard', 'simultaneous', 'fog']);
+    expect(serialized.modeOverrides.fog).toEqual(source.modeOverrides.fog);
+    expect(serialized.modeOverrides.simultaneous).toEqual(source.modeOverrides.simultaneous);
+    expect(serialized.balance.komi).toEqual({ supplies: 2 });
+    expect(serialized.fog).toBeUndefined();
+    expect(core.validateMapConfig(serialized, 'dual-lanes')).toEqual([]);
+  });
+
   it('fills missing vision types from defaults and preserves broken values for validation', () => {
     const core = loadCore();
 

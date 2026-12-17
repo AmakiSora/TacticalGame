@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import { getMapConfigForMode, loadMaps, resetConfig } from '../../src/config/loader.js';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const PLAYER_PAGES = ['public/play.js', 'public/play-m.js'];
@@ -867,6 +868,21 @@ describe('fog presentation', () => {
     expect(html).toContain('直线 2 格');
     const source = read('public/rules-sheet.js');
     expect(source).toContain("mode === 'simultaneous' || mode === 'royale' || mode === 'fog'");
+  });
+
+  it('renders the dual-lanes fog variant from its resolved server config', () => {
+    loadMaps();
+    try {
+      const fog = getMapConfigForMode('dual-lanes', 'fog');
+      const html = loadRulesSheet().buildHtml(fog);
+      expect(html).toContain('迷雾+同时（同时 × 视野迷雾）');
+      expect(html).toContain('全程迷雾，终局公开');
+      expect(html).toContain('侦察兵 4 · 远程兵 3 · 步兵 2 · 支援兵 2 · 重装 1');
+      expect(html).toContain('本模式无炮火、无先手贴目');
+      expect(html).not.toContain('炮火规则');
+    } finally {
+      resetConfig();
+    }
   });
 });
 

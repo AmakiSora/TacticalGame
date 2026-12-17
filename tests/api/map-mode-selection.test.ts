@@ -56,10 +56,11 @@ describe('static map mode selection API', () => {
     const res = await app.inject({ method: 'GET', url: '/api/maps' });
     expect(res.statusCode).toBe(200);
     const dual = res.json().maps.find((item: { id: string }) => item.id === 'dual-lanes');
-    expect(dual.supportedModes).toEqual(['standard', 'simultaneous']);
+    expect(dual.supportedModes).toEqual(['standard', 'simultaneous', 'fog']);
     expect(dual.preview.mode).toBe('standard');
     expect(dual.previews.standard.mode).toBe('standard');
     expect(dual.previews.simultaneous.mode).toBe('simultaneous');
+    expect(dual.previews.fog.mode).toBe('fog');
     expect(dual.previews.simultaneous.actionsPerTurn).toBe(5);
     expect(dual.previews.simultaneous.maxTurns).toBe(15);
     expect(dual.previews.simultaneous.units.infantry.attackRange).toBe(1);
@@ -99,7 +100,7 @@ describe('static map mode selection API', () => {
     expect(stateRes.statusCode).toBe(200);
     const state = stateRes.json();
     expect(state.config.mode).toBe('simultaneous');
-    expect(state.config.supportedModes).toEqual(['standard', 'simultaneous']);
+    expect(state.config.supportedModes).toEqual(['standard', 'simultaneous', 'fog']);
     expect(state.config.balance.komi).toBeUndefined();
     expect(state.config.balance.startingSupplies).toBe(208);
     expect(state.config.balance.actionsPerTurn).toBe(5);

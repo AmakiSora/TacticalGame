@@ -4,7 +4,7 @@
   "grid": "hex",
   "orientation": "pointy",
   "radius": 8,
-  "supportedModes": ["standard", "simultaneous"],
+  "supportedModes": ["standard", "simultaneous", "fog"],
   "terrainCells": [
     { "q": -2, "r": 0, "terrain": "blocker" },
     { "q": -1, "r": 0, "terrain": "blocker" },
@@ -28,11 +28,13 @@
     { "id": "cp_sc", "name": "南线维修站", "kind": "repair", "q": -2, "r": 4 },
     { "id": "cp_se", "name": "东南前线基地", "kind": "forward_base", "q": 2, "r": 4 }
   ],
-  "headquarters": {
-    "player_a": { "q": -7, "r": 0 },
-    "player_b": { "q": 7, "r": 0 }
+  "spawnSlots": [
+    { "id": "slot_a", "headquarters": { "q": -7, "r": 0 }, "startingUnits": [] },
+    { "id": "slot_b", "headquarters": { "q": 7, "r": 0 }, "startingUnits": [] }
+  ],
+  "layouts": {
+    "2": ["slot_a", "slot_b"]
   },
-  "startingUnits": [],
   "units": {
     "infantry": { "hp": 100, "attack": 30, "defense": 8, "moveRange": 3, "attackRange": 1, "cost": 45, "canCapture": true },
     "scout": { "hp": 65, "attack": 16, "defense": 4, "moveRange": 5, "attackRange": 1, "cost": 38, "canCapture": true },
@@ -73,6 +75,21 @@
     "simultaneous": {
       "balance": {
         "komi": null
+      }
+    },
+    "fog": {
+      "balance": {
+        "komi": null
+      },
+      "fog": {
+        "vision": {
+          "scout": 4,
+          "ranger": 3,
+          "infantry": 2,
+          "support": 2,
+          "heavy": 1
+        },
+        "revealFromRound": null
       }
     }
   }

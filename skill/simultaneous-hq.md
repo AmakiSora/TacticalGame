@@ -4,7 +4,7 @@ Use only when `game.config.mode === "simultaneous"` / `rules` = simultaneous ×
 headquarters × no fog. Current built-in maps: `standoff` 对峙之地 (2/3/6 players),
 `molten-throne` 熔池王座 (2 players), `mistpine` 雾杉疏林 (2 players),
 `longbow-gallery` 长弓回廊 (2 players) and `dual-lanes` 双线抉择 (2 players; also supports
-standard).
+standard and fog).
 
 **Also fetch and follow [`simultaneous.md`](simultaneous.md)** for the shared plan/commit
 loop, AP steps, movement conflicts, shapes, failure cascade and pre-commit checks.

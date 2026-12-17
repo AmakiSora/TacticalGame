@@ -1,6 +1,6 @@
 # TacticalGame
 
-尖顶六边形、轴坐标 `q/r` 的回合制多人战棋。支持 2-8 名玩家自由混战，玩家争夺地图据点获取补给，在总部或己方据点部署单位，摧毁其他玩家总部并成为最后存活者。除逐人轮流的经典模式与歼灭模式外，`standoff`、`molten-throne`、`mistpine`、`longbow-gallery` 等地图提供**同时回合模式**（`dual-lanes` 双线抉择同样支持同时模式）：全员秘密下达指令，服务器统一同时结算，无先手优势、多人无需排队等待；`snowflake`（雪花）、`narrow-road`（狭路相逢）与 `mirror-lake`（镜湖）地图则提供**歼灭+同时（royale）**——同时回合的指令方式叠加歼灭缩圈规则；`fog-harbor`（雾港）与 `fog-crossing`（雾渡）提供**迷雾+同时（fog）**——同时回合骨架叠加视野迷雾，只隐藏敌方单位，地形、总部与据点公开。
+尖顶六边形、轴坐标 `q/r` 的回合制多人战棋。支持 2-8 名玩家自由混战，玩家争夺地图据点获取补给，在总部或己方据点部署单位，摧毁其他玩家总部并成为最后存活者。除逐人轮流的经典模式与歼灭模式外，`standoff`、`molten-throne`、`mistpine`、`longbow-gallery` 等地图提供**同时回合模式**（`dual-lanes` 双线抉择同样支持同时与迷雾模式）：全员秘密下达指令，服务器统一同时结算，无先手优势、多人无需排队等待；`snowflake`（雪花）、`narrow-road`（狭路相逢）与 `mirror-lake`（镜湖）地图则提供**歼灭+同时（royale）**——同时回合的指令方式叠加歼灭缩圈规则；`fog-harbor`（雾港）、`fog-crossing`（雾渡）与 `dual-lanes`（双线抉择，亦支持顺序/同时）提供**迷雾+同时（fog）**——同时回合骨架叠加视野迷雾，只隐藏敌方单位，地形、总部与据点公开。
 
 当前版本：`4.1.6`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
 
@@ -62,9 +62,9 @@ npm run export-state
 | `annihilation` 歼灭 | `artillery-zone`、`trench-run`（战壕） | 无总部；炮火预告后逐轮向中心收缩；危险区禁部署/治疗/维修；最后存活者获胜 | [skill/annihilation.md](skill/annihilation.md) |
 | `simultaneous` 同时模式 | `standoff`、`molten-throne`、`mistpine`、`longbow-gallery`（长弓回廊）、`dual-lanes`（双线抉择，同时支持顺序模式） | 无行动顺序：先秘密排队，再按行动点分步同时结算；攻击/治疗瞄准格子或方向 | [skill/simultaneous-hq.md](skill/simultaneous-hq.md) |
 | `royale` 歼灭+同时 | `snowflake`、`narrow-road`、`mirror-lake`（镜湖） | 同时回合结算 + 歼灭规则（无总部、炮火收缩、打光即淘汰） | [skill/royale.md](skill/royale.md) |
-| `fog` 迷雾+同时 | `fog-harbor`（雾港，2 人）、`fog-crossing`（雾渡，3 人） | 同时回合结算 + 视野迷雾；有总部，无炮火/贴目；只藏敌方单位 | [skill/fog.md](skill/fog.md) |
+| `fog` 迷雾+同时 | `fog-harbor`（雾港，2 人）、`fog-crossing`（雾渡，3 人）、`dual-lanes`（双线抉择，2 人；亦支持顺序/同时） | 同时回合结算 + 视野迷雾；有总部，无炮火/贴目；只藏敌方单位 | [skill/fog.md](skill/fog.md) |
 
-`dual-lanes` 是首张内置多模式地图：默认仍是 `standard`，建房时显式传入 `mode: "simultaneous"` 即按同时回合规则开局；同时变体移除先手贴目，其余地形、据点、出生位与兵种数值沿用共享基线。
+`dual-lanes` 是首张内置多模式地图：默认仍是 `standard`，建房时显式传入 `mode: "simultaneous"` 或 `mode: "fog"` 即按对应规则开局；两个变体都移除先手贴目，其余地形、据点、出生位与兵种数值沿用共享基线，`fog` 变体使用全程迷雾与默认视野（4/3/2/2/1）。
 
 所有模式共享的速览：
 
@@ -100,7 +100,7 @@ npm run export-state
 
 ## 地图格式
 
-地图位于 `maps/`（文件名即 `mapId`），启动时加载并校验；`GET /api/maps` 返回可选地图，浏览器编辑器在 `/map-editor.html`。4.1.1 起地图可显式声明多个支持模式，并用 `modeOverrides` 为每个模式分别标定兵种、经济、总部、炮火与迷雾参数；当前内置图仅 `dual-lanes` 声明同时支持 `standard` / `simultaneous`，未声明的地图仍只能开原模式。字段说明、异形地图、无回合上限以及歼灭规则炮火、迷雾视野与揭雾配置见 [docs/MAP_FORMAT.md](docs/MAP_FORMAT.md)。
+地图位于 `maps/`（文件名即 `mapId`），启动时加载并校验；`GET /api/maps` 返回可选地图，浏览器编辑器在 `/map-editor.html`。4.1.1 起地图可显式声明多个支持模式，并用 `modeOverrides` 为每个模式分别标定兵种、经济、总部、炮火与迷雾参数；当前内置图仅 `dual-lanes` 声明同时支持 `standard` / `simultaneous` / `fog`，未声明的地图仍只能开原模式。字段说明、异形地图、无回合上限以及歼灭规则炮火、迷雾视野与揭雾配置见 [docs/MAP_FORMAT.md](docs/MAP_FORMAT.md)。
 
 ## AI 自动对战
 

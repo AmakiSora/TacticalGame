@@ -1,7 +1,7 @@
 # Fog mode (迷雾+同时，协议值 `fog`)
 
 Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2 players,
-`fog-crossing` 雾渡 3 players).
+`fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant).
 If the game is `standard`, `annihilation`, `simultaneous` or `royale`, stop and read that mode
 file instead — do not apply this file.
 
@@ -29,7 +29,7 @@ reconstruct it from the API, and never assume the UI is hiding something the JSO
 - **No artillery, no `komi`, no army-wipe elimination.** Elimination is headquarters destruction
   (same HQ rules as simultaneous): HQ destroyed → eliminated; last living player wins; at
   `config.balance.maxTurns` the game closes on adjudication score.
-- **Action points come from the map** (`config.balance.actionsPerTurn`; both launch maps use 6).
+- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `dual-lanes` fog uses 5).
   Every queued action, including `wait`, costs 1 AP, and queue length ≤ that value.
 - **Never hardcode vision radii.** Read the map override below; maps may retune per unit type.
 
@@ -257,6 +257,15 @@ Warehouses and containers cut sightlines.
 Only when `game.mapId === "fog-crossing"`; 3 players. Radius 9, `maxTurns` 24, last 3 rounds
 revealed (`revealFromRound: 22`, i.e. `maxTurns - 2`), 6 AP, comeback supplies from round 6
 (40% gap → +12/round). A three-way river crossing.
+
+### `dual-lanes` (双线抉择)
+
+Only when `game.mapId === "dual-lanes"` and `game.config.mode === "fog"`; 2 players. The same
+map also supports `standard` (default) and `simultaneous`. Radius 8, `maxTurns` 15, fog for the
+whole game (`revealFromRound: null`), default vision 4/3/2/2/1, 5 AP, no komi and no comeback
+supplies. No starting units and 208 starting supplies; the northern lane (supply points and a
+repair point) and southern lane (forward bases with 8-supply deploy discount and a repair point)
+meet behind a central blocker / water belt. All units use the default `single` attack/heal shape.
 
 ## Common mistakes
 

@@ -32,6 +32,91 @@
     return Array.from(nodes).filter(node => node.getClientRects().length > 0);
   }
 
+
+  // 共享焦点陷阱：供地图/机器人弹层与手机抽屉复用 UIDialog 的 Tab 循环语义。
+  // 激活时把弹层外顶层节点设为 inert，关闭时恢复 inert 并把焦点还给触发元素。
+  const focusTrapStack = [];
+
+  function activateFocusTrap(root, options = {}) {
+    if (!root) return () => {};
+    const existing = focusTrapStack.find(entry => entry.root === root);
+    if (existing) {
+      existing.options = { ...existing.options, ...options };
+      const target = options.initialFocus || focusables(root)[0] || root;
+      try { target.focus({ preventScroll: true }); } catch { target.focus?.(); }
+      return existing.deactivate;
+    }
+
+    const returnFocus = options.returnFocus || document.activeElement;
+    let top = root;
+    while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+    const excluded = new Set([root, top, ...(options.exclude || [])].filter(Boolean));
+    const inerted = [];
+    for (const node of Array.from(document.body?.children || [])) {
+      if (excluded.has(node) || node.contains?.(root)) continue;
+      inerted.push([node, node.inert]);
+      node.inert = true;
+    }
+    if (root.tabIndex === undefined || root.tabIndex === null) root.tabIndex = -1;
+
+    const entry = { root, options, deactivate };
+    let active = true;
+    function onKeyDown(event) {
+      if (focusTrapStack[focusTrapStack.length - 1] !== entry) return;
+      // UIDialog 叠在弹层/抽屉之上时由它自己的键盘逻辑处理，底层陷阱不抢 Escape/Tab。
+      const modal = document.querySelector?.('.ui-dialog');
+      if (modal && !root.contains?.(modal)) return;
+      if (event.key === 'Escape') {
+        // 调用方返回 false 表示先处理局部语义（如清空筛选框），不关弹层。
+        if (entry.options.onEscape?.(event) === false) return;
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables(root);
+      if (!items.length) {
+        event.preventDefault();
+        root.focus?.();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!items.includes(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    function deactivate({ restoreFocus = true } = {}) {
+      if (!active) return;
+      active = false;
+      document.removeEventListener('keydown', onKeyDown, true);
+      const index = focusTrapStack.indexOf(entry);
+      if (index !== -1) focusTrapStack.splice(index, 1);
+      for (const [node, previous] of inerted) node.inert = previous;
+      if (!restoreFocus) return;
+      const below = focusTrapStack[focusTrapStack.length - 1];
+      const target = returnFocus && returnFocus.isConnected !== false && !root.contains?.(returnFocus)
+        ? returnFocus
+        : below ? (focusables(below.root)[0] || below.root) : null;
+      if (target && typeof target.focus === 'function') {
+        try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+      }
+    }
+    entry.deactivate = deactivate;
+    focusTrapStack.push(entry);
+    document.addEventListener('keydown', onKeyDown, true);
+    const initial = options.initialFocus || focusables(root)[0] || root;
+    try { initial.focus({ preventScroll: true }); } catch { initial.focus?.(); }
+    return deactivate;
+  }
+
   function openDialog(kind, rawOptions) {
     const options = normalizeOptions(rawOptions);
     const isPrompt = kind === 'prompt';
@@ -208,6 +293,7 @@
     });
   }
 
+  window.FocusTrap = { activate: activateFocusTrap };
   window.UIDialog = {
     confirm(options) {
       return openDialog('confirm', options);

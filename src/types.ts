@@ -480,6 +480,19 @@ export interface AdjudicationSnapshot {
   margin: number;
 }
 
+/**
+ * Bot 座位绑定（审计 #24）：非敏感状态随 GameState 落盘，重启后据此恢复注册表并
+ * 轮换座位 token 重新拉起子进程。明文 token 永不写入这里（只存 tokens 里的哈希）。
+ */
+export interface BotBinding {
+  playerId: PlayerId;
+  kind: 'rl' | 'algorithm';
+  /** kind='rl' 时的模型文件名（rl/models 下）。 */
+  model?: string;
+  /** kind='algorithm' 时的算法名（algorithms/registry.mjs 的 name）。 */
+  algorithm?: string;
+}
+
 export interface GameState {
   id: string;
   mapId: string;
@@ -542,6 +555,8 @@ export interface GameState {
    * 未走 startGame 的旧构造路径按固定种子惰性初始化（见 engine/random.ts）。
    */
   rngState?: number;
+  /** Bot 座位绑定；旧存档缺省为空，重启恢复见 api/bots.ts restoreBotBindings。 */
+  bots?: BotBinding[];
 }
 
 export interface ApiError {

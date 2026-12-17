@@ -118,6 +118,16 @@ class LocalHexGameEnv(HexGameEnv):
             return None
         return self._build_random_options()
 
+    def _combat_game_seed(self) -> str:
+        """本局战斗掷骰种子（审计第 68 条），从环境 np_random 派生。
+
+        此前训练 reset 不传 gameSeed，worker 不播种战斗 RNG，每局都从引擎
+        默认 RNG 状态起步、掷骰序列逐局同源。派生后 gym seed 可复现整条
+        训练序列（含战斗骰），且逐局去相关。worker 侧以 ``combat:`` 命名
+        空间播种，与随机图布局种子互不串扰（审计第 73 条的既有通道）。
+        """
+        return f"train-{int(self.np_random.integers(0, 2**31 - 1))}"
+
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
         super(HexGameEnv, self).reset(seed=seed)
         self.player_token = "agent"
@@ -128,7 +138,8 @@ class LocalHexGameEnv(HexGameEnv):
             probabilities = [weight for _, weight in self.map_mix]
             active_map = str(self.np_random.choice(names, p=probabilities))
         # 当前观测不读事件日志，让 worker 不再序列化事件尾部。
-        command: dict[str, Any] = {"cmd": "reset", "mapId": active_map, "eventTail": 0}
+        # gameSeed 每局从 np_random 派生（见 _combat_game_seed）。
+        command: dict[str, Any] = {"cmd": "reset", "mapId": active_map, "eventTail": 0, "gameSeed": self._combat_game_seed()}
         random_options = self._random_options_for(active_map)
         if random_options is not None:
             command["random"] = random_options

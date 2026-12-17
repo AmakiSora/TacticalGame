@@ -331,6 +331,14 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
     || flat.length !== 3 || new Set(flat).size !== 3 || flat.some(id => !names.includes(id))) {
     return { warning: `line ${line}: rankGroups must partition the three participants` };
   }
+  // winner（若写入）必须与座位/rankGroups 一致：只能是三名座位选手之一、'draw' 或 null，
+  // 具名 winner 还必须是头名组（rankGroups[0]）成员，否则整行丢弃（审计 #76）。
+  // 不反向要求 draw 的头名组并列：同归于尽时 winner='draw' 而头名组可为单人（按裁决分排序）。
+  // 缺失 winner 的旧行兼容：winner 不参与三人评分，rankGroups 才是评分依据。
+  if ('winner' in record && record.winner !== null && record.winner !== 'draw'
+    && !(names.includes(record.winner) && record.rankGroups[0].includes(record.winner))) {
+    return { warning: `line ${line}: three-player winner inconsistent with seats/rankGroups: ${JSON.stringify(record.winner)}` };
+  }
   const schedule = record.schedule;
   if (!schedule || typeof schedule.manifestHash !== 'string' || schedule.manifestHash !== record.manifestHash
     || typeof schedule.superblockId !== 'string' || typeof schedule.lineupId !== 'string') {
@@ -424,6 +432,12 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       warnings.push(`line ${idx + 1}: same participant on both seats`);
       continue;
     }
+    // winner 必须是座位选手之一、'draw' 或 null（审计 #76）：第三名已注册选手/未知名字/
+    // 缺失/非字符串若放行，下游聚合会把非 player_a 一律当 player_b 获胜，静默污染榜单。
+    if (record.winner !== a && record.winner !== b && record.winner !== 'draw' && record.winner !== null) {
+      warnings.push(`line ${idx + 1}: winner must be a seat participant, 'draw' or null: ${JSON.stringify(record.winner) ?? 'undefined'}`);
+      continue;
+    }
     const map = typeof record.map === 'string' ? record.map : 'unknown';
     matches.push({
       ts: record.ts ?? null,
@@ -433,7 +447,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       rulesKey: rulesKey(typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard')),
       playerA: a,
       playerB: b,
-      winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,
+      winner: record.winner,
       rounds: Number.isFinite(record.rounds) ? record.rounds : null,
       // 决策耗时 2026-10-25 起随 evaluate_cross 写入；旧记录为 null，聚合时跳过。
       decisionSec: numericSeatMap(record.decisionSec),

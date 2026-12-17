@@ -3,6 +3,8 @@ import type { FastifyInstance } from 'fastify';
 import type { GameState } from '../../src/types.js';
 import { createGameAndJoin, startTestServer } from '../helpers.js';
 import { globalStore } from '../../src/state/store.js';
+import { logger } from '../../src/utils/logger.js';
+import { renderMetrics, resetMetrics } from '../../src/utils/metrics.js';
 
 describe('action idempotency', () => {
   let app: FastifyInstance;
@@ -53,7 +55,7 @@ describe('action idempotency', () => {
     // 动作之后对局结束：客户端丢响应重试时仍应拿到首次响应，而不是 409 game_over。
     const adjudicated = await app.inject({
       method: 'POST',
-      url: `/api/games/${game.gameId}/force-adjudicate`,
+      url: `http://localhost/api/games/${game.gameId}/force-adjudicate`,
     });
     expect(adjudicated.statusCode).toBe(200);
     const eventCount = globalStore.get(game.gameId)!.events.length;
@@ -164,6 +166,8 @@ describe('action idempotency', () => {
   it('returns persistence_degraded when the state was applied but could not be flushed', async () => {
     app = await startTestServer();
     const game = await createGameAndJoin(app);
+    resetMetrics();
+    const logError = vi.spyOn(logger, 'error').mockImplementation(() => {});
     const flush = vi.spyOn(globalStore, 'persist').mockRejectedValue(new Error('disk full'));
     try {
       const res = await app.inject({
@@ -176,8 +180,43 @@ describe('action idempotency', () => {
       expect(res.json().code).toBe('persistence_degraded');
       expect(res.json().applied).toBe(true);
       expect(typeof res.json().requestId).toBe('string');
+      expect(renderMetrics()).toContain('tactical_persist_degraded_total{action="end-turn"} 1');
+      // requestId 必须能在结构化日志里找到（审计 #35），且带 gameId/action。
+      const logged = logError.mock.calls.map(call => JSON.stringify(call)).join('\n');
+      expect(logged).toContain(res.json().requestId);
+      expect(logged).toContain(game.gameId);
+      expect(logged).toContain('end-turn');
       // 内存状态已经生效；客户端可据此对账而不是盲目重试。
       expect(globalStore.get(game.gameId)!.turn.currentPlayerId).toBe('player_b');
+    } finally {
+      flush.mockRestore();
+      logError.mockRestore();
+    }
+  });
+
+  it('non-action write routes return persistence_degraded instead of a bare 500', async () => {
+    app = await startTestServer();
+    const createRes = await app.inject({ method: 'POST', url: '/api/games', payload: { playerName: 'A' } });
+    const created = createRes.json() as { gameId: string; hostToken: string };
+    const flush = vi.spyOn(globalStore, 'persist').mockRejectedValue(new Error('disk full'));
+    try {
+      const join = await app.inject({
+        method: 'POST', url: `/api/games/${created.gameId}/join`, payload: { name: 'B' },
+      });
+      expect(join.statusCode).toBe(503);
+      expect(join.json()).toMatchObject({ code: 'persistence_degraded', applied: true });
+      expect(typeof join.json().requestId).toBe('string');
+      // 已占座的玩家凭证随 degraded 响应返回，客户端不必盲目重试再占一座。
+      expect(join.json().player.id).toBe('player_b');
+      expect(typeof join.json().player.token).toBe('string');
+
+      const start = await app.inject({
+        method: 'POST', url: `/api/games/${created.gameId}/start`,
+        headers: { 'x-host-token': created.hostToken },
+      });
+      expect(start.statusCode).toBe(503);
+      expect(start.json()).toMatchObject({ code: 'persistence_degraded', applied: true });
+      expect(globalStore.get(created.gameId)!.phase).toBe('active');
     } finally {
       flush.mockRestore();
     }

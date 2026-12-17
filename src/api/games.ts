@@ -1,5 +1,5 @@
 // src/api/games.ts
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   globalStore, createLobby, createLobbyWithConfig, addLobbyPlayer, removeLobbyPlayer,
@@ -19,7 +19,10 @@ import {
 } from './auth.js';
 import type { Viewer } from './auth.js';
 import { authorizeControlRequest, controlSocketAddressOf } from './controlAuth.js';
-import { actionBodyHash, findReplay, rememberAction, scopedIdempotencyKey } from './actions.js';
+import {
+  actionBodyHash, findReplay, persistWithDegraded, rememberAction, scopedIdempotencyKey,
+  sendPersistenceDegraded,
+} from './actions.js';
 import { logger } from '../utils/logger.js';
 import { inc } from '../utils/metrics.js';
 import { listMaps } from '../config/loader.js';
@@ -34,7 +37,7 @@ type HostIdempotency =
   | { kind: 'none' }
   | { kind: 'too_long' }
   | { kind: 'conflict' }
-  | { kind: 'replay'; response: unknown }
+  | { kind: 'replay'; response: unknown; record: { persisted?: boolean } }
   | { kind: 'store'; key: string; hash: string };
 
 /**
@@ -57,7 +60,35 @@ function hostIdempotency(
   const found = findReplay(game, scoped, hash);
   if (!found) return { kind: 'store', key: scoped, hash };
   if ('conflict' in found) return { kind: 'conflict' };
-  return { kind: 'replay', response: found.response };
+  return { kind: 'replay', response: found.response, record: found.record };
+}
+
+/**
+ * 房主幂等回放：记录未落盘（persisted=false，含重启后从快照恢复的记录）先补写一次
+ * 再回放首次响应，绝不二次执行。返回 undefined 表示已写出 degraded 响应。
+ */
+async function replayHostAction(
+  reply: FastifyReply,
+  game: GameState,
+  idem: Extract<HostIdempotency, { kind: 'replay' }>,
+  action: string,
+): Promise<unknown> {
+  if (idem.record.persisted !== true) {
+    if (!await persistWithDegraded(reply, game, { action })) return undefined;
+    idem.record.persisted = true;
+  }
+  reply.header('Idempotent-Replay', 'true');
+  return idem.response;
+}
+
+/** 非动作写路由统一持久化语义（审计 #20）：失败返回 503 degraded，不裸抛 500。 */
+async function persistOrDegraded(
+  reply: FastifyReply,
+  game: GameState,
+  action: string,
+  extra?: Record<string, unknown>,
+): Promise<boolean> {
+  return persistWithDegraded(reply, game, { action, extra });
 }
 
 function hostIdempotencyError(reply: { code: (n: number) => { send: (b: unknown) => unknown } }, idem: HostIdempotency): unknown {
@@ -237,7 +268,13 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         }
         game = createLobby(randomUUID(), mapId, lobbyOptions, requestedMode);
       }
-      await globalStore.save(game);
+      try {
+        await globalStore.save(game);
+      } catch (err) {
+        // 房间已建并占内存：明确告知已生效并带 gameId，避免客户端盲目重试再建一间。
+        sendPersistenceDegraded(reply, game.id, err, { action: 'create_game', extra: { gameId: game.id } });
+        return;
+      }
       // 总对局数（大厅 + 进行中 + 终局）超阈值时也要提醒：磁盘与内存都是按局数线性增长的，
       // 只盯大厅数会漏掉「进行中/终局堆积」这一类膨胀。
       const totalGames = globalStore.size();
@@ -275,7 +312,8 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     if (!joined) return reply.code(409).send({ error: '房间已满', code: 'game_already_full' });
     if (hostJoining) game.hostName = game.players[joined.id]!.name;
     appendEvent(game, globalEventBus, 'player_joined', { playerId: joined.id, name: game.players[joined.id]!.name });
-    await globalStore.persist(game);
+    // 已占座：degraded 时把玩家凭证一并返回，重试不会再占一座。
+    if (!await persistOrDegraded(reply, game, 'join', { player: joined, lobby: lobbySummary(game) })) return;
     return { player: joined, lobby: lobbySummary(game) };
   });
 
@@ -284,11 +322,13 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     if (!game) return;
     const result = startGame(game, globalEventBus);
     if (!result.ok) return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
-    await globalStore.persist(game);
+    const persisted = await persistOrDegraded(reply, game, 'start');
     // 对局开始后拉起已登记的强化学习 AI（fire-and-forget，失败不影响开局）。
+    // 落盘失败时对局已在内存生效，bot 照常拉起，避免 AI 席位无人控制且重试开局 409。
     const address = req.server.server.address();
     const port = address && typeof address === 'object' ? address.port : Number(process.env.PORT) || 3100;
     launchBotsForGame(`http://127.0.0.1:${port}`, req.server.log, game);
+    if (!persisted) return;
     return { ok: true, game: sanitizeGameForResponse(game) };
   });
 
@@ -298,7 +338,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     if (ctx.game.phase !== 'lobby') return reply.code(409).send({ error: '对局已经开始', code: 'game_already_started' });
     removeLobbyPlayer(ctx.game, ctx.player);
     appendEvent(ctx.game, globalEventBus, 'player_left', { playerId: ctx.player, reason: 'self' });
-    await globalStore.persist(ctx.game);
+    if (!await persistOrDegraded(reply, ctx.game, 'leave')) return;
     return { ok: true };
   });
 
@@ -313,7 +353,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     }
     removeBotRecord(game.id, req.params.playerId as PlayerId);
     appendEvent(game, globalEventBus, 'player_left', { playerId: req.params.playerId, reason: 'host' });
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'host_remove_player')) return;
     return { ok: true, lobby: lobbySummary(game) };
   });
 
@@ -323,12 +363,14 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     const idem = hostIdempotency(req, game, 'host_skip_turn', null);
     const idemError = hostIdempotencyError(reply, idem);
     if (idemError) return idemError;
-    if (idem.kind === 'replay') return idem.response;
+    if (idem.kind === 'replay') return replayHostAction(reply, game, idem, 'host_skip_turn');
     const result = skipTurn(game, globalEventBus);
     if (!result.ok) return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
-    await globalStore.persist(game);
     const response = { ok: true };
-    if (idem.kind === 'store') rememberAction(game, idem.key, idem.hash, response);
+    // 幂等记录必须在落盘前写入（审计 #19）：快照里带上记录，重启同键重试只回放不重复跳人。
+    const record = idem.kind === 'store' ? rememberAction(game, idem.key, idem.hash, response) : null;
+    if (!await persistOrDegraded(reply, game, 'host_skip_turn')) return;
+    if (record) record.persisted = true;
     return response;
   });
 
@@ -360,7 +402,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
       game.maxPlayers = maxPlayers;
       // 该接口不发事件但改变状态响应内容；显式推进版本，避免条件 GET 命中旧 ETag。
       game.stateVersion = (game.stateVersion ?? 0) + 1;
-      await globalStore.persist(game);
+      if (!await persistOrDegraded(reply, game, 'host_max_players')) return;
       return { ok: true, lobby: lobbySummary(game) };
     });
 
@@ -421,7 +463,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     setSeatPlan(game, body.order, firstSeat);
     // 该接口不发事件但改变状态响应内容；显式推进版本，避免条件 GET 命中旧 ETag。
     game.stateVersion = (game.stateVersion ?? 0) + 1;
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'host_seats')) return;
     return {
       ok: true, seatVersion: game.seatVersion ?? 0, firstSeat, lobby: lobbySummary(game),
     };
@@ -436,7 +478,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     }
     clearSeatPlan(game);
     game.stateVersion = (game.stateVersion ?? 0) + 1;
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'host_seats_clear')) return;
     return { ok: true, seatVersion: game.seatVersion ?? 0, lobby: lobbySummary(game) };
   });
 
@@ -448,7 +490,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     if (!result.ok) return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
     // simultaneous 模式下计划期淘汰：清出其计划状态；若其余玩家均已确认则立即结算。
     eliminateFromPlanAndMaybeResolve(game, globalEventBus, req.body.playerId);
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'host_eliminate')) return;
     return { ok: true };
   });
 
@@ -464,7 +506,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     const idem = hostIdempotency(req, game, 'host_force_resolve', { repeat });
     const idemError = hostIdempotencyError(reply, idem);
     if (idemError) return idemError;
-    if (idem.kind === 'replay') return idem.response;
+    if (idem.kind === 'replay') return replayHostAction(reply, game, idem, 'host_force_resolve');
     const result = forceResolveRound(game, globalEventBus, { repeat });
     if (!result.ok) return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
     if (result.data?.repeated) {
@@ -477,14 +519,16 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         peer: controlSocketAddressOf(req),
       });
     }
-    await globalStore.persist(game);
     const response = {
       ok: true, resolved: true,
       roundNumber: result.data ? result.data.roundNumber : null,
       repeated: Boolean(result.data?.repeated),
       phase: game.phase,
     };
-    if (idem.kind === 'store') rememberAction(game, idem.key, idem.hash, response);
+    // 同 skip-turn：记录先于落盘写入，重启后同键（含 repeat）重试不重复结算。
+    const record = idem.kind === 'store' ? rememberAction(game, idem.key, idem.hash, response) : null;
+    if (!await persistOrDegraded(reply, game, 'host_force_resolve')) return;
+    if (record) record.persisted = true;
     return response;
   });
 
@@ -504,7 +548,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
       ctx.game.hostName = name;
     }
     appendEvent(ctx.game, globalEventBus, 'name_rename', { playerId: ctx.player, name });
-    await globalStore.persist(ctx.game);
+    if (!await persistOrDegraded(reply, ctx.game, 'player_rename')) return;
     return { ok: true, lobby: lobbySummary(ctx.game) };
   });
 
@@ -524,7 +568,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     game.players[playerId]!.name = name;
     game.playerNames[playerId] = name;
     appendEvent(game, globalEventBus, 'name_rename', { playerId, name });
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'admin_rename')) return;
     return { ok: true };
   });
 
@@ -534,14 +578,20 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
     if (!game) return reply.code(404).send({ error: '找不到该对局', code: 'game_not_found' });
     const result = forceAdjudication(game, globalEventBus);
     if (!result.ok) return reply.code(statusForCode(result.code)).send({ error: result.message, code: result.code });
-    await globalStore.persist(game);
+    if (!await persistOrDegraded(reply, game, 'force_adjudicate')) return;
     return { ok: true, result: game.result };
   });
 
   app.delete<{ Params: { id: string }; Querystring: { token?: string } }>('/api/games/:id', async (req, reply) => {
     if (!authorizeControlRequest(req, reply)) return;
     if (!globalStore.get(req.params.id)) return reply.code(404).send({ error: '找不到该对局', code: 'game_not_found' });
-    await globalStore.delete(req.params.id);
+    try {
+      await globalStore.delete(req.params.id);
+    } catch (err) {
+      // 删除落盘失败时 store 已把对局恢复回内存：明确 applied=false，不要裸 500。
+      sendPersistenceDegraded(reply, req.params.id, err, { action: 'delete_game', applied: false });
+      return;
+    }
     globalEventBus.clear(req.params.id);
     closeSseConnections(req.params.id);
     clearBotsForGame(req.params.id);

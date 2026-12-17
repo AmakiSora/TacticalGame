@@ -39,6 +39,7 @@ VPS：
 | `METRICS_TOKEN` | 否 | 设置后 `/metrics` 需要 `x-metrics-token`（或 `Authorization: Bearer`）。仅在可信网络中留空。 |
 | `TACTICAL_GAME_TOKEN_PEPPER` | 否 | 存储玩家/房主 token 的 HMAC pepper，跨重启与备份必须保持不变；省略时服务器会在卷上生成 `runtime/token-pepper`。 |
 | `DEPLOY_PRUNE` | 否 | 设为 `1` 时删除远程项目目录下本地已不存在的文件。 |
+| `DEPLOY_BACKUP_KEEP` | 否 | 部署前状态卷自动备份的保留份数（默认 `5`，最小 `1`）。 |
 
 主机密钥按 `~/.ssh/known_hosts` 校验。首次连接（或 known_hosts 中没有该主机记录）时，脚本会提示接受并保存指纹（TOFU）；非交互环境下遇到未知主机密钥会中止部署。指纹发生变化时连接一律失败。
 
@@ -69,10 +70,11 @@ python deploy/deploy.py
 脚本会：
 
 1. 通过 SSH 连接（优先私钥，回退密码）。
-2. 增量上传 `REMOTE_BASE` 下的文件——只有远端大小或 mtime 不同时才重传，未变化的文件跳过。首次运行会全量上传一次以建立时间戳基线，之后常规部署只传变化文件（大头是约 230 MB 的 `rl/models`，很少变化）。
-3. 按 `CONTROL_TOKEN` / `LOG_LEVEL` / `METRICS_TOKEN` 重写 `REMOTE_BASE/.env`。该文件完全由脚本管理，服务器上的手工修改不会在下次部署后保留。
-4. 执行 `docker compose up --build --detach`（输出实时回显）。
-5. 从服务器回环地址检查 `/healthz` 与 `/readyz` 返回 `200`；任一检查失败脚本以非零退出码结束。
+2. 记录当前运行镜像 ID 并打 `tactical-game:rollback-<时间戳>` 标签；状态卷存在时自动备份到 `backups/tactical-game-runtime-<时间戳>.tgz` 并生成、校验 SHA-256，只保留最近 `DEPLOY_BACKUP_KEEP` 份（默认 5）。备份或校验失败在替换实例之前中止部署。
+3. 增量上传 `REMOTE_BASE` 下的文件——只有远端大小或 mtime 不同时才重传，未变化的文件跳过。首次运行会全量上传一次以建立时间戳基线，之后常规部署只传变化文件（大头是约 230 MB 的 `rl/models`，很少变化）。
+4. 按 `CONTROL_TOKEN` / `LOG_LEVEL` / `METRICS_TOKEN`（及 `TACTICAL_GAME_TOKEN_PEPPER`）经 SSH stdin 重写 `REMOTE_BASE/.env`，密钥不进命令串与日志。该文件完全由脚本管理，服务器上的手工修改不会在下次部署后保留。
+5. 先 `docker compose build`（构建失败时旧容器原样运行），再 `docker compose up --detach` 替换唯一实例（输出实时回显）。
+6. 从服务器回环地址检查 `/healthz` 与 `/readyz` 返回 `200`。健康检查失败时先输出 `docker compose ps` 与最近 50 行日志保留诊断，再自动回滚：失败镜像留档为 `tactical-game:failed-<时间戳>`，旧镜像 tag 回 compose 镜像名并以 `--no-build` 启动、等旧版 ready；脚本仍以非零退出码结束并报告回滚结果。首次部署无旧镜像时只报失败与备份位置。
 
 设置 `DEPLOY_PRUNE=1` 时，会删除旧部署遗留的文件（改名后的源码、已移除的产物）；`.env` 与 `backups/` 始终受保护。
 
@@ -80,7 +82,7 @@ python deploy/deploy.py
 
 每次运行都会写入 `deploy/logs/deploy-<YYYYMMDD-HHMMSS>.log`（控制台输出同步镜像到该文件）。日志包含：
 
-- 带时间戳的阶段起止行：连接 / 文件传输 / 写入 .env / 构建启动 / 健康检查。
+- 带时间戳的阶段起止行：连接 / 备份状态卷 / 文件传输 / 写入 .env / 构建镜像 / 启动新版本 / 健康检查。
 - 逐行带时间戳的远程构建输出——部署卡住时，看日志尾部即可定位到具体步骤。
 - 结束汇总：各阶段耗时、总体结果（成功/失败），失败时标明出错的阶段；健康检查失败会附带观察到的状态码。
 
@@ -98,7 +100,7 @@ python deploy/deploy.py
 
 `/readyz` 会做一次轻量深度检查：地图表已加载且状态目录可写。成功时仍精确返回 `{"status":"ready"}`；写权限或地图加载失败返回 `503` 与 `status: degraded`，从而让无法持久化状态的部署在健康检查阶段失败，而不是带病运行。
 
-升级前以及之后定期备份该卷（在 VPS 上、项目目录内执行）：
+每次部署升级前脚本会自动备份该卷到 `backups/`（tar + SHA-256 校验，保留最近 `DEPLOY_BACKUP_KEEP` 份，默认 5；备份失败中止部署）。备份与状态卷同机，只防坏升级/误删，不防宿主机磁盘故障；重要数据仍建议定期把 `backups/` 副本同步到异机。手工备份（在 VPS 上、项目目录内执行）：
 
 ```bash
 mkdir -p backups
@@ -108,7 +110,7 @@ docker run --rm \
   alpine:3.21 sh -c 'tar czf /backup/tactical-game-runtime-$(date +%F-%H%M%S).tgz -C /data .'
 ```
 
-`backups/` 不会上传，也不会被清理。
+`backups/` 不会上传；部署脚本只按保留份数清理自己生成的 `tactical-game-runtime-*.tgz`（含 `.sha256`），其余文件不动。恢复前先校验：`cd backups && sha256sum -c <文件>.tgz.sha256`。
 
 只在堆栈停止时恢复：
 
@@ -127,7 +129,9 @@ docker compose up --detach
 
 部署本地检出的最新提交：再次执行 `python deploy/deploy.py`。替换应用容器会造成短暂中断，并关闭所有活动事件流；已保存的对局会从持久卷恢复。
 
-回滚：在工作站检出上一个已验证提交并重新部署：
+自动回滚：新版本健康检查失败时脚本自动切回部署前记录的旧镜像（见「部署」第 6 步），失败镜像保留为 `tactical-game:failed-<时间戳>` 供排查，状态卷备份在 `backups/`。
+
+手动回滚到更早版本：在工作站检出上一个已验证提交并重新部署：
 
 ```bash
 git log --oneline -5

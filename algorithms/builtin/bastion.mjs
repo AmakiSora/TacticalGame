@@ -40,7 +40,7 @@ export default {
 
     const C = buildContext(game, ctx.owner, queue);
     if (!C) return null;
-    const seq = search(game, C);
+    const seq = search(game, C, ctx.diagnostics ?? null);
     const first = seq && seq.actions[0];
     if (!first) return null;
 
@@ -403,7 +403,7 @@ function coverShape(C, from, unit, target, distance) {
  * 束搜索：逐行动点扩展动作序列，每层保留 BEAM_WIDTH 条最优。
  * 状态：己方单位（HP/位置/移次/攻次）、敌军 HP、补给、累计收益、投影地形覆盖。
  */
-function search(game, C) {
+function search(game, C, diagnostics = null) {
   const t0 = Date.now();
   const ap = C.balance.actionsPerTurn ?? 5;
   const enemies0 = game.units.filter(u => u.alive && u.owner !== C.owner).map(u => ({ ref: u, hp: u.hp }));
@@ -418,11 +418,18 @@ function search(game, C) {
   }];
 
   for (let depth = 0; depth < ap; depth++) {
-    if (Date.now() - t0 > TIME_BUDGET_MS) break;
+    if (Date.now() - t0 > TIME_BUDGET_MS) {
+      // 墙钟截断自报（审计第 74 条）：束搜索未走满行动点层数。
+      if (diagnostics) diagnostics.truncated = true;
+      break;
+    }
     const candidates = [];
     for (const node of beam) {
       expand(game, C, node, candidates, t0);
-      if (Date.now() - t0 > TIME_BUDGET_MS) break;
+      if (Date.now() - t0 > TIME_BUDGET_MS) {
+        if (diagnostics) diagnostics.truncated = true;
+        break;
+      }
     }
     if (!candidates.length) break;
     candidates.sort((a, b) => b.score - a.score);

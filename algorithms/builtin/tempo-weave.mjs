@@ -413,7 +413,7 @@ function market(game, owner, board, prefix, shared) {
   };
   for (const u of own) {
     if (!initial.has(u.id)) continue; // 本轮部署单位没有可引用的服务器 ID。
-    if (performance.now() > shared.deadline) break;
+    if (performance.now() > shared.deadline) { shared.truncated = true; break; }
     const availableAttack = (counts.get(u.id) ?? 0) < (balance.attacksPerUnit ?? 1);
     const oldRisk = exposure(u, u), depart = leaveCost(u);
     if (availableAttack) for (const aim of aims(u, u)) {
@@ -482,7 +482,7 @@ function market(game, owner, board, prefix, shared) {
   }
   const cash = b.resources[owner]?.supplies ?? 0;
   recruitment: for (const origin of origins(b, owner)) for (const p of adjacent(origin)) {
-    if (performance.now() > shared.deadline) break recruitment;
+    if (performance.now() > shared.deadline) { shared.truncated = true; break recruitment; }
     if (topo.cells.get(key(p))?.terrain !== 'plain' || occupied.has(key(p))) continue;
     for (const [type, spec] of Object.entries(b.config.units)) {
       const cost = Math.max(0, spec.cost - (balance.controlPointTypes?.[origin.kind]?.deployDiscount ?? 0));
@@ -504,16 +504,17 @@ function market(game, owner, board, prefix, shared) {
 }
 
 /** 有限宽度的变长任务排程：按 AP 分层，任务内的先后依赖不可拆散。 */
-function schedule(game, owner, prefix, deadline) {
-  const shared = { deadline, topologies: new Map() }, limit = game.config.balance.actionsPerTurn;
+function schedule(game, owner, prefix, deadline, diagnostics = null) {
+  const shared = { deadline, topologies: new Map(), truncated: false }, limit = game.config.balance.actionsPerTurn;
   const base = resolveSteps(game, { [owner]: prefix }).board;
   const buckets = Array.from({ length: limit + 1 }, () => []);
   const root = { plan: prefix, board: base, score: 0 };
   buckets[prefix.length].push(root); let best = root;
-  for (let used = prefix.length; used < limit && performance.now() < deadline; used++) {
+  let used = prefix.length;
+  for (; used < limit && performance.now() < deadline; used++) {
     const bucket = buckets[used].sort((a, b) => b.score - a.score).slice(0, 4);
     for (const node of bucket) {
-      if (performance.now() > deadline) break;
+      if (performance.now() > deadline) { shared.truncated = true; break; }
       const options = market(game, owner, node.board, node.plan, shared);
       for (const option of options.slice(0, 8)) {
         const plan = [...node.plan, ...option.actions];
@@ -529,6 +530,8 @@ function schedule(game, owner, prefix, deadline) {
       }
     }
   }
+  // 墙钟截断自报（审计第 74 条）：排程层数未走满或市场枚举被截止。
+  if (diagnostics && (shared.truncated || (used < limit && performance.now() > deadline))) diagnostics.truncated = true;
   return best.plan;
 }
 
@@ -550,7 +553,7 @@ function decide(game, utils, ctx) {
   const cacheKey = `${game.id ?? ''}:${owner}`;
   let entry = planCache.get(cacheKey);
   if (!entry || entry.stamp !== stamp || !prefix.every((a, i) => signature(a) === signature(entry.plan[i] ?? { type: '?' }))) {
-    const plan = schedule(game, owner, prefix, performance.now() + 650);
+    const plan = schedule(game, owner, prefix, performance.now() + 650, ctx?.diagnostics ?? null);
     entry = { stamp, plan }; planCache.delete(cacheKey); planCache.set(cacheKey, entry);
     if (planCache.size > 32) planCache.delete(planCache.keys().next().value);
   }

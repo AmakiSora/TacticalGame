@@ -25,7 +25,7 @@ function fakeRequest(overrides: {
   return {
     ip: overrides.ip ?? '127.0.0.1',
     socket: { remoteAddress: overrides.socketAddress === undefined ? '127.0.0.1' : overrides.socketAddress },
-    headers: overrides.headers ?? {},
+    headers: { host: 'localhost:3100', ...(overrides.headers ?? {}) },
     query: overrides.query ?? {},
   } as unknown as Parameters<typeof authorizeControlRequest>[0];
 }
@@ -133,6 +133,51 @@ describe('control auth: loopback detection ignores client-controlled headers', (
     const { reply } = fakeReply();
     expect(authorizeControlRequest(fakeRequest({ socketAddress: '::ffff:127.0.0.1' }), reply)).toBe(true);
   });
+
+  it('rejects DNS-rebinding style Host/Origin/Referer on a loopback socket (#11)', () => {
+    delete process.env.AUTO_CONTROL_TOKEN;
+    for (const headers of [
+      { host: 'attacker.example' },
+      { host: 'attacker.example:3100' },
+      { host: 'localhost:3100', origin: 'http://attacker.example' },
+      { host: '127.0.0.1:3100', referer: 'http://attacker.example/page' },
+      { host: '' },
+    ]) {
+      const { reply, state } = fakeReply();
+      expect(authorizeControlRequest(fakeRequest({ headers }), reply), JSON.stringify(headers)).toBe(false);
+      expect(state.code).toBe(401);
+    }
+    for (const headers of [
+      { host: 'localhost:3100' },
+      { host: '127.0.0.1:3100', origin: 'http://127.0.0.1:3100' },
+      { host: '[::1]:3100', referer: 'http://[::1]:3100/arena.html' },
+    ]) {
+      const { reply } = fakeReply();
+      expect(authorizeControlRequest(fakeRequest({ headers }), reply), JSON.stringify(headers)).toBe(true);
+    }
+  });
+
+  it('allows explicitly configured control hosts (#11)', () => {
+    delete process.env.AUTO_CONTROL_TOKEN;
+    process.env.TACTICAL_GAME_CONTROL_ALLOWED_HOSTS = 'console.example.com, 192.168.1.10';
+    try {
+      const { reply } = fakeReply();
+      expect(authorizeControlRequest(
+        fakeRequest({ headers: { host: 'console.example.com:3100', origin: 'http://console.example.com:3100' } }), reply,
+      )).toBe(true);
+    } finally {
+      delete process.env.TACTICAL_GAME_CONTROL_ALLOWED_HOSTS;
+    }
+  });
+
+  it('does not accept the control token via query string (#13)', () => {
+    process.env.AUTO_CONTROL_TOKEN = 'a-very-long-control-token';
+    const { reply, state } = fakeReply();
+    expect(authorizeControlRequest(
+      fakeRequest({ query: { token: 'a-very-long-control-token' } }), reply,
+    )).toBe(false);
+    expect(state.code).toBe(401);
+  });
 });
 
 describe('control token checks', () => {
@@ -169,6 +214,15 @@ describe('control token checks', () => {
     process.env.AUTO_CONTROL_TOKEN = 'long-enough-control-token';
     process.env.METRICS_TOKEN = 'metrics';
     expect(controlTokenWarnings()).toEqual([]);
+  });
+
+  it('warns unconditionally when METRICS_TOKEN is unset (#18)', () => {
+    delete process.env.TRUST_PROXY;
+    delete process.env.METRICS_TOKEN;
+    process.env.AUTO_CONTROL_TOKEN = 'long-enough-control-token';
+    const warnings = controlTokenWarnings();
+    expect(warnings.some(text => text.includes('METRICS_TOKEN') && text.includes('无鉴权'))).toBe(true);
+    expect(warnings.some(text => text.includes('req.ip'))).toBe(false);
   });
 });
 

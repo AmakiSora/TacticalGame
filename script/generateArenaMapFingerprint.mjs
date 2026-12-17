@@ -5,8 +5,10 @@
  * 静态指标，供与竞技场对局统计（先手胜率 / 平均回合 / 经济雪球速度）做相关性：
  *   - 出生信息：新版 spawnSlots/layouts 与旧版 headquarters/startingUnits 都支持，
  *     2 人局按引擎的 layouts["2"] 取出生位（缺省退回前两个槽位）；
- *   - 对称性：HQ / 出生点 / 控制点在镜像（q→-q）与中心（q→-q,r→-r）变换下是否闭合，
- *     缺失的元素不参与判定（例如无控制点的 mistpine 仍可判为对称）；
+ *   - 对称性：HQ / 出生点 / 控制点在镜像（尖顶轴向竖直反射 (q,r)→(-q-r,r)）与
+ *     中心（(q,r)→(-q,-r)）变换下是否闭合，缺失的元素不参与判定
+ *     （例如无控制点的 mistpine 仍可判为对称）。fullySymmetric/geometrySymmetric
+ *     只含 HQ/出生点/控制点、不含地形；地形对称单独记 terrainSymmetric（审计 #79）；
  *   - 距离图：HQ 间距、出生点→HQ、出生点→最近控制点、控制点→两 HQ 的步数差（bias）；
  *   - 控制点结构：数量、kind 分布（supply/forward_base/repair 经济权重不同）；
  *   - 地形：water/blocker 数量与占比（分母优先用 playableCells，异形地图才不会算错）；
@@ -53,9 +55,15 @@ function hexDist(a, b) {
 
 const round2 = n => Math.round(n * 100) / 100;
 
-/** 对称变换：镜像（q→-q，r 不变）与中心（q→-q，r→-r）。 */
-const TRANSFORMS = {
-  mirror: ([q, r]) => [-q, r],
+/**
+ * 对称变换（均为六角格等距变换，保持轴向距离）：
+ *   - mirror：尖顶轴向坐标的竖直镜像 (q,r)→(-q-r,r)（cube 坐标交换 x/y；
+ *     旧公式 [-q,r] 不是等距变换，审计 #79）；
+ *   - central：中心对称 (q,r)→(-q,-r)。
+ * 导出供距离守恒回归测试直接校验。
+ */
+export const TRANSFORMS = {
+  mirror: ([q, r]) => [-q - r, r],
   central: ([q, r]) => [-q, -r],
 };
 
@@ -81,6 +89,23 @@ function selfSymmetry(points, transform) {
   for (const p of points) {
     const t = transform(p);
     if (!set.has(`${t[0]},${t[1]}`)) unmatched += 1;
+  }
+  return { matched: unmatched === 0, unmatched };
+}
+
+/**
+ * 地形格自对称：每个地形格的对称点必须存在且 kind 相同。无地形格返回 null
+ * （缺失不参与判定，与 HQ/出生/控点同口径），避免把无地形图误报为地形对称。
+ */
+function terrainSymmetry(terrain, transform) {
+  const cells = (Array.isArray(terrain) ? terrain : [])
+    .filter(t => Number.isInteger(t?.q) && Number.isInteger(t?.r));
+  if (!cells.length) return null;
+  const byPoint = new Map(cells.map(t => [`${t.q},${t.r}`, t.terrain]));
+  let unmatched = 0;
+  for (const t of cells) {
+    const [q, r] = transform([t.q, t.r]);
+    if (byPoint.get(`${q},${r}`) !== t.terrain) unmatched += 1;
   }
   return { matched: unmatched === 0, unmatched };
 }
@@ -165,16 +190,24 @@ export function fingerprintMap(id, config) {
       ? setSymmetry(spawns[0], spawns[1], transform) : null;
     const cpSym = cps.length
       ? selfSymmetry(cps.map(c => [c.q, c.r]), transform) : null;
+    const terrainSym = terrainSymmetry(terrain, transform);
     // 缺失的元素（如 mistpine 无控制点、narrow-road 无初始单位）不参与判定，
     // 否则这些图会被永远判成「不对称」；全部缺失时无从判断，按 false 计。
     const checks = [hqSym, spawnSym?.matched ?? null, cpSym?.matched ?? null].filter(v => v !== null);
+    const geometrySymmetric = checks.length > 0 && checks.every(Boolean);
     symmetry[name] = {
       hqMatched: hqSym,
       spawnsMatched: spawnSym?.matched ?? null,
       controlPointsMatched: cpSym?.matched ?? null,
       spawnsUnmatched: spawnSym?.unmatched ?? null,
       controlPointsUnmatched: cpSym?.unmatched ?? null,
-      fullySymmetric: checks.length > 0 && checks.every(Boolean),
+      // 几何对称（HQ/出生点/控制点）与地形对称拆分（审计 #79）：
+      // fullySymmetric 为兼容字段（public/arena-stats.js 在读），语义 = geometrySymmetric，
+      // 不含地形；地形是否对称看 terrainSymmetric（无地形格为 null）。
+      geometrySymmetric,
+      terrainSymmetric: terrainSym?.matched ?? null,
+      terrainUnmatched: terrainSym?.unmatched ?? null,
+      fullySymmetric: geometrySymmetric,
     };
   }
 
@@ -242,11 +275,14 @@ export function main(argv = process.argv.slice(2)) {
   const payload = {
     generatedAt: new Date().toISOString(),
     note: 'random 图为每局一张对称随机地图，无静态文件；其先手胜率来自竞技场统计而非本文件。',
+    symmetryNote: 'mirror 为尖顶轴向竖直反射 (q,r)->(-q-r,r)，central 为中心对称 (q,r)->(-q,-r)。'
+      + 'fullySymmetric/geometrySymmetric 只含 HQ/出生点/控制点，不含地形；'
+      + '地形对称单独看 terrainSymmetric（同 kind 地形格在变换下闭合，无地形格为 null）。',
     maps: maps.sort((a, b) => (a.mode ?? '').localeCompare(b.mode ?? '') || (a.id ?? '').localeCompare(b.id ?? '')),
   };
   writeJsonAtomic(opts.out, payload);
   const symmetric = maps.filter(m => m.symmetry?.mirror?.fullySymmetric || m.symmetry?.central?.fullySymmetric).length;
-  console.log(`Wrote ${opts.out} — ${maps.length} maps（${symmetric} 张至少一种变换全对称）`);
+  console.log(`Wrote ${opts.out} — ${maps.length} maps（${symmetric} 张至少一种变换几何全对称：HQ/出生/控点，不含地形）`);
   for (const m of maps) {
     if (m.error) { console.log(`  ${m.id ?? '?'}: ${m.error}`); continue; }
     const bias = m.totalControlPointBias;

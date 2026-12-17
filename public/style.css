@@ -1,3 +1,4 @@
+:root { --text-muted: #7a9aaa; }
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -836,7 +837,7 @@ main {
 .sel-hp-fill.critical { background: linear-gradient(90deg, #b84b43, #ef7464); }
 .sel-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sel-stat-card { background: #0f1820; border: 1px solid #243545; border-radius: 7px; padding: 7px 8px; min-width: 0; }
-.sel-stat-card span { display: block; color: #668495; font-size: 11px; line-height: 1.1; }
+.sel-stat-card span { display: block; color: var(--text-muted); font-size: 11px; line-height: 1.1; }
 .sel-stat-card strong { display: block; color: #d8e0e8; font-size: 15px; line-height: 1.25; margin-top: 3px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-stat-card.attack { border-color: rgba(204,104,104,.45); }
 .sel-stat-card.defense { border-color: rgba(108,150,204,.45); }
@@ -844,7 +845,7 @@ main {
 .sel-stat-card.range { border-color: rgba(190,170,104,.45); }
 .sel-stat-card.heal { border-color: rgba(120,200,160,.45); }
 .sel-stat-card.cost { border-color: rgba(214,179,74,.45); }
-.sel-coord, .sel-note { color: #668495; font-size: 12px; }
+.sel-coord, .sel-note { color: var(--text-muted); font-size: 12px; }
 
 /* Board wrapper */
 #board-wrap {
@@ -863,7 +864,6 @@ main {
   background: #0a0e14;
   border: 1px solid #1e2e3e;
   border-radius: 4px 4px 0 0;
-  image-rendering: pixelated;
   cursor: crosshair;
   display: block;
   max-width: 100%;
@@ -1243,7 +1243,7 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
   font-size: 10.5px;
   font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
 }
-#detail-content .ev-empty { color: #668495; }
+#detail-content .ev-empty { color: var(--text-muted); }
 /* 代入视角下的「原始数据」占位：与折叠态同位置，只给提示不给 payload。 */
 #detail-content .ev-raw-masked {
   margin-top: 10px;
@@ -1410,7 +1410,7 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
   font-style: italic;
   padding: 6px 2px 2px;
 }
-.score-term.is-zero { opacity: .5; }
+.score-term.is-zero { color: var(--text-muted); box-shadow: inset 0 0 0 1px rgba(122, 154, 170, .18); }
 .score-term-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-term-math {
   display: flex;
@@ -1421,9 +1421,9 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
 }
 .score-term-math .st-value { min-width: 3.4em; text-align: right; color: #9fb3c4; }
 .score-term-math .st-weight { min-width: 3.4em; color: #f0a860; font-weight: 700; }
-.score-term-math .st-eq { color: #456073; }
+.score-term-math .st-eq { color: var(--text-muted); }
 .score-term-math .st-part { min-width: 3.6em; text-align: right; color: #dce6f0; font-weight: 700; }
-.score-empty { color: #668495; font-size: 12px; }
+.score-empty { color: var(--text-muted); font-size: 12px; }
 
 /* Cell info overlay */
 .cell-info {

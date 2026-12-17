@@ -171,9 +171,11 @@ function metaOf(entry: IndexedRecord): RecordEntry {
 
 // 扫描 V2/V3：命中索引且 (mtime, size) 未变的条目不再读文件/解析；变化的条目重建。
 // 单条坏文件（未导出完成/手工编辑）只跳过并告警，不影响其余接口启动。
-function loadRecords(log: (msg: string) => void): Map<string, RecordEntry> {
+// 内存条目保留指纹（mtimeMs/size）：详情请求先 stat 比对指纹，未变时复用已算好的
+// sha256，304 不读文件、200 也不重算哈希（审计 #17）；指纹只在 metaOf 时剥离。
+function loadRecords(log: (msg: string) => void): Map<string, IndexedRecord> {
   const cached = readIndexFile(log);
-  const entries = new Map<string, RecordEntry>();
+  const entries = new Map<string, IndexedRecord>();
   const nextIndex: IndexedRecord[] = [];
   for (const version of VERSIONS) {
     const dir = join(RECORDS_DIR, version);
@@ -196,7 +198,7 @@ function loadRecords(log: (msg: string) => void): Map<string, RecordEntry> {
       const id = `${version}/${fileName}`;
       const previous = cached.get(id);
       if (previous && previous.mtimeMs === stat.mtimeMs && previous.size === stat.size) {
-        entries.set(id, metaOf(previous));
+        entries.set(id, previous);
         nextIndex.push(previous);
         continue;
       }
@@ -204,8 +206,9 @@ function loadRecords(log: (msg: string) => void): Map<string, RecordEntry> {
         const content = readFileSync(full);
         const data = JSON.parse(content.toString('utf8'));
         const meta = summarize(id, version, fileName, content, data);
-        entries.set(id, meta);
-        nextIndex.push({ ...meta, mtimeMs: stat.mtimeMs, size: stat.size });
+        const indexed = { ...meta, mtimeMs: stat.mtimeMs, size: stat.size };
+        entries.set(id, indexed);
+        nextIndex.push(indexed);
       } catch {
         log(`skip malformed record: ${id}`);
       }
@@ -227,7 +230,8 @@ function sortEntries(a: RecordEntry, b: RecordEntry): number {
 }
 
 export async function recordsRoutes(app: FastifyInstance): Promise<void> {
-  let entries: Map<string, RecordEntry> | null = null;
+  let entries: Map<string, IndexedRecord> | null = null;
+  let sortedList: RecordEntry[] | null = null;
   try {
     entries = loadRecords(msg => app.log.warn(msg));
     if (entries.size === 0) {
@@ -247,8 +251,9 @@ export async function recordsRoutes(app: FastifyInstance): Promise<void> {
 
   app.get('/api/records', async (_req, reply) => {
     if (!entries) return reply.code(503).send({ error: '回放库暂不可用', code: 'records_unavailable' });
-    const list = [...entries.values()].sort(sortEntries);
-    return { records: list, total: list.length };
+    // 排序结果缓存到条目变化时（详情发现文件被替换会失效缓存）。
+    sortedList ??= [...entries.values()].map(metaOf).sort(sortEntries);
+    return { records: sortedList, total: sortedList.length };
   });
 
   // 通配路由承接 "V2/tg_0001_....json" 这类带斜杠的 id；
@@ -258,18 +263,38 @@ export async function recordsRoutes(app: FastifyInstance): Promise<void> {
     const id = req.params['*'];
     const entry = entries.get(id);
     if (!entry) return reply.code(404).send({ error: '找不到该回放', code: 'record_not_found' });
-    let content: Buffer;
+    const full = join(RECORDS_DIR, id);
+    let stat;
     try {
-      content = readFileSync(join(RECORDS_DIR, id));
+      stat = statSync(full);
+      if (!stat.isFile()) throw new Error('not a file');
     } catch {
       return reply.code(404).send({ error: '找不到该回放', code: 'record_not_found' });
     }
-    // 文件可能在索引生成后被替换：详情请求以磁盘内容为准，ETag 用实际内容 hash。
-    const sha256 = createHash('sha256').update(content).digest('hex');
-    if (sha256 !== entry.sha256 || content.length !== entry.bytes) {
-      entry.sha256 = sha256;
-      entry.bytes = content.length;
+    // 指纹未变：复用索引 sha256，304 直接返回不读文件（审计 #17）。
+    if (stat.mtimeMs === entry.mtimeMs && stat.size === entry.size) {
+      if (req.headers['if-none-match'] === `"${entry.sha256}"`) {
+        return sendFile(reply, Buffer.alloc(0), entry.sha256, req.headers['if-none-match']);
+      }
+      try {
+        return sendFile(reply, readFileSync(full), entry.sha256, req.headers['if-none-match']);
+      } catch {
+        return reply.code(404).send({ error: '找不到该回放', code: 'record_not_found' });
+      }
     }
+    // 文件在索引生成后被替换：以磁盘内容为准重算 hash 并更新指纹/列表缓存。
+    let content: Buffer;
+    try {
+      content = readFileSync(full);
+    } catch {
+      return reply.code(404).send({ error: '找不到该回放', code: 'record_not_found' });
+    }
+    const sha256 = createHash('sha256').update(content).digest('hex');
+    entry.sha256 = sha256;
+    entry.bytes = content.length;
+    entry.mtimeMs = stat.mtimeMs;
+    entry.size = stat.size;
+    sortedList = null;
     return sendFile(reply, content, sha256, req.headers['if-none-match']);
   });
 }

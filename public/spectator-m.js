@@ -1,6 +1,8 @@
 // 共享依赖经 ESM import 保证执行顺序（替代原 classic script 标签的文档顺序）。
 import './version.js';
 import './ui-dialog.js';
+import { applyCanvasDprTransform, clientPointToLogical, resizeCanvasForDpr, watchCanvasPixelRatio } from './canvas-dpr.js';
+import { stripSpectatorTokenFromUrl } from './url-token.js';
 import './error-text.js';
 import './board-animation.js';
 import './board-inspect.js';
@@ -76,6 +78,7 @@ let importedReplayMeta = null;
 let state = null;
 let hoverCell = null;
 let layout = { minX: 0, minY: 0, width: 840, height: 840 };
+let canvasRatio = 1;
 let gamesList = [];
 // 观战令牌按对局隔离：A 局的令牌绝不能带给 B 局（进行中的迷雾局会因此 401）。
 // 用 localStorage['tacticalGame.spectator.<gameId>'] 存取；链接 ?spectatorToken= 只写入
@@ -106,13 +109,13 @@ function writeSpectatorTokenFor(id, token) {
 function ingestUrlSpectatorToken() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get('spectatorToken');
     const gameId = params.get('gameId') || params.get('game');
+    const fromUrl = stripSpectatorTokenFromUrl();
     if (fromUrl && gameId) writeSpectatorTokenFor(gameId, fromUrl);
     // 旧版本的全局键没有记录所属对局，无法校验归属：读取即清除，避免把 A 局令牌带到 B 局。
     localStorage.removeItem('autoSpectatorToken');
   } catch {
-    // 浏览器禁用本地存储时，令牌只存在于本次链接参数里。
+    // 浏览器禁用本地存储时不保留令牌；URL 已在读取后清理。
   }
 }
 ingestUrlSpectatorToken();
@@ -140,6 +143,11 @@ const boardAnimation = window.BoardAnimation.create({
   ownerColor,
   unitSpec: type => gameConfig?.units?.[type],
   render: drawBoard,
+});
+watchCanvasPixelRatio(() => {
+  if (state?.cells?.length) computeLayout(state.cells);
+  fitBoardToViewport();
+  drawBoard();
 });
 // 迷雾观战多玩家视野（与桌面 app.js 同构）：数据全部来自服务端（状态 fog.viewerVision / 事件 ev.vision），只消费不重算。
 const VISION_MODE_ALL = 'all';
@@ -319,7 +327,7 @@ function clampBoardScale(s) {
   return Math.min(BOARD_SCALE_MAX, Math.max(BOARD_SCALE_MIN, s));
 }
 function fitBoardToViewport() {
-  if (!boardViewport || !canvas.width) return;
+  if (!boardViewport || !layout.width) return;
   const vw = boardViewport.clientWidth;
   const vh = boardViewport.clientHeight;
   // absolute children can leave stage at 0x0 until layout stretch applies
@@ -327,20 +335,17 @@ function fitBoardToViewport() {
     requestAnimationFrame(fitBoardToViewport);
     return;
   }
-  const sx = vw / canvas.width;
-  const sy = vh / canvas.height;
+  const sx = vw / layout.width;
+  const sy = vh / layout.height;
   boardScale = clampBoardScale(Math.min(sx, sy) * 0.96);
-  boardPanX = (vw - canvas.width * boardScale) / 2;
-  boardPanY = (vh - canvas.height * boardScale) / 2;
+  boardPanX = (vw - layout.width * boardScale) / 2;
+  boardPanY = (vh - layout.height * boardScale) / 2;
   setBoardTransform();
 }
 function eventToCanvasPoint(e) {
   if (!boardViewport) {
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
-      y: (e.clientY - rect.top) * (canvas.height / Math.max(1, rect.height)),
-    };
+    return clientPointToLogical(e, rect, layout.width, layout.height);
   }
   const rect = boardViewport.getBoundingClientRect();
   return {
@@ -374,8 +379,7 @@ function computeLayout(cells) {
     width: Math.ceil(Math.max(...xs) - Math.min(...xs) + PAD * 2),
     height: Math.ceil(Math.max(...ys) - Math.min(...ys) + PAD * 2),
   };
-  canvas.width = layout.width;
-  canvas.height = layout.height;
+  canvasRatio = resizeCanvasForDpr(canvas, layout.width, layout.height);
   requestAnimationFrame(fitBoardToViewport);
 }
 function hexCornersRaw(q, r) {
@@ -1268,9 +1272,10 @@ function unitViewForViewer(u, view) {
 }
 
 function drawBoard(now = performance.now()) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  applyCanvasDprTransform(ctx, canvasRatio);
+  ctx.clearRect(0, 0, layout.width, layout.height);
   ctx.fillStyle = '#0a0e14';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, layout.width, layout.height);
   if (!state || state.cells.length === 0) return;
 
   terrainLayer.draw(ctx, state.cells, state.terrainRevision, layout, context => {
@@ -3267,6 +3272,7 @@ async function initializeApp() {
 initializeApp();
 
 // mobile chrome drawers
+let drawerFocusTrap = null;
 const DRAWER_TITLES = { game: '对局', situation: '局势', events: '事件', settings: '设置' };
 function openDrawer(name) {
   const drawer = document.getElementById('drawer');
@@ -3279,16 +3285,39 @@ function openDrawer(name) {
   if (panel) panel.classList.remove('hidden');
   const title = document.getElementById('drawer-title');
   if (title) title.textContent = DRAWER_TITLES[name] || name;
+  const wasHidden = drawer.classList.contains('hidden');
+  const returnFocus = wasHidden ? document.activeElement : null;
   drawer.classList.remove('hidden');
   backdrop?.classList.remove('hidden');
   drawer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('drawer-open');
+  if (wasHidden) {
+    drawerFocusTrap = window.FocusTrap.activate(drawer, {
+      initialFocus: document.getElementById('drawer-close'),
+      returnFocus,
+      exclude: [backdrop],
+      onEscape: () => {
+      const input = document.getElementById('drawer-game-filter');
+      if (document.activeElement === input && input.value) {
+        input.value = '';
+        renderDrawerGameList();
+        input.focus();
+        return false;
+      }
+      closeDrawer();
+    },
+    });
+  }
 }
 function closeDrawer() {
-  document.getElementById('drawer')?.classList.add('hidden');
+  const drawer = document.getElementById('drawer');
+  if (!drawer || drawer.classList.contains('hidden')) return;
+  drawer.classList.add('hidden');
   document.getElementById('drawer-backdrop')?.classList.add('hidden');
-  document.getElementById('drawer')?.setAttribute('aria-hidden', 'true');
+  drawer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('drawer-open');
+  drawerFocusTrap?.();
+  drawerFocusTrap = null;
 }
 function renderDrawerGameList() {
   const list = document.getElementById('drawer-game-list');

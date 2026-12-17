@@ -1,6 +1,7 @@
 {
-  "generatedAt": "2026-12-16T05:03:26.943Z",
+  "generatedAt": "2026-12-17T03:23:47.508Z",
   "note": "random 图为每局一张对称随机地图，无静态文件；其先手胜率来自竞技场统计而非本文件。",
+  "symmetryNote": "mirror 为尖顶轴向竖直反射 (q,r)->(-q-r,r)，central 为中心对称 (q,r)->(-q,-r)。fullySymmetric/geometrySymmetric 只含 HQ/出生点/控制点，不含地形；地形对称单独看 terrainSymmetric（同 kind 地形格在变换下闭合，无地形格为 null）。",
   "maps": [
     {
       "id": "artillery-zone",
@@ -150,11 +151,14 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
-          "controlPointsMatched": false,
-          "spawnsUnmatched": 2,
-          "controlPointsUnmatched": 4,
-          "fullySymmetric": false
+          "spawnsMatched": true,
+          "controlPointsMatched": true,
+          "spawnsUnmatched": 0,
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": null,
+          "terrainUnmatched": null,
+          "fullySymmetric": true
         },
         "central": {
           "hqMatched": true,
@@ -162,6 +166,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": null,
+          "terrainUnmatched": null,
           "fullySymmetric": true
         }
       },
@@ -321,6 +328,9 @@
           "controlPointsMatched": false,
           "spawnsUnmatched": 3,
           "controlPointsUnmatched": 8,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 8,
           "fullySymmetric": false
         },
         "central": {
@@ -329,6 +339,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -462,7 +475,10 @@
           "spawnsMatched": false,
           "controlPointsMatched": false,
           "spawnsUnmatched": 3,
-          "controlPointsUnmatched": 2,
+          "controlPointsUnmatched": 3,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 15,
           "fullySymmetric": false
         },
         "central": {
@@ -471,6 +487,9 @@
           "controlPointsMatched": false,
           "spawnsUnmatched": 3,
           "controlPointsUnmatched": 3,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 15,
           "fullySymmetric": false
         }
       },
@@ -594,10 +613,13 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
+          "spawnsMatched": true,
           "controlPointsMatched": false,
-          "spawnsUnmatched": 2,
+          "spawnsUnmatched": 0,
           "controlPointsUnmatched": 2,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 36,
           "fullySymmetric": false
         },
         "central": {
@@ -606,6 +628,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -752,6 +777,9 @@
           "controlPointsMatched": false,
           "spawnsUnmatched": 3,
           "controlPointsUnmatched": 2,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 22,
           "fullySymmetric": false
         },
         "central": {
@@ -760,6 +788,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -871,6 +902,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": null,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         },
         "central": {
@@ -879,6 +913,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": null,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1017,11 +1054,14 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
-          "controlPointsMatched": false,
-          "spawnsUnmatched": 2,
-          "controlPointsUnmatched": 2,
-          "fullySymmetric": false
+          "spawnsMatched": true,
+          "controlPointsMatched": true,
+          "spawnsUnmatched": 0,
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 18,
+          "fullySymmetric": true
         },
         "central": {
           "hqMatched": true,
@@ -1029,6 +1069,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1155,10 +1198,13 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
+          "spawnsMatched": true,
           "controlPointsMatched": false,
-          "spawnsUnmatched": 4,
+          "spawnsUnmatched": 0,
           "controlPointsUnmatched": 2,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 24,
           "fullySymmetric": false
         },
         "central": {
@@ -1167,6 +1213,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1254,11 +1303,14 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
+          "spawnsMatched": true,
           "controlPointsMatched": null,
-          "spawnsUnmatched": 20,
+          "spawnsUnmatched": 0,
           "controlPointsUnmatched": null,
-          "fullySymmetric": false
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
+          "fullySymmetric": true
         },
         "central": {
           "hqMatched": true,
@@ -1266,6 +1318,9 @@
           "controlPointsMatched": null,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": null,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1579,9 +1634,12 @@
         "mirror": {
           "hqMatched": false,
           "spawnsMatched": false,
-          "controlPointsMatched": true,
+          "controlPointsMatched": false,
           "spawnsUnmatched": 6,
-          "controlPointsUnmatched": 0,
+          "controlPointsUnmatched": 6,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 12,
           "fullySymmetric": false
         },
         "central": {
@@ -1590,6 +1648,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1751,11 +1812,14 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
-          "controlPointsMatched": false,
-          "spawnsUnmatched": 2,
-          "controlPointsUnmatched": 2,
-          "fullySymmetric": false
+          "spawnsMatched": true,
+          "controlPointsMatched": true,
+          "spawnsUnmatched": 0,
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
+          "fullySymmetric": true
         },
         "central": {
           "hqMatched": true,
@@ -1763,6 +1827,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -1908,10 +1975,13 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": false,
-          "controlPointsMatched": true,
-          "spawnsUnmatched": 2,
-          "controlPointsUnmatched": 0,
+          "spawnsMatched": true,
+          "controlPointsMatched": false,
+          "spawnsUnmatched": 0,
+          "controlPointsUnmatched": 4,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 26,
           "fullySymmetric": false
         },
         "central": {
@@ -1920,6 +1990,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -2034,6 +2107,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 2,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": false,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": false
         },
         "central": {
@@ -2042,6 +2118,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -2174,11 +2253,14 @@
       "symmetry": {
         "mirror": {
           "hqMatched": true,
-          "spawnsMatched": true,
-          "controlPointsMatched": true,
-          "spawnsUnmatched": 0,
-          "controlPointsUnmatched": 0,
-          "fullySymmetric": true
+          "spawnsMatched": false,
+          "controlPointsMatched": false,
+          "spawnsUnmatched": 2,
+          "controlPointsUnmatched": 2,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 6,
+          "fullySymmetric": false
         },
         "central": {
           "hqMatched": true,
@@ -2186,6 +2268,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -2335,10 +2420,13 @@
         "mirror": {
           "hqMatched": true,
           "spawnsMatched": null,
-          "controlPointsMatched": false,
+          "controlPointsMatched": true,
           "spawnsUnmatched": null,
-          "controlPointsUnmatched": 2,
-          "fullySymmetric": false
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
+          "fullySymmetric": true
         },
         "central": {
           "hqMatched": true,
@@ -2346,6 +2434,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": null,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -2504,9 +2595,12 @@
         "mirror": {
           "hqMatched": true,
           "spawnsMatched": false,
-          "controlPointsMatched": false,
+          "controlPointsMatched": true,
           "spawnsUnmatched": 1,
-          "controlPointsUnmatched": 2,
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": false,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": false
         },
         "central": {
@@ -2515,6 +2609,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },
@@ -2719,7 +2816,10 @@
           "spawnsMatched": false,
           "controlPointsMatched": false,
           "spawnsUnmatched": 3,
-          "controlPointsUnmatched": 8,
+          "controlPointsUnmatched": 6,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 36,
           "fullySymmetric": false
         },
         "central": {
@@ -2728,6 +2828,9 @@
           "controlPointsMatched": true,
           "spawnsUnmatched": 0,
           "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
           "fullySymmetric": true
         }
       },

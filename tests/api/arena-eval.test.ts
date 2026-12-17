@@ -9,6 +9,7 @@ import { PassThrough } from 'node:stream';
 import Fastify, { type FastifyInstance } from 'fastify';
 import {
   parsePlannedBatches, parseProgressLine, parseSummaryLine, arenaEvalRoutes, buildParticipantArgs, readEvalMaps,
+  EvalRunner, arenaChildEnv, resolveRecordMode,
 } from '../../src/api/arenaEval.js';
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -45,7 +46,7 @@ function fakeSpawner() {
 async function waitForAuxTask(app: FastifyInstance, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const status = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const status = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     if (status.auxTask && status.auxTask.status !== 'running') return { status, task: status.auxTask };
     await delay(10);
   }
@@ -82,7 +83,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('reports idle status with known maps and defaults', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/arena/eval/status' });
+    const res = await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' });
     expect(res.statusCode).toBe(200);
     const data = res.json();
     expect(data.status).toBe('idle');
@@ -169,20 +170,20 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('rejects invalid maps, games and jobs on start', async () => {
-    const badMap = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['nope'] } });
+    const badMap = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['nope'] } });
     expect(badMap.statusCode).toBe(400);
     expect(badMap.json().code).toBe('invalid_maps');
 
-    const badGames = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'], games: 1 } });
+    const badGames = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'], games: 1 } });
     expect(badGames.statusCode).toBe(400);
     expect(badGames.json().code).toBe('invalid_games');
 
-    const badJobs = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'], jobs: 99 } });
+    const badJobs = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'], jobs: 99 } });
     expect(badJobs.statusCode).toBe(400);
     expect(badJobs.json().code).toBe('invalid_jobs');
 
     const annihilationSingleAlgo = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['artillery-zone'], participants: ['algo:random-annihilation'] },
     });
     expect(annihilationSingleAlgo.statusCode).toBe(400);
@@ -191,14 +192,14 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(annihilationSingleAlgo.json().error).toContain('注册算法 5 个');
 
     const royaleSingleAlgo = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['snowflake'], participants: ['algo:random-royale'] },
     });
     expect(royaleSingleAlgo.statusCode).toBe(400);
     expect(royaleSingleAlgo.json().code).toBe('invalid_participants');
 
     const mixedModes = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random', 'standoff'] },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random', 'standoff'] },
     });
     expect(mixedModes.statusCode).toBe(400);
     expect(mixedModes.json().code).toBe('mixed_modes');
@@ -206,7 +207,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('accepts the full 16-way concurrency and forwards it to round_robin', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'], jobs: 16 },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'], jobs: 16 },
     });
     expect(res.statusCode).toBe(200);
     expect(res.json().status.params).toMatchObject({ jobs: 16 });
@@ -215,7 +216,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects concurrency above 16 and reports the current bound', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'], jobs: 17 },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'], jobs: 17 },
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe('invalid_jobs');
@@ -224,7 +225,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('starts an annihilation run with the full registered participant pool', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['artillery-zone'], games: 4 },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['artillery-zone'], games: 4 },
     });
     expect(res.statusCode).toBe(200);
     expect(res.json().status.params).toMatchObject({ mode: 'annihilation', maps: ['artillery-zone'] });
@@ -238,7 +239,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('starts an annihilation run on the annihilation random map', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['random-annihilation'], games: 4 },
     });
     expect(res.statusCode).toBe(200);
@@ -251,7 +252,7 @@ describe('AI 竞技场评估控制台 API', () => {
   // 随机图 id 自带模式：两种模式的随机图不能混在一批，否则 round_robin 会拒绝启动。
   it('starts a three-player standard superblock run with only eligible algorithms', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['multiplayer-ring'], games: 6,
         participants: ['algo:greedy', 'algo:random', 'algo:threat'],
@@ -268,7 +269,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('accepts every registered standard algorithm for three-player games', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['multiplayer-ring'], games: 6,
         participants: ['field', 'greedy', 'mcts', 'parallax', 'random', 'threat', 'verdict']
@@ -281,7 +282,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('starts a three-player annihilation run on an annihilation map', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['artillery-zone'], games: 6,
         participants: ['random-annihilation', 'shrinkroll', 'sovereign'].map(name => `algo:${name}`),
@@ -301,7 +302,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('accepts every registered annihilation algorithm for three-player games', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['random-annihilation'], games: 12,
         participants: ['crucible', 'random-annihilation', 'shrinkroll', 'sovereign', 'vortex']
@@ -319,7 +320,7 @@ describe('AI 竞技场评估控制台 API', () => {
       'prism', 'random-sim', 'tempo', 'tempo-weave',
     ];
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['standoff'], games: 6,
         participants: algorithms.map(name => `algo:${name}`),
@@ -340,7 +341,7 @@ describe('AI 竞技场评估控制台 API', () => {
   it('accepts every registered royale algorithm for three-player games', async () => {
     const algorithms = ['apex', 'ark', 'echelon', 'random-royale'];
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['snowflake'], games: 6,
         participants: algorithms.map(name => `algo:${name}`),
@@ -360,7 +361,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects an annihilation map that has no three-player layout', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         playerCount: 3, maps: ['trench-run'], games: 6,
         participants: ['random-annihilation', 'shrinkroll', 'vortex'].map(name => `algo:${name}`),
@@ -377,26 +378,26 @@ describe('AI 竞技场评估控制台 API', () => {
       participants: ['algo:greedy', 'algo:random', 'algo:threat'],
     };
     const noLayout = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { ...base, maps: ['default'] },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { ...base, maps: ['default'] },
     });
     expect(noLayout.statusCode).toBe(400);
     expect(noLayout.json().code).toBe('invalid_maps');
 
     const badGames = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start', payload: { ...base, games: 8 },
+      method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { ...base, games: 8 },
     });
     expect(badGames.statusCode).toBe(400);
     expect(badGames.json().error).toContain('6 的倍数');
 
     const fewAlgos = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { ...base, participants: ['algo:greedy', 'algo:random'] },
     });
     expect(fewAlgos.statusCode).toBe(400);
     expect(fewAlgos.json().error).toContain('至少需要 3 个');
 
     const withModel = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { ...base, participants: [...base.participants, 'hex_ppo_v3.0.4_20260909_8.4M.zip'] },
     });
     expect(withModel.statusCode).toBe(400);
@@ -404,7 +405,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
     // 歼灭+同时只有 snowflake 有三人布局，narrow-road 仍是纯双人图。
     const royaleNoLayout = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: {
         ...base, maps: ['narrow-road'],
         participants: ['algo:apex', 'algo:ark', 'algo:random-royale'],
@@ -416,7 +417,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('exposes player counts on maps and participants', async () => {
-    const status = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const status = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     const standard = status.modeCatalog.find((mode: { id: string }) => mode.id === 'standard');
     expect(standard.maps.find((map: { id: string }) => map.id === 'multiplayer-ring').playerCounts).toEqual([2, 3, 6]);
     expect(standard.maps.find((map: { id: string }) => map.id === 'default').playerCounts).toEqual([2]);
@@ -425,7 +426,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(simultaneous.maps.find((map: { id: string }) => map.id === 'mistpine').playerCounts).toEqual([2]);
     const royale = status.modeCatalog.find((mode: { id: string }) => mode.id === 'royale');
     expect(royale.maps.find((map: { id: string }) => map.id === 'snowflake').playerCounts).toEqual([2, 3, 6]);
-    const participants = (await app.inject({ method: 'GET', url: '/api/arena/participants' })).json();
+    const participants = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/participants' })).json();
     expect(participants.algorithms.find((algo: { id: string }) => algo.id === 'algo_threat').playerCounts).toEqual([2, 3]);
     expect(participants.algorithms.find((algo: { id: string }) => algo.id === 'algo_mcts').playerCounts).toEqual([2, 3]);
     expect(participants.algorithms.find((algo: { id: string }) => algo.id === 'algo_verdict').playerCounts).toEqual([2, 3]);
@@ -437,7 +438,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects mixing two modes of random maps', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['random-annihilation', 'random-royale'] },
     });
     expect(res.statusCode).toBe(400);
@@ -446,7 +447,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('starts royale evaluation with apex and its mode-specific baseline', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['snowflake', 'narrow-road'], participants: ['algo:random-royale', 'algo:apex'], games: 4 },
     });
     expect(res.statusCode).toBe(200);
@@ -459,7 +460,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('starts a simultaneous-mode run with the mode-specific map and algorithm pool', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
     });
     expect(res.statusCode).toBe(200);
@@ -477,7 +478,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('accepts the mistpine map in the simultaneous evaluation pool', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['mistpine'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
     });
     expect(res.statusCode).toBe(200);
@@ -488,7 +489,7 @@ describe('AI 竞技场评估控制台 API', () => {
   it('rejects an explicit mode that disagrees with the pool instead of ignoring it', async () => {
     // 批次模式由地图池决定；多模式图出现后「收了不用」会把非默认模式对局静默归进默认分榜。
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { mode: 'standard', maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
     });
     expect(res.statusCode).toBe(400);
@@ -497,7 +498,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(spawner.calls).toHaveLength(0);
 
     const agreeing = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { mode: 'simultaneous', maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
     });
     expect(agreeing.statusCode).toBe(200);
@@ -505,7 +506,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects models and standard-only algorithms in a simultaneous pool', async () => {
     const model = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['standoff'], participants: ['v3.0.4'] },
     });
     expect(model.statusCode).toBe(400);
@@ -513,7 +514,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(model.json().error).toContain('RL 模型目前仅支持顺序模式');
 
     const standardAlgo = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['standoff'], participants: ['algo:threat'] },
     });
     expect(standardAlgo.statusCode).toBe(400);
@@ -521,7 +522,7 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(standardAlgo.json().error).toContain('不支持同时模式');
 
     const singleAlgo = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['standoff'], participants: ['algo:dest-prob'] },
     });
     expect(singleAlgo.statusCode).toBe(400);
@@ -531,7 +532,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects a simultaneous-only algorithm in the standard evaluation pool', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['default'], participants: ['algo:dest-prob'] },
     });
     expect(res.statusCode).toBe(400);
@@ -541,7 +542,7 @@ describe('AI 竞技场评估控制台 API', () => {
   it('translates participants into round_robin filters', async () => {
     // 混合：模型子串 + 算法名各归各的参数。
     const mixed = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['default'], participants: ['v3.0', 'algo:threat', 'algo:greedy'] },
     });
     expect(mixed.statusCode).toBe(200);
@@ -553,7 +554,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('excludes algorithms when participants are model-only', async () => {
     const modelsOnly = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['default'], participants: ['v3.0.4'] },
     });
     expect(modelsOnly.statusCode).toBe(200);
@@ -563,7 +564,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('omits both filters when participants are unspecified (全部模型+全部算法)', async () => {
-    const all = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['default'] } });
+    const all = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['default'] } });
     expect(all.statusCode).toBe(200);
     const args = spawner.calls[0].args.join(' ');
     expect(args).not.toContain('--models');
@@ -572,7 +573,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('rejects unknown algorithm participants', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/start',
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { maps: ['default'], participants: ['algo:nope'] },
     });
     expect(res.statusCode).toBe(400);
@@ -598,7 +599,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('serves the merged participant catalog', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/arena/participants' });
+    const res = await app.inject({ method: 'GET', url: 'http://localhost/api/arena/participants' });
     expect(res.statusCode).toBe(200);
     const data = res.json();
     expect(Array.isArray(data.models)).toBe(true);
@@ -618,7 +619,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('starts a run, tracks progress and auto-regenerates the leaderboard on finish', async () => {
-    const start = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'], games: 4 } });
+    const start = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'], games: 4 } });
     expect(start.statusCode).toBe(200);
     expect(start.json().status.status).toBe('running');
 
@@ -633,7 +634,7 @@ describe('AI 竞技场评估控制台 API', () => {
     child.stdout.write('[1/2] OK  a.zip vs b.zip @ random（2 局 / 10s）| 剩余约 20s\n');
     await delay(20);
 
-    const mid = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const mid = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(mid.batchesTotal).toBe(2);
     expect(mid.batchesDone).toBe(1);
     expect(mid.outputTail.some((line: string) => line.includes('[1/2]'))).toBe(true);
@@ -648,7 +649,7 @@ describe('AI 竞技场评估控制台 API', () => {
     spawner.children[2]?.emit('exit', 0, null);
     await delay(20);
 
-    const done = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const done = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(done.status).toBe('finished');
     expect(done.exitCode).toBe(0);
     // 正常结束后应自动重算榜单（node script/generateArenaLeaderboard.mjs）。
@@ -657,29 +658,29 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('rejects concurrent starts', async () => {
-    await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
-    const second = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+    const second = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
     expect(second.statusCode).toBe(409);
     expect(second.json().code).toBe('eval_already_running');
   });
 
   it('stops a running evaluation and reports stopped', async () => {
-    await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
-    const stop = await app.inject({ method: 'POST', url: '/api/arena/eval/stop' });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+    const stop = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/stop' });
     expect(stop.statusCode).toBe(200);
     spawner.children[0].emit('exit', 1, 'SIGTERM');
     await delay(20);
-    const status = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const status = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(status.status).toBe('stopped');
     expect(status.exitCode).toBe(1);
 
-    const again = await app.inject({ method: 'POST', url: '/api/arena/eval/stop' });
+    const again = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/stop' });
     expect(again.statusCode).toBe(409);
     expect(again.json().code).toBe('eval_not_running');
   });
 
   it('clears the accumulated matches file so a fresh batch can accumulate', async () => {
-    const res = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches' });
+    const res = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
     expect(res.statusCode).toBe(200);
     // 真删是后台维护任务：接口先回任务快照，进度与日志随后由 /status 轮询。
     const started = res.json();
@@ -697,7 +698,7 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('dry run only reports hit counts without touching the file', async () => {
     const res = await app.inject({
-      method: 'POST', url: '/api/arena/eval/clear-matches',
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches',
       payload: { mode: 'standard', dryRun: true },
     });
     expect(res.statusCode).toBe(200);
@@ -714,13 +715,13 @@ describe('AI 竞技场评估控制台 API', () => {
     ].map(line => JSON.stringify(line)).join('\n') + '\n');
 
     // 模式过滤：standoff 属 simultaneous（读真实 maps/*.json 的 mode 字段）。
-    await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'simultaneous' } });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { mode: 'simultaneous' } });
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 2, total: 4 });
     const leftMaps = readFileSync(statsFile, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l).map);
     expect(leftMaps).toEqual(['default', 'random']);
 
     // 参与者过滤：精确匹配任一座位（剩余两行都含 algo_greedy@v1，全部命中）。
-    await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { participant: 'algo_greedy@v1' } });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { participant: 'algo_greedy@v1' } });
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 2 });
     expect(readFileSync(statsFile, 'utf8').split('\n').filter(l => l.trim())).toHaveLength(0);
 
@@ -729,7 +730,7 @@ describe('AI 竞技场评估控制台 API', () => {
       { map: 'default', players: { player_a: 'a', player_b: 'b' } },
       { map: 'breach', players: { player_a: 'a', player_b: 'b' } },
     ].map(line => JSON.stringify(line)).join('\n') + '\n');
-    await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { map: 'default' } });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { map: 'default' } });
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 1 });
     expect(readFileSync(statsFile, 'utf8')).toContain('breach');
     expect(readFileSync(statsFile, 'utf8')).not.toContain('"default"');
@@ -745,7 +746,7 @@ describe('AI 竞技场评估控制台 API', () => {
     ].map(line => JSON.stringify(line)).join('\n') + '\n');
 
     const dryRun = async (participant: string) => (await app.inject({
-      method: 'POST', url: '/api/arena/eval/clear-matches',
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches',
       payload: { participant, dryRun: true },
     })).json();
 
@@ -767,40 +768,47 @@ describe('AI 竞技场评估控制台 API', () => {
 
     // 虚拟 id 自带模式：按歼灭过滤只命中 random-annihilation，顺序 random 不受牵连。
     const byMode = await app.inject({
-      method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'annihilation', dryRun: true },
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { mode: 'annihilation', dryRun: true },
     });
     expect(byMode.json()).toMatchObject({ ok: true, removed: 1, total: 3 });
 
     const byMap = await app.inject({
-      method: 'POST', url: '/api/arena/eval/clear-matches', payload: { map: 'random-royale' },
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { map: 'random-royale' },
     });
     expect(byMap.statusCode).toBe(200);
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 1 });
     const left = readFileSync(statsFile, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l).map);
     expect(left).toEqual(['random', 'random-annihilation']);
 
+    // mode+map 组合按记录 mode 逐行判定，不再按地图默认模式拒绝组合：
+    // random-annihilation 记录无自带 mode，归 annihilation，按 standard 过滤命中 0。
     const mismatch = await app.inject({
-      method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'standard', map: 'random-annihilation' },
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches',
+      payload: { mode: 'standard', map: 'random-annihilation', dryRun: true },
     });
-    expect(mismatch.statusCode).toBe(400);
-    expect(mismatch.json().code).toBe('invalid_filter');
+    expect(mismatch.statusCode).toBe(200);
+    expect(mismatch.json()).toMatchObject({ removed: 0 });
   });
 
   it('clear-matches validates filter values and combinations', async () => {
-    const badMap = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { map: 'nope' } });
+    const badMap = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { map: 'nope' } });
     expect(badMap.statusCode).toBe(400);
     expect(badMap.json().code).toBe('invalid_filter');
 
-    const badMode = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'nope' } });
+    const badMode = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { mode: 'nope' } });
     expect(badMode.statusCode).toBe(400);
 
-    const mismatch = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { mode: 'standard', map: 'standoff' } });
-    expect(mismatch.statusCode).toBe(400);
-    expect(mismatch.json().code).toBe('invalid_filter');
+    // standoff 默认 simultaneous，但记录可自带 standard：组合合法，dryRun 按记录 mode 判定。
+    const mismatch = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches',
+      payload: { mode: 'standard', map: 'standoff', dryRun: true },
+    });
+    expect(mismatch.statusCode).toBe(200);
+    expect(mismatch.json()).toMatchObject({ removed: 0 });
   });
 
   it('reports zero removed without touching the file when nothing matches', async () => {
-    const res = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches', payload: { participant: 'nobody@v1' } });
+    const res = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { participant: 'nobody@v1' } });
     expect(res.statusCode).toBe(200);
     expect(res.json().auxTask).toMatchObject({ kind: 'clear', status: 'running' });
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 0, total: 2 });
@@ -809,14 +817,14 @@ describe('AI 竞技场评估控制台 API', () => {
 
   it('clear-matches is a no-op when the stats file does not exist', async () => {
     rmSync(statsFile, { force: true });
-    const res = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches' });
+    const res = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
     expect(res.statusCode).toBe(200);
     expect((await waitForAuxTask(app)).task.detail).toMatchObject({ removed: 0, total: 0 });
   });
 
   it('rejects clear-matches while a run is in progress', async () => {
-    await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
-    const res = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches' });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+    const res = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
     expect(res.statusCode).toBe(409);
     expect(res.json().code).toBe('eval_already_running');
   });
@@ -828,17 +836,17 @@ describe('AI 竞技场评估控制台 API', () => {
     const app2 = Fastify();
     await app2.register(arenaEvalRoutes, { spawner: spawner.spawner, statsFile, stateFile, escalateMs: 5 });
     try {
-      await app2.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+      await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
       const firstKills: Array<string | undefined> = [];
       const first = spawner.children[0];
       first.kill = (sig?: string) => { firstKills.push(sig); return true; };
 
-      await app2.inject({ method: 'POST', url: '/api/arena/eval/stop' });
+      await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/stop' });
       expect(firstKills).toContain('SIGTERM');
 
       // 老进程退出后立刻开新一轮：升级定时器只能落到老进程上，不能误杀新跑批。
       first.emit('exit', 0, null);
-      await app2.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+      await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
       const secondKills: Array<string | undefined> = [];
       spawner.children[1].kill = (sig?: string) => { secondKills.push(sig); return true; };
 
@@ -861,7 +869,7 @@ describe('AI 竞技场评估控制台 API', () => {
     }));
     const app2 = Fastify();
     await app2.register(arenaEvalRoutes, { spawner: spawner.spawner, statsFile, stateFile });
-    const res = (await app2.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const res = (await app2.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(res.status).toBe('interrupted');
     expect(res.notes.join()).toContain('服务器重启');
     await app2.close();
@@ -871,18 +879,18 @@ describe('AI 竞技场评估控制台 API', () => {
     const prev = process.env.AUTO_CONTROL_TOKEN;
     process.env.AUTO_CONTROL_TOKEN = 'secret';
     try {
-      const denied = await app.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+      const denied = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
       expect(denied.statusCode).toBe(401);
       // 状态快照含命令行与本地路径，读接口同样受控。
-      const statusDenied = await app.inject({ method: 'GET', url: '/api/arena/eval/status' });
+      const statusDenied = await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' });
       expect(statusDenied.statusCode).toBe(401);
       const allowed = await app.inject({
-        method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] },
+        method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] },
         headers: { 'x-control-token': 'secret' },
       });
       expect(allowed.statusCode).toBe(200);
       const statusAllowed = await app.inject({
-        method: 'GET', url: '/api/arena/eval/status', headers: { 'x-control-token': 'secret' },
+        method: 'GET', url: 'http://localhost/api/arena/eval/status', headers: { 'x-control-token': 'secret' },
       });
       expect(statusAllowed.statusCode).toBe(200);
       // 上一步 start 已让跑批进入 running，读到真实状态才证明不是空的 200。
@@ -894,7 +902,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('regenerates leaderboard data on demand and streams progress', async () => {
-    const start = await app.inject({ method: 'POST', url: '/api/arena/leaderboard/regenerate' });
+    const start = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
     expect(start.statusCode).toBe(200);
     expect(start.json().auxTask).toMatchObject({ kind: 'regen', label: '重算榜单', status: 'running', step: 0, steps: 2 });
     expect(spawner.calls[0].args.join(' ')).toContain('gen.mjs');
@@ -902,7 +910,7 @@ describe('AI 竞技场评估控制台 API', () => {
     // 进度条按脚本推进：第一个脚本退出后进入第二步（统计）。
     spawner.children[0].emit('exit', 0, null);
     await delay(20);
-    const mid = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const mid = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(mid.auxTask).toMatchObject({ status: 'running', step: 1, steps: 2 });
     expect(spawner.calls[1].args.join(' ')).toContain('generateArenaStats.mjs');
 
@@ -915,7 +923,7 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('reports a failed regeneration in the maintenance task log', async () => {
-    const start = await app.inject({ method: 'POST', url: '/api/arena/leaderboard/regenerate' });
+    const start = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
     expect(start.statusCode).toBe(200);
     spawner.children[0].emit('exit', 1, null);
     const { task } = await waitForAuxTask(app);
@@ -926,18 +934,136 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('rejects a second maintenance task while one is running', async () => {
-    await app.inject({ method: 'POST', url: '/api/arena/leaderboard/regenerate' });
-    const regen = await app.inject({ method: 'POST', url: '/api/arena/leaderboard/regenerate' });
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    const regen = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
     expect(regen.statusCode).toBe(409);
     expect(regen.json().code).toBe('aux_task_running');
     expect(regen.json().auxTask).toMatchObject({ kind: 'regen', status: 'running' });
 
-    const clear = await app.inject({ method: 'POST', url: '/api/arena/eval/clear-matches' });
+    const clear = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
     expect(clear.statusCode).toBe(409);
     expect(clear.json().code).toBe('aux_task_running');
     // 放掉挂起的重算脚本，避免影响 afterEach 关闭。
     spawner.children[0].emit('exit', 1, null);
     await waitForAuxTask(app);
+  });
+
+  it('mutexes eval, regen and clear against each other with 409', async () => {
+    // 重算进行中：start / clear 都冲突。
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    const startDuringRegen = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+    expect(startDuringRegen.statusCode).toBe(409);
+    expect(startDuringRegen.json().code).toBe('aux_task_running');
+    spawner.children[0].emit('exit', 1, null);
+    await waitForAuxTask(app);
+
+    // 跑批进行中：regen 冲突（clear 冲突已有专门用例）。
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+    const regenDuringEval = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    expect(regenDuringEval.statusCode).toBe(409);
+    expect(regenDuringEval.json().code).toBe('eval_already_running');
+    spawner.children.at(-1)!.emit('exit', 1, null);
+    await delay(20);
+    // 失败结束也会自动重算，放掉两个脚本。
+    spawner.children.at(-1)?.emit('exit', 0, null);
+    await delay(20);
+    spawner.children.at(-1)?.emit('exit', 0, null);
+    await waitForAuxTask(app);
+  });
+
+  it('regen requested while one is running marks dirty and reruns once after', async () => {
+    const runner = new EvalRunner({
+      spawner: spawner.spawner, statsFile, stateFile,
+      leaderboardScript: 'gen.mjs', statsScript: 'stats.mjs', pythonPath: 'python-test',
+    });
+    const first = runner.regenLeaderboard();
+    const second = runner.regenLeaderboard();
+    // 第一轮两个脚本依次退出后，dirty 触发第二轮再跑两个脚本，不漏批次。
+    for (let i = 0; i < 4; i++) {
+      await delay(10);
+      spawner.children[i]?.emit('exit', 0, null);
+    }
+    await expect(first).resolves.toMatchObject({ ok: true });
+    await expect(second).resolves.toMatchObject({ ok: true });
+    expect(spawner.calls).toHaveLength(4);
+  });
+
+  it('clear filter prefers the record mode over the map default mode', async () => {
+    writeFileSync(statsFile, [
+      { map: 'default', mode: 'simultaneous', players: { player_a: 'a', player_b: 'b' } },
+      { map: 'default', players: { player_a: 'a', player_b: 'b' } },
+      { map: 'standoff', mode: 'bogus', players: { player_a: 'a', player_b: 'b' } },
+    ].map(line => JSON.stringify(line)).join('\n') + '\n');
+    const dryRun = async (mode: string) => (await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches', payload: { mode, dryRun: true },
+    })).json();
+    // 记录自带 simultaneous（地图默认 standard）按 simultaneous 命中；无 mode 的按地图默认 standard；
+    // 非法 mode 回退地图默认（standoff=simultaneous）。
+    expect(await dryRun('simultaneous')).toMatchObject({ removed: 2, total: 3 });
+    expect(await dryRun('standard')).toMatchObject({ removed: 1, total: 3 });
+    expect(resolveRecordMode({ map: 'default', mode: 'royale' }, new Map([['default', 'standard']]))).toBe('royale');
+    expect(resolveRecordMode({ map: 'default', mode: 'nope' }, new Map([['default', 'standard']]))).toBe('standard');
+    expect(resolveRecordMode({ map: 'unknown' }, new Map())).toBe('standard');
+  });
+
+  it('regen after an explicit clear passes --allow-incomplete once; ordinary regen does not', async () => {
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    expect(spawner.calls[0].args).not.toContain('--allow-incomplete');
+    spawner.children[0].emit('exit', 0, null);
+    await delay(20);
+    expect(spawner.calls[1].args).not.toContain('--allow-incomplete');
+    spawner.children[1].emit('exit', 0, null);
+    await waitForAuxTask(app);
+
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/clear-matches' });
+    await waitForAuxTask(app);
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    const regenCalls = spawner.calls.slice(2);
+    expect(regenCalls[0].args).toContain('--allow-incomplete');
+    spawner.children.at(-1)!.emit('exit', 0, null);
+    await delay(20);
+    expect(spawner.calls.at(-1)!.args).toContain('--allow-incomplete');
+    spawner.children.at(-1)!.emit('exit', 0, null);
+    await waitForAuxTask(app);
+
+    // 放行只消费一次：下一次普通重算恢复预检拒绝口径。
+    await app.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
+    expect(spawner.calls.at(-1)!.args).not.toContain('--allow-incomplete');
+    spawner.children.at(-1)!.emit('exit', 1, null);
+    await waitForAuxTask(app);
+  });
+
+  it('arena child env is a whitelist without control/metrics/pepper secrets', () => {
+    const env = arenaChildEnv({
+      PATH: '/usr/bin', HOME: '/home/x', LANG: 'zh_CN.UTF-8',
+      AUTO_CONTROL_TOKEN: 's1', METRICS_TOKEN: 's2', TACTICAL_GAME_TOKEN_PEPPER: 's3',
+      CONTROL_TOKEN: 's4', DEPLOY_PASSWORD: 's5', RANDOM_OTHER: 'x',
+    });
+    expect(env.PATH).toBe('/usr/bin');
+    expect(env.HOME).toBe('/home/x');
+    for (const key of ['AUTO_CONTROL_TOKEN', 'METRICS_TOKEN', 'TACTICAL_GAME_TOKEN_PEPPER', 'CONTROL_TOKEN', 'DEPLOY_PASSWORD', 'RANDOM_OTHER']) {
+      expect(env[key]).toBeUndefined();
+    }
+  });
+
+  it('falls back to child.kill when Windows taskkill exits non-zero', async () => {
+    const prevPlatform = process.platform;
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    try {
+      await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
+      let killed = false;
+      spawner.children[0].kill = () => { killed = true; return true; };
+      const stop = await app.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/stop' });
+      expect(stop.statusCode).toBe(200);
+      const taskkill = spawner.children.at(-1)!;
+      expect(spawner.calls.at(-1)!.cmd).toBe('taskkill');
+      taskkill.emit('exit', 128, null);
+      await delay(10);
+      expect(killed).toBe(true);
+      spawner.children[0].emit('exit', 1, null);
+    } finally {
+      Object.defineProperty(process, 'platform', { value: prevPlatform });
+    }
   });
 
   it('rejects eval writes with 501 when the batch toolchain is not shipped', async () => {
@@ -947,13 +1073,13 @@ describe('AI 竞技场评估控制台 API', () => {
     await app2.register(arenaEvalRoutes, {
       spawner: () => null, statsFile, stateFile, evalToolchainAvailable: false,
     });
-    const start = await app2.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+    const start = await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
     expect(start.statusCode).toBe(501);
     expect(start.json().code).toBe('arena_eval_unavailable');
-    const regen = await app2.inject({ method: 'POST', url: '/api/arena/leaderboard/regenerate' });
+    const regen = await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/leaderboard/regenerate' });
     expect(regen.statusCode).toBe(501);
     // 参评者清单不依赖跑批链路，容器里仍要能列模型与算法。
-    expect((await app2.inject({ method: 'GET', url: '/api/arena/participants' })).statusCode).toBe(200);
+    expect((await app2.inject({ method: 'GET', url: 'http://localhost/api/arena/participants' })).statusCode).toBe(200);
     await app2.close();
   });
 
@@ -969,20 +1095,20 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   it('recounts games when the stats file changes', async () => {
-    const before = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const before = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(before.gamesTotal).toBe(2);
     writeFileSync(statsFile, '{"map":"random"}\n{"map":"random"}\n{"map":"random"}\n');
-    const after = (await app.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const after = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(after.gamesTotal).toBe(3);
   });
 
   it('resets to failed state instead of a ghost running state when the process cannot start', async () => {
     const app2 = Fastify();
     await app2.register(arenaEvalRoutes, { spawner: () => null, statsFile, stateFile });
-    const res = await app2.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+    const res = await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
     expect(res.statusCode).toBe(500);
     expect(res.json().error).toContain('无法启动');
-    const status = (await app2.inject({ method: 'GET', url: '/api/arena/eval/status' })).json();
+    const status = (await app2.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
     expect(status.status).toBe('failed');
     expect(status.notes.join()).toContain('无法启动');
     await app2.close();
@@ -991,7 +1117,7 @@ describe('AI 竞技场评估控制台 API', () => {
   it('kills the run process tree and marks interrupted when the server closes', async () => {
     const app2 = Fastify();
     await app2.register(arenaEvalRoutes, { spawner: spawner.spawner, statsFile, stateFile });
-    await app2.inject({ method: 'POST', url: '/api/arena/eval/start', payload: { maps: ['random'] } });
+    await app2.inject({ method: 'POST', url: 'http://localhost/api/arena/eval/start', payload: { maps: ['random'] } });
     const child = spawner.children[0];
     let killed = false;
     child.kill = () => { killed = true; return true; };

@@ -435,3 +435,48 @@ describe('local engine worker combat RNG seeding (audit #73)', () => {
     expect(await scriptedAttackHp()).toBe(await scriptedAttackHp());
   });
 });
+
+describe('local engine worker decision seed (audit #74)', () => {
+  interface DecideMeta extends DecideResult {
+    decisionMs?: number;
+    truncated?: boolean;
+    decisionSeed?: string;
+  }
+
+  async function decideSeeded(mapId: string, algorithm: string, seed?: string): Promise<DecideMeta> {
+    await handleCommand({ cmd: 'reset', mapId, gameSeed: 'decision-seed-probe' });
+    return await handleCommand({
+      cmd: 'decide', owner: 'player_a', algorithm,
+      ...(seed ? { decisionSeed: seed } : {}),
+    }) as DecideMeta;
+  }
+
+  it('echoes decisionSeed with measured decisionMs and truncation flag', async () => {
+    const result = await decideSeeded('default', 'mcts', 'rr-salt|a vs b|g1|player_a|r1');
+    expect(result.decisionSeed).toBe('rr-salt|a vs b|g1|player_a|r1');
+    expect(typeof result.decisionMs).toBe('number');
+    expect(result.decisionMs!).toBeGreaterThanOrEqual(0);
+    expect(typeof result.truncated).toBe('boolean');
+    expect(result.action?.type).toBeTruthy();
+  });
+
+  it('matrix-eq plan no longer depends on the random game.id when seeded', async () => {
+    // 两次 reset 的 game.id 与单位 id 都是随机 UUID；同 decisionSeed 应给出
+    // 同一首动作（按 type+落点比，id 不可比）。旧实现以 game.id 播种，
+    // 同参数重跑计划不可复现。
+    const shape = (r: DecideMeta) => r.action
+      ? `${r.action.type}:${r.action.payload.q},${r.action.payload.r}`
+      : 'endTurn';
+    const first = await decideSeeded('standoff', 'matrix-eq', 'rr-salt|a vs b|g1|player_a|r1');
+    const second = await decideSeeded('standoff', 'matrix-eq', 'rr-salt|a vs b|g1|player_a|r1');
+    expect(shape(second)).toBe(shape(first));
+    expect(second.truncated).toBe(false);
+  });
+
+  it('without decisionSeed the decide channel keeps the old shape', async () => {
+    const result = await decideSeeded('default', 'greedy');
+    expect(result.decisionSeed).toBeUndefined();
+    expect(typeof result.decisionMs).toBe('number');
+    expect(result.action?.type).toBeTruthy();
+  });
+});

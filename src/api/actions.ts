@@ -18,6 +18,7 @@ import type { AuthContext } from './auth.js';
 import type { GameState, IdempotencyRecord, PlayerId, UnitType } from '../types.js';
 import { isSimultaneousTurn } from '../types.js';
 import { globalStore } from '../state/store.js';
+import { logger } from '../utils/logger.js';
 import { inc, observe } from '../utils/metrics.js';
 
 function badRequest(reply: FastifyReply, msg: string) {
@@ -32,23 +33,66 @@ function actionError(result: Failure) {
   };
 }
 
+export interface PersistenceDegradedOptions {
+  /** 低基数动作名，进日志与指标标签（如 end-turn / join / host_skip_turn）。 */
+  action?: string;
+  /** 内存变更是否已生效；删除回滚类失败为 false。 */
+  applied?: boolean;
+  /** 随 503 一并返回的对账信息（如已占座的 player 凭证、gameId），避免客户端盲目重试。 */
+  extra?: Record<string, unknown>;
+}
+
+/**
+ * 写出统一的持久化降级响应（审计 #20/#35）：503 + persistence_degraded + applied + requestId，
+ * 并落结构化日志（requestId/gameId/action/errno）与低基数指标，客户端拿到的 requestId
+ * 必须能在日志里查到。动作与非动作写接口共用，避免各路由裸抛 500 诱发盲目重试。
+ */
+export function sendPersistenceDegraded(
+  reply: FastifyReply,
+  gameId: string,
+  err: unknown,
+  options: PersistenceDegradedOptions = {},
+): void {
+  const requestId = randomUUID();
+  const action = options.action ?? 'unknown';
+  const applied = options.applied ?? true;
+  const errno = (err as NodeJS.ErrnoException | null)?.code;
+  logger.error('持久化失败，返回 persistence_degraded', {
+    tag: 'persistence:degraded',
+    requestId,
+    gameId,
+    action,
+    applied,
+    ...(errno ? { errno } : {}),
+    error: err instanceof Error ? err.message : String(err),
+  });
+  inc('tactical_persist_degraded_total', { action });
+  reply.code(503).send({
+    error: applied
+      ? '状态已生效但持久化失败，请稍后重试或重新读取状态'
+      : '持久化失败，操作未生效，请稍后重试',
+    code: 'persistence_degraded',
+    applied,
+    requestId,
+    ...options.extra,
+  });
+}
+
 /**
  * 动作已改内存后持久化失败：明确告诉客户端“已生效但未落盘”，不要用 500 诱发盲目重试。
  * 幂等记录会保留 persisted=false，同键回放时补写快照。
  * 返回 false 表示已写出 503 响应。
  */
-async function persistWithDegraded(reply: FastifyReply, game: Parameters<typeof globalStore.persist>[0]): Promise<boolean> {
+export async function persistWithDegraded(
+  reply: FastifyReply,
+  game: Parameters<typeof globalStore.persist>[0],
+  options: PersistenceDegradedOptions = {},
+): Promise<boolean> {
   try {
     await globalStore.persist(game);
     return true;
-  } catch {
-    const requestId = randomUUID();
-    reply.code(503).send({
-      error: '状态已生效但持久化失败，请稍后重试或重新读取状态',
-      code: 'persistence_degraded',
-      applied: true,
-      requestId,
-    });
+  } catch (err) {
+    sendPersistenceDegraded(reply, game.id, err, options);
     return false;
   }
 }
@@ -184,7 +228,7 @@ async function dispatchAction(
         return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
       }
       if (replay.record.persisted !== true) {
-        if (!await persistWithDegraded(reply, ctx.game)) return;
+        if (!await persistWithDegraded(reply, ctx.game, { action })) return;
         replay.record.persisted = true;
       }
       reply.header('Idempotent-Replay', 'true');
@@ -214,7 +258,7 @@ async function dispatchAction(
         queue: [...(ctx.game.plan?.queues[ctx.player] ?? [])],
       };
       const record = remember(response);
-      if (!await persistWithDegraded(reply, ctx.game)) return;
+      if (!await persistWithDegraded(reply, ctx.game, { action })) return;
       if (record) record.persisted = true;
       return response;
     }
@@ -229,7 +273,7 @@ async function dispatchAction(
     }
     const response = { ok: true };
     const record = remember(response);
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action })) return;
     if (record) record.persisted = true;
     return response;
   } finally {
@@ -331,7 +375,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
           return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
         }
         if (replay.record.persisted !== true) {
-          if (!await persistWithDegraded(reply, ctx.game)) return;
+          if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/wait' })) return;
           replay.record.persisted = true;
         }
         reply.header('Idempotent-Replay', 'true');
@@ -349,7 +393,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
       queue: [...(ctx.game.plan?.queues[ctx.player] ?? [])],
     };
     const record = scopedKey && bodyHash ? rememberAction(ctx.game, scopedKey, bodyHash, response) : null;
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/wait' })) return;
     if (record) record.persisted = true;
     return response;
   });
@@ -375,7 +419,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
           return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
         }
         if (replay.record.persisted !== true) {
-          if (!await persistWithDegraded(reply, ctx.game)) return;
+          if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/reorder' })) return;
           replay.record.persisted = true;
         }
         reply.header('Idempotent-Replay', 'true');
@@ -393,7 +437,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
     }
     const response = { ok: true, queue: result.data };
     const record = scopedKey && bodyHash ? rememberAction(ctx.game, scopedKey, bodyHash, response) : null;
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/reorder' })) return;
     if (record) record.persisted = true;
     return response;
   });
@@ -417,7 +461,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
           return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
         }
         if (replay.record.persisted !== true) {
-          if (!await persistWithDegraded(reply, ctx.game)) return;
+          if (!await persistWithDegraded(reply, ctx.game, { action: 'end-turn' })) return;
           replay.record.persisted = true;
         }
         reply.header('Idempotent-Replay', 'true');
@@ -443,7 +487,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
         phase: ctx.game.phase,
       };
       const record = remember(response);
-      if (!await persistWithDegraded(reply, ctx.game)) return;
+      if (!await persistWithDegraded(reply, ctx.game, { action: 'end-turn' })) return;
       if (record) record.persisted = true;
       return response;
     }
@@ -456,7 +500,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
     }
     const response = { ok: true };
     const record = remember(response);
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action: 'end-turn' })) return;
     if (record) record.persisted = true;
     return response;
   });
@@ -481,7 +525,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
           return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
         }
         if (replay.record.persisted !== true) {
-          if (!await persistWithDegraded(reply, ctx.game)) return;
+          if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/revoke' })) return;
           replay.record.persisted = true;
         }
         reply.header('Idempotent-Replay', 'true');
@@ -499,7 +543,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
     }
     const response = { ok: true, queue: result.data };
     const record = scopedKey && bodyHash ? rememberAction(ctx.game, scopedKey, bodyHash, response) : null;
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/revoke' })) return;
     if (record) record.persisted = true;
     return response;
   });
@@ -524,7 +568,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
           return reply.code(409).send({ error: '同一幂等键对应了不同的请求内容', code: 'idempotency_conflict' });
         }
         if (replay.record.persisted !== true) {
-          if (!await persistWithDegraded(reply, ctx.game)) return;
+          if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/clear' })) return;
           replay.record.persisted = true;
         }
         reply.header('Idempotent-Replay', 'true');
@@ -538,7 +582,7 @@ export async function actionsRoutes(app: FastifyInstance): Promise<void> {
     }
     const response = { ok: true, queue: result.data };
     const record = scopedKey && bodyHash ? rememberAction(ctx.game, scopedKey, bodyHash, response) : null;
-    if (!await persistWithDegraded(reply, ctx.game)) return;
+    if (!await persistWithDegraded(reply, ctx.game, { action: 'plan/clear' })) return;
     if (record) record.persisted = true;
     return response;
   });

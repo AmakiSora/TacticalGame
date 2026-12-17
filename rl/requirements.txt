@@ -1,7 +1,14 @@
-gymnasium>=0.29
-numpy>=1.26
-requests>=2.31
-stable-baselines3>=2.3
-sb3-contrib>=2.3
+# RL 训练/推理直接依赖，精确锁定版本（审计第 82 条）。
+# 传递依赖与哈希见同目录 requirements.lock（uv pip compile 生成，universal：
+# 同时覆盖 Linux/Windows 与 Python >=3.11）；Dockerfile 与 CI 按 lock 安装，
+# 本地 venv 也建议按 lock 安装：pip install --require-hashes -r rl/requirements.lock
+# torch 不在此列：CPU 版单独钉版安装（Dockerfile/CI 先装 torch==2.13.0+cpu），
+# 避免 lock 引入数 GB 的 CUDA 依赖；lock 生成时已排除 torch 及其 CUDA 子树。
+# 升级依赖时先改本文件版本，再按 requirements.lock 头部的命令重新生成 lock。
+gymnasium==1.4.0
+numpy==2.4.6
+requests==2.34.2
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
 # 训练环境的 Python 单元测试（tests/rl/test_env_v300.py）
 pytest==8.4.2

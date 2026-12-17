@@ -196,6 +196,23 @@ export interface ClearFilter {
   participant?: string | null;
 }
 
+/** 记录可声明的模式全集（与榜单解析同口径：有效 record.mode 优先）。 */
+const RECORD_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale', 'fog']);
+
+/**
+ * 对局记录的模式归属（审计 #77）：记录自带的有效 mode 优先，缺失/非法才回退
+ * 地图当前默认模式，未知地图按 standard。清空过滤与榜单解析共用同一口径，
+ * 多模式地图/地图改版后同一行不再被两边判成不同模式。
+ */
+export function resolveRecordMode(
+  record: { map?: unknown; mode?: unknown } | null | undefined,
+  mapModes: Map<string, string>,
+): string {
+  if (typeof record?.mode === 'string' && RECORD_MODES.has(record.mode)) return record.mode;
+  const mapId = typeof record?.map === 'string' ? record.map : 'unknown';
+  return mapModes.get(mapId) ?? 'standard';
+}
+
 /**
  * 清空旧局的参与者匹配：控制台算法下拉给的是当前命名空间的 `algo_<name>`（不带版本），
  * 而 matches.jsonl 里的算法参与者是 `algo_<name>@<version>`（算法升版后历史对局仍留在
@@ -363,6 +380,42 @@ function resolvePythonPath(): string {
 
 type Spawner = (cmd: string, args: string[], cwd: string) => ChildProcess | null;
 
+/**
+ * arena 子进程环境白名单（审计 #12 残留）：跑批/重算子进程只拿运行必需变量，
+ * 绝不继承 AUTO_CONTROL_TOKEN / METRICS_TOKEN / TACTICAL_GAME_TOKEN_PEPPER 等密钥——
+ * 模型反序列化或算法依赖被攻陷时不能顺手带走控制令牌。
+ */
+const ARENA_CHILD_ENV_KEYS = [
+  'PATH', 'HOME', 'USERPROFILE', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'TMPDIR',
+  'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PYTHONPATH', 'VIRTUAL_ENV', 'RL_PYTHON',
+  'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
+] as const;
+
+export function arenaChildEnv(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const key of ARENA_CHILD_ENV_KEYS) {
+    if (source[key] !== undefined) env[key] = source[key];
+  }
+  return env;
+}
+
+/**
+ * 终止子进程树（审计 #27）：POSIX 下子进程以新进程组启动（detached），
+ * 对负 pid 发信号整组终止，round_robin 的 evaluate_cross/torch 后代一并带走；
+ * 组信号失败（进程已退出/假进程）回退 child.kill。Windows 由调用方走 taskkill。
+ */
+export function killChildTree(child: ChildProcess, signal: NodeJS.Signals = 'SIGTERM'): void {
+  if (process.platform !== 'win32' && child.pid) {
+    try {
+      process.kill(-child.pid, signal);
+      return;
+    } catch {
+      // 进程组不存在（已退出或非组长）：回退直属 kill。
+    }
+  }
+  try { child.kill(signal); } catch { /* 进程可能已退出 */ }
+}
+
 export interface ArenaEvalDeps {
   /** 测试注入点：覆盖进程启动。 */
   spawner?: Spawner;
@@ -381,7 +434,14 @@ export interface ArenaEvalDeps {
 
 const defaultSpawner: Spawner = (cmd, args, cwd) => {
   if (process.env.VITEST) return null;
-  return spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, detached: false });
+  return spawn(cmd, args, {
+    cwd,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+    // POSIX 新进程组：/stop 与关闭时整组终止，不留 evaluate_cross/torch 孤儿（审计 #27）。
+    detached: process.platform !== 'win32',
+    env: arenaChildEnv(),
+  });
 };
 
 const OUTPUT_TAIL_LIMIT = 120;
@@ -415,6 +475,10 @@ export class EvalRunner {
   private auxChild: ChildProcess | null = null;
   /** 同一时刻只跑一个重算；重复点按钮的请求加入同一个 Promise，不重复 spawn。 */
   private regenPromise: Promise<{ ok: boolean; code: number | null; output: string[] }> | null = null;
+  /** 重算进行中又收到重算请求（如下一批跑批结束）：置 dirty，当前轮结束后补跑一次（审计 #26）。 */
+  private regenDirty = false;
+  /** 操作者显式清空后，下一次重算放行 --allow-incomplete（生成空榜）；消费一次即清。 */
+  private regenAllowIncompleteOnce = false;
 
   constructor(deps: ArenaEvalDeps = {}) {
     this.spawner = deps.spawner ?? defaultSpawner;
@@ -459,6 +523,16 @@ export class EvalRunner {
   /** 维护任务是否有子进程在跑（路由用它拒绝并发写操作）。 */
   get isAuxRunning(): boolean {
     return this.aux?.status === 'running';
+  }
+
+  /**
+   * 统一任务互斥（审计 #26）：eval / regen / clear 同一时刻只允许一个在跑，
+   * 任一入口抢占失败直接抛错（路由层预检转 409）。此前 start 不查 aux、
+   * regen 不查 eval，清空 yield 期间启动跑批会让新追加行被旧快照覆写丢失。
+   */
+  private assertTaskSlot(kind: 'eval' | AuxTaskKind): void {
+    if (kind !== 'eval' && this.isRunning) throw new Error('eval run already in progress');
+    if (this.isAuxRunning) throw new Error(`aux task already running: ${this.aux!.kind}`);
   }
 
   /** 维护任务快照：输出尾只回最近 40 行，避免状态响应随日志无限增长。 */
@@ -536,7 +610,8 @@ export class EvalRunner {
    * 重新累积。dryRun 只统计不动文件。
    */
   clearMatches(filter: ClearFilter = {}, dryRun = false): { removed: number; total: number } {
-    if (this.isRunning) throw new Error('eval run already in progress');
+    if (!dryRun) this.assertTaskSlot('clear');
+    else if (this.isRunning) throw new Error('eval run already in progress');
     const { removed, staying, total } = this.partitionMatches(filter);
     if (dryRun || !removed.length) {
       return { removed: removed.length, total };
@@ -546,6 +621,8 @@ export class EvalRunner {
     writeFileSync(tmpFile, staying.join('\n'), 'utf8');
     renameSync(tmpFile, this.statsFile);
     this.gamesCache = null;
+    // 操作者显式清空后，下一次重算应能生成空榜：放行 --allow-incomplete 一次。
+    this.regenAllowIncompleteOnce = true;
     this.pushNote(`已删除 ${removed.length}/${total} 局旧对局；新跑批将从零累积（带决策计时）。`);
     this.persist();
     return { removed: removed.length, total };
@@ -570,7 +647,7 @@ export class EvalRunner {
       total += 1;
       const players = record?.players;
       const mapId = typeof record?.map === 'string' ? record.map : 'unknown';
-      const hitMode = !filter.mode || mapModes!.get(mapId) === filter.mode;
+      const hitMode = !filter.mode || resolveRecordMode(record, mapModes!) === filter.mode;
       const hitMap = !filter.map || mapId === filter.map;
       const hitParticipant = !filter.participant || (
         players && typeof players === 'object'
@@ -586,6 +663,7 @@ export class EvalRunner {
 
   start(params: EvalRunParams): void {
     if (this.isRunning) throw new Error('eval run already in progress');
+    this.assertTaskSlot('eval');
     const args = [
       this.roundRobinScript,
       '--mode', params.mode ?? 'standard',
@@ -674,7 +752,11 @@ export class EvalRunner {
     this.persist();
   }
 
-  /** 停止当前跑批：Windows 用 taskkill 杀整棵进程树（evaluate_cross + tsx worker 都是子进程）。 */
+  /**
+   * 停止当前跑批并终止整棵进程树（审计 #27）：Windows 用 taskkill /T，
+   * 失败（spawn 错误或非零退出）回退 child.kill；POSIX 对进程组发 SIGTERM，
+   * 超时升级 SIGKILL，evaluate_cross/torch 后代不留孤儿继续写 matches.jsonl。
+   */
   stop(): boolean {
     if (!this.isRunning || !this.child) return false;
     this.stopping = true;
@@ -685,12 +767,13 @@ export class EvalRunner {
       const taskkill = this.spawner('taskkill', ['/PID', String(child.pid), '/T', '/F'], PROJECT_ROOT);
       if (taskkill) {
         taskkill.on('error', () => child.kill());
+        taskkill.on('exit', code => { if (code !== 0) child.kill(); });
       } else {
         child.kill();
       }
     } else {
-      child.kill('SIGTERM');
-      const escalate = setTimeout(() => child.kill('SIGKILL'), this.escalateMs);
+      killChildTree(child, 'SIGTERM');
+      const escalate = setTimeout(() => killChildTree(child, 'SIGKILL'), this.escalateMs);
       escalate.unref();
     }
     return true;
@@ -701,14 +784,30 @@ export class EvalRunner {
    * 同时只跑一份：重复调用返回同一个 Promise，不重复 spawn；进度与日志写进维护任务状态。
    */
   regenLeaderboard(): Promise<{ ok: boolean; code: number | null; output: string[] }> {
-    if (this.regenPromise) return this.regenPromise;
-    const promise = this.runRegenTask();
+    if (this.regenPromise) {
+      // 已有重算在跑：不重复 spawn，但标记 dirty，当前轮结束后补跑一次，
+      // 后一批跑批的结果不会被漏掉（审计 #26）。返回同一 Promise，resolve 时已含补跑。
+      this.regenDirty = true;
+      return this.regenPromise;
+    }
+    this.assertTaskSlot('regen');
+    const promise = (async () => {
+      let result = await this.runRegenTask();
+      while (this.regenDirty) {
+        this.regenDirty = false;
+        result = await this.runRegenTask();
+      }
+      return result;
+    })();
     this.regenPromise = promise;
     void promise.finally(() => { this.regenPromise = null; }).catch(() => { /* 只为清理引用，失败已落在任务状态里 */ });
     return promise;
   }
 
   private async runRegenTask(): Promise<{ ok: boolean; code: number | null; output: string[] }> {
+    // 显式清空后的第一次重算放行降级生成（空榜）；普通重算保持预检拒绝。
+    const allowIncomplete = this.regenAllowIncompleteOnce;
+    this.regenAllowIncompleteOnce = false;
     const output: string[] = [];
     this.beginAux('regen', 2, '生成榜单数据（generateArenaLeaderboard）');
     this.auxLog('$ npm run arena-leaderboard（script/generateArenaLeaderboard.mjs）');
@@ -718,8 +817,8 @@ export class EvalRunner {
     ];
     for (const [index, item] of scripts.entries()) {
       this.auxStep(index, `生成${item.label}数据（${basename(item.script)}）`);
-      this.auxLog(`$ node ${item.script}`);
-      const result = await this.runRegenScript(item.script, output, line => this.auxLog(line));
+      this.auxLog(`$ node ${item.script}${allowIncomplete ? ' --allow-incomplete' : ''}`);
+      const result = await this.runRegenScript(item.script, output, line => this.auxLog(line), allowIncomplete);
       if (!result.ok) {
         this.auxLog(`${item.label}脚本失败（退出码 ${result.code ?? '未知'}）`);
         this.finishAux('failed', { script: item.script }, `${item.label}脚本失败（退出码 ${result.code ?? '未知'}）`);
@@ -736,9 +835,14 @@ export class EvalRunner {
     script: string,
     output: string[],
     onLine?: (line: string) => void,
+    allowIncomplete = false,
   ): Promise<{ ok: boolean; code: number | null }> {
     return new Promise(resolve => {
-      const child = this.spawner(process.execPath, [script], PROJECT_ROOT);
+      const child = this.spawner(
+        process.execPath,
+        allowIncomplete ? [script, '--allow-incomplete'] : [script],
+        PROJECT_ROOT,
+      );
       if (!child) {
         const message = '无法启动 node 进程重算数据';
         output.push(message);
@@ -758,7 +862,7 @@ export class EvalRunner {
         onLine?.(text);
       });
       const timeout = setTimeout(() => {
-        child.kill();
+        killChildTree(child, 'SIGKILL');
         const text = '[超时] 数据重算超过 300s，已终止';
         output.push(text);
         onLine?.(text);
@@ -785,6 +889,7 @@ export class EvalRunner {
    * 失败只落到任务状态里，不向调用方抛错（请求早已返回）。
    */
   async clearMatchesTracked(filter: ClearFilter): Promise<{ removed: number; total: number }> {
+    this.assertTaskSlot('clear');
     this.beginAux('clear', 3, '扫描 matches.jsonl');
     this.auxLog(`筛选范围：${describeClearFilter(filter)}`);
     try {
@@ -801,6 +906,8 @@ export class EvalRunner {
         this.gamesCache = null;
         this.auxStep(2, `已重写 matches.jsonl，删除 ${removed.length} 局`);
         this.auxLog(`已删除 ${removed.length}/${total} 局，保留 ${total - removed.length} 局`);
+        // 操作者显式清空后，下一次重算应能生成空榜：放行 --allow-incomplete 一次。
+        this.regenAllowIncompleteOnce = true;
         this.pushNote(`已删除 ${removed.length}/${total} 局旧对局；新跑批将从零累积（带决策计时）。`);
         this.persist();
       } else {
@@ -849,7 +956,7 @@ export class EvalRunner {
   dispose(): void {
     // 维护任务（榜单/统计脚本）是短命进程，但关闭时也不该留孤儿。
     if (this.auxChild) {
-      try { this.auxChild.kill(); } catch { /* 进程可能已退出 */ }
+      killChildTree(this.auxChild, 'SIGKILL');
       this.auxChild = null;
     }
     if (!this.isRunning) return;
@@ -901,6 +1008,13 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     if (!toolchainAvailable) return reply.code(501).send(evalUnavailable);
     if (runner.isRunning) {
       return reply.code(409).send({ error: '已有跑批在进行中', code: 'eval_already_running' });
+    }
+    if (runner.isAuxRunning) {
+      return reply.code(409).send({
+        error: '已有维护任务在进行中（重算榜单或清空旧局），请等它结束再启动跑批',
+        code: 'aux_task_running',
+        auxTask: runner.auxTaskSnapshot(),
+      });
     }
     const body = req.body ?? {};
     const maps = Array.isArray(body.maps) ? body.maps.map(m => String(m).trim()).filter(Boolean) : [];
@@ -1093,8 +1207,14 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     if (filter.map && !mapModes.has(filter.map)) {
       return reply.code(400).send({ error: `未知地图：${filter.map}`, code: 'invalid_filter' });
     }
-    if (filter.mode && filter.map && mapModes.get(filter.map!) !== filter.mode) {
-      return reply.code(400).send({ error: `地图 ${filter.map} 不属于模式 ${filter.mode}`, code: 'invalid_filter' });
+    // mode+map 组合不按地图默认模式拒绝：记录自带 mode 可与地图默认不同（多模式图），
+    // 命中与否由 resolveRecordMode 逐行判定（审计 #77）。
+    if (runner.isAuxRunning) {
+      return reply.code(409).send({
+        error: '已有维护任务在进行中（重算榜单或清空旧局），请等它结束',
+        code: 'aux_task_running',
+        auxTask: runner.auxTaskSnapshot(),
+      });
     }
     if (body.dryRun) {
       try {
@@ -1102,13 +1222,6 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
       } catch (err) {
         return reply.code(500).send({ error: `清空旧局失败：${(err as Error).message}`, code: 'clear_failed' });
       }
-    }
-    if (runner.isAuxRunning) {
-      return reply.code(409).send({
-        error: '已有维护任务在进行中（重算榜单或清空旧局），请等它结束',
-        code: 'aux_task_running',
-        auxTask: runner.auxTaskSnapshot(),
-      });
     }
     void runner.clearMatchesTracked(filter).catch(() => {
       // 失败已写进维护任务状态（用于控制台日志），这里只吞掉 Promise 拒绝。
@@ -1121,6 +1234,9 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
   app.post('/api/arena/leaderboard/regenerate', async (req, reply) => {
     if (!authorizeControlRequest(req, reply)) return;
     if (!toolchainAvailable) return reply.code(501).send(evalUnavailable);
+    if (runner.isRunning) {
+      return reply.code(409).send({ error: '跑批进行中，请等跑批结束再重算榜单', code: 'eval_already_running' });
+    }
     if (runner.isAuxRunning) {
       return reply.code(409).send({
         error: '已有维护任务在进行中（重算榜单或清空旧局），请等它结束',

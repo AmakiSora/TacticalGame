@@ -70,6 +70,7 @@ class RecordingContext {
   set fillStyle(value: string) { this.fillStyles.push(value); }
   save() {}
   restore() {}
+  setTransform(...args: number[]) { this.calls.push({ name: 'setTransform', args }); }
   translate(...args: number[]) { this.calls.push({ name: 'translate', args }); }
   rotate(...args: number[]) { this.calls.push({ name: 'rotate', args }); }
   createLinearGradient() { return { addColorStop() {} }; }
@@ -275,12 +276,16 @@ describe('shared board animation layer', () => {
       const start = source.indexOf('function drawBoard(');
       const canvas = { width: 400, height: 300 };
       let clears = 0;
+      const transforms: number[][] = [];
       const context = createContext({
         canvas, els: { canvas }, state: { cells: [] }, performance: { now: () => 0 },
-        ctx: { clearRect() { clears++; }, fillRect() {} },
+        layout: { width: 200, height: 150 }, canvasRatio: 2,
+        applyCanvasDprTransform: (ctx: any, ratio: number) => ctx.setTransform(ratio, 0, 0, ratio, 0, 0),
+        ctx: { clearRect() { clears++; }, fillRect() {}, setTransform(...args: number[]) { transforms.push(args); } },
       });
       new Script(`${source.slice(start, source.indexOf('\n}', start) + 2)}\ndrawBoard();`).runInContext(context);
       expect(clears).toBe(1);
+      expect(transforms).toEqual([[2, 0, 0, 2, 0, 0]]);
     });
 
     it(`drives ${file}'s actual animation binding only on demand and draws the terminal frame`, () => {

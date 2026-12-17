@@ -172,7 +172,7 @@ describe('fog spectator pages', () => {
 
       expect(source, page).toContain("const SPECTATOR_TOKEN_PREFIX = 'tacticalGame.spectator.';");
       expect(source, page).toContain('new URLSearchParams(window.location.search)');
-      expect(source, page).toContain("params.get('spectatorToken')");
+      expect(source, page).toContain("const fromUrl = stripSpectatorTokenFromUrl();");
       expect(meta, page).toContain('const token = readSpectatorTokenFor(id);');
       expect(source, page).toContain('function isSimultaneousReplay() {');
       expect(source, page).toContain("return mode === 'simultaneous' || mode === 'royale' || mode === 'fog';");
@@ -1112,6 +1112,7 @@ class RecordingCtx {
   get strokeStyle() { return this.#stroke; }
   save() {}
   restore() {}
+  setTransform() {}
   beginPath() { this.currentPath = null; }
   closePath() {}
   clearRect() {}
@@ -1227,6 +1228,9 @@ function loadVisionHarness(file: string): VisionHarness {
      let currentStep = -1;
      let hoverCell = null;
      let layout = { minX: 0, minY: 0, width: 840, height: 840 };
+     let canvasRatio = 1;
+     const resizeCanvasForDpr = (target, width, height) => { target.width = width; target.height = height; return 1; };
+     const applyCanvasDprTransform = (target, ratio) => target.setTransform(ratio, 0, 0, ratio, 0, 0);
      let state = null;
      let fogLockedView = false;
      // 选中态 / 坐标提示 / 事件详情的 DOM 桩：setVisionMode 会清选中态并重渲染详情。

@@ -104,7 +104,7 @@ describe('adjudication score panels', () => {
   it('play client prefers server adjudication and refreshes from GET /api/games/:id', () => {
     const source = read('public/play.js');
     expect(source).toContain('function refreshAdjudication');
-    expect(source).toContain('state.adjudication = data.adjudication');
+    expect(source).toContain('requestState.adjudication = data.adjudication');
     expect(source).toContain('await refreshAdjudication()');
     expect(source).toContain('state?.adjudication?.scores');
     expect(source).toContain('function leadersFromGameOverPayload');

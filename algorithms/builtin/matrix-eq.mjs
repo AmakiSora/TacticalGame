@@ -1588,8 +1588,10 @@ function sampleIndex(mix, rng) {
 
 const planCache = new Map(); // key: gameId:owner → 本轮已求解计划
 
-function cacheKey(game, owner) {
-  return `${game.id ?? 'anon'}:${owner}`;
+function cacheKey(game, owner, decisionSeed) {
+  // 评估传 decisionSeed 时缓存按种子隔离：同种子同轮命中同一计划（逐动作
+  // decide 不重求解），换种子必重求解；无种子（线上）保持 game.id 口径。
+  return decisionSeed ? `seed:${decisionSeed}:${owner}` : `${game.id ?? 'anon'}:${owner}`;
 }
 
 function actionFingerprint(action) {
@@ -1599,12 +1601,17 @@ function actionFingerprint(action) {
 }
 
 /** 决定本轮使用的完整计划（矩阵均衡主流程）。 */
-function solveRound(game, owner, utils) {
+function solveRound(game, owner, utils, opts = {}) {
   const board = cloneBoard(game);
   const enemies = (game.turn?.turnOrder ?? Object.keys(game.players ?? {}))
     .filter(id => id !== owner && game.players?.[id]?.status === 'active');
   const roundNumber = game.turn?.roundNumber ?? game.turn?.turnNumber ?? 1;
-  const rng = mulberry32(hashSeed(`${game.id ?? 'anon'}:${owner}:${roundNumber}`));
+  // 审计第 74 条：评估传 decisionSeed 时以它播种（同种子可复现、与随机
+  // game.id 解耦）；无种子（线上 runner）保留 game.id 旧行为兼容。
+  const rng = mulberry32(hashSeed(opts.decisionSeed
+    ? `${opts.decisionSeed}:${owner}:${roundNumber}`
+    : `${game.id ?? 'anon'}:${owner}:${roundNumber}`));
+  const diagnostics = opts.diagnostics ?? null;
 
   // 我方候选计划：人格 + 随机权重（从当前已有队列续建）。
   const seedQueue = (game.plan?.myQueue ?? game.plan?.queues?.[owner] ?? [])
@@ -1710,7 +1717,11 @@ function solveRound(game, owner, utils) {
     });
     payoff.push(row);
     keptPortfolio.push(myPlan);
-    if (Date.now() - t0 > SOLVE_TIME_BUDGET_MS && keptPortfolio.length >= 6) break;
+    if (Date.now() - t0 > SOLVE_TIME_BUDGET_MS && keptPortfolio.length >= 6) {
+      // 墙钟截断自报（审计第 74 条）：候选池未算满即停，评估记录据此归因。
+      if (diagnostics && keptPortfolio.length < myPortfolio.length) diagnostics.truncated = true;
+      break;
+    }
   }
   const solvedPortfolio = keptPortfolio;
 
@@ -1751,14 +1762,18 @@ function solveRound(game, owner, utils) {
   // 池内精修：对被选中执行的计划做有界爬山变异（换瞄准/换落点/调步序/
   // 删动作），对场景分布评估，严格更优才接受。v1 归因显示「一次性贪心
   // 构造无精修」是对 kriegspiel 落后的主因——这里补上（时限内）。
-  chosen = refinePlan(board, owner, chosen, scenarios, enemies, t0);
+  chosen = refinePlan(board, owner, chosen, scenarios, enemies, t0, diagnostics);
 
   return { plan: chosen, alternatives: solvedPortfolio, mix: myMix };
 }
 
 /** 对执行计划做有界变异爬山；返回改进版或原计划。 */
-function refinePlan(board, owner, plan, scenarios, enemies, t0) {
-  if (!plan || !plan.length || Date.now() - t0 > REFINE_TIME_BUDGET_MS) return plan;
+function refinePlan(board, owner, plan, scenarios, enemies, t0, diagnostics = null) {
+  if (!plan || !plan.length) return plan;
+  if (Date.now() - t0 > REFINE_TIME_BUDGET_MS) {
+    if (diagnostics) diagnostics.truncated = true;
+    return plan;
+  }
   const evalScenarios = scenarios.slice(0, REFINE_SCENARIOS);
   if (!evalScenarios.length) return plan;
   const evalPlan = candidate => {
@@ -1813,7 +1828,10 @@ function refinePlan(board, owner, plan, scenarios, enemies, t0) {
   let best = plan;
   let bestScore = currentScore;
   for (const mutant of mutants) {
-    if (Date.now() - t0 > REFINE_TIME_BUDGET_MS) break;
+    if (Date.now() - t0 > REFINE_TIME_BUDGET_MS) {
+      if (diagnostics) diagnostics.truncated = true;
+      break;
+    }
     // 结构合法性：逐动作以前缀校验。
     let legal = true;
     for (let i = 0; i < mutant.length; i++) {
@@ -1846,11 +1864,18 @@ function decideImpl(game, utils, ctx) {
   if (queue.length >= limit) return null;
 
   const roundNumber = game.turn?.roundNumber ?? game.turn?.turnNumber ?? 1;
-  const key = cacheKey(game, owner);
+  const key = cacheKey(game, owner, ctx?.decisionSeed);
   let cache = planCache.get(key);
-  if (!cache || cache.round !== roundNumber) {
-    const solved = solveRound(game, owner, utils);
+  // 种子键跨局可能撞车（同 seedPrefix 重跑同批次）：缓存只认同一对局实例，
+  // 换局必按同种子重求解（计划一致、emitted 计数不串局）。
+  if (!cache || cache.round !== roundNumber
+    || (cache.gameId !== undefined && cache.gameId !== (game.id ?? 'anon'))) {
+    // diagnostics 只在真正求解的 decide 上自报截断；缓存命中不重复计数。
+    const solved = solveRound(game, owner, utils, {
+      decisionSeed: ctx?.decisionSeed, diagnostics: ctx?.diagnostics,
+    });
     cache = {
+      gameId: game.id ?? 'anon',
       round: roundNumber,
       plan: solved.plan,
       // 指纹可能重复（同一单位的两个 wait 动作指纹相同），按「同指纹出现

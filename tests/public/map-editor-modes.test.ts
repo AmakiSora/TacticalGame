@@ -5,8 +5,18 @@ import { validateGeneratedMap } from '../../src/config/loader.js';
 import { multiModeMap } from '../fixtures/multiModeMap.js';
 
 function loadCore(): any {
-  const source = readFileSync('public/map-editor.js', 'utf8').replace(/^import\s+'[^']+';\s*$/gm, '');
-  const context: any = { console, window: {}, navigator: { clipboard: null }, Blob: class Blob {}, URL: { createObjectURL: () => '', revokeObjectURL: () => {} } };
+  const source = readFileSync('public/map-editor.js', 'utf8').replace(/^import\s+.*;\s*$/gm, '');
+  const context: any = {
+    console, window: {}, navigator: { clipboard: null }, Blob: class Blob {},
+    URL: { createObjectURL: () => '', revokeObjectURL: () => {} },
+    resizeCanvasForDpr: (canvas: any, width: number, height: number) => { canvas.width = width; canvas.height = height; return 1; },
+    applyCanvasDprTransform: (ctx: any, ratio: number) => ctx.setTransform?.(ratio, 0, 0, ratio, 0, 0),
+    clientPointToLogical: (point: any, rect: any, width: number, height: number) => ({
+      x: (point.clientX - rect.left) * (width / rect.width),
+      y: (point.clientY - rect.top) * (height / rect.height),
+    }),
+    watchCanvasPixelRatio: () => () => {},
+  };
   context.globalThis = context;
   vm.createContext(context);
   vm.runInContext(source, context);

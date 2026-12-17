@@ -2,12 +2,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { startTestServer } from '../helpers.js';
-import { globalStore } from '../../src/state/store.js';
+import { EventEmitter } from 'node:events';
+import Fastify from 'fastify';
+import { addLobbyPlayer, createLobby, globalStore } from '../../src/state/store.js';
+import { verifyToken } from '../../src/state/tokens.js';
 import {
   ALGORITHM_BOT_MEMORY_MB,
   DEFAULT_BOT_MEMORY_BUDGET_MB,
   RL_BOT_MEMORY_MB,
   botMemoryBudgetMb,
+  botsRoutes,
+  buildBotChildEnv,
+  clearBotsForGame,
+  launchBotsForGame,
 } from '../../src/api/bots.js';
 interface CreatedGame {
   gameId: string;
@@ -674,7 +681,7 @@ describe('Bot 子进程内存预算（审计 #16）', () => {
     }
   });
 
-  it('落盘失败时撤回刚占用的预算，不留下幽灵 bot 记录', async () => {
+  it('落盘失败返回 persistence_degraded 且座位已生效，预算由真实座位占用（审计 #20）', async () => {
     process.env[ENV_KEY] = String(ALGORITHM_BOT_MEMORY_MB);
     const first = await createTwoPlayerLobby(app, {
       mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
@@ -690,11 +697,188 @@ describe('Bot 子进程内存预算（审计 #16）', () => {
       payload: { botType: 'algo_greedy' },
     });
     try {
-      expect((await addTo(first)).statusCode).toBe(500);
-      // 第一次占位已撤回；第二个大厅仍可使用完整预算。
-      expect((await addTo(second)).statusCode).toBe(200);
+      const degraded = await addTo(first);
+      expect(degraded.statusCode).toBe(503);
+      expect(degraded.json()).toMatchObject({
+        code: 'persistence_degraded', applied: true,
+        bot: { id: expect.any(String) },
+      });
+      // 座位与登记已在内存生效（非幽灵记录），预算被真实占用，第二个大厅加不进。
+      const blocked = await addTo(second);
+      expect(blocked.statusCode).toBe(503);
+      expect(blocked.json().code).toBe('bot_capacity');
     } finally {
       persistSpy.mockRestore();
+    }
+  });
+});
+
+describe('Bot 环境白名单 / 绑定持久化 / spawn error（审计 #12/#24/#25）', () => {
+  afterEach(async () => {
+    vi.useRealTimers();
+    for (const id of globalStore.list()) {
+      clearBotsForGame(id);
+      await globalStore.delete(id);
+    }
+  });
+
+  it('子进程环境只含白名单与 bot 自身 token，不含服务端密钥 (#12)', () => {
+    const env = buildBotChildEnv(
+      { TACTICAL_GAME_BOT_TOKEN: 'bot-token' },
+      {
+        PATH: '/usr/bin', HOME: '/home/x', TEMP: '/tmp',
+        AUTO_CONTROL_TOKEN: 'control-secret',
+        METRICS_TOKEN: 'metrics-secret',
+        TACTICAL_GAME_TOKEN_PEPPER: 'pepper-secret',
+        SOME_API_KEY: 'third-party-secret',
+      },
+    );
+    expect(env.PATH).toBe('/usr/bin');
+    expect(env.TACTICAL_GAME_BOT_TOKEN).toBe('bot-token');
+    expect(env.AUTO_CONTROL_TOKEN).toBeUndefined();
+    expect(env.METRICS_TOKEN).toBeUndefined();
+    expect(env.TACTICAL_GAME_TOKEN_PEPPER).toBeUndefined();
+    expect(env.SOME_API_KEY).toBeUndefined();
+  });
+
+  it('添加算法 bot 时绑定随 GameState 落盘，踢出后移除 (#24)', async () => {
+    const app = await startTestServer();
+    try {
+      const created = await createTwoPlayerLobby(app, {
+        mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+      });
+      const added = await app.inject({
+        method: 'POST',
+        url: `/api/games/${created.gameId}/bots/algorithm`,
+        headers: { 'X-Host-Token': created.hostToken },
+        payload: { botType: 'algo_greedy' },
+      });
+      expect(added.statusCode).toBe(200);
+      const botId = (added.json() as { bot: { id: string } }).bot.id;
+      const game = globalStore.get(created.gameId)!;
+      expect(game.bots).toEqual([{ playerId: botId, kind: 'algorithm', algorithm: 'greedy' }]);
+      // 明文 token 不进 GameState（落盘内容）。
+      expect(JSON.stringify(game)).not.toContain('bot-token');
+
+      const kick = await app.inject({
+        method: 'DELETE',
+        url: `/api/games/${created.gameId}/players/${botId}`,
+        headers: { 'X-Host-Token': created.hostToken },
+      });
+      expect(kick.statusCode).toBe(200);
+      expect(globalStore.get(created.gameId)!.bots ?? []).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  function seedBotGame(phase: 'lobby' | 'active') {
+    const game = createLobby(`bot-restore-${phase}-${Date.now()}`, 'default', {
+      maxPlayers: 2, participate: true, playerName: 'Host',
+    });
+    const joined = addLobbyPlayer(game, '算法AI')!;
+    game.bots = [{ playerId: joined.id, kind: 'algorithm', algorithm: 'greedy' }];
+    if (phase === 'active') {
+      game.phase = 'active';
+      for (const player of Object.values(game.players)) player.status = 'active';
+    }
+    globalStore.get(game.id); // no-op: persist below registers it
+    return { game, botId: joined.id, oldToken: joined.token };
+  }
+
+  it('重启恢复 active 对局绑定：轮换 token 并幂等拉起 (#24)', async () => {
+    const { game, botId, oldToken } = seedBotGame('active');
+    await globalStore.persist(game);
+    const spawns: Array<{ cmd: string; env?: NodeJS.ProcessEnv }> = [];
+    const app = Fastify();
+    await app.register(botsRoutes, {
+      spawner: (cmd: string, _args: string[], _cwd: string, env?: NodeJS.ProcessEnv) => {
+        spawns.push({ cmd, env });
+        const child = new EventEmitter() as never as Record<string, unknown>;
+        child.stdout = null; child.stderr = null; child.kill = () => true;
+        return child as never;
+      },
+    });
+    await app.ready();
+    try {
+      expect(spawns).toHaveLength(1);
+      const token = spawns[0]!.env?.TACTICAL_GAME_BOT_TOKEN;
+      expect(typeof token).toBe('string');
+      expect(token).not.toBe(oldToken);
+      expect(verifyToken(token, game.tokens[botId])).toBe(true);
+      expect(verifyToken(oldToken, game.tokens[botId])).toBe(false);
+      expect(spawns[0]!.env?.AUTO_CONTROL_TOKEN).toBeUndefined();
+      // 再次 launch（开局路径）不重复拉起。
+      launchBotsForGame('http://127.0.0.1:3100', app.log, game);
+      expect(spawns).toHaveLength(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('重启恢复大厅绑定：不开局不拉起，开局 launch 能拉起 (#24)', async () => {
+    const { game } = seedBotGame('lobby');
+    await globalStore.persist(game);
+    const spawns: string[] = [];
+    const app = Fastify();
+    await app.register(botsRoutes, {
+      spawner: (cmd: string) => {
+        spawns.push(cmd);
+        const child = new EventEmitter() as never as Record<string, unknown>;
+        child.stdout = null; child.stderr = null; child.kill = () => true;
+        return child as never;
+      },
+    });
+    await app.ready();
+    try {
+      expect(spawns).toHaveLength(0);
+      game.phase = 'active';
+      for (const player of Object.values(game.players)) player.status = 'active';
+      launchBotsForGame('http://127.0.0.1:3100', app.log, game);
+      expect(spawns).toHaveLength(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('spawn 异步 error 走重试退避，error+exit 不双计，耗尽发 bot_failed (#25)', async () => {
+    vi.useFakeTimers();
+    const { game } = seedBotGame('active');
+    await globalStore.persist(game);
+    const children: EventEmitter[] = [];
+    const app = Fastify();
+    await app.register(botsRoutes, {
+      spawner: () => {
+        const child = new EventEmitter() as never as Record<string, unknown>;
+        child.stdout = null; child.stderr = null; child.kill = () => true;
+        children.push(child as unknown as EventEmitter);
+        return child as never;
+      },
+    });
+    await app.ready();
+    try {
+      expect(children).toHaveLength(1);
+      // 第 1 次失败：error 后紧跟 exit，只计一次，500ms 后重试。
+      children[0]!.emit('error', new Error('spawn node ENOENT'));
+      children[0]!.emit('exit', null);
+      await vi.advanceTimersByTimeAsync(499);
+      expect(children).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(children).toHaveLength(2);
+      // 第 2、3 次失败退避 1s / 2s。
+      children[1]!.emit('error', new Error('spawn node ENOENT'));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(children).toHaveLength(3);
+      children[2]!.emit('exit', 1);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(children).toHaveLength(4);
+      // 第 4 次失败超限：不再重试，写 bot_failed。
+      children[3]!.emit('error', new Error('spawn node ENOENT'));
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(children).toHaveLength(4);
+      expect(game.events.some(event => event.type === 'bot_failed')).toBe(true);
+    } finally {
+      await app.close();
     }
   });
 });

@@ -71,4 +71,53 @@ describe('production server configuration', () => {
       await app.close();
     }
   });
+
+  it('rejects wrong-length and Bearer metrics tokens correctly (#18)', async () => {
+    const previous = process.env.METRICS_TOKEN;
+    process.env.METRICS_TOKEN = 'metrics-secret';
+    const app = await buildServer();
+    try {
+      for (const headers of [
+        { 'x-metrics-token': 'x' },
+        { 'x-metrics-token': 'metrics-secret-but-longer' },
+        { authorization: 'Bearer wrong' },
+      ]) {
+        const res = await app.inject({ method: 'GET', url: '/metrics', headers });
+        expect(res.statusCode).toBe(401);
+      }
+      const bearer = await app.inject({
+        method: 'GET', url: '/metrics', headers: { authorization: 'Bearer metrics-secret' },
+      });
+      expect(bearer.statusCode).toBe(200);
+    } finally {
+      if (previous === undefined) delete process.env.METRICS_TOKEN;
+      else process.env.METRICS_TOKEN = previous;
+      await app.close();
+    }
+  });
+
+  it('rate-limits PUT host seats like other game writes (#17)', async () => {
+    const previous = process.env.TACTICAL_GAME_RATE_LIMIT;
+    process.env.TACTICAL_GAME_RATE_LIMIT = '1';
+    const app = await buildServer();
+    try {
+      const created = await app.inject({
+        method: 'POST', url: '/api/games', payload: { maxPlayers: 2, participate: true, playerName: 'A' },
+      });
+      const { gameId, hostToken } = created.json() as { gameId: string; hostToken: string };
+      await app.inject({ method: 'POST', url: `/api/games/${gameId}/join`, payload: { name: 'B' } });
+      const put = () => app.inject({
+        method: 'PUT',
+        url: `/api/games/${gameId}/host/seats`,
+        headers: { 'X-Host-Token': hostToken },
+        payload: { order: ['player_a', 'player_b'] },
+      });
+      expect((await put()).statusCode).toBe(200);
+      expect((await put()).statusCode).toBe(429);
+    } finally {
+      if (previous === undefined) delete process.env.TACTICAL_GAME_RATE_LIMIT;
+      else process.env.TACTICAL_GAME_RATE_LIMIT = previous;
+      await app.close();
+    }
+  });
 });

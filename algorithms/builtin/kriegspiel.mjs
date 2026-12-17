@@ -1499,10 +1499,16 @@ function searchBestPlan(ctx) {
   for (const plan of seeds) {
     const score = scorePlan(ctx, plan, ctx.seed).risk;
     if (score > best.score) best = { plan, score };
-    if (Date.now() > deadline) return best.plan;
+    if (Date.now() > deadline) {
+      // 墙钟截断自报（审计第 74 条）：种子计划未评满/精修被截止。
+      if (ctx.diagnostics) ctx.diagnostics.truncated = true;
+      return best.plan;
+    }
   }
   if (!best.plan.length) return [];
-  return refinePlan(ctx, best, cache, deadline).plan;
+  const refined = refinePlan(ctx, best, cache, deadline);
+  if (Date.now() > deadline && ctx.diagnostics) ctx.diagnostics.truncated = true;
+  return refined.plan;
 }
 
 // ---------------------------------------------------------------- 目标与上下文
@@ -1689,6 +1695,8 @@ export default {
     if (!entry) {
       pruneCache(key);
       const context = buildContext(game, owner, utils);
+      // 截断诊断只在真正搜索的 decide 上自报；缓存命中不重复计数。
+      context.diagnostics = ctx.diagnostics ?? null;
       const actions = context.myUnits.length || context.deployOrigins.length
         ? searchBestPlan(context)
         : [];

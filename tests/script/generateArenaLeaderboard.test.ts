@@ -71,6 +71,40 @@ describe('loadMatches 过滤作废模型对局', () => {
   });
 });
 
+describe('loadMatches winner 校验（审计 #76）', () => {
+  it('winner 必须是座位选手/draw/null：第三名注册选手、未知名字、缺失、非字符串整行丢弃+warning', () => {
+    const dir = makeModelsDir([VALID]);
+    const stats = join(dir, 'matches.jsonl');
+    const a = VALID;
+    const b = 'algo_threat@v1';
+    const line = (winner: unknown, omit = false) => JSON.stringify({
+      map: 'default',
+      players: { player_a: a, player_b: b },
+      ...(omit ? {} : { winner }),
+    }) + '\n';
+    writeFileSync(stats,
+      line(a) +                    // 合法：座位 a 胜
+      line(b) +                    // 合法：座位 b 胜
+      line('draw') +               // 合法：平局
+      line(null) +                 // 合法：无胜者
+      line('algo_greedy@v1') +     // 第三名已注册选手（旧逻辑会被当 player_b 获胜）
+      line('no-such-participant') + // 未知名字
+      line(undefined, true) +      // 缺失 winner
+      line(42));                   // 非字符串
+    const { registry } = collectRegistry(dir);
+    expect(registry.has('algo_greedy@v1')).toBe(true); // 确认是已注册的第三名，而非未知名字
+    const { matches, warnings } = loadMatches(stats, registry);
+    expect(matches.map(m => m.winner)).toEqual([a, b, 'draw', null]);
+    expect(warnings).toHaveLength(4);
+    expect(warnings[0]).toContain('line 5');
+    expect(warnings[0]).toContain('winner');
+    expect(warnings[0]).toContain('algo_greedy@v1');
+    expect(warnings[1]).toContain('line 6');
+    expect(warnings[2]).toContain('line 7');
+    expect(warnings[3]).toContain('line 8');
+  });
+});
+
 describe('按玩法模式归档对局', () => {
   it('loadMapModes 读取地图 mode，未知地图按 standard 兼容', () => {
     const modes = loadMapModes();
@@ -304,6 +338,35 @@ describe('三人顺序模式独立 PL 分榜', () => {
     }
     return lines;
   }
+
+  it('三人 winner 与座位/rankGroups 不一致整行丢弃+warning（审计 #76）', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-three-winner-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    const base = JSON.parse(threePlayerLines()[0]);
+    const variant = (patch: Record<string, unknown>, omitWinner = false) => {
+      const record = { ...base, ...patch };
+      if (omitWinner) delete record.winner;
+      return JSON.stringify(record);
+    };
+    writeFileSync(statsFile, [
+      variant({ winner: 'algo_matrix-eq@v2' }), // 已注册但不在座位上
+      variant({ winner: base.rankGroups[1][0] }), // 在座位上但不是头名组
+      variant({ winner: 'draw' }), // 同归于尽：draw 而头名组单人，合法
+      variant({}, true), // 缺失 winner 的旧行兼容（评分依据是 rankGroups）
+      variant({ winner: base.rankGroups[0][0] }), // 合法头名
+    ].join('\n') + '\n');
+    const registry = collectRegistry(modelsDir).registry;
+    expect(registry.has('algo_matrix-eq@v2')).toBe(true);
+    const loaded = loadMatches(statsFile, registry, loadMapModes());
+    expect(loaded.multiplayerMatches).toHaveLength(3);
+    expect(loaded.warnings).toHaveLength(2);
+    expect(loaded.warnings[0]).toContain('line 1');
+    expect(loaded.warnings[0]).toContain('winner');
+    expect(loaded.warnings[1]).toContain('line 2');
+  });
 
   it('三人记录与双人 BT 池分离，并生成完整 superblock 的独立分榜', () => {
     tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-three-'));

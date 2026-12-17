@@ -1,3 +1,4 @@
+:root { --text-muted: #7a9aaa; }
 /* ══════════ reset & base ══════════ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -676,7 +677,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   border: 1px solid #223342;
   border-radius: 6px;
   background: #090f15;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -701,7 +702,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #668495;
+  color: var(--text-muted);
   font: 500 10px/1.25 "SF Mono", "Consolas", monospace;
 }
 /* 按文字基线对齐：徽标、人数、房主名的字号 / 行高不同，居中会把文字错开 1~2px。 */
@@ -731,7 +732,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   line-height: 1.4;
 }
 .available-game-host::before { content: '·'; flex: none; margin-right: 1px; color: #3f5869; }
-.available-game-host-label { flex: none; color: #668495; }
+.available-game-host-label { flex: none; color: var(--text-muted); }
 .available-game-host-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a9bdc9; }
 .available-game-foot { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .available-game-id {
@@ -743,7 +744,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   color: #5f7c90;
   font: 500 10px/1.4 "SF Mono", "Consolas", monospace;
 }
-.available-game-age { flex: none; color: #668495; font-size: 10px; }
+.available-game-age { flex: none; color: var(--text-muted); font-size: 10px; }
 /* 已结束房间：只读卡（点整张卡进观战页看回放），单独一区，视觉上与可加入的大厅区分开。 */
 
 
@@ -788,12 +789,12 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 }
 .available-games-page-btn:active:not(:disabled) { border-color: #4a7188; background: #1d3040; }
 .available-games-page-btn:disabled { opacity: .4; }
-.available-games-pager-info { color: #668495; font-size: 11px; }
+.available-games-pager-info { color: var(--text-muted); font-size: 11px; }
 .available-games-state {
   padding: 16px 10px;
   border: 1px dashed #2a3a4a;
   border-radius: 6px;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -868,7 +869,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   background: #090f15;
 }
 .map-preview.empty {
-  color: #668495;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .map-preview svg {
@@ -941,7 +942,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   text-overflow: ellipsis;
 }
 .map-card-name-en {
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -969,7 +970,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   padding: 12px;
   border: 1px dashed #2a3a4a;
   border-radius: 6px;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .map-card-tooltip {
@@ -1013,7 +1014,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 .tooltip-id {
   font-weight: 500;
   font-size: 11px;
-  color: #668495;
+  color: var(--text-muted);
   margin-left: 6px;
 }
 .tooltip-desc {
@@ -1231,7 +1232,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 .sel-hp-fill.critical { background: linear-gradient(90deg, #b84b43, #ef7464); }
 .sel-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sel-stat-card { background: #0f1820; border: 1px solid #243545; border-radius: 7px; padding: 7px 8px; min-width: 0; }
-.sel-stat-card span { display: block; color: #668495; font-size: 11px; line-height: 1.1; }
+.sel-stat-card span { display: block; color: var(--text-muted); font-size: 11px; line-height: 1.1; }
 .sel-stat-card strong { display: block; color: #d8e0e8; font-size: 15px; line-height: 1.25; margin-top: 3px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-stat-card.attack { border-color: rgba(204,104,104,.45); }
 .sel-stat-card.defense { border-color: rgba(108,150,204,.45); }
@@ -1239,7 +1240,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 .sel-stat-card.range { border-color: rgba(190,170,104,.45); }
 .sel-stat-card.heal { border-color: rgba(120,200,160,.45); }
 .sel-stat-card.cost { border-color: rgba(214,179,74,.45); }
-.sel-coord, .sel-note { color: #668495; font-size: 12px; }
+.sel-coord, .sel-note { color: var(--text-muted); font-size: 12px; }
 
 /* ══════════ sidebar ══════════ */
 #sidebar {
@@ -1512,7 +1513,7 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
   font-style: italic;
   padding: 6px 2px 2px;
 }
-.score-term.is-zero { opacity: .5; }
+.score-term.is-zero { color: var(--text-muted); box-shadow: inset 0 0 0 1px rgba(122, 154, 170, .18); }
 .score-term-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-term-math {
   display: flex;
@@ -1523,9 +1524,9 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 }
 .score-term-math .st-value { min-width: 3.4em; text-align: right; color: #9fb3c4; }
 .score-term-math .st-weight { min-width: 3.4em; color: #f0a860; font-weight: 700; }
-.score-term-math .st-eq { color: #456073; }
+.score-term-math .st-eq { color: var(--text-muted); }
 .score-term-math .st-part { min-width: 3.6em; text-align: right; color: #dce6f0; font-weight: 700; }
-.score-empty { color: #668495; font-size: 12px; }
+.score-empty { color: var(--text-muted); font-size: 12px; }
 
 /* quick actions */
 .btn-grid { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2416,7 +2417,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   white-space: nowrap;
 }
 .rmo-hint {
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .rmo-row {
@@ -2428,7 +2429,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
 }
 .rmo-mode-hint {
   margin: -2px 0 8px;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -2596,7 +2597,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   z-index: 1;
   width: 34px;
   text-align: center;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   line-height: 20px;
   transition: color 0.15s ease;
@@ -2637,7 +2638,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   width: 100%;
   min-width: 0;
 }
-.rmo-sep { color: #668495; font-size: 12px; }
+.rmo-sep { color: var(--text-muted); font-size: 12px; }
 /* 参数分组折叠块：组标题可点，组体沿用 .rmo-grid 的列规则；「全部展开/收起」按钮在面板头部。 */
 .rmo-groups {
   display: flex;
@@ -2676,7 +2677,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   flex: 1;
 }
 .rmo-group-count {
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 400;
 }
@@ -2684,8 +2685,8 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   flex: none;
   width: 8px;
   height: 8px;
-  border-right: 2px solid #668495;
-  border-bottom: 2px solid #668495;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
   transform: rotate(45deg);
   transition: transform 0.15s ease;
 }
@@ -2728,7 +2729,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
 .rmo-subgroup-label {
   grid-column: 1 / -1;
   margin-top: 2px;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2751,7 +2752,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
 .rmo-toggle-hint {
   flex: 1;
   min-width: 0;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2813,7 +2814,7 @@ body.player-m-shell .bot-prompt-textarea { min-height: 180px; font-size: 11px; }
   border: 1px solid #223342;
   border-radius: 6px;
   background: #090f15;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .rmo-preview-canvas .map-preview {

@@ -4,6 +4,27 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 未发布（审计第二批）
+
+### 变更
+
+- **控制面与子进程安全**：本机免令牌控制面加 Host 白名单与 Origin/Referer 校验防 DNS rebinding；控制接口禁用 `?token=`；bot/arena 子进程环境白名单，控制/指标/pepper 密钥不再进入子进程；观战 token 摄取后清理 URL，全站 `Referrer-Policy: no-referrer`。
+- **Bot 绑定持久化**：bot 席位绑定随对局落盘，服务重启恢复注册表、轮换 token 并自动拉起 active 对局的 bot；spawn 异步 error 走统一退避重试。
+- **持久化降级语义**：全部写路由落盘失败统一返回 `503 persistence_degraded + applied + requestId` 并落结构化日志与指标；房主 skip/force 幂等记录先记后落盘，重启同键重试不重复推进。
+- **Arena 与部署**：跑批/清空/重算统一互斥（冲突 409、dirty 补跑），清空按记录 `mode` 判定且清空后 regen 自动放行预检；POSIX 进程组 kill 整组；部署前状态卷快照备份，健康检查失败自动回滚旧镜像。见 [docs/STATS.md](docs/STATS.md)、[deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md)。
+- **评估与训练可复现**：`RL_SEED` 统一播种并写 run manifest；续跑计数键纳入 evalProfile（mode/rulesVersion/engineVersion）；评估向算法传 decisionSeed 并记录截断/耗时/jobs。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)、[algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
+- **工程门禁**：CI 新增 Python RL 与 Playwright E2E job；Python 依赖精确钉版并生成带哈希 lock，node 基础镜像 digest 固定；vitest 超时放宽治 I/O 抖动。
+
+### 修复
+
+- **限流与指标**：限流补 PUT 与高成本匿名 GET，records 详情哈希改指纹缓存；`/metrics` 令牌常量时间比较且未设 token 时无条件告警。
+- **前端**：切局竞态、弹层/抽屉焦点陷阱与恢复、live region、对比度达 WCAG AA、玩家页数值转义对齐观战页、手机重定向前移；五处画布支持 DPR（cap 2）与坐标换算。
+- **榜单与指纹**：winner 严格校验，非法整行丢弃；地图指纹镜像公式修正为 `[-q-r, r]` 并重新生成产物（6 张地图 `fullySymmetric` 翻转），新增几何/地形对称子标志。
+
+### 测试与验证
+
+- `npm run build`、`npm run build:frontend` 通过；全量 `npm test` **191 文件 / 2,352 例全过**。`npm run test:rl` 待 CI 新 job 首跑覆盖；部署回滚/备份未做真实 VPS 验证。
+
 ## 4.1.5
 
 ### 变更

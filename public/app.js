@@ -1,6 +1,8 @@
 // 共享依赖经 ESM import 保证执行顺序（替代原 classic script 标签的文档顺序）。
 import './version.js';
 import './ui-dialog.js';
+import { applyCanvasDprTransform, clientPointToLogical, resizeCanvasForDpr, watchCanvasPixelRatio } from './canvas-dpr.js';
+import { stripSpectatorTokenFromUrl } from './url-token.js';
 import './error-text.js';
 import './board-animation.js';
 import './board-inspect.js';
@@ -77,6 +79,7 @@ let importedReplayMeta = null;
 let state = null;
 let hoverCell = null;
 let layout = { minX: 0, minY: 0, width: 840, height: 840 };
+let canvasRatio = 1;
 let gamesList = [];
 let recordsList = [];
 let activeRecordId = null;
@@ -109,13 +112,13 @@ function writeSpectatorTokenFor(id, token) {
 function ingestUrlSpectatorToken() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get('spectatorToken');
     const gameId = params.get('gameId') || params.get('game');
+    const fromUrl = stripSpectatorTokenFromUrl();
     if (fromUrl && gameId) writeSpectatorTokenFor(gameId, fromUrl);
     // 旧版本的全局键没有记录所属对局，无法校验归属：读取即清除，避免把 A 局令牌带到 B 局。
     localStorage.removeItem('autoSpectatorToken');
   } catch {
-    // 浏览器禁用本地存储时，令牌只存在于本次链接参数里。
+    // 浏览器禁用本地存储时不保留令牌；URL 已在读取后清理。
   }
 }
 ingestUrlSpectatorToken();
@@ -134,6 +137,10 @@ const boardAnimation = window.BoardAnimation.create({
   ownerColor,
   unitSpec: type => gameConfig?.units?.[type],
   render: drawBoard,
+});
+watchCanvasPixelRatio(() => {
+  if (state?.cells?.length) computeLayout(state.cells);
+  drawBoard();
 });
 // 迷雾观战多玩家视野：数据全部来自服务端（状态 fog.viewerVision / 事件 ev.vision），前端只消费不重算。
 // visionMode = 'all'（全图 + 各玩家视野边界叠加）或某个 playerId（代入该玩家视角）。
@@ -326,10 +333,11 @@ function canvasCssMetrics() {
 }
 function eventToCanvasPoint(e) {
   const m = canvasCssMetrics();
-  return {
-    x: (e.clientX - m.rect.left - m.borderLeft) * (canvas.width / m.cssWidth),
-    y: (e.clientY - m.rect.top - m.borderTop) * (canvas.height / m.cssHeight),
-  };
+  return clientPointToLogical(e, m.rect, layout.width, layout.height, {
+    left: m.borderLeft, top: m.borderTop,
+    right: m.rect.width - m.cssWidth - m.borderLeft,
+    bottom: m.rect.height - m.cssHeight - m.borderTop,
+  });
 }
 function hexCorners(q, r, inset = 0) {
   const c = hexToPixel(q, r);
@@ -357,8 +365,7 @@ function computeLayout(cells) {
     width: Math.ceil(Math.max(...xs) - Math.min(...xs) + PAD * 2),
     height: Math.ceil(Math.max(...ys) - Math.min(...ys) + PAD * 2),
   };
-  canvas.width = layout.width;
-  canvas.height = layout.height;
+  canvasRatio = resizeCanvasForDpr(canvas, layout.width, layout.height);
 }
 function hexCornersRaw(q, r) {
   const c = hexToRaw(q, r);
@@ -1225,9 +1232,10 @@ function drawVisionMask() {
 }
 
 function drawBoard(now = performance.now()) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  applyCanvasDprTransform(ctx, canvasRatio);
+  ctx.clearRect(0, 0, layout.width, layout.height);
   ctx.fillStyle = '#0a0e14';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, layout.width, layout.height);
   if (!state || state.cells.length === 0) return;
 
   terrainLayer.draw(ctx, state.cells, state.terrainRevision, layout, context => {

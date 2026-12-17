@@ -1,11 +1,15 @@
 // 共享依赖经 ESM import 保证执行顺序（替代原 classic script 标签的文档顺序）。
 import './version.js';
 import './ui-dialog.js';
+import { applyCanvasDprTransform, clientPointToLogical, resizeCanvasForDpr, watchCanvasPixelRatio } from './canvas-dpr.js';
+import { stripSpectatorTokenFromUrl } from './url-token.js';
 import './preview-tooltip.js';
 import './board-animation.js';
 import './playback.js';
 import './board-inspect.js';
 import './fog.js';
+// 玩家页不从 URL 摄取观战令牌；误入链接也立即清理，避免留在历史记录里。
+stripSpectatorTokenFromUrl();
 import './rules-sheet.js';
 import './random-map-ui.js';
 import { mapPreviewForMode, mapSupportedModes } from './map-modes.js';
@@ -31,7 +35,7 @@ function entityShortName(type) {
   return UNIT_SHORT_NAMES[type] || CONTROL_POINT_SHORT_NAMES[type] || '?';
 }
 function entityTokenClass(type) {
-  return type || '';
+  return String(type || '').replace(/[^A-Za-z0-9_-]/g, '');
 }
 function entityTokenMarkup(type, ownerClass, title) {
   const cls = entityTokenClass(type);
@@ -98,6 +102,10 @@ const boardAnimation = window.BoardAnimation.create({
   ownerColor: owner => OWNER_COLOR[owner] || '#9aa7b2',
   unitSpec: type => gameConfig?.units?.[type],
   render: drawBoard,
+});
+watchCanvasPixelRatio(() => {
+  if (state?.cells?.length) computeLayout(state.cells);
+  drawBoard();
 });
 
 let playerNames = defaultPlayerNames();
@@ -168,6 +176,7 @@ let selectedDeployType = null;
 let interactionMode = 'idle';
 let rangeHighlights = [];
 let layout = { minX: 0, minY: 0, width: 840, height: 840 };
+let canvasRatio = 1;
 let availableMaps = [];
 let pendingMapId = null;
 let roomMapId = null; // 当前恢复的房间实际使用的地图，用来校正建房表单的默认选图
@@ -178,6 +187,8 @@ let mapFilterText = '';
 let mapFilterMode = '';
 let mapDialogPreviewTimer = null;
 let mapDialogReturnFocus = null;
+let mapDialogFocusTrap = null;
+let botDialogFocusTrap = null;
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 /** 数值清洗：接口 / 回放里的数值字段可能是任意字符串，进入运算或 innerHTML 前统一收成有限数。 */
@@ -238,6 +249,8 @@ function statusBadge(text, cls) { els.connStatus.textContent = text; els.connSta
 function toast(msg, type = 'info', action = null) {
   const t = $('toast');
   clearTimeout(t._timer);
+  t.setAttribute('role', type === 'err' ? 'alert' : 'status');
+  t.setAttribute('aria-live', type === 'err' ? 'assertive' : 'polite');
   t.textContent = msg;
   if (action) {
     const btn = document.createElement('button');
@@ -269,7 +282,7 @@ function computeLayout(cells) {
   const pts = cells.flatMap(c => hexCornersRaw(c.q, c.r));
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
   layout = { minX: Math.min(...xs), minY: Math.min(...ys), width: Math.ceil(Math.max(...xs) - Math.min(...xs) + PAD * 2), height: Math.ceil(Math.max(...ys) - Math.min(...ys) + PAD * 2) };
-  els.canvas.width = layout.width; els.canvas.height = layout.height;
+  canvasRatio = resizeCanvasForDpr(els.canvas, layout.width, layout.height);
 }
 function hexToPixel(q, r) {
   const raw = hexToRaw(q, r);
@@ -301,16 +314,17 @@ function canvasCssMetrics() {
 }
 function eventToCanvasPoint(e) {
   const m = canvasCssMetrics();
-  return {
-    x: (e.clientX - m.rect.left - m.borderLeft) * (els.canvas.width / m.cssWidth),
-    y: (e.clientY - m.rect.top - m.borderTop) * (els.canvas.height / m.cssHeight),
-  };
+  return clientPointToLogical(e, m.rect, layout.width, layout.height, {
+    left: m.borderLeft, top: m.borderTop,
+    right: m.rect.width - m.cssWidth - m.borderLeft,
+    bottom: m.rect.height - m.cssHeight - m.borderTop,
+  });
 }
 function canvasToCssPoint(p) {
   const m = canvasCssMetrics();
   return {
-    x: m.borderLeft + p.x * (m.cssWidth / els.canvas.width),
-    y: m.borderTop + p.y * (m.cssHeight / els.canvas.height),
+    x: m.borderLeft + p.x * (m.cssWidth / layout.width),
+    y: m.borderTop + p.y * (m.cssHeight / layout.height),
   };
 }
 function pathHex(q, r, inset = 0, context = ctx) {
@@ -1139,7 +1153,12 @@ function openMapDialog() {
   document.body.classList.add('map-dialog-open');
   renderMapPicker(availableMaps);
   showMapDialogTab(pendingMapId === 'random' ? 'random' : 'builtin');
-  els.btnMapDialogClose?.focus();
+  mapDialogFocusTrap = window.FocusTrap.activate(els.mapDialog, {
+    initialFocus: els.btnMapDialogClose,
+    returnFocus: mapDialogReturnFocus,
+    exclude: [els.mapDialogBackdrop],
+    onEscape: () => closeMapDialog(),
+  });
 }
 
 function closeMapDialog() {
@@ -1150,10 +1169,15 @@ function closeMapDialog() {
   document.body.classList.remove('map-dialog-open');
   pendingMapId = els.mapSelect.value;
   syncMapSelection();
-  const target = mapDialogReturnFocus && mapDialogReturnFocus.isConnected
-    ? mapDialogReturnFocus
-    : els.btnChangeMap;
-  target?.focus?.();
+  if (mapDialogFocusTrap) {
+    mapDialogFocusTrap();
+    mapDialogFocusTrap = null;
+  } else {
+    const target = mapDialogReturnFocus && mapDialogReturnFocus.isConnected
+      ? mapDialogReturnFocus
+      : els.btnChangeMap;
+    target?.focus?.();
+  }
   mapDialogReturnFocus = null;
 }
 
@@ -1402,53 +1426,62 @@ async function loadFullState(isCurrent = () => true) {
   return true;
 }
 
-let adjudicationRefreshInFlight = null;
-let adjudicationRefreshQueued = false;
+// singleflight 按「对局 + state 世代」隔离：切局后旧局迟到响应既不能合并进新局，
+// 也不能挡住新局自己的刷新。state 对象身份即世代（loadFullState 每次重建）。
+const adjudicationRefreshes = new Map();
 
 /** Pull authoritative live scoreboard from GET /api/games/:id when a player token is available. */
 async function refreshAdjudication() {
   if (!gameId || !myToken || !state) return false;
-  // Coalesce concurrent SSE bursts into one GET.
-  if (adjudicationRefreshInFlight) {
-    adjudicationRefreshQueued = true;
-    return adjudicationRefreshInFlight;
+  const requestGameId = gameId;
+  const requestToken = myToken;
+  const requestState = state;
+  const isCurrent = () => gameId === requestGameId && myToken === requestToken && state === requestState;
+  const existing = adjudicationRefreshes.get(requestState);
+  if (existing?.gameId === requestGameId) {
+    existing.queued = true;
+    return existing.promise;
   }
-  adjudicationRefreshInFlight = (async () => {
+  const entry = { gameId: requestGameId, queued: false, promise: null };
+  entry.promise = (async () => {
     try {
       do {
-        adjudicationRefreshQueued = false;
-        const { ok, data, notModified } = await API.get(`/api/games/${gameId}`);
-        if (!ok || !state) return false;
+        entry.queued = false;
+        if (!isCurrent()) return false;
+        const { ok, data, notModified } = await API.get(`/api/games/${requestGameId}`);
+        if (!isCurrent()) return false;
+        if (!ok) return false;
         // 304 没有 body：保留现有分数/计划，若期间有新刷新意图仍由循环补拉。
         if (notModified) continue;
         // 终局字段也要合并：SSE 在最后一轮断开时，GET 仍是唯一的真相来源。
-        if (data?.winner !== undefined) state.winner = data.winner;
-        if (data?.result !== undefined) state.result = data.result;
-        if (data?.phase) state.turn.phase = data.phase;
-        if (data?.adjudication) state.adjudication = data.adjudication;
+        if (data?.winner !== undefined) requestState.winner = data.winner;
+        if (data?.result !== undefined) requestState.result = data.result;
+        if (data?.phase) requestState.turn.phase = data.phase;
+        if (data?.adjudication) requestState.adjudication = data.adjudication;
         // 同时模式：合并服务器返回的计划状态（自己的队列 + 已确认名单）。
         if (data.plan) {
-          state.plan = {
-            committed: Array.isArray(data.plan.committed) ? [...data.plan.committed] : (state.plan?.committed ?? []),
-            myQueue: Array.isArray(data.plan.myQueue) ? [...data.plan.myQueue] : (state.plan?.myQueue ?? []),
+          requestState.plan = {
+            committed: Array.isArray(data.plan.committed) ? [...data.plan.committed] : (requestState.plan?.committed ?? []),
+            myQueue: Array.isArray(data.plan.myQueue) ? [...data.plan.myQueue] : (requestState.plan?.myQueue ?? []),
           };
         }
         // 迷雾局：可见单位与 fog 投影都以本次 GET 为权威。事件重建到的"曾经可见"
         // 敌军必须被裁掉，否则会把已离开视野的单位继续画在棋盘上。
         if (Object.prototype.hasOwnProperty.call(data, 'fog')) {
-          state.fog = window.FogView.normalizeProjection(data.fog);
-          if (state.fog && Array.isArray(data.units)) mergeFogUnits(data.units);
+          requestState.fog = window.FogView.normalizeProjection(data.fog);
+          if (requestState.fog && Array.isArray(data.units)) mergeFogUnits(data.units);
         }
-      } while (adjudicationRefreshQueued);
-      return true;
+      } while (entry.queued);
+      return isCurrent();
     } catch {
       // 同步失败保留现有分数/计划/棋盘；调用方据 false 提示，不抛 unhandledrejection。
       return false;
     } finally {
-      adjudicationRefreshInFlight = null;
+      if (adjudicationRefreshes.get(requestState) === entry) adjudicationRefreshes.delete(requestState);
     }
   })();
-  return adjudicationRefreshInFlight;
+  adjudicationRefreshes.set(requestState, entry);
+  return entry.promise;
 }
 
 /** 迷雾局：服务端 units 是观者可见单位的权威集合；保留已阵亡记录供事件流/统计使用。 */
@@ -2054,7 +2087,8 @@ function drawControlPointMarker(cp) {
 }
 function unitLabel(type) { return { infantry: 'INF', scout: 'SCT', heavy: 'HVY', ranger: 'RNG', support: 'SUP' }[type] || '?'; }
 function hpClass(ent) {
-  const ratio = ent.maxHp ? ent.hp / ent.maxHp : 1;
+  const maxHp = finiteNumber(ent.maxHp);
+  const ratio = maxHp ? finiteNumber(ent.hp) / maxHp : 1;
   return ratio > 0.5 ? 'healthy' : ratio > 0.25 ? 'wounded' : 'critical';
 }
 function statItem(label, value, tone = '') {
@@ -2092,7 +2126,8 @@ function renderEntityCard(ent) {
   const type = ent.type || 'headquarters';
   const title = UNIT_NAMES[type] || '指挥部';
   const ownerClass = playerClass(ent.owner);
-  const hpPct = Math.max(0, Math.min(100, ent.maxHp ? (ent.hp / ent.maxHp) * 100 : 0));
+  const maxHp = finiteNumber(ent.maxHp);
+  const hpPct = Math.max(0, Math.min(100, maxHp ? (finiteNumber(ent.hp) / maxHp) * 100 : 0));
   const stats = [
     statItem('攻击', ent.attack, 'attack'),
     statItem('防御', ent.defense, 'defense'),
@@ -2110,11 +2145,11 @@ function renderEntityCard(ent) {
       </div>
     </div>
     <div class="sel-hp-row">
-      <div class="sel-hp-label"><span>生命</span><strong>${Math.max(0, ent.hp)} / ${ent.maxHp}</strong></div>
+      <div class="sel-hp-label"><span>生命</span><strong>${esc(Math.max(0, finiteNumber(ent.hp)))} / ${esc(finiteNumber(ent.maxHp))}</strong></div>
       <div class="sel-hp-bar"><span class="sel-hp-fill ${hpClass(ent)}" style="width:${hpPct}%"></span></div>
     </div>
     ${stats ? `<div class="sel-stat-grid">${stats}</div>` : `<div class="sel-note">${deployFromHqEnabled() ? '部署源' : '本图总部不可部署'}</div>`}
-    <div class="sel-coord">坐标 (${ent.q}, ${ent.r})</div>
+    <div class="sel-coord">坐标 (${esc(finiteNumber(ent.q))}, ${esc(finiteNumber(ent.r))})</div>
   </div>`;
 }
 function renderControlPointCard(cp) {
@@ -2131,12 +2166,13 @@ function renderControlPointCard(cp) {
     <div class="sel-stat-grid">
       ${controlPointStats(cp)}
     </div>
-    <div class="sel-coord">坐标 (${cp.q}, ${cp.r})</div>
+    <div class="sel-coord">坐标 (${esc(finiteNumber(cp.q))}, ${esc(finiteNumber(cp.r))})</div>
   </div>`;
 }
 function drawBoard(now = performance.now()) {
-  ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
-  ctx.fillStyle = '#0a0e14'; ctx.fillRect(0, 0, els.canvas.width, els.canvas.height);
+  applyCanvasDprTransform(ctx, canvasRatio);
+  ctx.clearRect(0, 0, layout.width, layout.height);
+  ctx.fillStyle = '#0a0e14'; ctx.fillRect(0, 0, layout.width, layout.height);
   if (!state || state.cells.length === 0) return;
   terrainLayer.draw(ctx, state.cells, state.terrainRevision, layout, context => {
     for (const c of state.cells) {
@@ -4200,6 +4236,7 @@ async function ensureBotModels() {
 
 function openBotDialog() {
   if (!gameId || !hostToken) return;
+  const returnFocus = els.botDialog.classList.contains('hidden') ? document.activeElement : null;
   closeBotDialog();
   els.botName.value = '';
   els.algorithmName.value = '';
@@ -4209,7 +4246,12 @@ function openBotDialog() {
   ensureBotModels();
   ensureAlgorithmTypes();
   renderBotPromptText();
-  els.botName.focus();
+  botDialogFocusTrap = window.FocusTrap.activate(els.botDialog, {
+    initialFocus: els.botName,
+    returnFocus: returnFocus || document.activeElement,
+    exclude: [els.botDialogBackdrop],
+    onEscape: () => closeBotDialog(),
+  });
 }
 
 // —— 算法脚本页签：算法清单从服务器按当前对局模式拉取 ——
@@ -4287,6 +4329,8 @@ function closeBotDialog() {
   if (!els.botDialog.classList.contains('hidden')) {
     els.botDialog.classList.add('hidden');
     els.botDialogBackdrop.classList.add('hidden');
+    botDialogFocusTrap?.();
+    botDialogFocusTrap = null;
   }
 }
 

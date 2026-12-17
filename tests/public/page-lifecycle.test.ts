@@ -404,7 +404,7 @@ for (const file of PLAYERS) describe(`${file} API 304 consumers`, () => {
     run(`let myToken = 'token'; let gameId = 'room-a';
       ${block(source, '// 统一请求封装', 'async function loadMapList(')}
       ${fn(source, 'loadFullState')}
-      ${block(source, 'let adjudicationRefreshInFlight =', 'function cellAt(')}
+      ${block(source, 'const adjudicationRefreshes', 'function cellAt(')}
     `);
     return { ...env, run, reset, state };
   }
@@ -436,6 +436,6 @@ for (const file of PLAYERS) describe(`${file} API 304 consumers`, () => {
     expect(await first).toBe(true);
     expect(await queued).toBe(true);
     expect(h.state.plan).toEqual({ committed: ['a', 'b'], myQueue: [] });
-    expect(h.run('adjudicationRefreshInFlight')).toBe(null);
+    expect(h.run('adjudicationRefreshes.size')).toBe(0);
   });
 });

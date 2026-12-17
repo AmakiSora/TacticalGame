@@ -228,11 +228,27 @@ export function addLobbyPlayer(game: GameState, name?: string): { id: PlayerId; 
   return { id, token };
 }
 
+/**
+ * 轮换某座位的玩家 token（审计 #24）：重启恢复 bot 绑定时旧明文已随进程丢失，
+ * 生成新 token、哈希写回 game.tokens，明文只返回给调用方交给子进程环境变量。
+ * 调用方负责 persist 把新哈希落盘；旧 token 立即失效。
+ */
+export function rotatePlayerToken(game: GameState, playerId: PlayerId): string | null {
+  if (!game.players[playerId]) return null;
+  const token = generateToken();
+  game.tokens[playerId] = hashToken(token);
+  const secrets = rawSecrets.get(game) ?? { hostToken: '', tokens: {} };
+  secrets.tokens[playerId] = token;
+  rawSecrets.set(game, secrets);
+  return token;
+}
+
 export function removeLobbyPlayer(game: GameState, playerId: PlayerId): boolean {
   if (game.phase !== 'lobby' || !game.players[playerId]) return false;
   delete game.players[playerId];
   delete game.tokens[playerId];
   delete game.playerNames[playerId];
+  if (game.bots) game.bots = game.bots.filter(binding => binding.playerId !== playerId);
   const secrets = rawSecrets.get(game);
   if (secrets) delete secrets.tokens[playerId];
   removeSeatForLeave(game, playerId);
@@ -627,6 +643,23 @@ function normalizeLoadedGame(game: GameState): void {
     }
   }
   if (migratedTokens) logger.info(`对局 ${game.id} 的凭证明文已迁移为哈希`, { tag: 'game:persist' });
+  // Bot 绑定归一化（审计 #24）：旧档缺省为空；损坏条目（座位不存在/类型非法/重复）丢弃，
+  // 避免恢复时为不存在的座位轮换 token 或重复拉起。
+  if (!Array.isArray(game.bots)) {
+    game.bots = [];
+  } else {
+    const seen = new Set<string>();
+    game.bots = game.bots.filter(binding => {
+      if (!binding || typeof binding !== 'object') return false;
+      if (!isPlayerId(binding.playerId) || !game.players[binding.playerId]) return false;
+      if (seen.has(binding.playerId)) return false;
+      if (binding.kind === 'rl' && typeof binding.model !== 'string') return false;
+      if (binding.kind === 'algorithm' && typeof binding.algorithm !== 'string') return false;
+      if (binding.kind !== 'rl' && binding.kind !== 'algorithm') return false;
+      seen.add(binding.playerId);
+      return true;
+    });
+  }
   // 迷雾局旧档（含本功能上线前误存的 fog 局）补齐 fog.lastSeen；其它模式不碰。
   if (game.config && isFogEnabled(game)) normalizeFogState(game);
   restoreActionStats(game);

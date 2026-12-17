@@ -238,8 +238,19 @@ export async function handleCommand(command: Record<string, unknown>): Promise<u
 // 与 REST runner 的差别：这里每次 decide 只返回一个动作交给调用方（evaluate_cross）
 // 应用并回传新快照，由 Python 侧驱动回合循环；playTurn 型接口依赖 HTTP 客户端，
 // 进程内不支持。
+interface DecideCtx {
+  owner: PlayerId;
+  /** 评估决策种子（审计第 74 条）：evaluate_cross 按 seedPrefix+参与者对+局号+座位+轮号派生；
+   * 线上 runner 不传，算法须保留无种子时的旧行为。 */
+  decisionSeed?: string;
+  /** 由 decisionSeed 播种的 RNG，算法随机源应优先用它而非全局 Math.random。 */
+  rng?: () => number;
+  /** 算法自报诊断：墙钟截止被截断时置 truncated=true，随 decide 响应回评估记录。 */
+  diagnostics: { truncated?: boolean };
+}
+
 const algorithmCache = new Map<string, {
-  decide: (game: unknown, utils: unknown, ctx?: { owner: PlayerId }) => Promise<unknown>;
+  decide: (game: unknown, utils: unknown, ctx?: DecideCtx) => Promise<unknown>;
 }>();
 
 async function loadDecideAlgorithm(name: string) {
@@ -251,7 +262,7 @@ async function loadDecideAlgorithm(name: string) {
     throw new Error(`algorithm "${name}" implements playTurn(); the in-process decide channel requires decide()`);
   }
   const entry = {
-    decide: module.decide as (game: unknown, utils: unknown, ctx?: { owner: PlayerId }) => Promise<unknown>,
+    decide: module.decide as (game: unknown, utils: unknown, ctx?: DecideCtx) => Promise<unknown>,
   };
   algorithmCache.set(name, entry);
   return entry;
@@ -279,14 +290,32 @@ async function decideAlgorithmAction(command: Record<string, unknown>): Promise<
   // 同时模式没有 currentPlayerId，算法只能从 ctx.owner 得知自己的座位；
   // 快照也按座位做计划保密（只暴露 myQueue）。
   const view = snapshot(who);
-  const action = await algorithm.decide(view, algorithmUtils, { owner: who });
+  // 决策种子（审计第 74 条）：调用方传 decisionSeed 时经 ctx 注入种子与播种
+  // RNG，算法随机源自此可复现；不传保持旧行为。diagnostics 供墙钟截止算法
+  // 自报截断，decisionMs 为 worker 实测 decide 耗时，两者随响应进评估记录。
+  const decisionSeed = typeof command.decisionSeed === 'string' && command.decisionSeed
+    ? command.decisionSeed : undefined;
+  const diagnostics: DecideCtx['diagnostics'] = {};
+  const ctx: DecideCtx = {
+    owner: who,
+    diagnostics,
+    ...(decisionSeed ? { decisionSeed, rng: seededRandom(`decision:${decisionSeed}`) } : {}),
+  };
+  const startedAt = performance.now();
+  const action = await algorithm.decide(view, algorithmUtils, ctx);
+  const decisionMs = Math.round((performance.now() - startedAt) * 1000) / 1000;
+  const meta = {
+    decisionMs,
+    truncated: diagnostics.truncated === true,
+    ...(decisionSeed ? { decisionSeed } : {}),
+  };
   // decide 返回 null 即结束回合（与 algorithms/lib/interfaces.mjs 的适配器语义一致）。
-  if (!action) return { endTurn: true };
+  if (!action) return { endTurn: true, ...meta };
   const { type, payload } = action as { type?: unknown; payload?: unknown };
   if (typeof type !== 'string' || !type) {
     throw new Error(`algorithm "${name}" returned an action without a valid type`);
   }
-  return { action: { type, payload: typeof payload === 'object' && payload ? payload : {} } };
+  return { action: { type, payload: typeof payload === 'object' && payload ? payload : {} }, ...meta };
 }
 
 // 仅当作为主进程运行时才监听 stdin（vitest 直接导入 handleCommand 不启动循环）。

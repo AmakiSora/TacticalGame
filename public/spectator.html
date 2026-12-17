@@ -2,17 +2,18 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TacticalGame — 观战</title>
-  <link rel="stylesheet" href="/style.css" />
-  <link rel="stylesheet" href="/mobile-icons.css" />
-  <link rel="stylesheet" href="/layout-editor.css" />
-  <link rel="stylesheet" href="/ui-dialog.css" />
   <script>
     if (window.matchMedia('(max-width: 820px)').matches) {
       location.replace('/spectator-m.html' + location.search + location.hash);
     }
   </script>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/mobile-icons.css" />
+  <link rel="stylesheet" href="/layout-editor.css" />
+  <link rel="stylesheet" href="/ui-dialog.css" />
 </head>
 <body class="spectator-shell">
   <header>
@@ -135,9 +136,9 @@
           <button id="btn-import" type="button" title="从 JSON 文件导入对局">导入</button>
           <input type="file" id="import-file" accept=".json" hidden />
         </div>
-        <div id="status"></div>
+        <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
-      <section id="turn-info"></section>
+      <section id="turn-info" role="status" aria-live="polite" aria-atomic="true"></section>
       <section id="vision-switch" class="vision-switch" hidden aria-label="视野切换"></section>
       <section id="event-detail">
         <h3>当前事件</h3>

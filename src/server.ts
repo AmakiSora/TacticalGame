@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyCompress from '@fastify/compress';
 import fastifyCors from '@fastify/cors';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { loadMaps, mapCount } from './config/loader.js';
@@ -66,12 +67,19 @@ export function readRuntimeConfig(): RuntimeConfig {
   };
 }
 
-function isRateLimitedPath(method: string, url: string): boolean {
+export function isRateLimitedPath(method: string, url: string): boolean {
   if (method === 'GET' && /\/api\/games\/[^/]+\/events$/.test(url)) return true;
+  // 高成本匿名读路径（审计 #17）：回放列表/详情、模型目录、竞技场参与者都会触发
+  // 同步读文件/目录扫描，按同一预算限流（120/min/IP 足够正常浏览与轮询）。
+  // 对局状态 GET 不在此列：agent 合法轮询频率高，且有 ETag/304 前置。
+  if (method === 'GET' && (
+    url === '/api/records' || url.startsWith('/api/records/')
+    || url === '/api/rl/models' || url === '/api/arena/participants'
+  )) return true;
   // 随机地图预览是 CPU 生成入口；没有理由绕过限流。
   if (method === 'POST' && url === '/api/maps/random/preview') return true;
-  // 所有对局写接口（动作、计划、房主管理、删除、加入/离开）统一覆盖。
-  return ['POST', 'PATCH', 'DELETE'].includes(method) && /^\/api\/games(\/|$)/.test(url);
+  // 所有对局写接口（动作、计划、房主管理含 PUT host/seats、删除、加入/离开）统一覆盖。
+  return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && /^\/api\/games(\/|$)/.test(url);
 }
 
 /**
@@ -169,6 +177,11 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
     credentials: true,
   });
 
+  // 纵深防御（审计 #13）：页面 meta 之外，响应头也禁止把带令牌的 URL 带进 Referer。
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('Referrer-Policy', 'no-referrer');
+  });
+
   app.addHook('onRequest', async (req, reply) => {
     const url = req.url.split('?')[0]!;
     if (!isRateLimitedPath(req.method, url)) return;
@@ -228,13 +241,17 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
     return { status: 'ready' };
   });
   app.get('/metrics', async (req, reply) => {
-    const expected = process.env.METRICS_TOKEN;
+    const expected = process.env.METRICS_TOKEN?.trim();
     if (expected) {
-      const provided = req.headers['x-metrics-token']
-        ?? (typeof req.headers.authorization === 'string'
+      const header = req.headers['x-metrics-token'];
+      const provided = typeof header === 'string'
+        ? header
+        : (typeof req.headers.authorization === 'string'
           ? req.headers.authorization.replace(/^Bearer\s+/i, '')
           : undefined);
-      if (provided !== expected) {
+      // 定长摘要后常量时间比较（审计 #18）：不同长度/数组头也走同一路径，不泄露前缀。
+      const digest = (value: string) => createHash('sha256').update(value).digest();
+      if (typeof provided !== 'string' || !timingSafeEqual(digest(provided), digest(expected))) {
         return reply.code(401).send({ error: '指标凭证无效', code: 'invalid_metrics_token' });
       }
     }

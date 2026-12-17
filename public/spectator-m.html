@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TacticalGame — 观战（手机）</title>
   <link rel="stylesheet" href="/spectator-m.css" />
@@ -28,11 +29,11 @@
   <button id="game-picker-button" type="button" hidden aria-hidden="true"></button>
 
   <div id="turn-strip" class="turn-strip" aria-label="对局状态">
-    <div id="turn-info" class="turn-badge"></div>
+    <div id="turn-info" class="turn-badge" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="actions-display" class="actions-display strip-actions"></div>
     <div class="hud-chip hud-status strip-status">
       <span class="hud-label">状态</span>
-      <strong id="status" class="hud-value">—</strong>
+      <strong id="status" class="hud-value" role="status" aria-live="polite" aria-atomic="true">—</strong>
     </div>
   </div>
 
@@ -139,7 +140,7 @@
   </nav>
 
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="drawer" class="drawer hidden" aria-hidden="true">
+  <aside id="drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
     <div class="drawer-handle"></div>
     <div class="drawer-header">
       <h2 id="drawer-title">对局</h2>

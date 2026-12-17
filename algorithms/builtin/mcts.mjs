@@ -5,6 +5,26 @@
 // 注意：utils.enemyTargets 等目标结构为 { kind: 'unit' | 'headquarters', entity }
 
 /**
+ * 随机源（审计第 74 条）：优先用 ctx.rng（评估链路按 decisionSeed 播种，
+ * 同种子同局面动作可复现）；线上 runner 不传种子时按对局/座位/轮号本地
+ * 播种，同样不用全局 Math.random。mulberry32 与 matrix-eq 同款实现。
+ */
+function seededRng(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  let a = h >>> 0;
+  return function next() {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
  * MCTS 节点
  */
 class MCTSNode {
@@ -53,6 +73,7 @@ class MCTS {
     this.iterationLimit = config.iterationLimit || 100;
     this.explorationConstant = config.explorationConstant || 1.414;
     this.maxDepth = config.maxDepth || 8;
+    this.rng = typeof config.rng === 'function' ? config.rng : seededRng('mcts');
   }
 
   /** 运行 MCTS 搜索 */
@@ -241,7 +262,7 @@ class MCTS {
       return this.evaluate(state);
     }
 
-    const randomAction = actions[Math.floor(Math.random() * actions.length)];
+    const randomAction = actions[Math.floor(this.rng() * actions.length)];
     const newState = this.applyAction(state, randomAction);
     return this.simulate(newState, depth + 1);
   }
@@ -338,8 +359,8 @@ export default {
   name: 'mcts',
   description: '蒙特卡洛树搜索：通过模拟推演选择最优动作',
 
-  async decide(game, utils) {
-    const owner = game.turn?.currentPlayerId || game.turn?.currentOwner;
+  async decide(game, utils, ctx) {
+    const owner = ctx?.owner || game.turn?.currentPlayerId || game.turn?.currentOwner;
     if (!owner) return null;
 
     // 部署先行：MCTS 动作空间不含 deploy
@@ -352,10 +373,16 @@ export default {
     if (!hasActions) return null;
 
     // 运行 MCTS 搜索
+    const roundNumber = game.turn?.roundNumber ?? game.turn?.turnNumber ?? 1;
     const mcts = new MCTS(game, owner, utils, {
       iterationLimit: 100,  // 每个决策100次模拟
       explorationConstant: 1.414,
       maxDepth: 8,
+      // 评估传 decisionSeed 时 worker 已播种 ctx.rng；无种子（线上）按
+      // 对局/座位/轮号播种，同局面重问动作一致、跨轮随机源不同。
+      rng: typeof ctx?.rng === 'function'
+        ? ctx.rng
+        : seededRng(`${game.id ?? 'anon'}:${owner}:${roundNumber}`),
     });
 
     const action = mcts.search();

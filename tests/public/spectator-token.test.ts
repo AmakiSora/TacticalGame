@@ -95,18 +95,32 @@ function loadSpectatorStore(file: string, options: { search?: string; seed?: Rec
   const body = source.slice(start, end);
   const storage = memoryStorage();
   for (const [key, value] of Object.entries(options.seed || {})) storage.setItem(key, value);
+  const location: any = { pathname: '/spectator.html', search: options.search ?? '', hash: '' };
+  const historyCalls: unknown[][] = [];
   const context: any = {
     localStorage: storage,
     URLSearchParams,
-    window: { location: { search: options.search ?? '' } },
+    window: {
+      location,
+      history: {
+        replaceState: (...args: unknown[]) => {
+          historyCalls.push(args);
+          const next = String(args[2]);
+          location.search = next.includes('?') ? next.slice(next.indexOf('?')) : '';
+        },
+      },
+    },
   };
+  // 注入真实的 URL 清理 helper（去掉 ESM export 后在 vm 里执行）。
+  const helper = read('public/url-token.js').replace('export function stripSpectatorTokenFromUrl', 'function stripSpectatorTokenFromUrl');
   context.globalThis = context;
   vm.createContext(context);
+  vm.runInContext(`${helper}\nglobalThis.stripSpectatorTokenFromUrl = stripSpectatorTokenFromUrl;`, context);
   vm.runInContext(
     `${body}\nglobalThis.__api = { spectatorTokenKey, readSpectatorTokenFor, writeSpectatorTokenFor };`,
     context,
   );
-  return { api: context.__api, storage };
+  return { api: context.__api, storage, location, historyCalls };
 }
 
 describe('host spectator link', () => {
@@ -200,6 +214,8 @@ describe('spectator tokens are stored per game', () => {
       const h = loadSpectatorStore(file, { search: '?gameId=game-a&spectatorToken=url-token' });
       expect(h.api.readSpectatorTokenFor('game-a'), file).toBe('url-token');
       expect(h.api.readSpectatorTokenFor('game-b'), file).toBe('');
+      expect(h.location.search, file).toBe('?gameId=game-a');
+      expect(h.historyCalls, file).toHaveLength(1);
     }
   });
 

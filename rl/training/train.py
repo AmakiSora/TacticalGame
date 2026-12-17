@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import os
+import platform
+import random
 import shutil
 import subprocess
 import sys
@@ -53,15 +55,154 @@ from env import (
 from extractors import build_policy_kwargs
 from local_env import LocalHexGameEnv
 
+# ---------------------------------------------------------------------------
+# 训练种子（审计第 68 条）
+#
+# 此前 train.py 从不播种：策略初始化、rollout 采样、环境 np_random（地图混合、
+# 座位、对手抽样、随机图种子）全靠进程熵，同一配置两次训练不可复现，胜率差异
+# 无法归因。现在统一入口：RL_SEED 环境变量，未设时用固定默认种子并在日志与
+# checkpoint 目录的 run_manifest.json 里记录。选固定默认而非随机生成后记录，
+# 是因为默认行为本身就应可复现、可横向对比；需要换种子做方差估计时显式设
+# RL_SEED，manifest 会记下实际值与来源。代价是忘了设 RL_SEED 的多次训练会
+# 同源——这正是日志里每次打印 seed 的原因。
+#
+# checkpoint RNG 契约（务实版）：SB3 的模型 zip 含 seed 字段、策略/优化器
+# 状态、观测/动作空间、system_info 与 sb3 版本，但**不含** python/numpy/
+# torch/cuda 的 RNG 状态、各子环境 np_random 状态、rollout buffer 与进行中
+# 的对局（子环境与 TS 引擎 worker 的 RNG 也不在本进程可达范围）。因此续训
+# 不做逐位延续：按本次 RL_SEED 重新播种全部 RNG、环境新开对局。同
+# checkpoint + 同 seed + 同配置的续训轨迹可复现，但不等同于不间断训练。
+# 另：PYTHONHASHSEED 只能在进程启动前设置，本模块无法事后控制 hash 随机化；
+# GPU 上播种也不保证逐位确定（非确定性 kernel / TF32 / 跨硬件差异仍在）。
+# ---------------------------------------------------------------------------
+
+DEFAULT_RL_SEED = 42
+MAX_RL_SEED = 2**31 - 1
+
+
+def resolve_rl_seed(environ: Any | None = None) -> tuple[int, str]:
+    """解析 RL_SEED，返回 (种子, 来源)；未设/为空用固定默认种子。"""
+    raw = str((os.environ if environ is None else environ).get("RL_SEED", "")).strip()
+    if not raw:
+        return DEFAULT_RL_SEED, "default"
+    try:
+        seed = int(raw)
+    except ValueError:
+        raise ValueError(f"RL_SEED must be an integer between 0 and {MAX_RL_SEED}, got {raw!r}") from None
+    if not 0 <= seed <= MAX_RL_SEED:
+        raise ValueError(f"RL_SEED must be an integer between 0 and {MAX_RL_SEED}, got {raw!r}")
+    return seed, "RL_SEED"
+
+
+def derive_env_seed(base_seed: int, rank: int) -> int:
+    """第 rank 个并行环境的种子。与 SB3 VecEnv.seed(base) 在首次 reset 时
+    下发的 base+rank 一致，工厂内预播种与 reset 播种因此同源不打架。"""
+    if rank < 0:
+        raise ValueError("env rank must be >= 0")
+    return int(base_seed) + int(rank)
+
+
+def seed_everything(seed: int, *, random_module: Any = random, numpy_module: Any = np, torch_module: Any = torch) -> dict[str, bool]:
+    """统一播种 python random / NumPy 旧版全局 RNG / PyTorch（含 CUDA）。
+
+    必须在创建向量环境与模型之前调用（策略初始化在模型构造里就消耗 torch
+    RNG）。子进程环境在各自工厂里以派生种子再调一次，覆盖对手模型随机采样
+    等子进程内的 torch/numpy 随机源。模块参数可注入，便于无 torch 环境单测。
+    """
+    seed = int(seed)
+    random_module.seed(seed)
+    numpy_module.random.seed(seed % 2**32)
+    torch_module.manual_seed(seed)
+    cuda_available = bool(torch_module.cuda.is_available())
+    if cuda_available:
+        torch_module.cuda.manual_seed_all(seed)
+    return {"python": True, "numpy": True, "torch": True, "cuda": cuda_available}
+
+
+def seed_env_spaces(env: Any, seed: int) -> None:
+    """播种环境动作/观测空间（space.sample 的随机源）。
+
+    环境本体的 np_random 由 VecEnv.seed 在首次 reset(seed=base+rank) 时
+    初始化（内联评估环境则由回调逐局显式传种子），这里不重复造入口。
+    """
+    for space in (getattr(env, "action_space", None), getattr(env, "observation_space", None)):
+        if space is not None and hasattr(space, "seed"):
+            space.seed(int(seed))
+
+
+def _package_version(name: str) -> str:
+    try:
+        from importlib.metadata import version
+
+        return version(name)
+    except Exception:
+        return "unknown"
+
+
+def runtime_versions() -> dict[str, str]:
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "torch": torch.__version__,
+        "gymnasium": _package_version("gymnasium"),
+        "stable_baselines3": _package_version("stable-baselines3"),
+        "sb3_contrib": _package_version("sb3-contrib"),
+    }
+
+
+def build_seed_manifest(*, seed: int, seed_source: str, num_envs: int, model_version: str, map_id: str, resume: bool, load_path: str, device: str, run_stamp: str) -> dict[str, Any]:
+    """写入 checkpoint 目录的运行清单：seed 与版本信息随断点一起留存。"""
+    return {
+        "seed": int(seed),
+        "seed_source": seed_source,
+        "env_seeds": [derive_env_seed(seed, rank) for rank in range(num_envs)],
+        "num_envs": int(num_envs),
+        "model_version": model_version,
+        "map_id": map_id,
+        "resume": bool(resume),
+        "load_path": load_path or None,
+        "device": device,
+        "run_stamp": run_stamp,
+        "versions": runtime_versions(),
+        "rng_contract": (
+            "SB3 checkpoint stores the seed field, policy/optimizer state, spaces and system info, "
+            "but not python/numpy/torch/cuda RNG states, per-env np_random states, rollout buffer "
+            "or in-progress episodes. Resume re-seeds every RNG from RL_SEED and starts fresh "
+            "episodes: reproducible for the same checkpoint+seed+config, not a bit-exact "
+            "continuation of uninterrupted training."
+        ),
+    }
+
+
+def write_seed_manifest(checkpoint_dir: str, manifest: dict[str, Any]) -> Path:
+    """原子写入 run_manifest.json；同目录已有清单（复用目录续训）时不覆盖，
+    改写带 run_stamp 的文件名，保留每次运行的种子出处。"""
+    directory = Path(checkpoint_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "run_manifest.json"
+    if target.exists():
+        target = directory / f"run_manifest_{manifest.get('run_stamp', 'run')}.json"
+    tmp = target.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, target)
+    return target
+
 
 def mask_fn(env):
     return env.action_masks()
 
 
-def make_train_env(map_id: str, opponent_style: str, model_opponent_probability: float, opponent_model_path: str, self_play_dir: str, self_play_probability: float, anchor_model_path: str, anchor_probability: float, map_mix: list[tuple[str, float]], opponent_stochastic_probability: float = 0.0, algorithm_mix: dict[str, float] | None = None, algorithm_opponent_probability: float = 0.0, algorithm_epsilon: float = 0.0):
-    """模块级工厂：返回可被 spawn 子进程 pickle 的 env 构造器。每个环境自带一个引擎 worker。"""
+def make_train_env(map_id: str, opponent_style: str, model_opponent_probability: float, opponent_model_path: str, self_play_dir: str, self_play_probability: float, anchor_model_path: str, anchor_probability: float, map_mix: list[tuple[str, float]], opponent_stochastic_probability: float = 0.0, algorithm_mix: dict[str, float] | None = None, algorithm_opponent_probability: float = 0.0, algorithm_epsilon: float = 0.0, seed: int | None = None):
+    """模块级工厂：返回可被 spawn 子进程 pickle 的 env 构造器。每个环境自带一个引擎 worker。
+
+    seed 为该环境的派生种子（derive_env_seed(RL_SEED, rank)）：在子进程内
+    先播种 python/numpy/torch 再建环境，覆盖对手随机采样等子进程随机源；
+    环境 np_random 随后由 VecEnv 首次 reset(seed=同一派生值) 初始化。
+    """
 
     def _init():
+        if seed is not None:
+            seed_everything(seed)
         # 子进程里只跑对手模型的单样本推理；torch 默认按核数开线程，
         # N 个环境 × 核数个线程会互相争抢，单线程反而更快。
         torch.set_num_threads(1)
@@ -80,6 +221,8 @@ def make_train_env(map_id: str, opponent_style: str, model_opponent_probability:
             algorithm_opponent_probability=algorithm_opponent_probability,
             algorithm_epsilon=algorithm_epsilon,
         )
+        if seed is not None:
+            seed_env_spaces(env, seed)
         return Monitor(env)
 
     return _init
@@ -920,6 +1063,17 @@ class ResourceMonitorCallback(BaseCallback):
 
 
 def main() -> None:
+    # 审计第 68 条：创建向量环境/模型之前先统一播种（策略初始化在模型构造
+    # 里就消耗 torch RNG，事后补播种救不回）。未设 RL_SEED 用固定默认种子。
+    seed, seed_source = resolve_rl_seed()
+    seeded = seed_everything(seed)
+    versions = runtime_versions()
+    print(
+        f"[train] seed={seed} source={seed_source} seeded={seeded} "
+        f"versions python={versions['python']} numpy={versions['numpy']} torch={versions['torch']} "
+        f"gymnasium={versions['gymnasium']} sb3={versions['stable_baselines3']} sb3_contrib={versions['sb3_contrib']}",
+        flush=True,
+    )
     map_id = env_str("RL_MAP_ID", "default")
     opponent_style = env_str("RL_OPPONENT_STYLE", "mixed")
     # 与 rl/RELEASE_NOTES.md 顶部条目的版本号保持一致，每次变更训练环境时同步更新。
@@ -1115,6 +1269,15 @@ def main() -> None:
         flush=True,
     )
 
+    # seed 与版本信息随断点留存（checkpoint 目录 run_manifest.json），
+    # 复现一次训练所需的种子出处不依赖控制台日志是否还在。
+    manifest_path = write_seed_manifest(checkpoint_dir, build_seed_manifest(
+        seed=seed, seed_source=seed_source, num_envs=num_envs,
+        model_version=model_version, map_id=map_id, resume=resume,
+        load_path=load_path, device=device, run_stamp=run_stamp,
+    ))
+    print(f"[train] seed manifest: {manifest_path} env_seeds={[derive_env_seed(seed, rank) for rank in range(num_envs)]}", flush=True)
+
     if tensorboard_available():
         tb_log = tb_dir
     else:
@@ -1124,10 +1287,15 @@ def main() -> None:
     # 并行训练环境：每个环境一个独立引擎 worker；sb3 通过 env_method("action_masks")
     # 从各子环境收集动作掩码，无需 ActionMasker 包装。单环境用 DummyVecEnv 保持同构。
     env_fns = [
-        make_train_env(map_id, opponent_style, model_opponent_probability, resolved_opponent_path, snapshot_dir if self_play_probability > 0 else "", self_play_probability, anchor_model if self_play_probability > 0 else "", anchor_probability, map_mix, opponent_stochastic_probability, algorithm_mix, algorithm_opponent_probability, algorithm_epsilon)
-        for _ in range(num_envs)
+        make_train_env(map_id, opponent_style, model_opponent_probability, resolved_opponent_path, snapshot_dir if self_play_probability > 0 else "", self_play_probability, anchor_model if self_play_probability > 0 else "", anchor_probability, map_mix, opponent_stochastic_probability, algorithm_mix, algorithm_opponent_probability, algorithm_epsilon, seed=derive_env_seed(seed, rank))
+        for rank in range(num_envs)
     ]
     env = SubprocVecEnv(env_fns) if num_envs > 1 else DummyVecEnv(env_fns)
+    # 显式给向量环境播种：首次 reset 时各子环境拿到 seed+rank（与工厂预
+    # 播种同源）。不依赖模型构造/load 内部 set_random_seed 的调用时机；
+    # 之后模型侧再播种同一值只是重置同一组待下发种子，无副作用。
+    if hasattr(env, "seed"):
+        env.seed(seed)
     eval_envs: dict[str, Any] = {}
     try:
         if resume:
@@ -1151,6 +1319,17 @@ def main() -> None:
             model.tensorboard_log = tb_log
             # sb3 的 load 不恢复 verbose；不设则续训日志里没有 rollout/train 表。
             model.verbose = 1
+            # 审计第 68 条 RNG 契约：断点 zip 只含 seed 字段与权重/优化器，
+            # 不含各 RNG 状态；续训按本次 RL_SEED 经 set_random_seed 统一
+            # 重播种（python/numpy/torch/cuda + VecEnv 下一 reset 的环境种子
+            # + 动作空间），环境新开对局。可复现，但非不间断训练的逐位延续。
+            model.set_random_seed(seed)
+            print(
+                f"[train] resume RNG re-seeded from seed={seed} ({seed_source}); "
+                "checkpoint does not store RNG states, so this is a reproducible restart, "
+                "not a bit-exact continuation",
+                flush=True,
+            )
             maybe_compile_policy(model)
         else:
             # 与续训路径一致地应用 RL_LR_MODE：此前这里硬编码 lr_schedule，
@@ -1170,6 +1349,9 @@ def main() -> None:
                 tensorboard_log=tb_log,
                 device=device,
                 verbose=1,
+                # 构造传 seed：sb3 在建策略前 set_random_seed，覆盖
+                # python/numpy/torch/cuda、VecEnv 环境种子与动作空间。
+                seed=seed,
             )
             maybe_compile_policy(model)
 
@@ -1233,6 +1415,10 @@ def main() -> None:
                     anchor_model_path=anchor_model,
                     anchor_probability=1.0,
                 ), mask_fn)
+            # 内联评估环境空间同样播种；逐局 reset 种子仍走回调的固定
+            # seed_prefix 配对口径，不随 RL_SEED 变，保持跨训练可比。
+            for eval_rank, eval_env in enumerate(eval_envs.values()):
+                seed_env_spaces(eval_env, derive_env_seed(seed, 10_000 + eval_rank))
             callbacks.append(MaskableEvalCallback(
                 eval_envs,
                 eval_freq=eval_freq,

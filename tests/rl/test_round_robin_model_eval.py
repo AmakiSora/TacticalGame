@@ -62,9 +62,12 @@ def test_plan_tasks_keeps_model_batches_on_enabled_maps():
 
 def test_completed_pairs_count_as_skipped_games_not_model_skips():
     ordered = sorted([GREEDY, RANDOM, MODEL], key=lambda part: part[1])
-    counts = {("whirlpool", "algo_greedy@v1", "algo_random@v1"): 2}
+    # 计数键含 evalProfile（审计第 72 条）：只有同口径已完成局数算跳过。
+    profile = round_robin.current_profile_key("standard", 2)
+    counts = {("whirlpool", "algo_greedy@v1", "algo_random@v1", profile): 2}
     tasks, skipped_games, model_skipped = round_robin.plan_tasks(
-        ordered, ["whirlpool"], "salt", counts, 2, {"whirlpool": "打不出结果"})
+        ordered, ["whirlpool"], "salt", counts, 2, {"whirlpool": "打不出结果"},
+        profile)
 
     assert tasks == []
     assert skipped_games == 2

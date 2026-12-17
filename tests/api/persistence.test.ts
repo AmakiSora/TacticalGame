@@ -100,6 +100,35 @@ describe('game persistence API', () => {
     }
   });
 
+  it('host skip-turn idempotency record survives restart and does not skip twice', async () => {
+    const file = tempStateFile();
+    process.env.TACTICAL_GAME_STATE_FILE = file;
+    const app = await buildServer();
+    const { gameId, hostToken } = await createAndJoin(app);
+    const key = 'host-skip-restart';
+    const first = await app.inject({
+      method: 'POST', url: `/api/games/${gameId}/host/skip-turn`,
+      headers: { 'x-host-token': hostToken, 'idempotency-key': key }, payload: {},
+    });
+    expect(first.statusCode).toBe(200);
+    expect(globalStore.get(gameId)!.turn.currentPlayerId).toBe('player_b');
+    await app.close();
+
+    const restoredApp = await buildServer();
+    try {
+      const retry = await restoredApp.inject({
+        method: 'POST', url: `/api/games/${gameId}/host/skip-turn`,
+        headers: { 'x-host-token': hostToken, 'idempotency-key': key }, payload: {},
+      });
+      expect(retry.statusCode).toBe(200);
+      expect(retry.headers['idempotent-replay']).toBe('true');
+      // 重启后同键重试只回放首次响应，不能再跳过 player_b。
+      expect(globalStore.get(gameId)!.turn.currentPlayerId).toBe('player_b');
+    } finally {
+      await restoredApp.close();
+    }
+  });
+
   it('requires control authorization to delete games and removes them from persistence', async () => {
     const file = tempStateFile();
     process.env.TACTICAL_GAME_STATE_FILE = file;

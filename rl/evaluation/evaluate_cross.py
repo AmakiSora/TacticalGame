@@ -129,6 +129,7 @@ for _sub in ("envs", "runners", "training", "evaluation"):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from eval_profile import build_eval_profile, profile_key, record_profile_key
 from mode_rules import is_plan_mode, normalize_mode_rules
 
 # 明细数据默认目录：arena/details/<批次>.jsonl，一局一行。
@@ -172,6 +173,9 @@ def parse_args():
                         help="每步额外记录模型内部信号（价值估计/策略熵）；需对每个动作多做一次策略前向，跑批耗时约翻倍")
     parser.add_argument("--verbose", action="store_true", help="打印每个动作")
     parser.add_argument("--seed-prefix", default="cross", help="随机图评估种子前缀；配对换边局共享同一种子")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="编排器并行批次数（round_robin --jobs 透传）；写入每局记录，"
+                             "供墙钟截止算法的截断率归因（审计第 74 条）")
     return parser.parse_args()
 
 
@@ -201,8 +205,12 @@ def seat_breakdown(records: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
-def load_stats(stats_file: Path, pair: set[str], map_id: str) -> list[dict[str, Any]]:
-    """读累计文件，只保留同一模型对与同一地图的记录。"""
+def load_stats(stats_file: Path, pair: set[str], map_id: str,
+               profile: tuple | None = None) -> list[dict[str, Any]]:
+    """读累计文件，只保留同一参与者对、同一地图（且同 evalProfile）的记录。
+
+    传 profile 时旧口径记录不进累计汇总，与 round_robin 计数同口径（审计第 72 条）。
+    """
     records: list[dict[str, Any]] = []
     if not stats_file.exists():
         return records
@@ -217,6 +225,8 @@ def load_stats(stats_file: Path, pair: set[str], map_id: str) -> list[dict[str, 
         if record.get("map") != map_id:
             continue
         if set(record.get("players", {}).values()) != pair:
+            continue
+        if profile is not None and record_profile_key(record) != profile:
             continue
         records.append(record)
     return records
@@ -379,21 +389,44 @@ class AlgorithmController:
         # 版本随规格传入（round_robin 从 registry.mjs 读当前版本后拼进规格）；
         # 裸 algo:<name> 规格不带版本，明细里如实记"未标版本"。
         self.version = f"算法 {algorithm_name}" + (f"@{version}" if version else "（未标版本）")
+        # 本局决策种子基（play_one_game 按局注入）；None 时不传 decisionSeed，
+        # worker/算法保持旧行为。派生见 decision_seed_base。
+        self.decision_seed_base: str | None = None
 
     def reset_for_game(self):
         # 算法无跨局状态。
         pass
 
     def act_with_info(self, state: dict[str, Any], stochastic: bool) -> tuple[str, dict[str, Any], dict[str, Any]]:
-        result = self.worker.call({"cmd": "decide", "owner": self.side, "algorithm": self.algorithm})
+        command: dict[str, Any] = {"cmd": "decide", "owner": self.side,
+                                   "algorithm": self.algorithm}
+        seed = None
+        if self.decision_seed_base:
+            # 种子按轮稳定：计划缓存型算法（matrix-eq/kriegspiel/tempo-weave）
+            # 同一轮多次 decide 必须命中同一计划，逐动作换种子会每步重求解；
+            # 轮号进种子保证跨轮随机源不同（审计第 74 条）。
+            round_number = int((state.get("turn") or {}).get("roundNumber") or 1)
+            seed = f"{self.decision_seed_base}|r{round_number}"
+            command["decisionSeed"] = seed
+        result = self.worker.call(command)
+        # 决策诊断（审计第 74 条）：worker 实测 decide 耗时与算法自报的墙钟
+        # 截断标志随动作日志落明细，局级汇总进 matches.jsonl 摘要行。
+        info: dict[str, Any] = {"kind": "algorithm"}
+        if seed:
+            info["decisionSeed"] = seed
+        if isinstance(result.get("decisionMs"), (int, float)):
+            info["decisionMs"] = result["decisionMs"]
+        if result.get("truncated"):
+            info["truncated"] = True
         if result.get("endTurn"):
-            return "end_turn", {}, {"kind": "algorithm", "decision": "end_turn"}
+            info["decision"] = "end_turn"
+            return "end_turn", {}, info
         action = result.get("action") or {}
         action_type = action.get("type")
         if not isinstance(action_type, str):
             raise RuntimeError(f"worker decide 返回缺少 type 的动作: {action!r}")
         payload = action.get("payload") if isinstance(action.get("payload"), dict) else {}
-        return action_type, payload, {"kind": "algorithm"}
+        return action_type, payload, info
 
     @property
     def short(self) -> str:
@@ -419,6 +452,17 @@ def make_controller(label: str, spec: str, side: str, args, worker: "EngineWorke
         return AlgorithmController(label, name, version.strip() or None, side, worker)
     return SideController(label, spec, side, args.device,
                           record_policy_stats=args.policy_stats)
+
+
+def decision_seed_base(seed_prefix: str, labels: list[str], game_index: int, seat: str) -> str:
+    """算法决策种子基：seedPrefix + 参与者对（排序，换座不变）+ 局号 + 座位。
+
+    审计第 74 条：此前 mcts 用全局 Math.random、matrix-eq 用随机 game.id 播种，
+    同参数重跑不可复现。种子基逐局逐座不同、同参数可复现；act 时再拼轮号
+    （同轮稳定，保计划缓存）。换座配对的两局局号与座位都不同，随机源不串扰。
+    """
+    pair = "vs".join(sorted(labels))
+    return f"{seed_prefix}|{pair}|g{game_index}|{seat}"
 
 
 def reset_command(args, game_index: int) -> dict[str, Any]:
@@ -822,6 +866,9 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
         print(f"  警告：事件流缺失 {missing} 条（seq {ranges}），该局明细 events/derived 不完整"
               f"（timeline/final 不受影响）")
 
+    profile = build_eval_profile(
+        (state.get("config") or {}).get("mode", "standard"),
+        len(seat_map), getattr(args, "rules_version", None))
     final = _final_summary(state)
     final["rankGroups"] = rank_groups(
         state, {seat: controller.label for seat, controller in seat_map.items()})
@@ -836,7 +883,16 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
             # 战斗 RNG 种子（审计第 73 条）：与 mapSeed 分开记录，复现一局需两者。
             "combatSeed": combat_seed,
             "playerCount": len(seat_map),
-            "rulesVersion": getattr(args, "rules_version", None),
+            # 评估口径档案（审计第 72 条）：计数只认同档案记录；双人 rulesVersion
+            # 自此填派生值（<mode>-2p-v1），不再为空。
+            "evalProfile": profile,
+            "rulesVersion": profile["rulesVersion"],
+            # 并发批次数与决策种子基（审计第 74 条）：截断归因与逐局复现入口。
+            "jobs": int(getattr(args, "jobs", 1) or 1),
+            "decisionSeedBase": {
+                seat: getattr(controller, "decision_seed_base", None)
+                for seat, controller in seat_map.items()
+            },
             "schedule": getattr(args, "schedule_by_index", {}).get(game_index),
             "models": {seat: {"name": controller.label, "kind": getattr(controller, "kind", "model"),
                               "version": controller.version,
@@ -851,6 +907,7 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
                 "device": args.device,
                 "seedPrefix": args.seed_prefix,
                 "policyStats": bool(args.policy_stats),
+                "jobs": int(getattr(args, "jobs", 1) or 1),
             },
             "durationSec": round(duration, 3),
             "eventsIncomplete": bool(collector.gaps),
@@ -867,6 +924,20 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
             # 逐人模式拒绝路径上可能差 1（失败标记追加一条日志），均值分母用它。
             "decisionTimeSec": {seat: round(decision_time.get(seat, 0.0), 3) for seat in _SEATS},
             "decisionCount": {seat: int(decision_count.get(seat, 0)) for seat in _SEATS},
+            # 墙钟截断次数与单次 decide 耗时峰值（审计第 74 条）：取自动作日志的
+            # worker 诊断；未自报截断的算法恒为 0（不等于未截断，见 RELEASE_NOTES）。
+            "decisionTruncated": {
+                seat: sum(1 for entry in action_log
+                          if entry["seat"] == seat and entry.get("truncated"))
+                for seat in _SEATS
+            },
+            "maxDecisionMs": {
+                seat: max((float(entry["decisionMs"]) for entry in action_log
+                           if entry["seat"] == seat
+                           and isinstance(entry.get("decisionMs"), (int, float))),
+                          default=None)
+                for seat in _SEATS
+            },
         },
         "final": final,
         "derived": _derive_event_stats(collector),
@@ -1046,6 +1117,11 @@ def play_one_game(worker: EngineWorker, seat_map: dict[str, SideController], arg
                   game_index: int) -> tuple[str | None, int, int, dict[str, Any]]:
     """跑完一局，返回 (winner, acted, rounds, detail)；detail 为该局完整明细。"""
     started_at = time.perf_counter()
+    labels = [controller.label for controller in seat_map.values()]
+    for seat, controller in seat_map.items():
+        if getattr(controller, "kind", "model") == "algorithm":
+            controller.decision_seed_base = decision_seed_base(
+                args.seed_prefix, labels, game_index, seat)
     command = reset_command(args, game_index)
     map_seed = (command.get("random") or {}).get("seed")
     collector = EventCollector()
@@ -1163,6 +1239,7 @@ def main():
         else:
             stats_file = None
         run_started = time.monotonic()
+        last_profile: tuple | None = None
         spec_by_name = {names[seat]: specs[seat] for seat in _SEATS}
         game_indexes = (list(args.schedule_by_index) if args.schedule_file
                         else list(range(1, args.games + 1)))
@@ -1197,6 +1274,7 @@ def main():
             print(f"— 第 {game_position}/{args.games} 局（"
                   + " vs ".join(controllers[seat].short for seat in _SEATS) + "）")
             winner, acted, rounds, detail = play_one_game(workers[0], controllers, args, game_index)
+            last_profile = profile_key(detail["meta"]["evalProfile"])
             seats = {seat: controller.label for seat, controller in controllers.items()}
             writer.append(detail)
             end_reason = detail["summary"]["endReason"]
@@ -1219,7 +1297,14 @@ def main():
                 "players": seats,
                 "winner": winner_label,
                 "playerCount": len(seats),
-                "rulesVersion": args.rules_version,
+                # 评估口径档案（审计第 72 条）：round_robin 计数键纳入此档案，
+                # 旧口径记录不占新名额。rulesVersion 同步填档案值（双人不再为空）。
+                "evalProfile": detail["meta"]["evalProfile"],
+                "rulesVersion": detail["meta"]["rulesVersion"],
+                # 并发与墙钟截断（审计第 74 条）：jobs 为编排器并行批次数，
+                # decisionTruncated 为各座位自报截断的 decide 次数。
+                "jobs": detail["meta"]["jobs"],
+                "decisionTruncated": detail["summary"]["decisionTruncated"],
                 "rankGroups": detail["final"]["rankGroups"],
                 "manifestHash": schedule.get("manifestHash") if schedule else None,
                 "schedule": schedule,
@@ -1261,7 +1346,8 @@ def main():
             print(line)
 
         if stats_file is not None:
-            cumulative = load_stats(stats_file, set(participant_names), args.map_id)
+            cumulative = load_stats(stats_file, set(participant_names), args.map_id,
+                                    last_profile)
             print(f"\n===== 累计统计（{stats_file.name}，{len(cumulative)} 局）=====")
             for line in seat_breakdown(cumulative):
                 print(line)

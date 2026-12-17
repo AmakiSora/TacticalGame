@@ -4,7 +4,9 @@
 两两 × 指定地图批量互打，结果累积到单个 JSONL，
 供 script/generateArenaLeaderboard.mjs 评分与竞技场页面使用。
 
-- 断点续跑：按（参与者对, 地图）统计 JSONL 已有局数，只补差额，已跑对局不重复；
+- 断点续跑：按（参与者对, 地图, evalProfile）统计 JSONL 已有局数，只补差额；
+  evalProfile（mode/rulesVersion/engineVersion/playerCount，见 eval_profile.py）
+  与当前口径不一致的旧记录不占新名额（审计第 72 条），规则/引擎升版后自动重跑；
 - 每局完成即写入累积 JSONL（中断只丢进行中的一局），逐局进度行经 ``进度|`` 前缀
   实时透传到控制台，批次完成行与剩余耗时预估按各批预估单独计算；
 - 每次运行带随机盐 seed-prefix：重跑 random 图必产生新地图（静态图种子不生效，
@@ -84,6 +86,7 @@ for _sub in ("envs", "runners", "training", "evaluation"):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from eval_profile import build_eval_profile, current_profile_key, profile_key, record_profile_key
 from mode_rules import MODE_RULESETS, is_plan_mode, rules_key
 
 MODEL_RE = re.compile(r"^hex_ppo_(v\d+\.\d+\.\d+)_")
@@ -342,13 +345,17 @@ def describe_model_skips(model_skipped: dict[str, int], disabled_maps: dict[str,
 
 
 def plan_tasks(ordered: list[tuple[str, str]], maps: list[str], salt: str,
-               counts: dict[tuple[str, str, str], int], games_per_pair: int,
-               disabled_maps: dict[str, str]) -> tuple[list[dict], int, dict[str, int]]:
+               counts: dict[tuple, int], games_per_pair: int,
+               disabled_maps: dict[str, str],
+               profile: tuple | None = None) -> tuple[list[dict], int, dict[str, int]]:
     """按「地图 × 参与者对」生成待跑批次。
 
     返回 ``(批次, 已满足且不补跑的局数, 因地图不评估模型而跳过的批次)``。
     跳过只发生在「该图声明 modelEval: false 且对局至少一方是模型」；算法对算法照跑。
     种子前缀仍按地图下标与参与者下标生成，跳过不会移动其它批次的种子（断点续跑兼容）。
+    已有局数只认与 ``profile``（当前 evalProfile 键）一致的记录：同图同对但
+    mode/rulesVersion/引擎版本不同的旧局不占名额（审计第 72 条）；profile 为
+    None 时不认任何已有记录（fail-closed，全量补跑）。
     """
     tasks: list[dict] = []
     skipped_games = 0
@@ -358,7 +365,7 @@ def plan_tasks(ordered: list[tuple[str, str]], maps: list[str], salt: str,
         for i, j in itertools.combinations(range(len(ordered)), 2):
             spec_a, name_a = ordered[i]
             spec_b, name_b = ordered[j]
-            have = counts.get((map_id, name_a, name_b), 0)
+            have = counts.get((map_id, name_a, name_b, profile), 0) if profile else 0
             need = max(0, games_per_pair - have)
             if need % 2 == 1:
                 need += 1
@@ -377,20 +384,25 @@ def plan_tasks(ordered: list[tuple[str, str]], maps: list[str], salt: str,
     return tasks, skipped_games, model_skipped
 
 
-def _pair_key(map_id: str, name_a: str, name_b: str) -> tuple[str, str, str]:
-    """累积统计的键：地图 + 排序后的参与者显示名（座位次序不敏感）。"""
+def _pair_key(map_id: str, name_a: str, name_b: str,
+              profile: tuple | None = None) -> tuple:
+    """累积统计的键：地图 + 排序后的参与者显示名 + evalProfile 键。
+
+    座位次序不敏感；profile 隔离不同 mode/rulesVersion/引擎版本的记录
+    （审计第 72 条），旧记录的 profile 为 None、自成一桶且永不被当前口径认领。
+    """
     first, second = sorted((name_a, name_b))
-    return (map_id, first, second)
+    return (map_id, first, second, profile)
 
 
-def count_existing(stats_file: Path) -> tuple[dict[tuple[str, str, str], int],
-                                              dict[tuple[str, str, str], float]]:
-    """按（地图, 参与者 A, 参与者 B）统计 JSONL 已累积局数与总耗时（秒）。
+def count_existing(stats_file: Path) -> tuple[dict[tuple, int], dict[tuple, float]]:
+    """按（地图, 参与者 A, 参与者 B, evalProfile 键）统计已累积局数与总耗时（秒）。
 
     耗时取记录的 durationSec，供耗时预估用；早期无计时的旧局只计局数、不进样本。
+    无 evalProfile 的旧记录键尾为 None：只进自己的桶，不占当前口径名额。
     """
-    counts: dict[tuple[str, str, str], int] = {}
-    durations: dict[tuple[str, str, str], float] = {}
+    counts: dict[tuple, int] = {}
+    durations: dict[tuple, float] = {}
     if not stats_file.exists():
         return counts, durations
     for line in stats_file.read_text(encoding="utf-8").splitlines():
@@ -405,7 +417,8 @@ def count_existing(stats_file: Path) -> tuple[dict[tuple[str, str, str], int],
         if not isinstance(players, dict) or len(players) != 2:
             continue
         names = sorted(str(name) for name in players.values())
-        key = (str(record.get("map", "")), names[0], names[1])
+        key = (str(record.get("map", "")), names[0], names[1],
+               record_profile_key(record))
         counts[key] = counts.get(key, 0) + 1
         duration = record.get("durationSec")
         if isinstance(duration, (int, float)) and duration > 0:
@@ -415,7 +428,7 @@ def count_existing(stats_file: Path) -> tuple[dict[tuple[str, str, str], int],
 
 def build_command(python: str, script: Path, spec_a: str, spec_b: str,
                   map_id: str, games: int, stats_file: Path, seed_prefix: str,
-                  device: str, policy_stats: bool = False) -> list[str]:
+                  device: str, policy_stats: bool = False, jobs: int = 1) -> list[str]:
     command = [
         python, str(script),
         "--player-a", spec_a,
@@ -426,6 +439,9 @@ def build_command(python: str, script: Path, spec_a: str, spec_b: str,
         "--stats-file", str(stats_file),
         "--seed-prefix", seed_prefix,
         "--device", device,
+        # 并发数写入每局记录（审计第 74 条）：墙钟截止算法的截断率与 jobs 相关，
+        # 不记录就无法事后区分「算法慢」与「机器被并行批次挤占」。
+        "--jobs", str(jobs),
     ]
     if policy_stats:
         command.append("--policy-stats")
@@ -497,7 +513,9 @@ def build_three_player_manifest(ordered: list[tuple[str, str]], map_id: str,
     return document
 
 
-def count_three_player_existing(stats_file: Path) -> dict[tuple, list[dict]]:
+def count_three_player_existing(stats_file: Path,
+                                profile: tuple | None = None) -> dict[tuple, list[dict]]:
+    """三人已有记录；传 profile 时只认同口径记录（引擎升版后旧局不占名额）。"""
     records: dict[tuple, list[dict]] = {}
     if not stats_file.exists():
         return records
@@ -508,6 +526,8 @@ def count_three_player_existing(stats_file: Path) -> dict[tuple, list[dict]]:
             continue
         players = record.get("players")
         if record.get("playerCount") != 3 or not isinstance(players, dict) or len(players) != 3:
+            continue
+        if profile is not None and record_profile_key(record) != profile:
             continue
         names = tuple(sorted(str(name) for name in players.values()))
         key = (str(record.get("map", "")),) + names
@@ -569,7 +589,7 @@ def plan_three_player_tasks(ordered: list[tuple[str, str]], maps: list[str], sal
 
 
 def build_three_player_command(python: str, script: Path, task: dict, stats_file: Path,
-                               device: str) -> list[str]:
+                               device: str, jobs: int = 1) -> list[str]:
     command = [python, str(script)]
     for seat, spec, name in zip(("a", "b", "c"), task["specs"], task["names"]):
         command += [f"--player-{seat}", spec, f"--name-{seat}", name]
@@ -577,20 +597,21 @@ def build_three_player_command(python: str, script: Path, task: dict, stats_file
         "--games", str(task["games"]), "--map", task["map"],
         "--schedule-file", str(task["schedule_file"]),
         "--stats-file", str(stats_file), "--seed-prefix", task["seed_prefix"],
-        "--device", device,
+        "--device", device, "--jobs", str(jobs),
     ]
     return command
 
 
 
 def estimate_batch_seconds(task: dict, counts: dict, durations: dict,
-                           map_avgs: dict[str, float], mode: str) -> float:
+                           map_avgs: dict[str, float], mode: str,
+                           profile: tuple | None = None) -> float:
     """逐批次预估耗时（秒）：模型批保持常量；纯算法批单局耗时按
     同图同对累积历史均速 > 同图均速 > 模式兜底 的顺序取值。"""
     if not (task["spec_a"].startswith("algo:") and task["spec_b"].startswith("algo:")):
         return TASK_OVERHEAD_SEC_MODEL + task["games"] * SEC_PER_GAME_MODEL
     per_game: float | None = None
-    key = _pair_key(task["map"], task["name_a"], task["name_b"])
+    key = _pair_key(task["map"], task["name_a"], task["name_b"], profile)
     count = counts.get(key, 0)
     if count and key in durations:
         per_game = durations[key] / count
@@ -711,7 +732,8 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
             (f"algo:{name}@{version}", f"algo_{name}@{version}")
             for name, version in algorithm_infos
         ]
-        existing = count_three_player_existing(stats_file)
+        existing = count_three_player_existing(
+            stats_file, current_profile_key(mode, 3, rules_version))
         salt = args.salt or f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
         tasks, skipped = plan_three_player_tasks(
             sorted(participants, key=lambda part: part[1]), maps, salt, existing,
@@ -742,7 +764,7 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
     script = root / "rl" / "evaluation" / "evaluate_cross.py"
     progress = Progress(len(tasks), estimates, args.jobs)
     commands = [
-        (build_three_player_command(python, script, task, stats_file, args.device),
+        (build_three_player_command(python, script, task, stats_file, args.device, args.jobs),
          f"{' vs '.join(task['names'])} @ {task['map']}", task["games"])
         for task in tasks
     ]
@@ -836,18 +858,23 @@ def main():
     print(f"目标：每对 × 每图 {args.games} 局；累积文件：{stats_file}")
     print(f"seed 盐：{salt}（断点续跑时请固定 --salt 以跳过已有局数）")
 
+    profile = build_eval_profile(mode, 2)
+    profile_id = profile_key(profile)
+    print(f"评估口径：mode={profile['mode']} rulesVersion={profile['rulesVersion']} "
+          f"engineVersion={profile['engineVersion']}（旧口径记录不占名额）")
     counts, durations = count_existing(stats_file)
     # 同图均速兜底样本：该图全部带计时历史合并平均，覆盖「新对子尚无历史」的场景。
     map_games: dict[str, int] = {}
     map_seconds: dict[str, float] = {}
-    for (map_key, _name_a, _name_b), total_sec in durations.items():
-        map_games[map_key] = map_games.get(map_key, 0) + counts.get((map_key, _name_a, _name_b), 0)
+    for (map_key, _name_a, _name_b, _profile), total_sec in durations.items():
+        map_games[map_key] = map_games.get(map_key, 0) + counts.get(
+            (map_key, _name_a, _name_b, _profile), 0)
         map_seconds[map_key] = map_seconds.get(map_key, 0.0) + total_sec
     map_avgs = {mid: map_seconds[mid] / n for mid, n in map_games.items() if n > 0}
     ordered = sorted(participants, key=lambda part: part[1])
     disabled_maps = load_model_eval_policy(root, maps)
     tasks, skipped_games, model_skipped = plan_tasks(
-        ordered, maps, salt, counts, args.games, disabled_maps)
+        ordered, maps, salt, counts, args.games, disabled_maps, profile_id)
 
     total_games = sum(task["games"] for task in tasks)
     skipped_batches = sum(model_skipped.values())
@@ -862,7 +889,7 @@ def main():
         else:
             print("所有目标局数已达成，无需补跑。")
         return 0
-    estimates = [estimate_batch_seconds(task, counts, durations, map_avgs, mode)
+    estimates = [estimate_batch_seconds(task, counts, durations, map_avgs, mode, profile_id)
                  for task in tasks]
     estimated = sum(estimates) / max(1, args.jobs)
     algo_fallback = (SEC_PER_GAME_ALGO_PLAN if is_plan_mode(mode)
@@ -881,7 +908,7 @@ def main():
     commands = [
         (build_command(python, evaluate_script, task["spec_a"], task["spec_b"],
                        task["map"], task["games"], stats_file,
-                       task["seed_prefix"], args.device, args.policy_stats),
+                       task["seed_prefix"], args.device, args.policy_stats, args.jobs),
          f"{task['name_a']} vs {task['name_b']} @ {task['map']}",
          task["games"])
         for task in tasks

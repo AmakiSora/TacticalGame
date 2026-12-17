@@ -848,14 +848,19 @@
     return {
       draw(target, cells, revision, layout, paint) {
         const { width, height } = target.canvas;
+        const logicalWidth = layout?.width || width;
+        const logicalHeight = layout?.height || height;
+        const ratio = logicalWidth > 0 ? width / logicalWidth : 1;
         if (!previous || previous.cells !== cells || previous.revision !== revision
           || previous.layout !== layout || canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
           canvas.height = height;
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
           paint(context);
           previous = { cells, revision, layout };
         }
-        target.drawImage(canvas, 0, 0);
+        // target 已带 DPR transform，按逻辑尺寸贴回即与 backing store 对齐。
+        target.drawImage(canvas, 0, 0, logicalWidth, logicalHeight);
       },
     };
   }

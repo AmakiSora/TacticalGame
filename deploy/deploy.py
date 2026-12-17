@@ -83,6 +83,10 @@ LOG_LEVEL = env.get("LOG_LEVEL", "info")
 METRICS_TOKEN = env.get("METRICS_TOKEN", "").strip()
 TOKEN_PEPPER = env.get("TACTICAL_GAME_TOKEN_PEPPER", "").strip()
 PRUNE_REMOTE = env.get("DEPLOY_PRUNE", "0").strip() == "1"
+try:
+    BACKUP_KEEP = max(1, int(env.get("DEPLOY_BACKUP_KEEP", "5")))
+except ValueError:
+    sys.exit(f"ERROR: DEPLOY_BACKUP_KEEP must be an integer, got {env.get('DEPLOY_BACKUP_KEEP')!r}")
 LOCAL_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 认证方式：SSH 密钥优先，密码作为 fallback（也兼作加密密钥的 passphrase）
@@ -151,6 +155,32 @@ def should_exclude(rel_path):
         if re.search(p, rel_path):
             return True
     return False
+
+
+def backup_filename(timestamp):
+    """状态卷备份文件名（与 .sha256 校验文件同名加后缀）。"""
+    return f"tactical-game-runtime-{timestamp}.tgz"
+
+
+def retention_cleanup_command(remote_base, keep):
+    """只保留最近 keep 份卷备份（含校验文件）的远端 shell 命令。"""
+    keep = max(1, int(keep))
+    q = shlex.quote
+    return (
+        f"cd {q(remote_base)}/backups && "
+        f"ls -t tactical-game-runtime-*.tgz 2>/dev/null | tail -n +{keep + 1} | "
+        "while read -r f; do rm -f \"$f\" \"$f.sha256\"; done; true"
+    )
+
+
+def rollback_commands(remote_base, old_image_id, image_name, failed_tag):
+    """健康检查失败后的回滚命令序列：先给新镜像留档，再把旧镜像 tag 回 compose 镜像名并无构建启动。"""
+    q = shlex.quote
+    return [
+        f"docker tag $(cd {q(remote_base)} && docker compose images -q app) {q(failed_tag)} 2>/dev/null || true",
+        f"docker tag {q(old_image_id)} {q(image_name)}",
+        f"cd {q(remote_base)} && docker compose up --detach --no-build",
+    ]
 
 
 def fmt_dur(seconds):
@@ -448,14 +478,102 @@ class InteractiveHostKeyPolicy(paramiko.MissingHostKeyPolicy):
             print(f"  note: could not persist host key ({exc}); you will be prompted again")
 
 
+def current_app_image(client, log):
+    """当前运行容器的 (镜像ID, compose 镜像名)；无容器（首次部署）返回 (None, None)。"""
+    q = shlex.quote
+    _, container_id, _ = run_cmd(
+        client, log, f"cd {q(REMOTE_BASE)} && docker compose ps -q app", check=False)
+    container_id = container_id.strip().splitlines()[0] if container_id.strip() else ""
+    if not container_id:
+        return None, None
+    _, out, _ = run_cmd(
+        client, log,
+        f"docker inspect -f '{{{{.Image}}}} {{{{.Config.Image}}}}' {q(container_id)}",
+        check=False)
+    parts = out.strip().split()
+    if len(parts) != 2:
+        return None, None
+    return parts[0], parts[1]
+
+
+def backup_state_volume(client, log, timestamp):
+    """部署前自动备份状态卷（审计 #31 轻量版）：tar + SHA-256 校验 + 保留最近 N 份。
+
+    卷不存在（首次部署）跳过；备份或校验失败直接中止部署，不带病升级。
+    备份留在服务器 backups/（同机防坏升级/误删，不做异地全套）。
+    """
+    q = shlex.quote
+    _, out, _ = run_cmd(
+        client, log,
+        "docker volume inspect tactical-game-runtime >/dev/null 2>&1 && echo yes || echo no",
+        check=False)
+    if out.strip() != "yes":
+        log.line("状态卷不存在（首次部署），跳过备份")
+        return None
+    filename = backup_filename(timestamp)
+    run_cmd(client, log, f"mkdir -p {q(REMOTE_BASE)}/backups")
+    run_cmd(
+        client, log,
+        "docker run --rm "
+        "-v tactical-game-runtime:/data:ro "
+        f"-v {q(REMOTE_BASE)}/backups:/backup "
+        f"alpine:3.21 sh -c 'tar czf /backup/{filename} -C /data . "
+        f"&& cd /backup && sha256sum {filename} > {filename}.sha256 "
+        f"&& sha256sum -c {filename}.sha256'")
+    run_cmd(client, log, retention_cleanup_command(REMOTE_BASE, BACKUP_KEEP), check=False)
+    log.line(f"状态卷已备份并校验：backups/{filename}（保留最近 {BACKUP_KEEP} 份）")
+    return filename
+
+
+def wait_healthy(client, log):
+    """轮询 /healthz 与 /readyz 直到双 200 或超时；返回 (是否通过, 状态码 dict)。"""
+    def probe():
+        codes = {}
+        for route in ("/healthz", "/readyz"):
+            _, out, _ = run_cmd(
+                client, log,
+                f"curl -s -o /dev/null -w '%{{http_code}}' http://127.0.0.1:{HEALTH_PORT}{route}",
+                check=False)
+            codes[route] = out.strip() or "(无响应)"
+        return codes
+
+    deadline = time.monotonic() + HEALTH_TIMEOUT
+    codes = probe()
+    attempt = 1
+    while any(code != "200" for code in codes.values()):
+        if time.monotonic() >= deadline:
+            break
+        log.line(f"  第 {attempt} 次探测未通过 "
+                 f"({' '.join(f'{k} {v}' for k, v in codes.items())})，{HEALTH_INTERVAL}s 后重试...")
+        time.sleep(HEALTH_INTERVAL)
+        attempt += 1
+        codes = probe()
+    log.line(f"  第 {attempt} 次探测: "
+             f"{' '.join(f'{k} {v}' for k, v in codes.items())}")
+    return all(code == "200" for code in codes.values()), codes
+
+
 def run_deploy(log):
     q = shlex.quote
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
     log.stage("连接")
     log.line(f"{USERNAME}@{HOST}:{PORT}，远端目录 {REMOTE_BASE}")
     client = connect(log)
     run_cmd(client, log, f"mkdir -p {q(REMOTE_BASE)}")
     log.stage_done("keepalive 30s")
+
+    # 升级前先备份状态卷并记录旧镜像：任一失败都在替换唯一实例之前中止（审计 #30/#31）。
+    log.stage("备份状态卷")
+    old_image_id, image_name = current_app_image(client, log)
+    if old_image_id:
+        rollback_tag = f"tactical-game:rollback-{timestamp}"
+        run_cmd(client, log, f"docker tag {q(old_image_id)} {q(rollback_tag)}")
+        log.line(f"旧镜像已记录：{old_image_id[:19]}…（tag {rollback_tag}，镜像名 {image_name}）")
+    else:
+        log.line("无运行中的旧容器（首次部署），健康检查失败时无可回滚镜像")
+    backup_file = backup_state_volume(client, log, timestamp)
+    log.stage_done(backup_file or "无卷跳过")
 
     log.stage("文件传输")
     log.line("增量模式：未变更文件跳过")
@@ -481,47 +599,45 @@ def run_deploy(log):
             stdin_data=env_content)
     log.stage_done()
 
-    log.stage("构建启动")
-    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --build --detach 2>&1",
-            stream=True)
+    # 先构建、后替换：构建失败时旧容器原样运行，不进入回滚路径。
+    log.stage("构建镜像")
+    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose build 2>&1", stream=True)
+    log.stage_done()
+
+    log.stage("启动新版本")
+    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose up --detach 2>&1",
+                           stream=True, check=False)
     log.stage_done()
 
     log.stage("健康检查")
     run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose ps", check=False)
+    healthy, codes = wait_healthy(client, log)
+    if healthy:
+        log.stage_done(" ".join(f"{k} {v}" for k, v in codes.items()))
+        client.close()
+        log.line(f"服务地址: http://{HOST}:{HEALTH_PORT}")
+        return
 
-    def probe():
-        codes = {}
-        for route in ("/healthz", "/readyz"):
-            _, out, _ = run_cmd(
-                client,
-                log,
-                f"curl -s -o /dev/null -w '%{{http_code}}' http://127.0.0.1:{HEALTH_PORT}{route}",
-                check=False,
-            )
-            codes[route] = out.strip() or "(无响应)"
-        return codes
-
-    deadline = time.monotonic() + HEALTH_TIMEOUT
-    codes = probe()
-    attempt = 1
-    while any(code != "200" for code in codes.values()):
-        if time.monotonic() >= deadline:
-            break
-        log.line(f"  第 {attempt} 次探测未通过 "
-                 f"({' '.join(f'{k} {v}' for k, v in codes.items())})，{HEALTH_INTERVAL}s 后重试...")
-        time.sleep(HEALTH_INTERVAL)
-        attempt += 1
-        codes = probe()
-    log.line(f"  第 {attempt} 次探测: "
-             f"{' '.join(f'{k} {v}' for k, v in codes.items())}")
-    if any(code != "200" for code in codes.values()):
-        fail(f"健康检查在 {HEALTH_TIMEOUT}s 内未通过 {codes}，"
-             f"服务器上执行 docker compose logs app 查看原因")
-    log.stage_done(" ".join(f"{k} {v}" for k, v in codes.items()))
-
-    client.close()
-    log.line(f"服务地址: http://{HOST}:{HEALTH_PORT}")
-
+    # 健康检查失败：保留诊断（ps + 日志尾），有旧镜像则自动回滚并等旧版 ready。
+    log.line(f"健康检查在 {HEALTH_TIMEOUT}s 内未通过 {codes}，保留现场诊断：")
+    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose ps", check=False, stream=True)
+    run_cmd(client, log, f"cd {q(REMOTE_BASE)} && docker compose logs --tail 50 app",
+            check=False, stream=True)
+    if not old_image_id or not image_name:
+        fail(f"健康检查未通过 {codes} 且无旧镜像可回滚；"
+             f"服务器上执行 docker compose logs app 查看原因"
+             + (f"；状态卷备份在 backups/{backup_file}" if backup_file else ""))
+    log.line(f"自动回滚到旧镜像 {old_image_id[:19]}…")
+    for cmd in rollback_commands(REMOTE_BASE, old_image_id, image_name,
+                                 f"tactical-game:failed-{timestamp}"):
+        run_cmd(client, log, cmd, check=False, stream=True)
+    rolled_back, rollback_codes = wait_healthy(client, log)
+    if rolled_back:
+        fail(f"新版本健康检查未通过 {codes}，已自动回滚旧镜像并恢复 ready {rollback_codes}；"
+             f"失败镜像保留为 tactical-game:failed-{timestamp} 供排查")
+    fail(f"新版本健康检查未通过 {codes}，自动回滚后仍未 ready {rollback_codes}；"
+         f"请人工介入（docker compose logs app"
+         + (f"，状态卷备份 backups/{backup_file}" if backup_file else "") + "）")
 
 def main():
     soften_console_encoding()

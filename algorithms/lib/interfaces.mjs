@@ -32,7 +32,10 @@ function actionKey(action) {
  * @param {GameApiClient} apiClient - API 客户端
  * @param {object} utils - 游戏工具函数集合
  * @param {object} [ctx] - 调用上下文；ctx.owner 为算法座位（同时模式没有
- *   currentPlayerId，算法只能从这里拿到自己的座位）
+ *   currentPlayerId，算法只能从这里拿到自己的座位）。评估链路另传
+ *   ctx.decisionSeed / ctx.rng（按种子播种的随机源）/ ctx.diagnostics
+ *   （墙钟截断自报，置 truncated=true）；线上 runner 不传后三者，算法须
+ *   保留无种子旧行为（审计第 74 条）。
  * @returns {Promise<void>}
  */
 export async function runAlgorithm(algorithm, gameState, apiClient, utils, ctx = {}) {

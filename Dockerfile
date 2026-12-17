@@ -1,5 +1,7 @@
 # Build the TypeScript service with its locked development dependencies.
-FROM node:24-bookworm-slim AS build
+# 基础镜像以 digest 固定（审计第 82 条，2026-12-17 的 node:24-bookworm-slim）；
+# 升级 Node 小版本时同步更新三处 digest，不要只改 tag。
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS build
 
 WORKDIR /app
 
@@ -18,14 +20,14 @@ COPY algorithms ./algorithms
 RUN npm run build && npm run build:frontend
 
 # Install the runtime dependency set separately to keep the final image small.
-FROM node:24-bookworm-slim AS production-deps
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS production-deps
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
@@ -42,12 +44,15 @@ RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debia
   && rm -rf /var/lib/apt/lists/* \
   && python3 -m venv /opt/rl-venv
 
-COPY rl/requirements.txt /tmp/rl-requirements.txt
+# Python 依赖按带哈希的 requirements.lock 安装（审计第 82 条）：直接依赖在
+# rl/requirements.txt 精确钉版，传递依赖与哈希在 lock 里，镜像重建可复现。
+# torch 不在 lock 内（避免 CUDA 子树），仍单独钉 +cpu 版先装。
+COPY rl/requirements.lock /tmp/rl-requirements.lock
 RUN /opt/rl-venv/bin/pip install --no-cache-dir \
       --find-links https://mirrors.aliyun.com/pytorch-wheels/cpu/ \
       --index-url https://mirrors.aliyun.com/pypi/simple/ torch==2.13.0+cpu \
-  && /opt/rl-venv/bin/pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ -r /tmp/rl-requirements.txt \
-  && rm /tmp/rl-requirements.txt
+  && /opt/rl-venv/bin/pip install --no-cache-dir --require-hashes -i https://mirrors.aliyun.com/pypi/simple/ -r /tmp/rl-requirements.lock \
+  && rm /tmp/rl-requirements.lock
 
 ENV RL_PYTHON=/opt/rl-venv/bin/python
 

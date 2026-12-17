@@ -1,3 +1,4 @@
+:root { --text-muted: #7a9aaa; }
 /*
  * 地图编辑器 —— 与观战/玩家页（style.css）一致的设计语言。
  * 本文件只包含编辑器专属布局与组件样式；
@@ -461,7 +462,7 @@ button.danger:hover {
 /* 迷雾配置：视野数值与揭雾轮次说明 */
 .fog-panel-hint {
   margin: 10px 0 0;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -489,7 +490,7 @@ button.danger:hover {
   align-items: center;
   gap: 6px;
   overflow: hidden;
-  color: #668495;
+  color: var(--text-muted);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -610,7 +611,7 @@ textarea {
 
 .selection-fields.empty,
 .outside-cell-hint {
-  color: #668495;
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.6;
 }

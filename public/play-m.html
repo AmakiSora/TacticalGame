@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TacticalGame — 玩家（手机）</title>
   <link rel="stylesheet" href="/play-m.css" />
@@ -16,7 +17,7 @@
       <h1>六边形战棋 <span class="version-badge"></span></h1>
     </div>
     <div class="m-header-actions">
-      <div id="conn-status" class="badge idle">未加入</div>
+      <div id="conn-status" class="badge idle" role="status" aria-live="polite" aria-atomic="true">未加入</div>
       <button type="button" id="btn-rules" class="icon-btn icon-only" title="本局规则速查" aria-label="本局规则速查"><span class="ui-icon icon-info" aria-hidden="true"></span></button>
       <button type="button" id="btn-settings" class="icon-btn icon-only" title="设置" aria-label="设置" data-drawer="settings"><span class="ui-icon icon-settings" aria-hidden="true"></span></button>
     </div>
@@ -279,7 +280,7 @@
 
   <main id="game-ui" class="hidden m-game">
     <div id="turn-strip" class="turn-strip" aria-label="对局状态">
-      <div id="turn-badge" class="turn-badge">
+      <div id="turn-badge" class="turn-badge" role="status" aria-live="polite" aria-atomic="true">
         <strong class="turn-count">—</strong>
         <span class="turn-player">等待对局</span>
       </div>
@@ -348,7 +349,7 @@
   </nav>
 
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="drawer" class="drawer hidden" aria-hidden="true">
+  <aside id="drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
     <div class="drawer-handle"></div>
     <div class="drawer-header">
       <h2 id="drawer-title">信息</h2>
@@ -490,7 +491,7 @@
     </div>
   </div>
 
-  <toast id="toast"></toast>
+  <toast id="toast" role="status" aria-live="polite" aria-atomic="true"></toast>
 
   <script type="module" src="/play-m.js"></script>
 </body>

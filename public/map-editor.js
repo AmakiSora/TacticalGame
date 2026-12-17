@@ -1,5 +1,6 @@
 import './version.js';
 import './ui-dialog.js';
+import { applyCanvasDprTransform, clientPointToLogical, resizeCanvasForDpr, watchCanvasPixelRatio } from './canvas-dpr.js';
 import './error-text.js';
 
 (function initMapEditor(global) {
@@ -1592,6 +1593,7 @@ import './error-text.js';
   let fitScale = 1;
   let fitInitialized = false;
   let layout = { minX: 0, minY: 0, width: 840, height: 840 };
+  let canvasRatio = 1;
   let annihilationDraft = null;
 
   function activateSpawnMode() {
@@ -1624,6 +1626,8 @@ import './error-text.js';
   function toast(msg, type = 'info') {
     const t = document.getElementById('toast');
     if (!t) return;
+    t.setAttribute('role', type === 'err' ? 'alert' : 'status');
+    t.setAttribute('aria-live', type === 'err' ? 'assertive' : 'polite');
     t.textContent = msg;
     t.className = `show ${type}`;
     clearTimeout(t._timer);
@@ -1643,14 +1647,14 @@ import './error-text.js';
     // 留 2px 余量，避免像素取整后出现滚动条。
     const availableWidth = wrap.clientWidth - padX - 2;
     const availableHeight = wrap.clientHeight - padY - 2;
-    if (availableWidth <= 0 || availableHeight <= 0 || !els.canvas.width || !els.canvas.height) return 1;
-    return Math.min(1, availableWidth / els.canvas.width, availableHeight / els.canvas.height);
+    if (availableWidth <= 0 || availableHeight <= 0 || !layout.width || !layout.height) return 1;
+    return Math.min(1, availableWidth / layout.width, availableHeight / layout.height);
   }
 
   function applyZoom() {
     const scale = fitScale * zoom;
-    els.canvas.style.width = `${Math.max(1, Math.round(els.canvas.width * scale))}px`;
-    els.canvas.style.height = `${Math.max(1, Math.round(els.canvas.height * scale))}px`;
+    els.canvas.style.width = `${Math.max(1, Math.round(layout.width * scale))}px`;
+    els.canvas.style.height = `${Math.max(1, Math.round(layout.height * scale))}px`;
     const label = document.getElementById('zoom-label');
     if (label) label.textContent = `${Math.round(zoom * 100)}%`;
   }
@@ -1689,6 +1693,8 @@ import './error-text.js';
   }
 
   function computeLayout() {
+    const previousWidth = layout.width;
+    const previousHeight = layout.height;
     const pts = allCells(config.radius).flatMap(cell => hexCornersRaw(cell.q, cell.r));
     const xs = pts.map(p => p.x);
     const ys = pts.map(p => p.y);
@@ -1698,9 +1704,8 @@ import './error-text.js';
       width: Math.ceil(Math.max(...xs) - Math.min(...xs) + PAD * 2),
       height: Math.ceil(Math.max(...ys) - Math.min(...ys) + PAD * 2),
     };
-    const sizeChanged = els.canvas.width !== layout.width || els.canvas.height !== layout.height;
-    els.canvas.width = layout.width;
-    els.canvas.height = layout.height;
+    canvasRatio = resizeCanvasForDpr(els.canvas, layout.width, layout.height);
+    const sizeChanged = previousWidth !== layout.width || previousHeight !== layout.height;
     if (sizeChanged || !fitInitialized) {
       fitScale = computeFitScale();
       fitInitialized = true;
@@ -1730,11 +1735,7 @@ import './error-text.js';
   }
 
   function eventPoint(e) {
-    const rect = els.canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) * (els.canvas.width / rect.width),
-      y: (e.clientY - rect.top) * (els.canvas.height / rect.height),
-    };
+    return clientPointToLogical(e, els.canvas.getBoundingClientRect(), layout.width, layout.height);
   }
 
   function pathHex(q, r, inset = 0) {
@@ -1952,9 +1953,10 @@ import './error-text.js';
 
   function drawBoard() {
     computeLayout();
-    ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+    applyCanvasDprTransform(ctx, canvasRatio);
+    ctx.clearRect(0, 0, layout.width, layout.height);
     ctx.fillStyle = '#0a0e14';
-    ctx.fillRect(0, 0, els.canvas.width, els.canvas.height);
+    ctx.fillRect(0, 0, layout.width, layout.height);
     for (const cell of allCells(config.radius)) {
       pathHex(cell.q, cell.r, 1);
       const playable = isPlayableCell(config, cell);
@@ -2742,6 +2744,7 @@ import './error-text.js';
     });
   }
   window.addEventListener('resize', scheduleFitRefresh);
+  watchCanvasPixelRatio(() => drawBoard());
   if (typeof ResizeObserver === 'function') {
     const boardPanel = els.canvas.closest('.board-panel');
     if (boardPanel) new ResizeObserver(scheduleFitRefresh).observe(boardPanel);

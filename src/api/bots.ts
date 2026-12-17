@@ -10,12 +10,13 @@ import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
-import type { GameState, PlayerId } from '../types.js';
+import type { BotBinding, GameState, PlayerId } from '../types.js';
 import { isSimultaneousTurn, MAX_PLAYER_NAME_LEN, modeLabel, normalizePlayerName } from '../types.js';
-import { globalStore, addLobbyPlayer } from '../state/store.js';
+import { globalStore, addLobbyPlayer, rotatePlayerToken } from '../state/store.js';
 import { globalEventBus } from '../events/bus.js';
 import { appendEvent } from '../engine/events.js';
 import { authenticateHost } from './auth.js';
+import { persistWithDegraded } from './actions.js';
 import { lobbySummary } from './games.js';
 // 算法展示元数据唯一来源（类型声明见 algorithms/registry.d.mts）。
 import { listAlgorithmInfo, algorithmParticipantId, algorithmSupportsRules } from '../../algorithms/registry.mjs';
@@ -136,6 +137,30 @@ interface BotDeps {
   spawner?: (cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv) => ChildProcess | null;
 }
 
+/**
+ * Bot 子进程最小环境白名单（审计 #12）：只透传运行必需变量，绝不继承服务端环境——
+ * AUTO_CONTROL_TOKEN / METRICS_TOKEN / TACTICAL_GAME_TOKEN_PEPPER 等密钥一旦被
+ * 模型反序列化或算法依赖读走，就能远程复用控制面。bot 只需要自己的玩家 token。
+ */
+const BOT_ENV_ALLOWLIST = [
+  'PATH', 'PATHEXT', 'SystemRoot', 'windir', 'ComSpec',
+  'TEMP', 'TMP', 'TMPDIR', 'HOME', 'USERPROFILE',
+  'LANG', 'LC_ALL', 'TZ',
+  'PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV',
+  'CUDA_VISIBLE_DEVICES', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
+] as const;
+
+export function buildBotChildEnv(
+  extra: NodeJS.ProcessEnv = {},
+  source: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const name of BOT_ENV_ALLOWLIST) {
+    if (source[name] !== undefined) env[name] = source[name];
+  }
+  return { ...env, ...extra };
+}
+
 const defaultSpawner: NonNullable<BotDeps['spawner']> = (cmd, args, cwd, env) => {
   if (process.env.VITEST) return null;
   return spawn(cmd, args, {
@@ -143,7 +168,8 @@ const defaultSpawner: NonNullable<BotDeps['spawner']> = (cmd, args, cwd, env) =>
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
     detached: false,
-    env: { ...process.env, ...env },
+    // env 已由 launch 处按白名单构造；这里不再合并 process.env。
+    env: env ?? buildBotChildEnv(),
   });
 };
 
@@ -372,8 +398,10 @@ const BOT_CAPACITY_ERROR = {
   code: 'bot_capacity',
 };
 
-/** 踢出玩家时同步清理注册表；非 AI 座位为空操作。 */
+/** 踢出玩家时同步清理注册表与落盘绑定；非 AI 座位为空操作。 */
 export function removeBotRecord(gameId: string, playerId: PlayerId): boolean {
+  const game = globalStore.get(gameId);
+  if (game?.bots) game.bots = game.bots.filter(binding => binding.playerId !== playerId);
   const records = botsByGame.get(gameId);
   if (records) {
     const index = records.findIndex(record => record.playerId === playerId);
@@ -477,8 +505,45 @@ function scheduleRestart(
   record.restartTimer.unref?.();
 }
 
+
+/**
+ * 子进程失败统一处理（审计 #25）：spawn 同步抛错走 launch 的 catch，异步 `error`
+ * （ENOENT 等，Node 不保证随后有 `exit`）与 `exit` 都汇到这里；同一代子进程只计一次，
+ * error 后紧跟 exit 不双计/双定时器。计次与退避、耗尽发 bot_failed 都在 scheduleRestart。
+ */
+function watchBotChild(
+  game: GameState,
+  record: BotRecord | AlgorithmBotRecord,
+  child: ChildProcess,
+  logger: FastifyBaseLogger,
+  label: string,
+  relaunch: () => void,
+  stillRegistered: () => boolean,
+): void {
+  record.child = child;
+  if (child.stdout) createInterface({ input: child.stdout }).on('line', line => {
+    appendOutput(record, line);
+    logger.info({ gameId: game.id, bot: record.playerId }, line);
+  });
+  if (child.stderr) createInterface({ input: child.stderr }).on('line', line => {
+    appendOutput(record, line);
+    logger.warn({ gameId: game.id, bot: record.playerId }, line);
+  });
+  let settled = false;
+  const onFailure = (err: unknown, code?: number | null) => {
+    if (settled) return;
+    settled = true;
+    if (record.child === child) record.child = undefined;
+    logger.warn({ gameId: game.id, bot: record.playerId, err, code }, `${label} exited/failed`);
+    scheduleRestart(game, record, logger, relaunch, stillRegistered);
+  };
+  child.on('error', err => onFailure(err));
+  child.on('exit', code => onFailure(undefined, code));
+}
+
 function launchRlRecord(baseUrl: string, logger: FastifyBaseLogger, game: GameState, record: BotRecord): void {
   if (game.phase === 'game_over' || game.players[record.playerId]?.status !== 'active') return;
+  if (record.child || record.failed) return; // 幂等：已在跑/已失败不重复拉起
   if (record.restartTimer) {
     clearTimeout(record.restartTimer);
     record.restartTimer = undefined;
@@ -495,7 +560,7 @@ function launchRlRecord(baseUrl: string, logger: FastifyBaseLogger, game: GameSt
   logger.info({ gameId: game.id, bot: record.playerId, model: record.modelFile }, 'launching RL bot runner');
   let child: ChildProcess | null = null;
   try {
-    child = activeSpawner(python, args, PROJECT_ROOT, { TACTICAL_GAME_BOT_TOKEN: record.token });
+    child = activeSpawner(python, args, PROJECT_ROOT, buildBotChildEnv({ TACTICAL_GAME_BOT_TOKEN: record.token }));
   } catch (err) {
     logger.error({ gameId: game.id, bot: record.playerId, err }, 'failed to spawn RL bot runner');
     scheduleRestart(game, record, logger, () => launchRlRecord(baseUrl, logger, game, record),
@@ -503,30 +568,15 @@ function launchRlRecord(baseUrl: string, logger: FastifyBaseLogger, game: GameSt
     return;
   }
   if (!child) return;
-  record.child = child;
   // 不打印 argv：token 通过环境变量传递，不进入命令行。
-  if (child.stdout) createInterface({ input: child.stdout }).on('line', line => {
-    appendOutput(record, line);
-    logger.info({ gameId: game.id, bot: record.playerId }, line);
-  });
-  if (child.stderr) createInterface({ input: child.stderr }).on('line', line => {
-    appendOutput(record, line);
-    logger.warn({ gameId: game.id, bot: record.playerId }, line);
-  });
-  child.on('error', err => {
-    logger.error({ gameId: game.id, bot: record.playerId, err }, 'RL bot runner failed');
-    record.child = undefined;
-  });
-  child.on('exit', code => {
-    logger.warn({ gameId: game.id, bot: record.playerId, code }, 'RL bot runner exited');
-    record.child = undefined;
-    scheduleRestart(game, record, logger, () => launchRlRecord(baseUrl, logger, game, record),
-      () => rlStillRegistered(game.id, record));
-  });
+  watchBotChild(game, record, child, logger, 'RL bot runner',
+    () => launchRlRecord(baseUrl, logger, game, record),
+    () => rlStillRegistered(game.id, record));
 }
 
 function launchAlgorithmRecord(baseUrl: string, logger: FastifyBaseLogger, game: GameState, record: AlgorithmBotRecord): void {
   if (game.phase === 'game_over' || game.players[record.playerId]?.status !== 'active') return;
+  if (record.child || record.failed) return; // 幂等：已在跑/已失败不重复拉起
   if (record.restartTimer) {
     clearTimeout(record.restartTimer);
     record.restartTimer = undefined;
@@ -542,7 +592,7 @@ function launchAlgorithmRecord(baseUrl: string, logger: FastifyBaseLogger, game:
   logger.info({ gameId: game.id, bot: record.playerId, algorithm: record.algorithmName }, 'launching algorithm bot');
   let child: ChildProcess | null = null;
   try {
-    child = activeSpawner('node', args, PROJECT_ROOT, { TACTICAL_GAME_BOT_TOKEN: record.token });
+    child = activeSpawner('node', args, PROJECT_ROOT, buildBotChildEnv({ TACTICAL_GAME_BOT_TOKEN: record.token }));
   } catch (err) {
     logger.error({ gameId: game.id, bot: record.playerId, err }, 'failed to spawn algorithm bot');
     scheduleRestart(game, record, logger, () => launchAlgorithmRecord(baseUrl, logger, game, record),
@@ -550,25 +600,9 @@ function launchAlgorithmRecord(baseUrl: string, logger: FastifyBaseLogger, game:
     return;
   }
   if (!child) return;
-  record.child = child;
-  if (child.stdout) createInterface({ input: child.stdout }).on('line', line => {
-    appendOutput(record, line);
-    logger.info({ gameId: game.id, bot: record.playerId }, line);
-  });
-  if (child.stderr) createInterface({ input: child.stderr }).on('line', line => {
-    appendOutput(record, line);
-    logger.warn({ gameId: game.id, bot: record.playerId }, line);
-  });
-  child.on('error', err => {
-    logger.error({ gameId: game.id, bot: record.playerId, err }, 'algorithm bot runner failed');
-    record.child = undefined;
-  });
-  child.on('exit', code => {
-    logger.warn({ gameId: game.id, bot: record.playerId, code }, 'algorithm bot runner exited');
-    record.child = undefined;
-    scheduleRestart(game, record, logger, () => launchAlgorithmRecord(baseUrl, logger, game, record),
-      () => algorithmStillRegistered(game.id, record));
-  });
+  watchBotChild(game, record, child, logger, 'algorithm bot runner',
+    () => launchAlgorithmRecord(baseUrl, logger, game, record),
+    () => algorithmStillRegistered(game.id, record));
 }
 
 export function launchBotsForGame(baseUrl: string, logger: FastifyBaseLogger, game: GameState): void {
@@ -582,9 +616,75 @@ export function launchBotsForGame(baseUrl: string, logger: FastifyBaseLogger, ga
   }
 }
 
+/**
+ * 重启恢复 bot 绑定（审计 #24）：遍历已加载对局的落盘绑定，重建进程内注册表；
+ * 为每个座位轮换新 token（旧明文已随旧进程丢失），新哈希 persist 回快照，
+ * 明文只留在 record 里交给子进程环境变量。active 对局立即幂等拉起，
+ * 大厅对局只登记、等开局 launchBotsForGame 拉起。已登记座位跳过（不重复轮换/拉起）。
+ * 模型/算法已不存在时标记 failed 并发 bot_failed，不留无人控制的沉默座位。
+ */
+export async function restoreBotBindings(logger: FastifyBaseLogger, baseUrl?: string): Promise<void> {
+  const url = baseUrl ?? `http://127.0.0.1:${Number(process.env.PORT) || 3100}`;
+  for (const gameId of globalStore.list()) {
+    const game = globalStore.get(gameId);
+    if (!game?.bots?.length || game.phase === 'game_over') continue;
+    let rotated = false;
+    for (const binding of game.bots) {
+      if (!game.players[binding.playerId]) continue;
+      const already = botsForGame(game.id).some(record => record.playerId === binding.playerId)
+        || algorithmBotsForGame(game.id).some(record => record.playerId === binding.playerId);
+      if (already) continue;
+      const token = rotatePlayerToken(game, binding.playerId);
+      if (!token) continue;
+      rotated = true;
+      if (binding.kind === 'rl') {
+        const known = refreshRlModels().find(info => info.file === binding.model);
+        const record: BotRecord = {
+          gameId: game.id, playerId: binding.playerId, token,
+          modelFile: binding.model!, runnerScript: known?.runner,
+        };
+        const records = botsByGame.get(game.id) ?? [];
+        records.push(record);
+        botsByGame.set(game.id, records);
+        if (!known?.supported) {
+          record.failed = true;
+          logger.error({ gameId: game.id, bot: binding.playerId, model: binding.model },
+            'restored RL bot model unavailable');
+          if (game.phase === 'active') notifyBotFailed(game, record, 'model_unavailable');
+        }
+      } else {
+        const known = Object.values(ALGORITHM_BOTS).some(config => config.algorithm === binding.algorithm);
+        const record: AlgorithmBotRecord = {
+          gameId: game.id, playerId: binding.playerId, token, algorithmName: binding.algorithm!,
+        };
+        const records = algorithmBotsByGame.get(game.id) ?? [];
+        records.push(record);
+        algorithmBotsByGame.set(game.id, records);
+        if (!known) {
+          record.failed = true;
+          logger.error({ gameId: game.id, bot: binding.playerId, algorithm: binding.algorithm },
+            'restored algorithm bot unavailable');
+          if (game.phase === 'active') notifyBotFailed(game, record, 'algorithm_unavailable');
+        }
+      }
+    }
+    if (rotated) {
+      try {
+        await globalStore.persist(game);
+      } catch (err) {
+        logger.error({ gameId: game.id, err }, 'failed to persist rotated bot token');
+      }
+    }
+    if (game.phase === 'active') launchBotsForGame(url, logger, game);
+  }
+}
+
 export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Promise<void> {
   botMemoryBudgetMb(); // 预算配置错误在启动时暴露，而不是第一次加 bot 时 500
   refreshRlModels();
+  if (deps.spawner) activeSpawner = deps.spawner;
+  // 服务启动恢复（server.ts 已先 loadFromDisk）：active 对局的 bot 立即重新拉起。
+  await restoreBotBindings(app.log);
   app.log.info({ dir: MODELS_DIR, count: modelsCache.length }, 'RL models indexed');
 
   if (deps.spawner) {
@@ -666,18 +766,14 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
       };
       records.push(record);
       botsByGame.set(game.id, records);
-      try {
-        await globalStore.persist(game);
-      } catch (err) {
-        // 落盘失败仍按原语义返回 500；但本次新增的预算占位必须撤回，不能留下幽灵记录。
-        const current = botsByGame.get(game.id);
-        const index = current?.indexOf(record) ?? -1;
-        if (current && index >= 0) {
-          current.splice(index, 1);
-          if (current.length === 0) botsByGame.delete(game.id);
-        }
-        throw err;
-      }
+      // 绑定随 GameState 落盘（审计 #24），重启后据此恢复；明文 token 不写入。
+      const binding: BotBinding = { playerId: joined.id, kind: 'rl', model };
+      (game.bots ??= []).push(binding);
+      // 落盘失败按 #20 降级语义：座位与登记已在内存生效，返回 503+applied 并带 bot
+      // 信息供对账，不要裸抛 500 诱发盲目重试再占一座。
+      if (!await persistWithDegraded(reply, game, {
+        action: 'add_bot', extra: { bot: { id: joined.id, name, model } },
+      })) return;
       return {
         ok: true,
         bot: { id: joined.id, name, model },
@@ -726,17 +822,12 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
       };
       records.push(record);
       algorithmBotsByGame.set(game.id, records);
-      try {
-        await globalStore.persist(game);
-      } catch (err) {
-        const current = algorithmBotsByGame.get(game.id);
-        const index = current?.indexOf(record) ?? -1;
-        if (current && index >= 0) {
-          current.splice(index, 1);
-          if (current.length === 0) algorithmBotsByGame.delete(game.id);
-        }
-        throw err;
-      }
+      const binding: BotBinding = { playerId: joined.id, kind: 'algorithm', algorithm: config.algorithm };
+      (game.bots ??= []).push(binding);
+      if (!await persistWithDegraded(reply, game, {
+        action: 'add_algorithm_bot',
+        extra: { bot: { id: joined.id, name, algorithm: config.algorithm } },
+      })) return;
       return {
         ok: true,
         bot: { id: joined.id, name, algorithm: config.algorithm },

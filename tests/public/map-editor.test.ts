@@ -45,8 +45,18 @@ function read(path: string): string {
 
 function loadCore(): EditorCore {
   // 入口文件的 ESM import 头在 VM Script 模式下非法，执行前剥离。
-  const source = read('public/map-editor.js').replace(/^import\s+'[^']+';\s*$/gm, '');
-  const context: any = { console, window: {}, navigator: { clipboard: null }, Blob: class Blob {}, URL: { createObjectURL: () => '', revokeObjectURL: () => {} } };
+  const source = read('public/map-editor.js').replace(/^import\s+.*;\s*$/gm, '');
+  const context: any = {
+    console, window: {}, navigator: { clipboard: null }, Blob: class Blob {},
+    URL: { createObjectURL: () => '', revokeObjectURL: () => {} },
+    resizeCanvasForDpr: (canvas: any, width: number, height: number) => { canvas.width = width; canvas.height = height; return 1; },
+    applyCanvasDprTransform: (ctx: any, ratio: number) => ctx.setTransform?.(ratio, 0, 0, ratio, 0, 0),
+    clientPointToLogical: (point: any, rect: any, width: number, height: number) => ({
+      x: (point.clientX - rect.left) * (width / rect.width),
+      y: (point.clientY - rect.top) * (height / rect.height),
+    }),
+    watchCanvasPixelRatio: () => () => {},
+  };
   context.globalThis = context;
   vm.createContext(context);
   vm.runInContext(source, context);

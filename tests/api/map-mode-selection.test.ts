@@ -52,6 +52,102 @@ describe('static map mode selection API', () => {
     expect(standard.previews).toBeUndefined();
   });
 
+  it('lists dual-lanes as a built-in multi-mode map supporting simultaneous', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/maps' });
+    expect(res.statusCode).toBe(200);
+    const dual = res.json().maps.find((item: { id: string }) => item.id === 'dual-lanes');
+    expect(dual.supportedModes).toEqual(['standard', 'simultaneous']);
+    expect(dual.preview.mode).toBe('standard');
+    expect(dual.previews.standard.mode).toBe('standard');
+    expect(dual.previews.simultaneous.mode).toBe('simultaneous');
+    expect(dual.previews.simultaneous.actionsPerTurn).toBe(5);
+    expect(dual.previews.simultaneous.maxTurns).toBe(15);
+    expect(dual.previews.simultaneous.units.infantry.attackRange).toBe(1);
+    expect(dual.previews.simultaneous.controlPoints.map((cp: { id: string }) => cp.id)).toEqual(
+      dual.previews.standard.controlPoints.map((cp: { id: string }) => cp.id),
+    );
+  });
+
+  it('creates dual-lanes in simultaneous mode without komi and resolves a planning round', async () => {
+    const create = await app.inject({
+      method: 'POST',
+      url: '/api/games',
+      payload: { mapId: 'dual-lanes', mode: 'simultaneous', maxPlayers: 2, participate: true, playerName: 'A' },
+    });
+    expect(create.statusCode, create.body).toBe(200);
+    const created = create.json();
+    expect(created.lobby.mode).toBe('simultaneous');
+    const join = await app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/join`,
+      payload: { name: 'B' },
+    });
+    expect(join.statusCode).toBe(200);
+    const opponent = join.json().player;
+    const start = await app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/start`,
+      headers: { 'x-host-token': created.hostToken },
+    });
+    expect(start.statusCode, start.body).toBe(200);
+
+    const stateRes = await app.inject({
+      method: 'GET',
+      url: `/api/games/${created.gameId}`,
+      headers: { 'x-player-token': created.player.token },
+    });
+    expect(stateRes.statusCode).toBe(200);
+    const state = stateRes.json();
+    expect(state.config.mode).toBe('simultaneous');
+    expect(state.config.supportedModes).toEqual(['standard', 'simultaneous']);
+    expect(state.config.balance.komi).toBeUndefined();
+    expect(state.config.balance.startingSupplies).toBe(208);
+    expect(state.config.balance.actionsPerTurn).toBe(5);
+    expect(state.config.units.infantry).toMatchObject({
+      hp: 100, attack: 30, defense: 8, moveRange: 3, attackRange: 1,
+    });
+    expect(state.rules).toEqual({ turn: 'simultaneous', elim: 'headquarters', fog: false });
+    expect(state.turn.currentPlayerId).toBeNull();
+    expect(state.turn.currentOwner).toBeNull();
+    expect(state.units).toEqual([]);
+    expect(state.plan).toEqual({ queues: {}, committed: [], myQueue: [] });
+
+    const wait = await app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/plan/wait`,
+      headers: { 'x-player-token': created.player.token },
+      payload: {},
+    });
+    expect(wait.statusCode, wait.body).toBe(200);
+    expect(wait.json().queue).toHaveLength(1);
+    expect(wait.json().queue[0].type).toBe('wait');
+
+    const commitA = await app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/end-turn`,
+      headers: { 'x-player-token': created.player.token },
+      payload: {},
+    });
+    expect(commitA.statusCode).toBe(200);
+    const commitB = await app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/end-turn`,
+      headers: { 'x-player-token': opponent.token },
+      payload: {},
+    });
+    expect(commitB.statusCode, commitB.body).toBe(200);
+    expect(commitB.json().committed).toBe(true);
+    expect(commitB.json().resolved).toBe(true);
+
+    const nextState = await app.inject({
+      method: 'GET',
+      url: `/api/games/${created.gameId}`,
+      headers: { 'x-player-token': created.player.token },
+    });
+    expect(nextState.json().turn.roundNumber).toBe(2);
+    expect(nextState.json().config.mode).toBe('simultaneous');
+  });
+
   it('uses the original mode when mode is omitted', async () => {
     const res = await create({ participate: true });
     expect(res.statusCode).toBe(200);

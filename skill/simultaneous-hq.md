@@ -2,8 +2,9 @@
 
 Use only when `game.config.mode === "simultaneous"` / `rules` = simultaneous ×
 headquarters × no fog. Current built-in maps: `standoff` 对峙之地 (2/3/6 players),
-`molten-throne` 熔池王座 (2 players), `mistpine` 雾杉疏林 (2 players) and
-`longbow-gallery` 长弓回廊 (2 players).
+`molten-throne` 熔池王座 (2 players), `mistpine` 雾杉疏林 (2 players),
+`longbow-gallery` 长弓回廊 (2 players) and `dual-lanes` 双线抉择 (2 players; also supports
+standard).
 
 **Also fetch and follow [`simultaneous.md`](simultaneous.md)** for the shared plan/commit
 loop, AP steps, movement conflicts, shapes, failure cascade and pre-commit checks.
@@ -152,6 +153,24 @@ Only when `game.mapId === "longbow-gallery"`; 2-player layout only.
   `killValue 2.5` per killed-unit cost.
 - Win conditions (standard HQ rules): destroy the enemy HQ to eliminate them; last player
   standing wins; at round 16 adjudicate by score. No artillery, no army-wipe elimination.
+
+### `dual-lanes` (双线抉择)
+
+Only when `game.mapId === "dual-lanes"` and `game.config.mode === "simultaneous"`; 2-player layout only. The same map also supports the default `standard` mode (with `komi.supplies = 2`; not used in simultaneous).
+
+- Radius-8 hexagon (217 cells). A central `blocker` / `water` belt separates a northern economic lane (`cp_nw` / `cp_ne` supply points plus `cp_nc` repair) from a southern front-line lane (`cp_sw` / `cp_se` forward bases with an 8-supply deploy discount plus `cp_sc` repair). Every control point yields income 8–12.
+- Spawn: HQs at (-7,0) and (7,0), HP 180 / defense 6; **no starting units** and `startingSupplies 208`, so round 1 is a deployment and lane-choice round. Your HQ and owned CPs are legal deploy origins (`deployFromHq` defaults to true; no per-kind ban).
+- Roster (snapshot — re-read `config.units`; this map configures **no** `attackShape`, `healShape` or `attackLock`, so every attack and heal uses the default `single` shape, and support `healRange` falls back to `attackRange` = 1):
+  | unit | HP | atk | def | move | range | shape / ability |
+  |---|---:|---:|---:|---:|---:|---|
+  | infantry | 100 | 30 | 8 | 3 | 1 | `single` — 单格；费用45，可占点 |
+  | scout | 65 | 16 | 4 | 5 | 1 | `single` — 单格，快速占点；费用38 |
+  | heavy | 150 | 38 | 13 | 2 | 1 | `single` — 单格肉盾；费用92 |
+  | ranger | 72 | 44 | 3 | 2 | 3 | `single` — 单格远程；费用78 |
+  | support | 82 | 10 | 5 | 3 | 1 | `single` — 单格治疗，治疗力22；费用60 |
+  HQ: HP 180, defense 6.
+- Balance: `startingSupplies 208`, `baseIncome 10`, CP incomes 8–12, `actionsPerTurn 5`, `attacksPerUnit 1` (default), `maxTurns 15`, `damageVarianceRange 3`, `minimumDamage 1`, `healVarianceRange 6`. No `komi` in simultaneous (removed by the mode override), no comeback supplies. Adjudication weights: `enemyHqDamage 4`, `ownHqHp 2`, `controlPoint 90`, `armyValue 2`, `supplies 0`, `killValue 0.5` per killed-unit cost.
+- Win conditions (standard HQ rules): destroy an enemy HQ to eliminate them; last player standing wins; at round 15 adjudicate by score. No artillery, no army-wipe elimination.
 
 **Do not apply this roster or economy to any other simultaneous map.**
 

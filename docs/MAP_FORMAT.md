@@ -39,7 +39,7 @@
 
 ## 多模式与逐模式平衡数值（4.1.1）
 
-地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；现有内置地图均未额外声明，因此可选模式与旧版完全一致。
+地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择）显式声明 `["standard", "simultaneous"]`，其余内置图仍保持单模式，可选模式与旧版一致。
 
 `supportedModes` 自身的约束（加载时直接报错）：非空、不重复、每项都是五个合法模式之一，且必须包含默认 `mode`。声明顺序不影响语义，`GET /api/maps` 原样返回；玩家页的选择器始终把默认模式排在首位。
 
@@ -105,6 +105,8 @@
 **缺省字段 = 历史口径**：老地图 / 老存档没写 `komi` 时，仍按 3.9.5 之前的「一次开局收入」结算（当回合的 `baseIncome` + 出生据点收入），行为不变；新图请显式写 `supplies`。内置顺序图已全部显式声明：`trench-run` 12、`artillery-zone` 12、`default` / `breach` 10、`dual-lanes` 2、`whirlpool` 7、`danger-close` / `multiplayer-ring` 6——除 `dual-lanes` 外都与各图旧口径的一跳开局收入相等，所以平衡不变。
 
 `dual-lanes`（双线抉择）是首个不按旧口径、按实测平衡目标标定的贴目：该图 208 起始补给 + 0 初始单位 + 5 行动点，贴目 10 会让后手第 1 回合多出一种 5 兵组合（211 / 212 / 218 三个可负担门槛），实测先手胜率被压到 36%，3.9.11 起改为 2。回归用例 [tests/public/map-editor.test.ts](../tests/public/map-editor.test.ts) 只要求内置顺序图贴目等于旧口径一跳，例外图须在 `TUNED_KOMI` 白名单显式登记——新增标定图补一行，其余图不要顺手放宽这条断言。
+
+`dual-lanes` 的默认模式仍是顺序模式（保留 `komi.supplies = 2`）；同时模式变体通过 `modeOverrides.simultaneous.balance.komi: null` 移除贴目，地形、据点、出生位与兵种经济沿用共享基线，所有兵种未配置 `attackShape` / `healShape` / `attackLock`，按同时回合默认的 `single` 形状攻击或治疗。
 
 没写 `komi` 的图在地图编辑器里仍会预填「先手贴目（补给）」输入框，值就是这套历史折算（`baseIncome` + 出生据点收入）：各座出生据点同类型时该值等价于旧口径，**类型不一致时按最低额度预填并在标签里标出区间**，因为单个 `supplies` 无法同时等于多个座位的第一跳。预填只用于回显，不改动输入框就不会写入 `komi`，导出后依旧走历史结算。
 

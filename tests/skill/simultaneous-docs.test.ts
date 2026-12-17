@@ -10,10 +10,10 @@ const SIMULTANEOUS_DOCS = [MAP_ENTRY, 'skill/review-simultaneous.md'] as const;
 describe('simultaneous skill documentation', () => {
   it('covers every simultaneous map and gates map-specific sections by mapId', async () => {
     const simultaneousMaps = listMaps()
-      .filter(map => map.preview.mode === 'simultaneous')
+      .filter(map => map.supportedModes.includes('simultaneous'))
       .map(map => map.id)
       .sort();
-    expect(simultaneousMaps).toEqual(['longbow-gallery', 'mistpine', 'molten-throne', 'standoff']);
+    expect(simultaneousMaps).toEqual(['dual-lanes', 'longbow-gallery', 'mistpine', 'molten-throne', 'standoff']);
 
     for (const path of SIMULTANEOUS_DOCS) {
       const text = await readFile(path, 'utf8');
@@ -49,6 +49,7 @@ describe('simultaneous skill documentation', () => {
     expect(entry).toContain('Only when `game.mapId === "molten-throne"`');
     expect(entry).toContain('Only when `game.mapId === "mistpine"`');
     expect(entry).toContain('Only when `game.mapId === "longbow-gallery"`');
+    expect(entry).toContain('Only when `game.mapId === "dual-lanes"`');
     expect(review).not.toContain('当前专用地图为');
   });
 

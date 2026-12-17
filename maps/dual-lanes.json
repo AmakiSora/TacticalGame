@@ -4,6 +4,7 @@
   "grid": "hex",
   "orientation": "pointy",
   "radius": 8,
+  "supportedModes": ["standard", "simultaneous"],
   "terrainCells": [
     { "q": -2, "r": 0, "terrain": "blocker" },
     { "q": -1, "r": 0, "terrain": "blocker" },
@@ -66,6 +67,13 @@
     },
     "komi": {
       "supplies": 2
+    }
+  },
+  "modeOverrides": {
+    "simultaneous": {
+      "balance": {
+        "komi": null
+      }
     }
   }
 }

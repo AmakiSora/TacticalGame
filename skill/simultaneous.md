@@ -56,7 +56,7 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
   Every living player's step-k action settles at the same time; nobody starts step k+1 until
   step k is fully resolved. Each queued action (including `wait`) costs 1 AP; queue length ≤
   `config.balance.actionsPerTurn` (`standoff`: **5**, `molten-throne`: **4**,
-  `mistpine`: **12**, `longbow-gallery`: **4**; always use the live value).
+  `mistpine`: **12**, `longbow-gallery`: **4**, `dual-lanes`: **5**; always use the live value).
   In simultaneous mode `turn.currentPlayerId` and `turn.currentOwner` are always `null`; do not use
   `turn.actionsUsed` — use `plan.myQueue.length`.
 - **A unit may act in several steps**: e.g. move at step 1 and attack at step 2, or move → attack →

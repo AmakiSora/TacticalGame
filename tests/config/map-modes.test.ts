@@ -21,12 +21,42 @@ function install(map: Record<string, unknown> = multiModeMap()): void {
 }
 
 describe('map supportedModes and per-mode balance overrides', () => {
-  it('keeps every existing map restricted to its original mode by default', () => {
+  it('keeps built-in maps restricted to their original mode except dual-lanes', () => {
     loadMaps();
     for (const map of listMaps()) {
+      if (map.id === 'dual-lanes') {
+        expect(map.supportedModes).toEqual(['standard', 'simultaneous']);
+        expect(map.preview.mode).toBe('standard');
+        expect(map.previews?.standard).toEqual(map.preview);
+        expect(map.previews?.simultaneous?.mode).toBe('simultaneous');
+        continue;
+      }
       expect(map.supportedModes, map.id).toEqual([map.preview.mode]);
       expect(map.previews, map.id).toBeUndefined();
     }
+  });
+
+  it('adds simultaneous to dual-lanes by dropping only komi from the standard baseline', () => {
+    loadMaps();
+    const standard = getMapConfig('dual-lanes');
+    expect(standard.mode).toBe('standard');
+    expect(standard.balance.komi).toEqual({ supplies: 2 });
+    const simultaneous = getMapConfigForMode('dual-lanes', 'simultaneous');
+    const { modeOverrides: _overrides, ...standardRuntime } = standard;
+    const { komi: _komi, ...simultaneousBalance } = standardRuntime.balance;
+    expect(simultaneous).toEqual({
+      ...standardRuntime,
+      mode: 'simultaneous',
+      balance: simultaneousBalance,
+    });
+    expect(simultaneous.balance.komi).toBeUndefined();
+    expect(simultaneous.balance.startingSupplies).toBe(208);
+    expect(simultaneous.balance.actionsPerTurn).toBe(5);
+    expect(simultaneous.units).toEqual(standard.units);
+    expect(simultaneous.terrainCells).toEqual(standard.terrainCells);
+    expect(simultaneous.controlPoints).toEqual(standard.controlPoints);
+    expect(simultaneous.spawnSlots).toEqual(standard.spawnSlots);
+    expect(standard.balance.komi).toEqual({ supplies: 2 });
   });
 
   it('hands out exactly the config that was validated and normalized at load time', () => {
@@ -34,7 +64,8 @@ describe('map supportedModes and per-mode balance overrides', () => {
     // 落成 null 的 revealFromRound 必须与 getMapConfig 的归一化结果一致，建房拿到的才是校验过的那份。
     loadMaps();
     for (const map of listMaps()) {
-      expect(getMapConfigForMode(map.id), map.id).toEqual(getMapConfig(map.id));
+      const { modeOverrides: _overrides, ...runtimeDefault } = getMapConfig(map.id);
+      expect(getMapConfigForMode(map.id), map.id).toEqual(runtimeDefault);
     }
     // fog 为默认模式且没有任何 fog 覆盖；地图文件只写一个兵种的视野并省略 revealFromRound。
     const map = multiModeMap();

@@ -1,11 +1,11 @@
 ---
 name: play-hex-api-game
-description: Use when an agent is asked to play, operate, control, or make decisions in this repository's Hex tactical control-point game through the REST API. Covers standard HQ maps, annihilation maps such as artillery-zone, the simultaneous-turn maps standoff, molten-throne, mistpine and longbow-gallery, the royale maps snowflake, narrow-road and mirror-lake, and the fog-of-war maps fog-harbor and fog-crossing.
+description: Use when an agent is asked to play, operate, control, or make decisions in this repository's Hex tactical control-point game through the REST API. Covers standard HQ maps, annihilation maps such as artillery-zone, the simultaneous-turn maps standoff, molten-throne, mistpine, longbow-gallery and dual-lanes, the royale maps snowflake, narrow-road and mirror-lake, and the fog-of-war maps fog-harbor and fog-crossing.
 ---
 
 # Play Hex API Game
 
-Manual operation of the Hex multiplayer game (app version `4.1.5`). Reason from live state, call REST endpoints yourself, refresh, repeat.
+Manual operation of the Hex multiplayer game (app version `4.1.6`). Reason from live state, call REST endpoints yourself, refresh, repeat.
 
 This skill defines the rules, mechanics and operating protocol only. It does not rank actions, targets, timings or strategies; those decisions belong to you.
 
@@ -37,7 +37,7 @@ After the first successful `GET ${BASE_URL}/api/games/:id` in an active game:
 Do not load unrelated mode files as equal authority. Re-read the active entry and skeleton if
 you are about to deploy, attack a "base", or score near adjudication and are unsure.
 
-`simultaneous` (maps `standoff`, `molten-throne`, `mistpine` and `longbow-gallery`) changes the whole turn structure: there is no turn order — all
+`simultaneous` (maps `standoff`, `molten-throne`, `mistpine`, `longbow-gallery` and `dual-lanes`) changes the whole turn structure: there is no turn order — all
 players queue actions secretly in a planning phase, then the server resolves them in **action-point steps**:
 everyone's 1st action settles at once, then everyone's 2nd, and so on. Attacks target cells instead of
 units; a unit may act in several steps, and if its earlier action hard-fails its later actions are void
@@ -184,7 +184,7 @@ Read seat state from `GET /api/games/:id/lobby`: it is the only place that retur
 5. `POST /api/games/:id/start` with `X-Host-Token` when ≥2 players and the map supports that count
 6. Play until last survivor, HQ/army destruction, or max-round adjudication. On unlimited maps (`config.balance.maxTurns === null`) rounds never run out — only elimination or the host's `POST /api/games/:id/force-adjudicate` ends the game
 
-Most maps are 2-player only. `multiplayer-ring`, `whirlpool`, annihilation `artillery-zone`, royale `snowflake` and simultaneous `standoff` support 2/3/6; simultaneous `molten-throne`, `mistpine` and `longbow-gallery`, royale `narrow-road` and `mirror-lake`, and fog `fog-harbor` support 2; fog `fog-crossing` supports 3. Unsupported `maxPlayers` → `unsupported_player_count`.
+Most maps are 2-player only. `multiplayer-ring`, `whirlpool`, annihilation `artillery-zone`, royale `snowflake` and simultaneous `standoff` support 2/3/6; simultaneous `molten-throne`, `mistpine` and `longbow-gallery`, dual-mode `dual-lanes` (standard / simultaneous), royale `narrow-road` and `mirror-lake`, and fog `fog-harbor` support 2; fog `fog-crossing` supports 3. Unsupported `maxPlayers` → `unsupported_player_count`.
 
 ## API
 

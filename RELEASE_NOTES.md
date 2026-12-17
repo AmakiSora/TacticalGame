@@ -13,6 +13,7 @@
 - **Arena 与部署**：跑批/清空/重算统一互斥并支持 dirty 补跑，清空到 0 局才放行一次空榜重算；部署前状态卷先写临时备份、校验后原子替换，`docker compose up` 非零退出即按失败回滚旧镜像。见 [docs/STATS.md](docs/STATS.md)、[deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md)。
 - **评估与训练可复现**：`RL_SEED` 统一播种并写 run manifest；`evalProfile` 纳入口径、种子盐、评估参数与引擎/地图内容指纹，续跑与榜单按最新档案隔离；decisionSeed 覆盖 random 系列、kriegspiel、MCTS 等评估与训练算法。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)、[algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
 - **统计与工程门禁**：生成脚本对源缺失、异常占比、明细覆盖不足拒绝覆盖并原子写产物，winner 非法行计入预检；CI 新增 Python RL 与 Playwright E2E，Python 依赖按带哈希 lock 安装，Node 基础镜像 digest 固定。
+- **回放统计更新**：归档 `tg_0300` / `tg_0305` 回放与复盘并刷新统计看板，回放口径增至 **304 局 / 67 模型**。
 
 ### 修复
 

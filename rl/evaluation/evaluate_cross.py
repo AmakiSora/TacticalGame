@@ -431,6 +431,14 @@ def reset_command(args, game_index: int) -> dict[str, Any]:
             "firstSeat": 0,
             "gameSeed": schedule["gameSeed"],
         })
+    else:
+        # 审计第 73 条：双人局此前不传 gameSeed，worker 双人构造器又不播种
+        # 战斗 RNG，所有双人评估局伤害/治疗掷骰序列同源（salt 只影响随机图
+        # 布局），bootstrap 把同源样本当独立样本、置信区间系统性偏窄。
+        # 战斗种子由 seed_prefix + game_index 派生：同参数可复现、逐局不同
+        # （换座配对的两局 game_index 不同，掷骰序列也不同）；与布局种子
+        # （random.seed，按 pair 派生）在 worker 内再分命名空间，互不串扰。
+        command["gameSeed"] = f"{args.seed_prefix}-combat-{game_index}"
     random_mode = random_mode_for_map(args.map_id)
     if random_mode:
         # 每局一张对称随机地图；种子由局序派生，同参数评估可复现。
@@ -795,7 +803,8 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
                   action_log: list[dict[str, Any]], timeline_by_round: dict[int, dict[str, Any]],
                   collector: EventCollector, started_at: float, game_index: int,
                   map_seed: str | None, rounds_timeout: bool,
-                  decision_time: dict[str, float], decision_count: dict[str, int]) -> dict[str, Any]:
+                  decision_time: dict[str, float], decision_count: dict[str, int],
+                  combat_seed: Any = None) -> dict[str, Any]:
     duration = time.perf_counter() - started_at
     if state.get("phase") == "game_over":
         result = state.get("result") or {}
@@ -824,6 +833,8 @@ def _build_detail(args, seat_map: dict[str, SideController], state: dict[str, An
             # 4.1.1 起地图可声明多模式：明细与摘要行都记录实际对局模式，归榜不再只靠 mapId 推导。
             "mode": (state.get("config") or {}).get("mode", "standard"),
             "mapSeed": map_seed,
+            # 战斗 RNG 种子（审计第 73 条）：与 mapSeed 分开记录，复现一局需两者。
+            "combatSeed": combat_seed,
             "playerCount": len(seat_map),
             "rulesVersion": getattr(args, "rules_version", None),
             "schedule": getattr(args, "schedule_by_index", {}).get(game_index),
@@ -1066,7 +1077,7 @@ def play_one_game(worker: EngineWorker, seat_map: dict[str, SideController], arg
     timeline_by_round[int((state.get("turn") or {}).get("roundNumber", 1))] = _state_snapshot(state)
     detail = _build_detail(args, seat_map, state, action_log, timeline_by_round,
                            collector, started_at, game_index, map_seed, rounds_timeout,
-                           decision_time, decision_count)
+                           decision_time, decision_count, combat_seed=command.get("gameSeed"))
     return state.get("winner"), acted, detail["summary"]["rounds"], detail
 
 

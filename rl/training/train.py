@@ -322,6 +322,27 @@ def maybe_compile_policy(model: MaskablePPO) -> None:
     print("[train] policy compiled with torch.compile(mode=reduce-overhead)", flush=True)
 
 
+def eval_due(num_timesteps: int, eval_freq: int, last_eval_step: int | None) -> tuple[bool, int]:
+    """评估触发判定（审计第 70 条）：距上次触发 >= eval_freq 即到期。
+
+    旧实现 ``num_timesteps % eval_freq == 0`` 在并行环境数不整除间隔时
+    （如 RL_NUM_ENVS=3、eval_freq=100000，步数恒为 3 的倍数）永远不触发，
+    且失败模式静默。改为记录上次触发步数后，任意环境数都会在跨过
+    last+eval_freq 的第一步触发。
+
+    ``last_eval_step=None`` 表示尚未见过第一步：以当前步数向下对齐到
+    eval_freq 网格作为基线（续训从几百万步开始时，下一次触发仍落在
+    原网格边界上，与历史行为一致；全新训练第一步 num_timesteps=num_envs，
+    基线为 0）。返回 (是否到期, 基线/上次触发步数)，调用方在真正启动
+    评估后把 last_eval_step 更新为当前步数；因上一轮未结束而推迟时
+    不要更新，这样上一轮结束后会立即补触发而不是丢掉这一轮。
+    """
+    freq = max(1, int(eval_freq))
+    if last_eval_step is None:
+        last_eval_step = int(num_timesteps) - int(num_timesteps) % freq
+    return int(num_timesteps) - last_eval_step >= freq, last_eval_step
+
+
 class AsyncEvalCallback(BaseCallback):
     """Evaluate checkpoints in a background subprocess (v2.8).
 
@@ -370,6 +391,9 @@ class AsyncEvalCallback(BaseCallback):
         self.best_step = 0
         self._pending: tuple[subprocess.Popen, str, str, int] | None = None
         self._skipped = 0
+        # 上次触发评估的步数（eval_due 用）；None = 尚未见过第一步。
+        self._last_eval_step: int | None = None
+        self._eval_deferred_logged = False
         self.history: list[dict[str, Any]] = []
 
     def _launch(self) -> None:
@@ -405,11 +429,19 @@ class AsyncEvalCallback(BaseCallback):
         _, stderr = process.communicate()
         self._pending = None
         try:
-            if process.returncode != 0 or not os.path.exists(result_json):
+            if not os.path.exists(result_json):
                 print(f"[eval] step={step} evaluation failed (rc={process.returncode}): {stderr.strip()[-800:]}", flush=True)
                 return True
-            with open(result_json, encoding="utf-8") as handle:
-                results = json.load(handle)
+            try:
+                with open(result_json, encoding="utf-8") as handle:
+                    results = json.load(handle)
+            except (OSError, ValueError) as error:
+                print(f"[eval] step={step} evaluation result unreadable (rc={process.returncode}): {error}", flush=True)
+                return True
+            if process.returncode != 0:
+                # eval_worker 有失败局时写完结果 JSON 后以 rc=2 退出（审计第 69 条）：
+                # 结果照常记录，但 selection_score 会阻断 best；这里只告警不丢弃。
+                print(f"[eval] step={step} evaluation finished with failures (rc={process.returncode}): {stderr.strip()[-800:]}", flush=True)
             self._record(step, results, model_zip)
         finally:
             for path in (model_zip, result_json):
@@ -433,9 +465,9 @@ class AsyncEvalCallback(BaseCallback):
 
     def _record(self, step: int, results: dict[str, Any], model_zip: str) -> None:
         try:
-            from eval_worker import selection_score
+            from eval_worker import selection_failures, selection_score
         except ImportError:  # ``python -m rl.training.train``
-            from rl.training.eval_worker import selection_score
+            from rl.training.eval_worker import selection_failures, selection_score
 
         scenarios = results.get("scenarios", {})
         for name, scenario in scenarios.items():
@@ -478,8 +510,14 @@ class AsyncEvalCallback(BaseCallback):
             self.logger.record("eval/algo_hq_damage", float(np.mean([s.get("hq_damage_mean", 0.0) for s in excluded])))
             algo_note = f" algo_lb={algo_lb:.0%}(recorded only)"
         score = selection_score(results)
+        # 审计第 69 条：选择场景有失败局时 selection_score 返回哨兵键，
+        # 这里再显式抑制并记录，避免 best 被崩溃型 checkpoint 占住。
+        failed = selection_failures(results)
+        total_failures = sum(int(s.get("failures", 0)) for s in scenarios.values())
+        self.logger.record("eval/failures", float(total_failures))
+        self.logger.record("eval/selection_failures", float(failed))
         warmup = self._within_best_warmup(step)
-        is_best = (not warmup) and score > self.best_score
+        is_best = (not warmup) and failed == 0 and score > self.best_score
         if warmup:
             self._best_suppressed += 1
             self.logger.record("eval/best_selection_active", 0.0)
@@ -503,6 +541,8 @@ class AsyncEvalCallback(BaseCallback):
         self.logger.record("eval/evaluated_step", step)
         self.history.append({"step": step, "score": score, "scenarios": scenarios})
         warmup_note = f" [best 选择热身中，已抑制 {self._best_suppressed} 次]" if warmup else ""
+        if failed:
+            warmup_note += f" [选择场景 {failed} 局失败，本轮不参与 best 选择]"
         print(
             f"[eval] step={step:>8d} min_wilson_lb={score[0]:.0%} second_seat_lb={score[1]:.0%} "
             f"mean_wilson_lb={score[2]:.0%} mean_win_rate={mean_win_rate:.0%} cp={score[3]:.2f} "
@@ -513,12 +553,19 @@ class AsyncEvalCallback(BaseCallback):
 
     def _on_step(self) -> bool:
         self._collect(block=False)
-        if self.num_timesteps % self.eval_freq != 0:
+        due, self._last_eval_step = eval_due(self.num_timesteps, self.eval_freq, self._last_eval_step)
+        if not due:
             return True
         if self._pending is not None:
-            self._skipped += 1
-            print(f"[eval] step={self.num_timesteps} skipped: previous evaluation still running (skipped {self._skipped} so far)", flush=True)
+            # 不更新 _last_eval_step：上一轮结束后立即补触发，不丢轮次；
+            # 同一轮推迟只打一条日志，避免每步刷屏。
+            if not self._eval_deferred_logged:
+                self._skipped += 1
+                self._eval_deferred_logged = True
+                print(f"[eval] step={self.num_timesteps} deferred: previous evaluation still running (deferred {self._skipped} so far)", flush=True)
             return True
+        self._last_eval_step = int(self.num_timesteps)
+        self._eval_deferred_logged = False
         self._launch()
         return True
 
@@ -541,15 +588,20 @@ class MaskableEvalCallback(BaseCallback):
         # v3.2.0（评估功效修正）：与 AsyncEvalCallback 同义，默认 1 = 历史行为。
         self.seed_stride = max(1, int(seed_stride))
         self.best_score = (-1.0, -1.0, -float("inf"), -float("inf"))
+        self._last_eval_step: int | None = None
 
     def _on_step(self) -> bool:
-        if self.num_timesteps % self.eval_freq != 0:
+        due, self._last_eval_step = eval_due(self.num_timesteps, self.eval_freq, self._last_eval_step)
+        if not due:
             return True
+        self._last_eval_step = int(self.num_timesteps)
         print(f"[eval] step={self.num_timesteps:>8d} playing {self.n_eval_episodes} games...", flush=True)
         scenario_scores: list[tuple[float, float, float]] = []
+        total_failures = 0
         for scenario, eval_env in self.eval_envs.items():
             rewards: list[float] = []
             wins = 0
+            failures = 0
             control_points: list[int] = []
             for episode in range(self.n_eval_episodes):
                 try:
@@ -570,24 +622,32 @@ class MaskableEvalCallback(BaseCallback):
                         observation, reward, terminated, truncated, _ = eval_env.step(int(action))
                         total += float(reward)
                         done = terminated or truncated
-                    rewards.append(total)
                     base_env = eval_env
                     while hasattr(base_env, "env"):
                         base_env = base_env.env
-                    if base_env.state.get("winner") == base_env.owner:
-                        wins += 1
-                    control_points.append(sum(p.get("owner") == base_env.owner for p in base_env.state.get("controlPoints", [])))
+                    state = base_env.state
+                    won = state.get("winner") == base_env.owner
+                    episode_control_points = sum(p.get("owner") == base_env.owner for p in state.get("controlPoints", []))
                 except Exception as error:
+                    failures += 1
                     print(f"[eval:{scenario}] episode {episode} failed: {error}", flush=True)
-            if rewards:
-                win_rate = wins / len(rewards)
+                    continue
+                # 与 eval_worker 同口径：终局读数全部完成后再入账，失败局不能同时算成已完成的胜局。
+                rewards.append(total)
+                wins += int(won)
+                control_points.append(episode_control_points)
+            total_failures += failures
+            if rewards or failures:
+                # 审计第 69 条：分母用计划局数，失败局按未胜计，不从分母删除。
+                win_rate = wins / self.n_eval_episodes
                 cp_mean = float(np.mean(control_points)) if control_points else 0.0
                 mean_reward = float(np.mean(rewards))
                 scenario_scores.append((win_rate, cp_mean, mean_reward))
                 self.logger.record(f"eval/{scenario}_win_rate", win_rate)
                 print(
                     f"[eval:{scenario}] win_rate={win_rate:.0%} cp={cp_mean:.2f} "
-                    f"mean_reward={mean_reward:+.3f} over {len(rewards)} paired games",
+                    f"mean_reward={mean_reward:+.3f} over {len(rewards)}/{self.n_eval_episodes} paired games"
+                    f"{' failures=' + str(failures) if failures else ''}",
                     flush=True,
                 )
         if not scenario_scores:
@@ -598,7 +658,9 @@ class MaskableEvalCallback(BaseCallback):
         cp_mean = float(np.mean([score[1] for score in scenario_scores]))
         mean_reward = float(np.mean([score[2] for score in scenario_scores]))
         selection_score = (min_win_rate, mean_win_rate, cp_mean, mean_reward)
-        is_best = selection_score > self.best_score
+        # 有失败局的轮次不参与 best 选择（与 eval_worker.selection_score 同口径）。
+        is_best = total_failures == 0 and selection_score > self.best_score
+        self.logger.record("eval/failures", float(total_failures))
         if is_best:
             self.best_score = selection_score
             self.model.save(os.path.join(self.best_model_save_path, "best_model"))

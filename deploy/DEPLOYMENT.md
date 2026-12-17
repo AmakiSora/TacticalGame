@@ -54,6 +54,7 @@ VPS：
 | `TACTICAL_GAME_MAX_LOBBIES` | `200` | 活跃大厅上限；达到上限后建房返回 503 `lobby_capacity`（容量保护，不是故障），请等空闲大厅过期。设为非正整数会让进程启动即失败。`compose.yml` 未透传该变量，要调整上限需在 `compose.yml` 的 `environment` 里显式设置。 |
 | `TACTICAL_GAME_LOBBY_TTL_HOURS` | `2` | 大厅多久无活动后归档（代码默认 2 小时）；`0` 关闭清理，非法或负数回落默认值并告警。`compose.yml` 以 `${TACTICAL_GAME_LOBBY_TTL_HOURS:-24}` 透传，未显式设置时部署后按 24 小时归档，要按 2 小时需在部署环境设置 `TACTICAL_GAME_LOBBY_TTL_HOURS=2`。 |
 | `TACTICAL_GAME_OVER_TTL_HOURS` | `72`（3 天） | 终局对局保留期；进行中的对局永不按 TTL 回收。`compose.yml` 以同值透传。 |
+| `TACTICAL_GAME_BOT_MEMORY_BUDGET_MB` | `1280` | RL/算法 bot 子进程的全局内存预算（RL 预留 1100MB、算法 160MB）；默认与 1536MB 容器上限匹配。`compose.yml` 会透传该变量；非正整数会让进程启动即失败。 |
 
 `AUTO_CONTROL_TOKEN` 与 `TACTICAL_GAME_TOKEN_PEPPER` 必须跨部署保持不变：前者变了会让调用管理接口的脚本/agent 失效，后者变了会让现有 token 全部认证失败。
 

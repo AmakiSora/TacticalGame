@@ -251,7 +251,8 @@ export function advance(M, S, actions, context = { failed: new Set(), attacks: n
     unit.hasActed = true;
     const locked = M.specs[unit.type]?.attackLock
       ? M.initial.units.findIndex(target => target.s !== action.s && target.c === action.c) : -1;
-    strikes.push({ action, unit, covered, locked: S.units[locked]?.alive ? locked : -1 });
+    // 计划时锁定了初始敌人就保持锁定语义：目标已死按落空处理，不退化为格射击。
+    strikes.push({ action, unit, covered, locked });
   }
   for (const action of kept) {
     if (action.type !== 'heal') continue;
@@ -268,7 +269,7 @@ export function advance(M, S, actions, context = { failed: new Set(), attacks: n
   const deaths = new Set();
   for (const { action, unit, covered, locked } of strikes) {
     const targets = locked >= 0
-      ? (hex(M.cells[unit.c], M.cells[S.units[locked].c]) <= unit.attackRange ? [locked] : [])
+      ? (S.units[locked].alive && hex(M.cells[unit.c], M.cells[S.units[locked].c]) <= unit.attackRange ? [locked] : [])
       : covered.map(c => finalOccupants.get(c)).filter(u => u !== undefined && S.units[u].s !== action.s);
     for (const u of targets) {
       const target = S.units[u];

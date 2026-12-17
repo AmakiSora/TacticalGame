@@ -1,8 +1,14 @@
 // tests/api/bots.test.ts
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { startTestServer } from '../helpers.js';
 import { globalStore } from '../../src/state/store.js';
+import {
+  ALGORITHM_BOT_MEMORY_MB,
+  DEFAULT_BOT_MEMORY_BUDGET_MB,
+  RL_BOT_MEMORY_MB,
+  botMemoryBudgetMb,
+} from '../../src/api/bots.js';
 interface CreatedGame {
   gameId: string;
   hostToken: string;
@@ -556,5 +562,139 @@ describe('Algorithm bot endpoints', () => {
     const name = (fourth.json() as { bot: { name: string } }).bot.name;
     expect(name.length).toBeLessThanOrEqual(50);
     expect(name).not.toBe(longName);
+  });
+});
+
+describe('Bot 子进程内存预算（审计 #16）', () => {
+  let app: FastifyInstance;
+  const ENV_KEY = 'TACTICAL_GAME_BOT_MEMORY_BUDGET_MB';
+  let savedEnv: string | undefined;
+
+  beforeEach(async () => {
+    savedEnv = process.env[ENV_KEY];
+    app = await startTestServer();
+  });
+
+  afterEach(async () => {
+    if (savedEnv === undefined) delete process.env[ENV_KEY];
+    else process.env[ENV_KEY] = savedEnv;
+    for (const id of globalStore.list()) await globalStore.delete(id);
+    if (app) await app.close();
+  });
+
+  it('默认预算只够 1 个 RL bot（可带 1 个算法 bot）或 8 个算法 bot', () => {
+    expect(botMemoryBudgetMb(undefined)).toBe(DEFAULT_BOT_MEMORY_BUDGET_MB);
+    expect(RL_BOT_MEMORY_MB + ALGORITHM_BOT_MEMORY_MB).toBeLessThanOrEqual(DEFAULT_BOT_MEMORY_BUDGET_MB);
+    expect(2 * RL_BOT_MEMORY_MB).toBeGreaterThan(DEFAULT_BOT_MEMORY_BUDGET_MB);
+    expect(8 * ALGORITHM_BOT_MEMORY_MB).toBeLessThanOrEqual(DEFAULT_BOT_MEMORY_BUDGET_MB);
+    expect(9 * ALGORITHM_BOT_MEMORY_MB).toBeGreaterThan(DEFAULT_BOT_MEMORY_BUDGET_MB);
+    expect(botMemoryBudgetMb('2560')).toBe(2560);
+    expect(() => botMemoryBudgetMb('0')).toThrow(/positive integer/);
+    expect(() => botMemoryBudgetMb('abc')).toThrow(/positive integer/);
+  });
+
+  it('超预算添加算法 bot 返回 503 bot_capacity，踢出后释放名额可再加', async () => {
+    process.env[ENV_KEY] = String(2 * ALGORITHM_BOT_MEMORY_MB);
+    const created = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const add = () => app.inject({
+      method: 'POST',
+      url: `/api/games/${created.gameId}/bots/algorithm`,
+      headers: { 'X-Host-Token': created.hostToken },
+      payload: { botType: 'algo_greedy' },
+    });
+
+    expect((await add()).statusCode).toBe(200);
+    const second = await add();
+    expect(second.statusCode).toBe(200);
+    const secondBotId = (second.json() as { bot: { id: string } }).bot.id;
+
+    const third = await add();
+    expect(third.statusCode).toBe(503);
+    expect(third.json().code).toBe('bot_capacity');
+
+    const kick = await app.inject({
+      method: 'DELETE',
+      url: `/api/games/${created.gameId}/players/${secondBotId}`,
+      headers: { 'X-Host-Token': created.hostToken },
+    });
+    expect(kick.statusCode).toBe(200);
+    expect((await add()).statusCode).toBe(200);
+  });
+
+  it('对局结束后预算自动释放，其他大厅可再加 bot', async () => {
+    process.env[ENV_KEY] = String(ALGORITHM_BOT_MEMORY_MB);
+    const first = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const addTo = (game: CreatedGame) => app.inject({
+      method: 'POST',
+      url: `/api/games/${game.gameId}/bots/algorithm`,
+      headers: { 'X-Host-Token': game.hostToken },
+      payload: { botType: 'algo_greedy' },
+    });
+    expect((await addTo(first)).statusCode).toBe(200);
+
+    const second = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    expect((await addTo(second)).statusCode).toBe(503);
+
+    globalStore.get(first.gameId)!.phase = 'game_over';
+    expect((await addTo(second)).statusCode).toBe(200);
+  });
+
+  it('跨对局的并发请求只能有一个通过预算检查', async () => {
+    process.env[ENV_KEY] = String(ALGORITHM_BOT_MEMORY_MB);
+    const first = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const second = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const originalPersist = globalStore.persist.bind(globalStore);
+    // 模拟慢盘：在旧实现里两个请求都会在 await 期间越过预算检查，随后各写一条登记。
+    const persistSpy = vi.spyOn(globalStore, 'persist').mockImplementation(async game => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      return originalPersist(game);
+    });
+    const addTo = (game: CreatedGame) => app.inject({
+      method: 'POST',
+      url: `/api/games/${game.gameId}/bots/algorithm`,
+      headers: { 'X-Host-Token': game.hostToken },
+      payload: { botType: 'algo_greedy' },
+    });
+    try {
+      const responses = await Promise.all([addTo(first), addTo(second)]);
+      expect(responses.map(response => response.statusCode).sort()).toEqual([200, 503]);
+      expect(responses.find(response => response.statusCode === 503)!.json().code).toBe('bot_capacity');
+    } finally {
+      persistSpy.mockRestore();
+    }
+  });
+
+  it('落盘失败时撤回刚占用的预算，不留下幽灵 bot 记录', async () => {
+    process.env[ENV_KEY] = String(ALGORITHM_BOT_MEMORY_MB);
+    const first = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const second = await createTwoPlayerLobby(app, {
+      mapId: 'multiplayer-ring', maxPlayers: 6, participate: false,
+    });
+    const persistSpy = vi.spyOn(globalStore, 'persist').mockRejectedValueOnce(new Error('disk full'));
+    const addTo = (game: CreatedGame) => app.inject({
+      method: 'POST',
+      url: `/api/games/${game.gameId}/bots/algorithm`,
+      headers: { 'X-Host-Token': game.hostToken },
+      payload: { botType: 'algo_greedy' },
+    });
+    try {
+      expect((await addTo(first)).statusCode).toBe(500);
+      // 第一次占位已撤回；第二个大厅仍可使用完整预算。
+      expect((await addTo(second)).statusCode).toBe(200);
+    } finally {
+      persistSpy.mockRestore();
+    }
   });
 });

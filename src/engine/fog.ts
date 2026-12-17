@@ -541,18 +541,81 @@ export function projectEventForViewer(
     // 不能借当前状态补算，否则又回到“读取时重算”的泄露路径。
     const payload = Object.prototype.hasOwnProperty.call(frozen, key) ? frozen[key] : null;
     if (payload === null || payload === undefined) return null;
+    const sanitized = sanitizeFrozenProjection(event, viewer, structuredClone(payload));
+    if (sanitized === null) return null;
     return {
       seq: event.seq,
       type: event.type,
       timestamp: event.timestamp,
-      payload: structuredClone(payload),
+      payload: sanitized,
     };
   }
   return projectEventFromState(game, event, viewer);
 }
 
-/** 4.0.1 之前旧存档的回落路径：按当前状态重算（新事件不再走这里）。 */
+/** 队列位置字段：非行动者本人的投影一律剥离，否则可由 step 数出隐藏行动数。 */
+const QUEUE_POSITION_FIELDS = ['step', 'actionsUsed', 'actionsRemaining'] as const;
+
+/** 事件的行动者：unit_death 的行动者是凶手，其余取 payload.owner。 */
+function eventActor(event: GameEvent): PlayerId | null {
+  const raw = event.type === 'unit_death' ? event.payload.killer : event.payload.owner;
+  return typeof raw === 'string' ? raw as PlayerId : null;
+}
+
+/**
+ * 旧版本固化的 fogViews 可能带着当时尚未修掉的泄露字段（queue 位置、隐藏凶手、
+ * 隐藏攻击者的 locked/actionId 等）。固化只决定“这条事件当时给谁看”，不应阻止
+ * 以后用更严格的口径重新脱敏；对当前新生成的 payload 这个函数是幂等的。
+ */
+function sanitizeFrozenProjection(
+  event: GameEvent,
+  viewer: PlayerId | null,
+  payload: Record<string, unknown>,
+): Record<string, unknown> | null {
+  if (event.type === 'wait' && (!viewer || payload.owner !== viewer)) return null;
+  if (!viewer || eventActor(event) !== viewer) {
+    for (const field of QUEUE_POSITION_FIELDS) delete payload[field];
+  }
+  if (event.type === 'unit_death') {
+    const isOwner = typeof payload.owner === 'string' && payload.owner === viewer;
+    const isKiller = typeof event.payload.killer === 'string' && event.payload.killer === viewer;
+    if (!isOwner && !isKiller) delete payload.killer;
+  } else if (event.type === 'demolish') {
+    if (typeof payload.unitId !== 'string') {
+      delete payload.owner;
+      delete payload.actionId;
+    }
+  } else if (event.type === 'attack') {
+    if (typeof payload.attackerId !== 'string') {
+      delete payload.locked;
+      delete payload.actionId;
+    }
+  } else if (event.type === 'heal') {
+    if (typeof payload.supportId !== 'string') delete payload.actionId;
+  }
+  return payload;
+}
+
+/**
+ * 投影统一收口：无论哪条分支返回，非行动者本人（第三方玩家与匿名 public）
+ * 都拿不到 step/actionsUsed/actionsRemaining。本人全量；观战与终局 public
+ * 不走本函数（原始全量），不受影响。
+ */
 function projectEventFromState(
+  game: GameState,
+  event: GameEvent,
+  viewer: PlayerId | null,
+): GameEvent | null {
+  const projected = projectEventFromStateInner(game, event, viewer);
+  if (!projected) return null;
+  if (!viewer || eventActor(event) !== viewer) {
+    for (const field of QUEUE_POSITION_FIELDS) delete projected.payload[field];
+  }
+  return projected;
+}
+
+/** 4.0.1 之前旧存档的回落路径：按当前状态重算（新事件不再走这里）。 */
+function projectEventFromStateInner(
   game: GameState,
   event: GameEvent,
   viewer: PlayerId | null,
@@ -588,7 +651,6 @@ function projectEventFromState(
     case 'income':
     case 'turn_end':
     case 'plan_committed':
-    case 'wait':
     case 'reset_actions':
     case 'turn_skipped':
     case 'player_joined':
@@ -599,6 +661,12 @@ function projectEventFromState(
     case 'artillery_shrunk':
     case 'artillery_damage':
       return cloneEvent(event);
+
+    case 'wait': {
+      // wait 本身就是队列信息（谁在第几步待命）：只给本人，玩家/public 进行中不返回。
+      if (!viewer) return null;
+      return clonedOwner(event.payload) === viewer ? cloneEvent(event) : null;
+    }
 
     case 'comeback_supply': {
       const cloned = cloneEvent(event);
@@ -704,7 +772,12 @@ function projectEventFromState(
       if (owner === viewer) return cloneEvent(event);
       if (!cellVisible(payloadNumber(event.payload, 'q'), payloadNumber(event.payload, 'r'))) return null;
       const cloned = cloneEvent(event);
-      if (!unitVisible(unitOf(payloadUnitId(cloned.payload, 'unitId')))) delete cloned.payload.unitId;
+      // 爆破者不可见：owner 会暴露“该玩家有一支与目标格相邻的重装”，一并剥离。
+      if (!unitVisible(unitOf(payloadUnitId(cloned.payload, 'unitId')))) {
+        delete cloned.payload.unitId;
+        delete cloned.payload.owner;
+        delete cloned.payload.actionId;
+      }
       return cloned;
     }
 
@@ -721,6 +794,7 @@ function projectEventFromState(
       if (!unitVisible(unitOf(payloadUnitId(event.payload, 'supportId')))) {
         delete cloned.payload.supportId;
         delete cloned.payload.owner;
+        delete cloned.payload.actionId;
         delete cloned.payload.q;
         delete cloned.payload.r;
       }
@@ -744,9 +818,12 @@ function projectEventFromState(
         if (!viewer || !unitVisible(attacker)) {
           delete cloned.payload.attackerId;
           delete cloned.payload.owner;
+          delete cloned.payload.actionId;
           delete cloned.payload.aimQ;
           delete cloned.payload.aimR;
           delete cloned.payload.shape;
+          // locked 会反推出攻击者是具备锁定能力的兵种，隐藏时一并剥离。
+          delete cloned.payload.locked;
         }
         // HQ 身份公开：保留 targetId/targetKind、命中格与伤害/血量。
         return cloned;
@@ -769,9 +846,11 @@ function projectEventFromState(
       if (!unitVisible(attacker)) {
         delete cloned.payload.attackerId;
         delete cloned.payload.owner;
+        delete cloned.payload.actionId;
         delete cloned.payload.aimQ;
         delete cloned.payload.aimR;
         delete cloned.payload.shape;
+        delete cloned.payload.locked;
       }
       // 命中目标若在重算时已不可见（旧存档回落），不暴露其 unitId。
       if (!unitVisible(target)) {
@@ -793,8 +872,13 @@ function projectEventFromState(
       const owner = event.payload.owner;
       const killer = event.payload.killer;
       const unitId = payloadUnitId(event.payload, 'unitId');
-      if (owner === viewer || killer === viewer || unitVisible(unitOf(unitId))) {
-        return cloneEvent(event);
+      if (owner === viewer || killer === viewer) return cloneEvent(event);
+      if (unitVisible(unitOf(unitId))) {
+        // 第三方看得见死亡格：死亡事实公开，但凶手身份不得旁路泄露
+        // （同轮 attack 投影已删 attackerId/owner）；cause 不含身份，保留。
+        const cloned = cloneEvent(event);
+        delete cloned.payload.killer;
+        return cloned;
       }
       return null;
     }

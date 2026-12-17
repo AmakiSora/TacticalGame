@@ -85,7 +85,9 @@ function environment() {
     setHidden(hidden: boolean) { document.hidden = hidden; listeners.forEach(cb => cb()); },
     async respond(index: number, data: unknown, status = 200) {
       const json = vi.fn(async () => data);
-      requests[index]!.resolve({ ok: status >= 200 && status < 300, status, json });
+      // 玩家页 API 封装改走 text()+JSON.parse（审计第 50 条），假响应同步提供。
+      const text = vi.fn(async () => (data === null || data === undefined ? '' : JSON.stringify(data)));
+      requests[index]!.resolve({ ok: status >= 200 && status < 300, status, json, text });
       for (let i = 0; i < 12; i++) await Promise.resolve();
       return json;
     },
@@ -229,7 +231,7 @@ for (const file of PLAYERS) describe(`${file} lobby lifecycle`, () => {
       const playback = { reset() { entryResets++; } };
       function closeMapDialog() {}
       function startSeatSync() {}
-      ${block(source, 'const API = {', 'async function loadMapList(')}
+      ${block(source, '// 统一请求封装', 'async function loadMapList(')}
       ${fn(source, 'loadFullState')}
       ${fn(source, 'enterGame')}
       startLobbyPolling();
@@ -400,7 +402,7 @@ for (const file of PLAYERS) describe(`${file} API 304 consumers`, () => {
     const context = createContext({ fetch: env.fetch, playback: { reset }, boardAnimation: { reset, syncState: reset }, state });
     const run = (code: string) => new Script(code).runInContext(context);
     run(`let myToken = 'token'; let gameId = 'room-a';
-      ${block(source, 'const API = {', 'async function loadMapList(')}
+      ${block(source, '// 统一请求封装', 'async function loadMapList(')}
       ${fn(source, 'loadFullState')}
       ${block(source, 'let adjudicationRefreshInFlight =', 'function cellAt(')}
     `);

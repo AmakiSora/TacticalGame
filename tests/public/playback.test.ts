@@ -283,3 +283,35 @@ describe('player page playback wiring', () => {
     });
   }
 });
+
+describe('playback refresh failure handling (audit #50)', () => {
+  it('swallows a rejected refresh promise when playback finishes', async () => {
+    const { api, fireNext } = loadQueue();
+    const { controls } = spyControls();
+    let refreshes = 0;
+    controls.refresh = () => {
+      refreshes += 1;
+      return Promise.reject(new Error('network down')) as unknown as void;
+    };
+    const playback = api.create(controls);
+    playback.enqueue(ev(1, 'attack'));
+    fireNext();
+    expect(refreshes).toBe(1);
+    // 若 rejection 未被 catch，vitest 会以 unhandled rejection 报错；
+    // 让微任务跑完后仍无异常即证明已被吞掉。
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  it('swallows a synchronously throwing refresh when skipping', () => {
+    const { api } = loadQueue();
+    const { controls } = spyControls();
+    controls.refresh = () => {
+      throw new Error('render exploded');
+    };
+    const playback = api.create(controls);
+    playback.enqueue(ev(1, 'attack'));
+    expect(() => playback.skip()).not.toThrow();
+    expect(playback.isActive()).toBe(false);
+  });
+});

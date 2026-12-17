@@ -6,6 +6,18 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 未发布（2026-12-17）— runner 异常处置按规则轴分流，API 客户端超时/重试
+
+### 修复
+
+- **同时/迷雾模式异常不再提交残缺计划**（审计第 71 条）：`algorithms/runner.mjs` 回合异常处置按规则轴分流——顺序模式保留强制 `endTurn`；同时回合（simultaneous / royale / fog）异常绝不 `endTurn`，退避重连继续本轮计划（已入队动作保留在服务端队列），连续失败 5 次退出交监管进程重拉。此前一次 `getState()` 网络抖动就会把已排队列提前提交、作废剩余行动点。SIGINT/SIGTERM 转为取消信号，取消路径两种模式都不 `endTurn`。
+- **royale 镜像模型锁定语义对齐引擎**（审计第 2 条）：`algorithms/lib/royale-model.mjs` 计划时锁定初始敌人后保持锁定语义，目标在更早步骤死亡时按落空处理，不再退化为格射击命中新占格者，与引擎修复后的结算一致。
+- **算法 API 客户端超时与重试**：`algorithms/lib/api-client.mjs` 每请求设整体超时（默认 20s，长轮询 `waitForChange` 按等待时长自动放宽，含 body 读取）；429 / 502 / 503 / 504 与网络错误、超时按退避重试，尊重 `Retry-After`，同一逻辑动作复用同一 `Idempotency-Key`，总耗时上限默认 60s；外部取消抛 `code='aborted'` 且不重试，超时抛 `code='request_timeout'`。算法实现、注册表与评估口径未改动。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/runner-recovery.test.ts`（动作入队后 `getState` 抛错：同时/royale/fog 不出现 end-turn、顺序模式强制结束、取消不 endTurn）与 `tests/algorithms/api-client.test.ts` 重试/超时/取消用例（503 后成功且幂等键相同、挂死请求超时失败、`Retry-After` 优先、总预算超限放弃）。
+
 ## 4.1.4（2026-12-15）— 地图/规则缺陷修复，榜单 bootstrap 按规则轴分层
 
 ### 变更

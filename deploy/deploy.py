@@ -99,6 +99,25 @@ CONTROL_TOKEN = env.get("CONTROL_TOKEN", "").strip() or sys.exit(
     "ERROR: CONTROL_TOKEN not set in .env.deploy (generate one: openssl rand -hex 32)"
 )
 
+# 日志脱敏：密钥绝不进本地保留日志与终端输出。DeployLog 的 line/stream 统一过
+# redact_secrets，run_cmd 失败时打印的命令与远端 stderr 也由此兜底（审计 #14）。
+SECRET_VALUES = tuple(
+    value for value in (CONTROL_TOKEN, METRICS_TOKEN, TOKEN_PEPPER, PASSWORD) if value
+)
+_SECRET_ASSIGNMENT_RE = re.compile(
+    r"\b(AUTO_CONTROL_TOKEN|METRICS_TOKEN|TACTICAL_GAME_TOKEN_PEPPER|CONTROL_TOKEN|DEPLOY_PASSWORD)=[^\s'\"]*"
+)
+
+
+def redact_secrets(text):
+    """把文本中的密钥明文与 KEY=value 形式的赋值替换为 ***。"""
+    if not text:
+        return text
+    redacted = str(text)
+    for secret in SECRET_VALUES:
+        redacted = redacted.replace(secret, "***")
+    return _SECRET_ASSIGNMENT_RE.sub(r"\1=***", redacted)
+
 EXCLUDE_PATTERNS = [
     r'\.git$', r'\.git/.*', r'node_modules/', r'node_modules$',
     r'\.env$', r'\.env\..*', r'dist/', r'dist$', r'dist-public/', r'dist-public$',
@@ -164,13 +183,14 @@ class DeployLog:
         if not msg:
             print()
             return
+        msg = redact_secrets(msg)
         stamp = datetime.now().strftime("%H:%M:%S")
         print(f"[{stamp}] {msg}")
         self._append(f"[{stamp}] {msg}")
 
     def stream(self, raw_line):
-        """远端命令的逐行输出原样入控制台与日志；卡住时日志尾部即现场。"""
-        text = raw_line.rstrip("\n")
+        """远端命令的逐行输出入控制台与日志（过脱敏）；卡住时日志尾部即现场。"""
+        text = redact_secrets(raw_line.rstrip("\n"))
         if not text.strip():
             return
         stamp = datetime.now().strftime("%H:%M:%S")
@@ -263,9 +283,16 @@ def connect(log):
     return client
 
 
-def run_cmd(client, log, cmd, stream=False, check=True):
-    """Execute a remote command; returns (exit_code, stdout, stderr)."""
+def run_cmd(client, log, cmd, stream=False, check=True, stdin_data=None):
+    """Execute a remote command; returns (exit_code, stdout, stderr).
+
+    stdin_data 经 SSH 通道 stdin 传输，不进命令字符串：含密钥的内容（如远端
+    .env）走这里，失败日志与远端 ps 都看不到明文。
+    """
     stdin, stdout, stderr = client.exec_command(cmd)
+    if stdin_data is not None:
+        stdin.write(stdin_data)
+        stdin.channel.shutdown_write()
     if stream:
         for line in iter(stdout.readline, ""):
             log.stream(line)
@@ -448,9 +475,10 @@ def run_deploy(log):
         env_content += f"METRICS_TOKEN={METRICS_TOKEN}\n"
     if TOKEN_PEPPER:
         env_content += f"TACTICAL_GAME_TOKEN_PEPPER={TOKEN_PEPPER}\n"
+    # 密钥经 stdin 传输而非 heredoc 命令串：命令失败时日志只记录不含密钥的命令
     run_cmd(client, log,
-            f"cat > {q(REMOTE_BASE)}/.env << 'ENVEOF'\n{env_content}ENVEOF\n"
-            f"chmod 600 {q(REMOTE_BASE)}/.env")
+            f"cat > {q(REMOTE_BASE)}/.env && chmod 600 {q(REMOTE_BASE)}/.env",
+            stdin_data=env_content)
     log.stage_done()
 
     log.stage("构建启动")

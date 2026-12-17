@@ -378,7 +378,7 @@ describe('royale model synchronous steps', () => {
     expect(S.units[1].hp < game.units[1].hp).toBe(destination <= 3);
   });
 
-  it('locks round-start positions even for later steps, then falls back after the locked target dies', () => {
+  it('locks round-start positions even for later steps, then misses after the locked target dies', () => {
     const game = fixture();
     add(game, 0, 'ranger', 0, 0, { attack: 999 });
     add(game, 0, 'ranger', 0, 1, { attack: 999 });
@@ -389,8 +389,9 @@ describe('royale model synchronous steps', () => {
       { type: 'wait' }, act(game, 'attack', 0, 1, 0), act(game, 'attack', 1, 1, 0),
     ], [act(game, 'move', 2, 2, 0), { type: 'wait' }, act(game, 'move', 3, 1, 0)]]);
     expect(S.units[2].alive).toBe(false);
-    expect(S.units[3].alive).toBe(false);
-    expect(S.kills[0]).toBe(game.units[2].cost + game.units[3].cost);
+    // 锁定目标已死按落空处理，不退化为格射击命中新占格的 scout。
+    expect(S.units[3].alive).toBe(true);
+    expect(S.kills[0]).toBe(game.units[2].cost);
   });
 
   it('neutralizes eliminated owners and does not lock their removed corpses again', () => {

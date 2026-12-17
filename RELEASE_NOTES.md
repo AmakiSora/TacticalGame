@@ -9,10 +9,23 @@
 ### 变更
 
 - **移动失败给出具体原因**：`/api/games/:id/move` 的失败响应新增 `details.reason`，区分单位不存在、已移动、原地、越界、地形阻挡、目的地占用、超出移动力、路径阻挡与行动点不足，`error` 同步给出中文具体说明；同时模式计划期仍只校验地形与射程。见 [docs/API.md](docs/API.md)。
+- **Bot 子进程内存预算**：RL/算法 bot 按统一内存预算预留（默认 1280MB，与容器 `mem_limit` 匹配，`TACTICAL_GAME_BOT_MEMORY_BUDGET_MB` 可调），超限添加座位返回 503 `bot_capacity`，不再靠 OOM 拖垮全服；跨对局并发请求先同步占位，容器加 `pids_limit`。见 [docs/API.md](docs/API.md)。
+- **统计生成防覆盖**：源数据缺失、有效局数为 0、未知参与者占比过高或明细覆盖率不足时生成脚本拒绝覆盖已跟踪产物并以非零退出，`--allow-incomplete` 显式放行；产物改原子写，`stats-all` 全阶段暂存成功后统一发布，参数改为严格解析。见 [docs/STATS.md](docs/STATS.md)。
+- **评估口径修正**：评估胜率分母改用计划局数、失败局计负且阻断 best 选择；评估触发改间隔判断，不再因环境数不整除而永不评估；双人评估逐局派生战斗种子播种掷骰（与历史批次序列不同，跨批次比较口径已变）。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。
+- **算法 runner 异常处置**：同时/迷雾模式异常不再 `endTurn` 提交残缺计划，改为退避重连、连败退出交监管重拉；API 客户端加超时与 429/502/503/504 同幂等键退避重试。见 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
+
+### 修复
+
+- **同时回合叠格**：到达求解遗漏 `path_blocked` 时依赖腾格的移动/部署仍被批准，两单位可叠同一格；现预计算路径可达性并传播失败。见 [skill/simultaneous.md](skill/simultaneous.md)。
+- **锁定射击退化**：锁定目标在更早步骤死亡后攻击退化为格射击并命中新占格者；现保持锁定语义按落空处理，royale 镜像模型同步对齐。
+- **迷雾投影旁路**：第三方投影剥离 `step/actionsUsed/actionsRemaining`，`wait` 只给本人，`unit_death` 对第三方删 `killer`，隐藏攻击者/爆破者删 `locked/owner/actionId`；旧版本已固化在 `fogViews` 里的载荷也会在读取时重新脱敏。见 [skill/fog.md](skill/fog.md)。
+- **部署密钥进日志**：远端 `.env` 改经 SSH stdin 传输，部署日志对控制/指标 token 与 pepper 统一脱敏，写入失败不再明文落盘。
+- **前端 API 错误处理**：玩家页双端统一捕获断网与非 JSON 响应，失败有提示且保留旧棋盘，不再产生未处理 Promise。
 
 ### 测试与验证
 
-- 新增顺序模式、同时计划期与 HTTP 透传的移动错误详情回归；`npm run build`、`npm run check-version` 通过，全量 `npm test -- --minWorkers=2 --maxWorkers=4` **182 文件 / 2,238 例全过**。
+- 新增移动错误详情与审计修复回归（叠格、锁定落空、三观者迷雾脱敏、bot 预算、统计防覆盖、评估失败/触发/RNG、runner 恢复、前端错误处理）。
+- `npm run build`、`npm run build:frontend`、`npm run check-version` 通过；全量 `npm test -- --minWorkers=2 --maxWorkers=4` **188 文件 / 2,310 例全过**，`npm run test:rl` **424 passed / 17 skipped**。
 
 ## 4.1.4
 

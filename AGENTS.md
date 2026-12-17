@@ -20,15 +20,15 @@ Node >= 24 <25，ESM。RL 测试：`npm run test:rl`（需 `rl/.venv`）。
 - `src/api/` 路由（games/actions/auth/events/skill/maps/bots/records/wait/arenaEval），`src/engine/` 纯规则引擎，`src/state/store.ts` 内存状态 + 逐局落盘 `runtime/store/<gameId>.json`（`runtime/games.json` 仅旧版导出格式）
 - `maps/*.json` 地图（文件名即 mapId），4.1.1 起可显式声明 `supportedModes` 并用 `modeOverrides` 逐模式覆盖平衡数值；缺省仍只有原 `mode`，详见 `docs/MAP_FORMAT.md`。`public/` 前端，`skill/` 玩法技能规范源，`tests/` vitest 与 src 镜像
 - `deploy/` 单 VPS 部署（[DEPLOYMENT.md](deploy/DEPLOYMENT.md)），`rl/` 强化学习训练，`records/` 回放存档
-- `arena/` AI 竞技场数据（`matches.jsonl` 对战记录入 git，`details/` 每局明细 gitignored）；页面 `/arena.html`（RL 模型 × 内置算法按玩法模式分榜 + 评估控制台，后端 `src/api/arenaEval.ts`）；算法注册表 `algorithms/registry.mjs`（含展示名，bot 清单/榜单/控制台同源）
+- `arena/` AI 竞技场数据（`matches.jsonl` 对战记录与 `details/` 每局明细均 gitignored、只留在跑批机器；入 git 的是生成产物 `public/data/*.json`）；页面 `/arena.html`（RL 模型 × 内置算法按玩法模式分榜 + 评估控制台，后端 `src/api/arenaEval.ts`）；算法注册表 `algorithms/registry.mjs`（含展示名，bot 清单/榜单/控制台同源）
 
 ## 约束
 
 - **单副本**：状态与 SSE 均为进程内，勿引入多副本/负载均衡。
 - **`skill/` 是规范源**：服务器经 `/api/skill/files/:name` 提供，agent 应始终从服务器拉取；仓库内不维护 IDE 本地拷贝目录。
 - **迷雾保密在服务端投影**：`units` / `events` / `adjudication` 按观者（player / spectator / public）过滤，观战令牌只读；禁止用前端遮罩或“前端过滤”代替服务端投影。**对局结束（`phase === "game_over"`）后 public 与观战同权、公开全量，不再需要观战令牌**；进行中仍按三观者投影。fog 局自 4.0.3 起进入回放统计（归档到 `records/V3` 后由 `stats-all` 计入），仍不进竞技场/RL，fog 图设 `modelEval: false`。进行中非本人 `stats` 删除、事件游标为观者序号；`stateVersion` 大厅期全局、开局后按观者（终局后 public 全局）。
-- gitignored 勿提交：`runtime/`、`deploy/logs/`、`.env*`、`rl/models/`、`temp/`、`arena/details/`、根目录临时 `*.json`。
-- **榜单重算需 `rl/models`**：`npm run arena-leaderboard` / `npm run arena-stats` 在没有模型文件的机器上重算，会把标准模式 25 个 RL 模型整段抹掉（`matches.jsonl` 每行一条 unknown participant 警告，三万多条、榜单变空）；无模型时只提交 `arena/matches.jsonl`，两个榜单 JSON 保持旧版，等有模型的机器再重算。
+- gitignored 勿提交：`runtime/`、`deploy/logs/`、`.env*`、`rl/models/`、`temp/`、`arena/matches.jsonl`、`arena/details/`、根目录临时 `*.json`。
+- **统计重算需本地源数据，缺失时脚本拒绝覆盖**：`npm run stats-all` / `arena-leaderboard` / `arena-stats` 依赖 gitignored 的 `arena/matches.jsonl`、`rl/models/`（`arena-stats` 还依赖 `arena/details/` 明细）。生成器带输入预检：源文件缺失、有效局数为 0、未知参与者占比 >10%、明细覆盖率 <80% 时非零退出且不碰已跟踪的 `public/data/*.json`；`stats-all` 五阶段先暂存校验再统一发布，任一阶段失败正式产物保持上一版。没有源数据的机器不要重算、保持旧版 JSON，等有数据的机器再跑；确需降级生成时显式加 `--allow-incomplete`（`stats-all` 同名参数透传）。
 - **版本号由当前分支决定**：`release/x.y.z` 分支上版本必须等于 `x.y.z`，新建 release 分支后先 `npm run version x.y.z` 对齐（脚本会同步 package.json/README/skill 等全部引用处）；feature 等开发分支不主动 bump 版本。交付前可 `npm run check-version` 校验一致性。
 - **发版日志**：`RELEASE_NOTES.md` 按 [docs/RELEASE_NOTES_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写；只写相对上一个已发布版本的对外变化，每条 1-2 句、细节链接专题文档，测试结果每版汇总一次。`## x.y.z` 标题格式不可改，bump 脚本依赖它插入占位小节。
 - **算法日志与 RL 日志不要漏**：算法改动（新增 / 升版 / 标定 / 评估口径）必须同步 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)；`rl/` 改动（训练环境、模型接口、模型参评口径）必须同步 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。两份各按文件内既有格式追加，根 `RELEASE_NOTES.md` 不能替代它们。

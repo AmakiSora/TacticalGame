@@ -25,6 +25,7 @@ import {
   initializeLobbyGame, setSeatPlan,
 } from '../../src/state/store.js';
 import { getMapConfig, loadMaps } from '../../src/config/loader.js';
+import { seedGameRandom } from '../../src/engine/random.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../../src/config/randomMap.js';
 import { isSimultaneousTurn, PLAYER_IDS } from '../../src/types.js';
 import type { GameState, PlayerId, UnitType } from '../../src/types.js';
@@ -213,6 +214,15 @@ export async function handleCommand(command: Record<string, unknown>): Promise<u
       game = playerCount === 2
         ? createInitialGame(randomUUID(), mapId)
         : createMultiplayerGame(mapId, getMapConfig(mapId), command);
+    }
+    if (playerCount === 2 && command.gameSeed !== undefined) {
+      // 审计第 73 条：双人构造器（createInitialGame/WithConfig）不播种战斗 RNG，
+      // 缺省时所有评估局共用 DEFAULT_RNG_STATE、掷骰序列同源，salt 只影响
+      // 随机图布局。调用方传 gameSeed 时在此单独播种；用 'combat:' 命名空间
+      // 与布局种子（random.seed）、多人路径的洗牌种子分别派生，互不串扰。
+      // 不传 gameSeed（如训练环境 local_env）保持历史行为不变；线上对局
+      // 走 initializeLobbyGame 播种，不受此路径影响。
+      seedGameRandom(game, seededRandom(`combat:${String(command.gameSeed)}`));
     }
     // apply 通道覆盖四种模式：standard / annihilation 逐动作立即执行（轮界由引擎
     // 结算炮火伤害与淘汰）；simultaneous / royale 动作入队、end_turn 提交并统一结算。

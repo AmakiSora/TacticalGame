@@ -16,11 +16,15 @@
  *   - 模型档案文案解析自 rl/docs/MODELS_NOTES.md 的状态总表与作废表（markdown 表格，格式变化时
  *     只留 warning 不炸脚本，对应模型的说明字段留空）；算法档案文案来自 algorithms/registry.mjs。
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import {
+  assertCompleteInput, parseStrictArgs, runGeneratorMain, writeJsonAtomic,
+} from './lib/generateCommon.mjs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectRegistry,
+  registryHasModels,
   parseModelFile,
   shortName,
   STATUS_NOTES,
@@ -28,6 +32,7 @@ import {
   GAME_MODES,
   DEFAULT_MAPS_DIR,
   loadMapModes,
+  UNKNOWN_PARTICIPANT_RATIO_LIMIT,
 } from './generateArenaLeaderboard.mjs';
 import { rulesKey } from '../algorithms/lib/mode-rules.mjs';
 import { MODEL_STATUS_BY_VERSION, RETIRED_VERSIONS } from './modelStatus.mjs';
@@ -50,21 +55,26 @@ export function parseArgs(argv) {
     mapsDir: DEFAULT_MAPS_DIR,
     // 默认从本地 detail 补玩法明细（裁决分项 / 动作分布 / 控制点易手）；--no-details 跳过。
     details: true,
+    allowIncomplete: false,
   };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--stats-file') opts.statsFile = resolve(argv[++i]);
-    else if (a === '--out') opts.out = resolve(argv[++i]);
-    else if (a === '--notes') opts.notesFile = resolve(argv[++i]);
-    else if (a === '--leaderboard') opts.leaderboardFile = resolve(argv[++i]);
-    else if (a === '--models-dir') opts.modelsDir = resolve(argv[++i]);
-    else if (a === '--maps-dir') opts.mapsDir = resolve(argv[++i]);
-    else if (a === '--no-details') opts.details = false;
-    else if (a === '--help' || a === '-h') {
-      console.log('Usage: node script/generateArenaStats.mjs [--stats-file f] [--out f] [--notes f] [--leaderboard f] [--models-dir d] [--maps-dir d] [--no-details]');
-      process.exit(0);
-    }
+  const values = parseStrictArgs(argv, {
+    usage: 'node script/generateArenaStats.mjs [--stats-file f] [--out f] [--notes f] [--leaderboard f] [--models-dir d] [--maps-dir d] [--no-details] [--allow-incomplete]',
+    options: {
+      '--stats-file': { key: 'statsFile', kind: 'value' },
+      '--out': { key: 'out', kind: 'value' },
+      '--notes': { key: 'notesFile', kind: 'value' },
+      '--leaderboard': { key: 'leaderboardFile', kind: 'value' },
+      '--models-dir': { key: 'modelsDir', kind: 'value' },
+      '--maps-dir': { key: 'mapsDir', kind: 'value' },
+      '--no-details': { key: 'noDetails', kind: 'flag' },
+      '--allow-incomplete': { key: 'allowIncomplete', kind: 'flag' },
+    },
+  });
+  for (const key of ['statsFile', 'out', 'notesFile', 'leaderboardFile', 'modelsDir', 'mapsDir']) {
+    if (values[key] !== undefined) opts[key] = resolve(values[key]);
   }
+  if (values.noDetails) opts.details = false;
+  if (values.allowIncomplete) opts.allowIncomplete = true;
   return opts;
 }
 
@@ -80,14 +90,17 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
   let retiredDropped = 0;
   let formatDropped = 0;
   let multiplayerDropped = 0;
+  let totalLines = 0;
+  let unknownDropped = 0;
   if (!existsSync(statsFile)) {
     warnings.push(`stats file not found: ${statsFile}`);
-    return { matches, warnings, retiredDropped, formatDropped, multiplayerDropped };
+    return { matches, warnings, retiredDropped, formatDropped, multiplayerDropped, totalLines, unknownDropped };
   }
   const lines = readFileSync(statsFile, 'utf8').split('\n');
   for (let idx = 0; idx < lines.length; idx++) {
     const line = lines[idx].trim();
     if (!line) continue;
+    totalLines += 1;
     let record;
     try {
       record = JSON.parse(line);
@@ -115,6 +128,7 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
       continue;
     }
     if (!registry.has(a) || !registry.has(b)) {
+      unknownDropped += 1;
       warnings.push(`line ${idx + 1}: unknown model name(s): ${[a, b].filter(n => !registry.has(n)).join(', ')}`);
       continue;
     }
@@ -173,7 +187,7 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
       controlPoints: cps && typeof cps === 'object' ? cps : null,
     });
   }
-  return { matches, warnings, retiredDropped, formatDropped, multiplayerDropped };
+  return { matches, warnings, retiredDropped, formatDropped, multiplayerDropped, totalLines, unknownDropped };
 }
 
 /**
@@ -301,9 +315,13 @@ export function loadDetailDerived(matches) {
 export function enrichWithDetails(matches) {
   const { byKey, filesRead, gamesMatched } = loadDetailDerived(matches);
   let enriched = 0;
+  // needed = 带明细定位键、本应能从 arena/details 补齐的局数；覆盖率以它为分母，
+  // 无定位键的旧记录/夹具不计入，避免误判降级。
+  let needed = 0;
   for (const g of matches) {
     const key = detailKeyOf(g.detailFile, g.gameIndex, g.seed);
     if (!key) continue;
+    needed += 1;
     const d = byKey.get(key);
     if (!d) continue;
     if (!g.seatA.scoreBreakdown) g.seatA.scoreBreakdown = d.scoreBreakdown.player_a;
@@ -315,7 +333,7 @@ export function enrichWithDetails(matches) {
     if (!g.controlPoints) g.controlPoints = d.controlPoints;
     enriched += 1;
   }
-  return { filesRead, gamesMatched, enriched };
+  return { filesRead, gamesMatched, enriched, needed };
 }
 
 const ROUNDS_BUCKETS = [
@@ -863,20 +881,53 @@ export function buildModelProfiles({ registry, modelsDir, leaderboardJson, notes
   return profiles;
 }
 
+/** 明细覆盖率下限（enriched/needed）：低于此线视为本地明细缺失、玩法统计降级。 */
+export const DETAIL_COVERAGE_LIMIT = 0.8;
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   const modelsDir = opts.modelsDir ?? join(PROJECT_DIR, 'rl', 'models');
   const { registry, warning } = collectRegistry(modelsDir);
   const warnings = warning ? [warning] : [];
   const mapModes = loadMapModes(opts.mapsDir);
-  const { matches, warnings: loadWarnings, retiredDropped, formatDropped, multiplayerDropped } = loadMatchDetails(opts.statsFile, registry, mapModes);
+  const {
+    matches, warnings: loadWarnings, retiredDropped, formatDropped, multiplayerDropped,
+    totalLines, unknownDropped,
+  } = loadMatchDetails(opts.statsFile, registry, mapModes);
   warnings.push(...loadWarnings);
+
+  // 预检（审计 78）：源缺失/有效局数为 0/未知参与者占比异常时拒绝覆盖已跟踪产物。
+  const problems = [];
+  if (warning) problems.push(`模型目录不可读：${modelsDir}（RL 模型档案将整段缺席）`);
+  else if (!registryHasModels(registry)) {
+    problems.push(`模型目录 ${modelsDir} 中没有任何可识别的 RL 模型（RL 模型档案将整段缺席）`);
+  }
+  if (!existsSync(opts.statsFile)) problems.push(`对战记录不存在：${opts.statsFile}`);
+  if (matches.length === 0) problems.push(`无有效对局（${opts.statsFile} 共 ${totalLines} 行）`);
+  if (totalLines > 0 && unknownDropped / totalLines > UNKNOWN_PARTICIPANT_RATIO_LIMIT) {
+    problems.push(
+      `未知参与者 ${unknownDropped}/${totalLines} 行（>${UNKNOWN_PARTICIPANT_RATIO_LIMIT * 100}%），`
+      + '多半是 rl/models 缺失或注册表与记录不一致',
+    );
+  }
+  warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
+
   // 玩法明细（裁决分项 / 动作分布 / 控制点易手）不在 matches.jsonl 里，从本地 detail 补。
   const detailInfo = opts.details
     ? enrichWithDetails(matches)
-    : { filesRead: 0, gamesMatched: 0, enriched: 0 };
+    : { filesRead: 0, gamesMatched: 0, enriched: 0, needed: 0 };
   if (opts.details && detailInfo.enriched < matches.length) {
     warnings.push(`detail 明细缺失：${matches.length - detailInfo.enriched}/${matches.length} 局无玩法明细（换机器或已清理本地明细时玩法统计会降级）`);
+  }
+  // 明细覆盖率预检：--no-details 是显式降级，不在此拦截；默认模式下覆盖率
+  // 不足说明 arena/details 不在本地，拒绝把降级统计覆盖进已跟踪产物。
+  if (opts.details && detailInfo.needed > 0
+    && detailInfo.enriched / detailInfo.needed < DETAIL_COVERAGE_LIMIT) {
+    warnings.push(...assertCompleteInput(
+      [`明细覆盖率 ${detailInfo.enriched}/${detailInfo.needed}`
+        + `（<${DETAIL_COVERAGE_LIMIT * 100}%），arena/details 多半不在本地`],
+      { allowIncomplete: opts.allowIncomplete },
+    ));
   }
 
   // 玩法统计同样按模式隔离：页面切换模式时只读该模式的聚合，不把不同规则体系混在一起。
@@ -912,6 +963,11 @@ function main() {
   } else {
     warnings.push(`leaderboard file not found: ${opts.leaderboardFile}（档案评分字段留空）`);
   }
+  // notes/榜单缺失会让档案文案与评分整段留空，同样按降级产物拦截。
+  const auxProblems = [];
+  if (!existsSync(opts.notesFile)) auxProblems.push(`模型说明文件不存在：${opts.notesFile}`);
+  if (!leaderboardJson) auxProblems.push(`榜单文件缺失或不可读：${opts.leaderboardFile}（档案评分将整段留空）`);
+  warnings.push(...assertCompleteInput(auxProblems, { allowIncomplete: opts.allowIncomplete }));
 
   const playedIds = new Set(matches.flatMap(m => [m.playerA, m.playerB]));
   const models = buildModelProfiles({
@@ -931,9 +987,13 @@ function main() {
       modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       dateMin: tsList[0] ?? null,
       dateMax: tsList[tsList.length - 1] ?? null,
+      totalLines,
+      unknownParticipantDropped: unknownDropped,
       // 从本地 detail 补到玩法明细的局数（matches.jsonl 不存这些字段）。
       detailDerived: detailInfo.enriched,
       detailFilesRead: detailInfo.filesRead,
+      detailNeeded: detailInfo.needed,
+      detailCoverage: detailInfo.needed > 0 ? round4(detailInfo.enriched / detailInfo.needed) : null,
     },
     // 顶层 gameplay 保留给旧客户端，语义固定为顺序模式（没有标准数据时取第一个有数据的模式）。
     gameplay,
@@ -943,8 +1003,7 @@ function main() {
     warnings,
   };
 
-  mkdirSync(dirname(opts.out), { recursive: true });
-  writeFileSync(opts.out, JSON.stringify(payload, null, 2), 'utf8');
+  writeJsonAtomic(opts.out, payload);
   console.log(`Wrote ${opts.out} — ${matches.length} matches, ${models.length} participant profiles, ${notesData.deprecated.length} deprecated` +
     (retiredDropped > 0 ? `（跳过作废对局 ${retiredDropped}）` : '') +
     (formatDropped > 0 ? `（跳过旧格式对局 ${formatDropped}）` : '') +
@@ -964,4 +1023,4 @@ function main() {
 }
 
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) main();
+if (isMain) runGeneratorMain(main);

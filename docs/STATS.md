@@ -15,6 +15,8 @@ npm run stats-all
 
 新增或更新回放后运行 `npm run stats-all` 即可同时刷新两个看板。
 
+统计源数据（`records/` 之外的 `arena/matches.jsonl`、`arena/details/`、`rl/models/`）均在本机且被 git 忽略。生成器会先做输入预检：回放/统计源缺失、有效局数为 0、arena 未知参与者超过 10% 或明细覆盖率低于 80% 时默认非零退出，不改动已跟踪的 `public/data/*.json`；确需降级输出时显式加 `--allow-incomplete`（`stats-all` 会原样透传）。`stats-all` 五个阶段先写入 `temp/` 暂存目录，全部成功并校验 JSON 后才发布到 `public/data/`；任一生成阶段失败时正式产物保持上一版。生成器同时采用严格参数解析与原子写，未知选项/缺值/拼写错误会直接报错而不是按默认路径覆盖产物。
+
 ## 迷雾+同时（fog）
 
 迷雾局自 4.0.3 起**纳入回放统计**：房主把 fog 回放按既有命名归档到 `records/V3`（导出与归档流程同其他模式，终局后无需观战令牌即可导出全量），`npm run stats-all` 即把 fog 局计入 `public/data/stats.json` / `fun-stats.json`。统计脚本按 `game_start.mode` 通用解析，前端已支持 fog 标签、筛选与模式分布；盲射落空（`hit:false`）计入攻击落空率，fog 无炮火事件。

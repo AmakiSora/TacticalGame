@@ -55,7 +55,14 @@
     function finish() {
       cancelTimer();
       setActive(false);
-      controls.refresh?.();
+      // refresh 是 async（拉权威状态）：同步抛错与 Promise rejection 都吞掉，
+      // 回放结束不产生 unhandledrejection；同步失败的提示由 refresh 内部负责。
+      try {
+        const result = controls.refresh?.();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } catch {
+        // 同上：不让刷新异常打断回放收尾。
+      }
     }
 
     function drain() {

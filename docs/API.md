@@ -197,6 +197,7 @@
 - 两个 `bots` 接口只在大厅阶段可用，对局开始后返回 409 `game_already_started`。
 - RL 模型 bot 仅支持双人顺序对局，模型必须存在于本地 `rl/models/` 且动作空间可识别。
 - 算法 bot 的 `botType` 取 `/api/algorithms` 的 `id`，并按注册表 `modes` 与当前对局模式校验。fog 局只接受注册表声明 `modes` 含 `fog` 的算法（首批 `fog-scout`）；RL 模型与其他算法不能加入 fog 局。
+- 两个 `bots` 接口受全局子进程内存预算约束：RL bot 预留 1100MB，算法 bot 预留 160MB；默认预算 1280MB（与 Compose 的 1536MB 容器上限匹配），可用 `TACTICAL_GAME_BOT_MEMORY_BUDGET_MB` 调整。预算在添加座位时占用，踢出 bot、对局结束或席位淘汰后释放；不足时返回 503 `bot_capacity`。
 
 ## 回放记录
 

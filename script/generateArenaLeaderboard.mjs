@@ -21,7 +21,10 @@
  *   - 95% CI 用按（参与者对, 地图）分层的有放回 bootstrap，随机数固定种子，输出可复现；
  *   - 分座位（先手/后手）只做展示统计，不进评分。
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import {
+  assertCompleteInput, parseStrictArgs, runGeneratorMain, writeJsonAtomic,
+} from './lib/generateCommon.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wilsonLower, round2, round4 } from './generateStats.mjs';
@@ -160,22 +163,29 @@ export function parseArgs(argv) {
     bootstrapPerMap: 300,
     bootstrapSeed: 20260901,
     mapsDir: DEFAULT_MAPS_DIR,
+    allowIncomplete: false,
   };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--stats-file') opts.statsFile = resolve(argv[++i]);
-    else if (a === '--out') opts.out = resolve(argv[++i]);
-    else if (a === '--target-games') opts.targetGamesPerPair = Number(argv[++i]);
-    else if (a === '--bootstrap') opts.bootstrap = Number(argv[++i]);
-    else if (a === '--bootstrap-per-map') opts.bootstrapPerMap = Number(argv[++i]);
-    else if (a === '--seed') opts.bootstrapSeed = Number(argv[++i]);
-    else if (a === '--models-dir') opts.modelsDir = resolve(argv[++i]);
-    else if (a === '--maps-dir') opts.mapsDir = resolve(argv[++i]);
-    else if (a === '--help' || a === '-h') {
-      console.log('Usage: node script/generateArenaLeaderboard.mjs [--stats-file f] [--out f] [--target-games n] [--bootstrap n] [--bootstrap-per-map n] [--seed n] [--models-dir d] [--maps-dir d]');
-      process.exit(0);
-    }
+  const values = parseStrictArgs(argv, {
+    usage: 'node script/generateArenaLeaderboard.mjs [--stats-file f] [--out f] [--target-games n] [--bootstrap n] [--bootstrap-per-map n] [--seed n] [--models-dir d] [--maps-dir d] [--allow-incomplete]',
+    options: {
+      '--stats-file': { key: 'statsFile', kind: 'value' },
+      '--out': { key: 'out', kind: 'value' },
+      '--target-games': { key: 'targetGamesPerPair', kind: 'number', integer: true, min: 1 },
+      '--bootstrap': { key: 'bootstrap', kind: 'number', integer: true, min: 0 },
+      '--bootstrap-per-map': { key: 'bootstrapPerMap', kind: 'number', integer: true, min: 0 },
+      '--seed': { key: 'bootstrapSeed', kind: 'number', integer: true, min: 0 },
+      '--models-dir': { key: 'modelsDir', kind: 'value' },
+      '--maps-dir': { key: 'mapsDir', kind: 'value' },
+      '--allow-incomplete': { key: 'allowIncomplete', kind: 'flag' },
+    },
+  });
+  for (const key of ['statsFile', 'out', 'modelsDir', 'mapsDir']) {
+    if (values[key] !== undefined) opts[key] = resolve(values[key]);
   }
+  for (const key of ['targetGamesPerPair', 'bootstrap', 'bootstrapPerMap', 'bootstrapSeed']) {
+    if (values[key] !== undefined) opts[key] = values[key];
+  }
+  if (values.allowIncomplete) opts.allowIncomplete = true;
   return opts;
 }
 
@@ -255,6 +265,12 @@ export function collectRegistry(modelsDir, algorithms = null, historical = null)
   registryAlgorithms(registry, history);
   excluded.sort((a, b) => a.id.localeCompare(b.id));
   return { registry, excluded, warning: null };
+}
+
+/** 注册表里是否至少有一个可识别的 RL 模型；空目录/全是非法文件名与目录缺失同样要拦截。 */
+export function registryHasModels(registry) {
+  for (const meta of registry.values()) if (meta.kind === 'model') return true;
+  return false;
 }
 
 function registryAlgorithms(registry, algorithms) {
@@ -355,14 +371,17 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
   const multiplayerMatches = [];
   const warnings = [];
   let retiredDropped = 0;
+  let totalLines = 0;
+  let unknownDropped = 0;
   if (!existsSync(statsFile)) {
     warnings.push(`stats file not found: ${statsFile}`);
-    return { matches, multiplayerMatches, warnings, retiredDropped };
+    return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped };
   }
   const lines = readFileSync(statsFile, 'utf8').split('\n');
   for (let idx = 0; idx < lines.length; idx++) {
     const line = lines[idx].trim();
     if (!line) continue;
+    totalLines += 1;
     let record;
     try {
       record = JSON.parse(line);
@@ -373,7 +392,10 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
     const players = record?.players;
     if (record?.playerCount === 3 || (players && typeof players === 'object' && Object.keys(players).length === 3)) {
       const normalized = normalizeMultiplayerMatch(record, registry, mapModes, idx + 1);
-      if (normalized.warning) warnings.push(normalized.warning);
+      if (normalized.warning) {
+        warnings.push(normalized.warning);
+        if (normalized.warning.includes('unknown three-player participant')) unknownDropped += 1;
+      }
       else multiplayerMatches.push(normalized.match);
       continue;
     }
@@ -394,6 +416,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       continue;
     }
     if (!registry.has(a) || !registry.has(b)) {
+      unknownDropped += 1;
       warnings.push(`line ${idx + 1}: unknown participant name(s): ${[a, b].filter(n => !registry.has(n)).join(', ')}`);
       continue;
     }
@@ -417,7 +440,7 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       decisionCount: numericSeatMap(record.decisionCount),
     });
   }
-  return { matches, multiplayerMatches, warnings, retiredDropped };
+  return { matches, multiplayerMatches, warnings, retiredDropped, totalLines, unknownDropped };
 }
 
 /**
@@ -686,13 +709,38 @@ export function buildLeague(games, ids, indexOf, strata, bootstrapN, rngFactory)
   };
 }
 
+/** 未知参与者行占比上限：无 rl/models 时模型对局整段变 unknown，远超此线。 */
+export const UNKNOWN_PARTICIPANT_RATIO_LIMIT = 0.1;
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const { registry, excluded, warning } = collectRegistry(opts.modelsDir ?? join(PROJECT_DIR, 'rl', 'models'));
+  const modelsDir = opts.modelsDir ?? join(PROJECT_DIR, 'rl', 'models');
+  const { registry, excluded, warning } = collectRegistry(modelsDir);
   const warnings = warning ? [warning] : [];
   const mapModes = loadMapModes(opts.mapsDir);
-  const { matches, multiplayerMatches, warnings: loadWarnings, retiredDropped } = loadMatches(opts.statsFile, registry, mapModes);
+  const {
+    matches, multiplayerMatches, warnings: loadWarnings, retiredDropped, totalLines, unknownDropped,
+  } = loadMatches(opts.statsFile, registry, mapModes);
   warnings.push(...loadWarnings);
+
+  // 预检（审计 78）：源缺失/有效局数为 0/未知参与者占比异常时拒绝覆盖
+  // 已跟踪榜单；小夹具只要有有效局且参与者可识别即可正常生成。
+  const problems = [];
+  if (warning) problems.push(`模型目录不可读：${modelsDir}（RL 模型将整段缺席榜单）`);
+  else if (!registryHasModels(registry)) {
+    problems.push(`模型目录 ${modelsDir} 中没有任何可识别的 RL 模型（RL 模型将整段缺席榜单）`);
+  }
+  if (!existsSync(opts.statsFile)) problems.push(`对战记录不存在：${opts.statsFile}`);
+  if (matches.length + multiplayerMatches.length === 0) {
+    problems.push(`无有效对局（${opts.statsFile} 共 ${totalLines} 行）`);
+  }
+  if (totalLines > 0 && unknownDropped / totalLines > UNKNOWN_PARTICIPANT_RATIO_LIMIT) {
+    problems.push(
+      `未知参与者 ${unknownDropped}/${totalLines} 行（>${UNKNOWN_PARTICIPANT_RATIO_LIMIT * 100}%），`
+      + '多半是 rl/models 缺失或注册表与记录不一致',
+    );
+  }
+  warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
 
   const playedIds = new Set(matches.flatMap(m => [m.playerA, m.playerB]));
   const allIds = [...registry.keys()]
@@ -819,6 +867,8 @@ function main() {
       matchCount: matches.length,
       multiplayerMatchCount: multiplayerMatches.length,
       retiredMatchesDropped: retiredDropped,
+      totalLines,
+      unknownParticipantDropped: unknownDropped,
       mapDist: Object.fromEntries(maps.map(map => [map, matches.filter(m => m.map === map).length])),
       modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       targetGamesPerPair: opts.targetGamesPerPair,
@@ -832,8 +882,7 @@ function main() {
     warnings,
   };
 
-  mkdirSync(dirname(opts.out), { recursive: true });
-  writeFileSync(opts.out, JSON.stringify(payload, null, 2), 'utf8');
+  writeJsonAtomic(opts.out, payload);
   console.log(`Wrote ${opts.out} — ${matches.length} matches, ${modes.length} mode league(s), ${allIds.length} registered participants` +
     (retiredDropped > 0 ? `（另跳过作废模型对局 ${retiredDropped} 局）` : ''));
 
@@ -859,4 +908,4 @@ function main() {
 }
 
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) main();
+if (isMain) runGeneratorMain(main);

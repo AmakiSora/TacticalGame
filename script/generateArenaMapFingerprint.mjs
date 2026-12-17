@@ -16,9 +16,12 @@
  *   node script/generateArenaMapFingerprint.mjs
  *   node script/generateArenaMapFingerprint.mjs --out public/data/arena-map-fingerprint.json
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  assertCompleteInput, parseStrictArgs, runGeneratorMain, writeJsonAtomic,
+} from './lib/generateCommon.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = dirname(SCRIPT_DIR);
@@ -26,11 +29,18 @@ const DEFAULT_MAPS_DIR = join(PROJECT_DIR, 'maps');
 const DEFAULT_OUT = join(PROJECT_DIR, 'public', 'data', 'arena-map-fingerprint.json');
 
 export function parseArgs(argv) {
-  const opts = { mapsDir: DEFAULT_MAPS_DIR, out: DEFAULT_OUT };
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--out') opts.out = resolve(argv[++i]);
-    else if (argv[i] === '--maps-dir') opts.mapsDir = resolve(argv[++i]);
-  }
+  const opts = { mapsDir: DEFAULT_MAPS_DIR, out: DEFAULT_OUT, allowIncomplete: false };
+  const values = parseStrictArgs(argv, {
+    usage: 'node script/generateArenaMapFingerprint.mjs [--maps-dir d] [--out f] [--allow-incomplete]',
+    options: {
+      '--out': { key: 'out', kind: 'value' },
+      '--maps-dir': { key: 'mapsDir', kind: 'value' },
+      '--allow-incomplete': { key: 'allowIncomplete', kind: 'flag' },
+    },
+  });
+  if (values.out !== undefined) opts.out = resolve(values.out);
+  if (values.mapsDir !== undefined) opts.mapsDir = resolve(values.mapsDir);
+  if (values.allowIncomplete) opts.allowIncomplete = true;
   return opts;
 }
 
@@ -222,14 +232,19 @@ export function main(argv = process.argv.slice(2)) {
   } catch {
     maps = [{ error: `cannot read ${opts.mapsDir}` }];
   }
+  // 预检：地图目录缺失/无一张可读地图时拒绝用空指纹覆盖已跟踪产物；
+  // 单张坏图仍降级为 error 条目（与既有行为一致）。
+  assertCompleteInput(
+    maps.some(m => !m.error) ? [] : [`${opts.mapsDir} 下无可读地图`],
+    { allowIncomplete: opts.allowIncomplete },
+  );
   // random 图无静态文件：不写条目，只在 note 里说明其先手胜率来自竞技场统计。
   const payload = {
     generatedAt: new Date().toISOString(),
     note: 'random 图为每局一张对称随机地图，无静态文件；其先手胜率来自竞技场统计而非本文件。',
     maps: maps.sort((a, b) => (a.mode ?? '').localeCompare(b.mode ?? '') || (a.id ?? '').localeCompare(b.id ?? '')),
   };
-  mkdirSync(dirname(opts.out), { recursive: true });
-  writeFileSync(opts.out, JSON.stringify(payload, null, 2), 'utf8');
+  writeJsonAtomic(opts.out, payload);
   const symmetric = maps.filter(m => m.symmetry?.mirror?.fullySymmetric || m.symmetry?.central?.fullySymmetric).length;
   console.log(`Wrote ${opts.out} — ${maps.length} maps（${symmetric} 张至少一种变换全对称）`);
   for (const m of maps) {
@@ -244,4 +259,4 @@ export function main(argv = process.argv.slice(2)) {
 // 与仓库其它生成脚本一致：用 pathToFileURL 比较，避免手拼 file:/// 在 POSIX（CI / VPS）
 // 上得到 file:////… 而把入口判成「非主模块」导致静默不执行。
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) main();
+if (isMain) runGeneratorMain(() => main());

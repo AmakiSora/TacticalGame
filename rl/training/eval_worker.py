@@ -125,12 +125,17 @@ def play_scenario(model: Any, env: LocalHexGameEnv, episodes: int, seed_prefix: 
     # 整个种子空间，用小局数换取低偏差估计；默认 1 保持历史行为与历史可比性。
     seed_stride = max(1, int(seed_stride))
     wins = 0
+    # 计划局数（含失败局）：胜率/Wilson 分母必须用它，失败局按未胜计。
+    # 旧实现分母只算成功局（games=len(rewards)），在困难局崩溃的 checkpoint
+    # 反而胜率更高、还可能被选为 best（审计第 69 条）。
+    planned_games = episodes
     rewards: list[float] = []
     control_points: list[int] = []
     failures = 0
     # 分座位记账：配对换座下 episode 索引为偶数的局坐 player_a（先手）、奇数索引坐 player_b（后手）。
     seat_wins = {"first": 0, "second": 0}
     seat_games = {"first": 0, "second": 0}
+    seat_failures = {"first": 0, "second": 0}
     # v3.2.0 验收读数：HQ 伤害（裁决分数里的 headquartersDamage）与兵种构成。
     # 门禁是「对 4 算法总胜率 ≥ 50%」+「HQ 伤害 ≥ 60」+「侦察兵占比 ≥ 20%」，
     # 后两项必须能在每次评估里直接读到，否则只能等手工离线分析。
@@ -152,46 +157,63 @@ def play_scenario(model: Any, env: LocalHexGameEnv, episodes: int, seed_prefix: 
                 observation, reward, terminated, truncated, _ = env.step(int(action))
                 total += float(reward)
                 done = terminated or truncated
-            rewards.append(total)
-            won = env.state.get("winner") == env.owner
-            wins += int(won)
-            seat_wins[seat] += int(won)
-            seat_games[seat] += 1
-            control_points.append(sum(p.get("owner") == env.owner for p in env.state.get("controlPoints", [])))
-            score = env.state.get("adjudication", {}).get("scores", {}).get(env.owner, {}) or {}
-            hq_damage.append(float(score.get("headquartersDamage", 0.0)))
+            # 先读完所有终局读数、再统一入账：终局读数本身抛错时这一局只能算失败，
+            # 不能已经加进 wins/seat_games 又同时加进 failures（否则 planned 会大于局数）。
+            state = env.state
+            won = state.get("winner") == env.owner
+            episode_control_points = sum(p.get("owner") == env.owner for p in state.get("controlPoints", []))
+            score = state.get("adjudication", {}).get("scores", {}).get(env.owner, {}) or {}
+            episode_hq_damage = float(score.get("headquartersDamage", 0.0))
             # 自家 HQ 剩余血量：A4 刻意没给"被打 HQ"加负向奖励（见 test_v320_shaping
             # 的不对称断言），这条读数就是用来验证"加了打 HQ 的奖励后，自己 HQ 有没有
             # 被打得更狠"（R2 风险：奖励改动破坏已学策略）。
-            own_hq_hp.append(float((env.state.get("headquarters", {}).get(env.owner, {}) or {}).get("hp", 0.0)))
+            episode_own_hq_hp = float((state.get("headquarters", {}).get(env.owner, {}) or {}).get("hp", 0.0))
             # deploy 侧占比：直接对应"侦察兵占比 ≥ 20%"门禁（v3.1.1 实测 8%）。
             deployments = getattr(env, "deploy_counts", {}) or {}
             deploy_total = sum(deployments.values())
-            scout_deploy_shares.append(deployments.get("scout", 0) / deploy_total if deploy_total else 0.0)
+            episode_scout_deploy = deployments.get("scout", 0) / deploy_total if deploy_total else 0.0
             # 盘面侧占比：终局存活单位里的侦察兵比例，反映"出得少但活下来的多吗"。
-            own_units = [u for u in env.state.get("units", []) if u.get("alive") and u.get("owner") == env.owner]
+            own_units = [u for u in state.get("units", []) if u.get("alive") and u.get("owner") == env.owner]
             scout_alive = sum(1 for u in own_units if u.get("type") == "scout")
-            scout_board_shares.append(scout_alive / len(own_units) if own_units else 0.0)
-        except Exception as error:  # 单局失败不拖垮整轮评估。
+            episode_scout_board = scout_alive / len(own_units) if own_units else 0.0
+        except Exception as error:  # 单局失败不拖垮整轮评估，但计入分母且阻断 best（见 selection_score）。
             failures += 1
+            seat_failures[seat] += 1
             print(f"[eval-worker] episode {episode} failed: {error}", file=sys.stderr, flush=True)
+            continue
+        rewards.append(total)
+        wins += int(won)
+        seat_wins[seat] += int(won)
+        seat_games[seat] += 1
+        control_points.append(episode_control_points)
+        hq_damage.append(episode_hq_damage)
+        own_hq_hp.append(episode_own_hq_hp)
+        scout_deploy_shares.append(episode_scout_deploy)
+        scout_board_shares.append(episode_scout_board)
     games = len(rewards)
 
     def seat_report(name: str) -> dict[str, Any]:
         played = seat_games[name]
+        planned = played + seat_failures[name]
         return {
+            # games 保持旧口径（实际完成局数）；planned_games 含失败局，
+            # win_rate / wilson_lb 的分母是 planned_games（失败按未胜计）。
             "games": played,
+            "planned_games": planned,
+            "failures": seat_failures[name],
             "wins": seat_wins[name],
-            "win_rate": seat_wins[name] / played if played else 0.0,
-            "wilson_lb": wilson_lower_bound(seat_wins[name], played),
+            "win_rate": seat_wins[name] / planned if planned else 0.0,
+            "wilson_lb": wilson_lower_bound(seat_wins[name], planned),
         }
 
     return {
         "games": games,
+        "planned_games": planned_games,
+        "completed_games": games,
         "wins": wins,
         "failures": failures,
-        "win_rate": wins / games if games else 0.0,
-        "wilson_lb": wilson_lower_bound(wins, games),
+        "win_rate": wins / planned_games if planned_games else 0.0,
+        "wilson_lb": wilson_lower_bound(wins, planned_games),
         "seat_first": seat_report("first"),
         "seat_second": seat_report("second"),
         "cp_mean": float(np.mean(control_points)) if control_points else 0.0,
@@ -218,7 +240,7 @@ def evaluate(model_path: str, map_id: str, opponent_style: str, anchor_model: st
         device=device,
         custom_objects={"learning_rate": 0.0, "lr_schedule": lambda _: 0.0},
     )
-    results: dict[str, Any] = {"model": model_path, "scenarios": {}}
+    results: dict[str, Any] = {"model": model_path, "scenarios": {}, "failures": 0, "planned_games": 0, "completed_games": 0}
     for name, kwargs in build_scenarios(map_id, opponent_style, anchor_model, algo_scenarios, algo_episodes, algo_in_selection).items():
         env_kwargs, in_selection, scenario_episodes = split_scenario(kwargs, episodes)
         env = LocalHexGameEnv(**env_kwargs)
@@ -229,9 +251,33 @@ def evaluate(model_path: str, map_id: str, opponent_style: str, anchor_model: st
             # v3.2.0：是否参与 best 选择。算法场景为 False（只记录）。
             entry["in_selection"] = in_selection
             results["scenarios"][name] = entry
+            results["failures"] += int(entry.get("failures", 0))
+            results["planned_games"] += int(entry.get("planned_games", entry.get("games", 0)))
+            results["completed_games"] += int(entry.get("completed_games", entry.get("games", 0)))
         finally:
             env.close()
     return results
+
+
+def _selection_scenarios(results: dict[str, Any], train_map: str = "random") -> list[dict[str, Any]]:
+    """参与 best 选择键的场景（分布内 + in_selection；全被排除时退回旧行为）。"""
+    scenarios = list(results.get("scenarios", {}).values())
+    in_dist = [
+        s for s in scenarios
+        if s.get("map", train_map) == train_map and s.get("in_selection", True)
+    ]
+    if not in_dist:
+        in_dist = [s for s in scenarios if s.get("in_selection", True)] or scenarios
+    return in_dist
+
+
+def selection_failures(results: dict[str, Any], train_map: str = "random") -> int:
+    """参与 best 选择的场景里的失败局数。>0 时该 checkpoint 不得成为 best。
+
+    只记录场景（算法场景 in_selection=False、分布外静态图）的失败不阻断
+    best——它们本就不进选择键；但失败数仍写入结果与日志供人工排查。
+    """
+    return sum(int(s.get("failures", 0)) for s in _selection_scenarios(results, train_map))
 
 
 def selection_score(results: dict[str, Any], train_map: str = "random") -> tuple[float, float, float, float, float]:
@@ -258,17 +304,22 @@ def selection_score(results: dict[str, Any], train_map: str = "random") -> tuple
     scenarios = list(results.get("scenarios", {}).values())
     if not scenarios:
         return (-1.0, -1.0, -1.0, -float("inf"), -float("inf"))
-    in_dist = [
-        s for s in scenarios
-        if s.get("map", train_map) == train_map and s.get("in_selection", True)
-    ]
-    if not in_dist:
-        # 全部场景被排除（如以静态图为主训，或只跑了算法场景）时退回旧行为：
-        # 全场景参与选择，避免返回空哨兵让 best 永远不被更新。
-        in_dist = [s for s in scenarios if s.get("in_selection", True)] or scenarios
+    # 全部场景被排除（如以静态图为主训，或只跑了算法场景）时 _selection_scenarios
+    # 退回旧行为：全场景参与选择，避免返回空哨兵让 best 永远不被更新。
+    in_dist = _selection_scenarios(results, train_map)
+    # 审计第 69 条：选择场景里有失败局时整轮评估无效，返回与 best 初值相同的
+    # 哨兵键——调用方 is_best 要求严格大于，哨兵永远赢不了现任 best。
+    # 失败局同时已按未胜计入各场景胜率/Wilson 分母（play_scenario），
+    # 这里再阻断 best 是双保险：崩溃型 checkpoint 不得靠删分母刷高胜率上位。
+    if any(int(s.get("failures", 0)) > 0 for s in in_dist):
+        return (-1.0, -1.0, -1.0, -float("inf"), -float("inf"))
     lbs = [float(s["wilson_lb"]) for s in in_dist]
     second_wins = sum(int(s.get("seat_second", {}).get("wins", 0)) for s in in_dist)
-    second_games = sum(int(s.get("seat_second", {}).get("games", 0)) for s in in_dist)
+    # 后手座分母同样含失败局（旧结果 JSON 无 planned_games 时回退 games）。
+    second_games = sum(
+        int(s.get("seat_second", {}).get("planned_games", s.get("seat_second", {}).get("games", 0)))
+        for s in in_dist
+    )
     return (
         min(lbs),
         wilson_lower_bound(second_wins, second_games),
@@ -309,9 +360,16 @@ def main() -> None:
             f"first={scenario['seat_first']['win_rate']:.0%} second={scenario['seat_second']['win_rate']:.0%} "
             f"cp={scenario['cp_mean']:.2f} mean_reward={scenario['mean_reward']:+.3f} "
             f"hq_damage={scenario['hq_damage_mean']:.1f} scout_deploy={scenario['scout_deploy_share']:.0%} "
-            f"over {scenario['games']} paired games",
+            f"over {scenario['games']}/{scenario.get('planned_games', scenario['games'])} paired games"
+            f"{' failures=' + str(scenario['failures']) if scenario.get('failures') else ''}",
             flush=True,
         )
+    total_failures = int(results.get("failures", 0))
+    if total_failures:
+        # 结果 JSON 已落盘（train.py 仍可解析并记录），但进程以非零退出，
+        # 让调用方/CI 能明确感知本轮评估有失败局；best 已被 selection_score 阻断。
+        print(f"[eval-worker] {total_failures} episode(s) failed; checkpoint is not eligible for best", file=sys.stderr, flush=True)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

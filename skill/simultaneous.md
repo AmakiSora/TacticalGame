@@ -90,7 +90,9 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
   - `attackLock` (ranger) — if an **enemy unit** stands on the clicked cell at plan time, the
     shot **locks onto it**: at settlement it hits that unit wherever it ended up, as long as it
     did not escape the attacker's `attackRange` bubble; escaping the bubble is the only dodge
-    (`missed`, reason `target_escaped`).
+    (`missed`, reason `target_escaped`). If the locked target died or was eliminated in an earlier
+    step, the shot simply misses (`missed`, reason `target_gone`, event still `locked: true`) — it
+    never degrades into a cell attack on whoever moved into the cell afterwards.
     If no enemy unit is on the clicked cell at plan time, the shot is a normal cell attack: at
     settlement it hits any enemy unit or headquarters in the covered cells; locking is only the
     extra tracking effect.
@@ -100,7 +102,9 @@ projection ([`fog.md`](fog.md)). Do not apply a layer that the selected mode doe
   destination is still a blocker (`destination_blocked`) or is occupied by a headquarters / a unit
   that is not moving out this step (`destination_occupied`). Because the step resolves **departures
   first**, a unit may enter a cell vacated in the same step; swaps and chains are allowed. If a
-  vacating move fails, arrivals that depended on that cell fail too. Failed attempts are NOT
+  vacating move fails (including `path_blocked` when its projected demolish did not clear the
+  route), arrivals that depended on that cell fail too (`destination_occupied`) — two units never
+  end a step stacked on one cell. Failed attempts are NOT
   refunded (AP spent, no supplies deducted for failed deploys). Every failed, missed, or fizzled
   queued action still consumes its step/AP.
 - **Movement range uses terrain-only path search at plan time**: water/blocker cells block the

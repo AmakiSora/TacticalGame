@@ -7,9 +7,12 @@
  *   node script/generateStats.mjs --out public/data/stats.json
  *   node script/generateStats.mjs --records records
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  assertCompleteInput, CliUsageError, parseStrictArgs, runGeneratorMain, writeJsonAtomic, writeTextAtomic,
+} from './lib/generateCommon.mjs';
 
 export const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const PROJECT_DIR = dirname(SCRIPT_DIR);
@@ -105,7 +108,7 @@ export const REPLAY_JSON_RE = /^(tg_\d+)_(\d{8})\.json$/i;
 export const REVIEW_MD_RE =
   /^(tg_\d+)(?:-\d+)?_(win|lose|draw|terminated|deadlock|rank(\d+))_([A-Za-z0-9]+)@(.+)\.md$/i;
 
-export function parseArgs(argv, { out = join(PROJECT_DIR, 'public', 'data', 'stats.json'), usage = 'node script/generateStats.mjs [--records dir] [--out file]' } = {}) {
+export function parseArgs(argv, { out = join(PROJECT_DIR, 'public', 'data', 'stats.json'), usage = 'node script/generateStats.mjs [--records dir] [--out file] [--cache file|--no-cache] [--full] [--dump-matches file] [--matches-file file] [--allow-incomplete]' } = {}) {
   const opts = {
     records: join(PROJECT_DIR, 'records'),
     out,
@@ -114,21 +117,30 @@ export function parseArgs(argv, { out = join(PROJECT_DIR, 'public', 'data', 'sta
     full: false,
     dumpMatches: null,
     matchesFile: null,
+    allowIncomplete: false,
   };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--out') opts.out = resolve(argv[++i]);
-    else if (a === '--records') opts.records = resolve(argv[++i]);
-    else if (a === '--cache') opts.cacheFile = resolve(argv[++i]);
-    else if (a === '--no-cache') opts.cacheFile = false;
-    else if (a === '--full') opts.full = true;
-    else if (a === '--dump-matches') opts.dumpMatches = resolve(argv[++i]);
-    else if (a === '--matches-file') opts.matchesFile = resolve(argv[++i]);
-    else if (a === '--help' || a === '-h') {
-      console.log(`Usage: ${usage}`);
-      process.exit(0);
-    }
+  const values = parseStrictArgs(argv, {
+    usage,
+    options: {
+      '--out': { key: 'out', kind: 'value' },
+      '--records': { key: 'records', kind: 'value' },
+      '--cache': { key: 'cacheFile', kind: 'value' },
+      '--no-cache': { key: 'noCache', kind: 'flag' },
+      '--full': { key: 'full', kind: 'flag' },
+      '--dump-matches': { key: 'dumpMatches', kind: 'value' },
+      '--matches-file': { key: 'matchesFile', kind: 'value' },
+      '--allow-incomplete': { key: 'allowIncomplete', kind: 'flag' },
+    },
+  });
+  for (const key of ['out', 'records', 'cacheFile', 'dumpMatches', 'matchesFile']) {
+    if (values[key] !== undefined) opts[key] = resolve(values[key]);
   }
+  if (values.cacheFile !== undefined && values.noCache) {
+    throw new CliUsageError('--cache 与 --no-cache 不能同时指定', usage);
+  }
+  if (values.noCache) opts.cacheFile = false;
+  if (values.full) opts.full = true;
+  if (values.allowIncomplete) opts.allowIncomplete = true;
   return opts;
 }
 
@@ -1143,8 +1155,7 @@ function loadStatsCache(file) {
 function saveStatsCache(file, cache) {
   if (!file) return;
   try {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(cache)}\n`);
+    writeTextAtomic(file, `${JSON.stringify(cache)}\n`);
   } catch {
     // 缓存写失败只影响下一次运行速度，不阻断统计产物。
   }
@@ -1244,9 +1255,15 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   const { matches, warnings } = collectMatches(opts);
 
+  // 预检：records 缺失/路径写错时有效回放为 0，拒绝用空统计覆盖已跟踪产物。
+  const validCount = matches.filter(m => !m.error).length;
+  warnings.push(...assertCompleteInput(
+    validCount === 0 ? [`${opts.records} 下无有效回放（versions=${opts.versions.join('/')}）`] : [],
+    { allowIncomplete: opts.allowIncomplete },
+  ));
+
   if (opts.dumpMatches) {
-    mkdirSync(dirname(opts.dumpMatches), { recursive: true });
-    writeFileSync(opts.dumpMatches, `${JSON.stringify({
+    writeTextAtomic(opts.dumpMatches, `${JSON.stringify({
       matches: matches.map(encodeMatchForCache),
       warnings,
     })}\n`);
@@ -1270,8 +1287,7 @@ function main() {
     matches: agg.matches,
   };
 
-  mkdirSync(dirname(opts.out), { recursive: true });
-  writeFileSync(opts.out, JSON.stringify(payload, null, 2), 'utf8');
+  writeJsonAtomic(opts.out, payload);
 
   console.log(
     `Wrote ${opts.out} — ${payload.source.replayCount} matches, ${payload.modelLeaderboard.length} models`,
@@ -1294,4 +1310,4 @@ function main() {
 }
 
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) main();
+if (isMain) runGeneratorMain(main);

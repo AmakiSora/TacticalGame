@@ -14,6 +14,8 @@ services:
       TACTICAL_GAME_TOKEN_PEPPER: ${TACTICAL_GAME_TOKEN_PEPPER:-}
       TACTICAL_GAME_LOBBY_TTL_HOURS: ${TACTICAL_GAME_LOBBY_TTL_HOURS:-24}
       TACTICAL_GAME_OVER_TTL_HOURS: ${TACTICAL_GAME_OVER_TTL_HOURS:-72}
+      # bot 子进程内存预算（MB）：默认 1280 与 1536m 容器匹配（1 个 RL 或 8 个算法 bot）
+      TACTICAL_GAME_BOT_MEMORY_BUDGET_MB: ${TACTICAL_GAME_BOT_MEMORY_BUDGET_MB:-1280}
     ports:
       - "3123:3123"
     volumes:
@@ -23,6 +25,8 @@ services:
     stop_grace_period: 30s
     # 2GB 内存 VPS：限制容器内存，防止 RL 子进程失控拖垮宿主 sshd/dockerd
     mem_limit: 1536m
+    # 进程/线程数上限防 fork 炸弹；torch/node 线程也计数，给足余量
+    pids_limit: 512
     # 容器日志轮转上限，避免 json-file 无界增长
     logging:
       driver: json-file

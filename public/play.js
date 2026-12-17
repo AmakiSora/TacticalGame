@@ -324,22 +324,50 @@ function pathHex(q, r, inset = 0, context = ctx) {
   context.closePath();
 }
 
+// 统一请求封装：网络错误（断网/超时）与非 JSON 响应（反代 502 的 HTML
+// 错误页等）都收敛为 { ok:false, status, data:{ error, code } } 受控结构，
+// 与服务端 { error, code } 失败口径一致，调用方只需检查 ok/data.error，
+// 不会再冒出 unhandledrejection 让点击看起来无反应。
+async function apiRequest(path, init) {
+  let res;
+  let text;
+  try {
+    res = await fetch(path, init);
+    // 代理/浏览器可能把 304 直接暴露给 fetch；此时没有 body，不能读 JSON。
+    if (res.status === 304) return { ok: true, status: 304, data: null, notModified: true };
+    text = await res.text();
+  } catch {
+    return { ok: false, status: 0, data: { error: '网络不可用，请检查连接后重试', code: 'network_error' } };
+  }
+  let data = {};
+  if (text) {
+    try {
+      const parsed = JSON.parse(text);
+      // 调用方按对象读 data.error/data.events 等；非对象 JSON 归一为空对象防崩。
+      data = parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {
+        ok: false,
+        status: res.status,
+        data: {
+          error: res.ok ? '服务器返回了无法解析的响应' : `请求失败（HTTP ${res.status}）`,
+          code: 'invalid_response',
+        },
+      };
+    }
+  }
+  return { ok: res.ok, status: res.status, data };
+}
 const API = {
   async post(path, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (myToken) headers['X-Player-Token'] = myToken;
-    const res = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body) });
-    const data = await res.json();
-    return { ok: res.ok, status: res.status, data };
+    return apiRequest(path, { method: 'POST', headers, body: JSON.stringify(body) });
   },
   async get(path) {
     const headers = {};
     if (myToken) headers['X-Player-Token'] = myToken;
-    const res = await fetch(path, { headers });
-    // 代理/浏览器可能把 304 直接暴露给 fetch；此时没有 body，不能调用 res.json()。
-    if (res.status === 304) return { ok: true, status: 304, data: null, notModified: true };
-    const data = await res.json();
-    return { ok: res.ok, status: res.status, data };
+    return apiRequest(path, { headers });
   },
 };
 
@@ -1362,7 +1390,8 @@ async function loadFullState(isCurrent = () => true) {
   const { ok, data, notModified } = await API.get(`/api/games/${gameId}/events`);
   if (!isCurrent()) return false;
   if (notModified) return Boolean(state);
-  if (!ok) return false;
+  // 失败（含网络错误/非 JSON）保留旧棋盘状态，不先清空再发现数据不可用。
+  if (!ok || !Array.isArray(data?.events)) return false;
   playback.reset();
   playerNames = defaultPlayerNames();
   state = createEmptyState();
@@ -1412,6 +1441,9 @@ async function refreshAdjudication() {
         }
       } while (adjudicationRefreshQueued);
       return true;
+    } catch {
+      // 同步失败保留现有分数/计划/棋盘；调用方据 false 提示，不抛 unhandledrejection。
+      return false;
     } finally {
       adjudicationRefreshInFlight = null;
     }
@@ -2746,9 +2778,17 @@ function closePopup() { $('map-popup').classList.add('hidden'); }
 function deselect() { selectedUnitId = null; selectedOriginId = null; selectedDeployType = null; interactionMode = 'idle'; rangeHighlights = []; closePopup(); renderSidebar(); drawBoard(); }
 
 async function apiAction(path, body) {
-  const { ok, data } = await API.post(path, body);
+  let ok;
+  let data;
+  try {
+    ({ ok, data } = await API.post(path, body));
+  } catch {
+    // API.post 已收敛网络/解析错误；这里兜住其余意外，保证按钮不产生未处理 Promise。
+    toast('操作失败：网络不可用，请检查连接后重试', 'err');
+    return false;
+  }
   if (!ok) {
-    toast(`${data.error || '操作失败'} (${data.code || ''})`, 'err');
+    toast(`${data?.error || '操作失败'}${data?.code ? ` (${data.code})` : ''}`, 'err');
     // 503 persistence_degraded：动作已在内存生效，只是没落盘。不能当普通失败，
     // 否则本地队列/棋盘会停在旧状态，用户重试还会撞上 invalid_move。
     if (data?.applied === true) {
@@ -2767,7 +2807,10 @@ async function apiAction(path, body) {
 }
 async function afterAction(msg) {
   toast(msg, 'ok');
-  await refreshAdjudication();
+  const refreshed = await refreshAdjudication();
+  if (!refreshed && gameId && myToken && state) {
+    toast('状态同步失败，棋盘可能不是最新，请稍后点刷新', 'err');
+  }
   deselect();
 }
 
@@ -4551,7 +4594,12 @@ els.btnQuitGame?.addEventListener('click', async () => {
 els.btnSkipReplay?.addEventListener('click', () => playback.skip());
 // 本局规则速查：内容随对局配置实时生成（进行中对局与历史回放各显示当时数值）。
 const rulesSheet = window.RulesSheet?.attach({ triggerEl: els.btnRules, getConfig: () => gameConfig });
-els.btnRefresh.addEventListener('click', async () => { await loadFullState(); drawBoard(); renderSidebar(); toast('状态已刷新', 'ok'); });
+els.btnRefresh.addEventListener('click', async () => {
+  const refreshed = await loadFullState();
+  drawBoard();
+  renderSidebar();
+  toast(refreshed ? '状态已刷新' : '刷新失败，已保留当前状态，请检查网络后重试', refreshed ? 'ok' : 'err');
+});
 els.btnCreate.addEventListener('click', async () => {
   if (!(await confirmLobbySwitch('create'))) return;
   // 换房间前先停掉旧房间的轮询：否则旧响应会落到新房间的卡片上。

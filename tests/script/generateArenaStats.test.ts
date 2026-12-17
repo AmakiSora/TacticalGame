@@ -469,8 +469,10 @@ describe('端到端冒烟：spawn 真脚本覆盖 main() 独有路径', () => {
       process.execPath,
       // --leaderboard 指向不存在的文件：评分/对局数字段留空（榜单未生成也能出档案），
       // 不合并真实榜单数据——冒烟保持隔离，也不受其它测试重算真实榜单的影响。
+      // 缺榜单属降级生成，预检默认拒绝，夹具显式 --allow-incomplete 放行。
       ['script/generateArenaStats.mjs', '--stats-file', statsFile, '--out', outFile,
-        '--leaderboard', join(tempDir, 'no-leaderboard.json'), '--models-dir', modelsDir],
+        '--leaderboard', join(tempDir, 'no-leaderboard.json'), '--models-dir', modelsDir,
+        '--allow-incomplete'],
       { cwd: REPO_ROOT, encoding: 'utf8' },
     );
     expect(result.status, result.stderr).toBe(0);

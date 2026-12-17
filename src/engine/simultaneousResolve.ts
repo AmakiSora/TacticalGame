@@ -291,6 +291,18 @@ function solveArrivals(
     }
   }
 
+  // 路径可达性只依赖步首地形与站位（爆破在本步移动之后才改地形），可在求解前
+  // 预计算并入失败集：否则 M 因 path_blocked 留在原格时，依赖它腾格的移动/部署
+  // 已被批准进入该格，两单位叠格。冲突/地形/占位等更靠前的失败原因保持优先。
+  for (const arrival of arrivals) {
+    if (arrival.item.action.type !== 'move' || !arrival.unit) continue;
+    if (failed.has(arrival.item.action.id)) continue;
+    const unit = arrival.unit;
+    const reachable = reachableCells(ctx.game, { q: unit.q, r: unit.r }, unit.moveRange)
+      .some(cell => cell.q === arrival.to.q && cell.r === arrival.to.r);
+    if (!reachable) failed.set(arrival.item.action.id, 'path_blocked');
+  }
+
   let changed = true;
   while (changed) {
     changed = false;
@@ -424,13 +436,18 @@ function resolveMoves(
     }
     const failure = failedArrivals.get(item.action.id);
     if (failure) {
-      recordFailure(ctx, item, failure, { q: item.action.q, r: item.action.r });
+      recordFailure(ctx, item, failure, {
+        q: item.action.q,
+        r: item.action.r,
+        ...(failure === 'path_blocked' ? { moveRange: unit.moveRange } : {}),
+      });
       ctx.failedUnits.add(unitId);
       continue;
     }
     // 计划期可能借助尚未执行的 demolish 投影把障碍格当作平地；若那次拆除
-    // 在结算时失败/被级联作废，真实地形仍会挡住路径。这里按实际起点与当前
-    // 地形重新做一次可达性复核，避免移动到目的地后直接改写坐标“穿墙”。
+    // 在结算时失败/被级联作废，真实地形仍会挡住路径。求解阶段已按步首地形
+    // 预判 path_blocked 并传播给依赖腾格者；这里保留一次复核作防御，
+    // 避免移动到目的地后直接改写坐标“穿墙”。
     const destination = { q: item.action.q!, r: item.action.r! };
     if (!reachableCells(game, { q: unit.q, r: unit.r }, unit.moveRange)
       .some(cell => cell.q === destination.q && cell.r === destination.r)) {
@@ -510,6 +527,10 @@ interface Strike {
   item: QueuedAction;
   attacker: Unit;
   aim: ShapeAim;
+  /** 计划时点击格上站着敌军、已形成锁定（与目标结算时是否还活着无关）。 */
+  wasLocked?: boolean;
+  lockedTargetId?: string;
+  /** 锁定目标结算时仍在场存活才有；已死/被淘汰时保持锁定语义按落空处理。 */
   lockedEntity?: Unit;
 }
 
@@ -589,10 +610,16 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
     if (spec?.attackLock) {
       const locked = ctx.planTimePositions.find(entry =>
         entry.unit.owner !== item.owner && entry.q === item.action.q && entry.r === item.action.r);
-      // 快照里的锁定目标可能已经在本回合更早的步骤里被淘汰/击杀：必须回到**当前**索引里
-      // 复核它仍然在场且存活，否则会对一个已经下场的单位再结算一次击杀。
-      if (locked && locked.unit.alive && getGameIndex(game).unitById.get(locked.unit.id) === locked.unit) {
-        strike.lockedEntity = locked.unit;
+      if (locked) {
+        // 锁定事实在计划时就已成立并持久化到 strike：目标之后死亡/被淘汰也保持
+        // 锁定语义按落空处理，绝不退化为格射击命中新占格者。
+        strike.wasLocked = true;
+        strike.lockedTargetId = locked.unit.id;
+        // 快照里的锁定目标可能已经在本回合更早的步骤里被淘汰/击杀：必须回到**当前**索引里
+        // 复核它仍然在场且存活，否则会对一个已经下场的单位再结算一次击杀。
+        if (locked.unit.alive && getGameIndex(game).unitById.get(locked.unit.id) === locked.unit) {
+          strike.lockedEntity = locked.unit;
+        }
       }
     }
     strikes.push(strike);
@@ -689,14 +716,15 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
     const action = item.action;
     const spec = game.config.units[strike.attacker.type];
     const targets: { kind: 'unit' | 'headquarters'; entity: Unit | Headquarters; defense: number }[] = [];
-    let escapedLock = false;
-    if (strike.lockedEntity) {
-      // 锁定射击：目标只要没逃出攻击者的射程，跑到哪里都命中。
+    let lockMissReason: 'target_escaped' | 'target_gone' | undefined;
+    if (strike.wasLocked) {
+      // 锁定射击：目标只要没逃出攻击者的射程，跑到哪里都命中；目标已死/被淘汰
+      // 则落空（target_gone），不回退为格目标攻击。
       const entity = strike.lockedEntity;
-      if (entity.alive && hexDistance(strike.attacker, entity) <= strike.attacker.attackRange) {
+      if (entity && entity.alive && hexDistance(strike.attacker, entity) <= strike.attacker.attackRange) {
         targets.push({ kind: 'unit', entity, defense: entity.defense });
       } else {
-        escapedLock = true;
+        lockMissReason = entity ? 'target_escaped' : 'target_gone';
       }
     } else {
       for (const cell of strike.aim.cells) {
@@ -713,8 +741,8 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
         q: action.q, r: action.r, hit: false,
         aimQ: action.q, aimR: action.r,
         shape: strike.aim.type,
-        locked: Boolean(strike.lockedEntity),
-        targetId: strike.lockedEntity ? strike.lockedEntity.id : null,
+        locked: Boolean(strike.wasLocked),
+        targetId: strike.lockedTargetId ?? null,
         targetKind: null, damage: 0, actualDamage: 0,
         actionsUsed: item.step, actionsRemaining: remaining(ctx.limit, item.step),
         roundNumber, step: item.step,
@@ -722,10 +750,10 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
       ctx.outcomes[item.owner]!.push({
         actionId: action.id, type: 'attack', owner: item.owner, step: item.step, status: 'missed',
         unitId: strike.attacker.id,
-        reason: escapedLock ? 'target_escaped' : undefined,
+        reason: lockMissReason,
         detail: {
           attackerId: strike.attacker.id,
-          q: action.q, r: action.r, shape: strike.aim.type, locked: Boolean(strike.lockedEntity),
+          q: action.q, r: action.r, shape: strike.aim.type, locked: Boolean(strike.wasLocked),
         },
       });
       continue;
@@ -753,7 +781,7 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
         q: entity.q, r: entity.r, hit: true,
         aimQ: action.q, aimR: action.r,
         shape: strike.aim.type,
-        locked: Boolean(strike.lockedEntity),
+        locked: Boolean(strike.wasLocked),
         targetId: entity.id, targetKind: target.kind,
         damage, actualDamage, targetHp: entity.hp,
         actionsUsed: item.step, actionsRemaining: remaining(ctx.limit, item.step),
@@ -778,7 +806,7 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
       unitId: strike.attacker.id,
       detail: {
         attackerId: strike.attacker.id,
-        q: action.q, r: action.r, shape: strike.aim.type, locked: Boolean(strike.lockedEntity), hits: hitDetails,
+        q: action.q, r: action.r, shape: strike.aim.type, locked: Boolean(strike.wasLocked), hits: hitDetails,
       },
     });
   }

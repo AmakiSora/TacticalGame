@@ -12,7 +12,10 @@
  *   node script/generateFunStats.mjs --out public/data/fun-stats.json
  *   node script/generateFunStats.mjs --records records
  */
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import {
+  assertCompleteInput, IncompleteInputError, runGeneratorMain, writeJsonAtomic,
+} from './lib/generateCommon.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -976,9 +979,12 @@ function buildFunFacts(overview, modelProfiles, unitStats, extremes, economy, el
 function main() {
   const opts = parseArgs(process.argv.slice(2), {
     out: join(PROJECT_DIR, 'public', 'data', 'fun-stats.json'),
-    usage: 'node script/generateFunStats.mjs [--records dir] [--out file]',
+    usage: 'node script/generateFunStats.mjs [--records dir] [--out file] [--cache file|--no-cache] [--full] [--matches-file file] [--allow-incomplete]',
   });
-  const collected = opts.matchesFile
+  if (opts.matchesFile && !existsSync(opts.matchesFile) && !opts.allowIncomplete) {
+    throw new IncompleteInputError([`matches file not found: ${opts.matchesFile}`]);
+  }
+  const collected = opts.matchesFile && existsSync(opts.matchesFile)
     ? (() => {
       const parsed = JSON.parse(readFileSync(opts.matchesFile, 'utf8'));
       return {
@@ -986,10 +992,17 @@ function main() {
         warnings: parsed.warnings || [],
       };
     })()
-    : collectMatches(opts);
+    : opts.matchesFile
+      ? { matches: [], warnings: [`matches file not found: ${opts.matchesFile}`] }
+      : collectMatches(opts);
   const { matches, warnings } = collected;
 
   const valid = matches.filter((m) => !m.error);
+  // 预检：无有效回放时拒绝用空统计覆盖已跟踪产物。
+  warnings.push(...assertCompleteInput(
+    valid.length === 0 ? ['无有效回放输入'] : [],
+    { allowIncomplete: opts.allowIncomplete },
+  ));
   const overview = buildOverview(matches);
   const modelProfiles = buildModelProfiles(matches);
   const unitStats = buildUnitStats(matches);
@@ -1029,8 +1042,7 @@ function main() {
     schemaTimeline,
   };
 
-  mkdirSync(dirname(opts.out), { recursive: true });
-  writeFileSync(opts.out, JSON.stringify(payload, null, 2), 'utf8');
+  writeJsonAtomic(opts.out, payload);
 
   console.log(
     `Wrote ${opts.out} — ${payload.source.replayCount} matches, ${modelProfiles.length} models`,
@@ -1043,4 +1055,4 @@ function main() {
 const isMain =
   process.argv[1] !== undefined &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (isMain) main();
+if (isMain) runGeneratorMain(main);

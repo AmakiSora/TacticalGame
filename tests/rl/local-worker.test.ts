@@ -389,3 +389,49 @@ describe('local engine worker algorithm decide channel', () => {
       .rejects.toThrow('mode');
   });
 });
+
+describe('local engine worker combat RNG seeding (audit #73)', () => {
+  // mistpine 固定剧本：player_a 侦察兵 (-6,7) 两轮绕水走到 (-2,7)，
+  // 第三轮攻击 (-1,7) 的 player_b 侦察兵；伤害含战斗掷骰，
+  // 目标剩余 hp 即掷骰序列的可观察投影（快照不暴露 rngState）。
+  async function scriptedAttackHp(gameSeed?: string): Promise<number> {
+    interface Unit { id: string; owner: string; q: number; r: number; hp: number }
+    let state = await handleCommand({
+      cmd: 'reset', mapId: 'mistpine', ...(gameSeed ? { gameSeed } : {}),
+    }) as { units: Unit[] };
+    const attacker = state.units.find(u => u.owner === 'player_a' && u.q === -6 && u.r === 7)!;
+    const target = state.units.find(u => u.owner === 'player_b' && u.q === -1 && u.r === 7)!;
+    const apply = async (owner: string, action: Record<string, unknown>) => {
+      state = await handleCommand({ cmd: 'apply', owner, action }) as { units: Unit[] };
+    };
+    for (const [q, r] of [[-4, 8], [-2, 7]]) {
+      await apply('player_a', { type: 'move', unitId: attacker.id, q, r });
+      await apply('player_a', { type: 'end_turn' });
+      await apply('player_b', { type: 'wait' });
+      await apply('player_b', { type: 'end_turn' });
+    }
+    await apply('player_a', { type: 'attack', attackerId: attacker.id, q: -1, r: 7 });
+    await apply('player_a', { type: 'end_turn' });
+    await apply('player_b', { type: 'wait' });
+    await apply('player_b', { type: 'end_turn' });
+    return state.units.find(u => u.id === target.id)!.hp;
+  }
+
+  it('seeds two-player combat dice from gameSeed: reproducible per seed, different across seeds', async () => {
+    const first = await scriptedAttackHp('combat-seed-1');
+    // 同种子同剧本必须逐位复现。
+    expect(await scriptedAttackHp('combat-seed-1')).toBe(first);
+    // 不同种子应给出不同掷骰结果（旧实现全部同源、恒为同一值）。
+    // worker 是单局全局状态，剧本必须串行跑，不能 Promise.all。
+    const others: number[] = [];
+    for (const seed of ['combat-seed-2', 'combat-seed-3', 'combat-seed-4']) {
+      others.push(await scriptedAttackHp(seed));
+    }
+    expect(new Set([first, ...others]).size).toBeGreaterThan(1);
+  });
+
+  it('keeps the historical unseeded behaviour when gameSeed is absent', async () => {
+    // 训练环境 local_env 不传 gameSeed：两次 reset 掷骰序列仍一致（旧口径不变）。
+    expect(await scriptedAttackHp()).toBe(await scriptedAttackHp());
+  });
+});

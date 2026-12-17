@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // algorithms/runner.mjs
 //
 // 通用算法运行器：加载算法并在游戏中执行
@@ -15,8 +14,46 @@ import * as utils from './lib/game-utils.mjs';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 与 src/types.ts 的同轴判定共享同一映射：simultaneous / royale / fog 都是同时回合。
-function isSimultaneousMode(mode) {
+export function isSimultaneousMode(mode) {
   return normalizeModeRules(mode)?.turn === 'simultaneous';
+}
+
+/**
+ * 执行一个己方回合并按规则轴处理异常（审计第 71 条）。
+ *
+ * - 顺序模式（standard / annihilation）：异常后强制 endTurn，避免对局卡在
+ *   本回合；强制结束也失败则抛原错误退出。
+ * - 同时回合（simultaneous / royale / fog）：endTurn 等于提交并锁定已排
+ *   队列，一次网络抖动或算法异常就会把残缺计划提交、作废剩余行动点。
+ *   因此绝不 endTurn，返回 'retry' 让主循环退避后重连继续本轮计划
+ *   （已入队动作保留在服务端队列里，decide 从最新状态接着排）；
+ *   连续失败超限由主循环抛错退出，交给监管进程重拉（bots.ts 的
+ *   scheduleRestart），仍不提交残缺计划。
+ * - 外部取消（code='aborted'，如 SIGINT/SIGTERM）：两种模式都不 endTurn，
+ *   直接抛错退出。
+ *
+ * @returns {Promise<{outcome: 'completed'|'forced-end-turn'|'retry', error?: Error}>}
+ */
+export async function runTurnWithRecovery(algorithm, gameState, apiClient, utils, ctx = {}, log = () => {}) {
+  try {
+    await runAlgorithm(algorithm, gameState, apiClient, utils, ctx);
+    return { outcome: 'completed' };
+  } catch (error) {
+    if (error?.code === 'aborted') throw error;
+    if (isSimultaneousMode(gameState?.config?.mode)) {
+      log(`Turn failed in simultaneous mode; keeping queued plan unsubmitted and retrying: ${error.message}`);
+      return { outcome: 'retry', error };
+    }
+    try {
+      await apiClient.endTurn();
+      log(`Forced end-turn after error`);
+      return { outcome: 'forced-end-turn', error };
+    } catch (endTurnError) {
+      if (endTurnError?.code === 'aborted') throw endTurnError;
+      console.error(`Failed to end turn: ${endTurnError.message}`);
+      throw error; // 无法恢复，退出
+    }
+  }
 }
 
 /**
@@ -115,6 +152,7 @@ async function waitForTurn(apiClient, side, pollSeconds, quiet) {
       state = await apiClient.getState();
       failures = 0;
     } catch (err) {
+      if (err?.code === 'aborted') throw err;
       failures += 1;
       if (failures >= MAX_POLL_FAILURES) {
         throw err;
@@ -148,7 +186,8 @@ async function waitForTurn(apiClient, side, pollSeconds, quiet) {
       try {
         const waited = await apiClient.waitForChange(lastSeq, 25);
         if (waited.changed) continue;
-      } catch {
+      } catch (err) {
+        if (err?.code === 'aborted') throw err;
         // 旧服务器/断线：保持原轮询节奏。
       }
       await sleep(pollSeconds * 1000);
@@ -166,7 +205,8 @@ async function waitForTurn(apiClient, side, pollSeconds, quiet) {
     try {
       const waited = await apiClient.waitForChange(lastSeq, 25);
       if (waited.changed) continue;
-    } catch {
+    } catch (err) {
+      if (err?.code === 'aborted') throw err;
       // fall through to poll
     }
     await sleep(pollSeconds * 1000);
@@ -189,8 +229,15 @@ async function main() {
     log(`  ${algorithm.description}`);
   }
 
-  // 创建 API 客户端
-  const apiClient = new GameApiClient(args.url, args.game, args.token);
+  // 创建 API 客户端；SIGINT/SIGTERM 转成取消信号，在途请求立即中断，
+  // 且取消路径不 endTurn（同时模式不提交残缺计划，见 runTurnWithRecovery）。
+  const abortController = new AbortController();
+  for (const signalName of ['SIGINT', 'SIGTERM']) {
+    process.once(signalName, () => abortController.abort());
+  }
+  const apiClient = new GameApiClient(args.url, args.game, args.token, {
+    signal: abortController.signal,
+  });
 
   // 验证规则组合：注册表的 modes 先展开成规则轴；同一组合的未来预设无需改算法声明。
   log(`Connecting to game ${args.game}...`);
@@ -212,6 +259,10 @@ async function main() {
   log(`Connected. Playing as ${args.side}.`);
 
   let turnsPlayed = 0;
+  // 同时模式回合连续失败上限：退避重连仍救不回来（算法确定性异常/服务
+  // 长时间不可用）就退出交监管重拉，而不是提交残缺计划或无限打转。
+  const MAX_TURN_FAILURES = 5;
+  let consecutiveTurnFailures = 0;
 
   // 主循环
   while (turnsPlayed < args.maxTurns) {
@@ -230,34 +281,38 @@ async function main() {
     const gameState = waitResult.state;
     const turnNo = gameState.turn?.turnNumber || gameState.turn?.roundNumber || '?';
 
-    try {
-      log(`\n[Turn ${turnNo}] Running algorithm...`);
+    log(`\n[Turn ${turnNo}] Running algorithm...`);
 
-      // 执行算法（ctx.owner 给同时模式算法提供座位——该模式没有 currentPlayerId）
-      await runAlgorithm(algorithm, gameState, apiClient, utils, { owner: args.side });
+    // 执行算法（ctx.owner 给同时模式算法提供座位——该模式没有 currentPlayerId）。
+    // 异常处置按规则轴分流，见 runTurnWithRecovery。
+    const { outcome, error } = await runTurnWithRecovery(
+      algorithm, gameState, apiClient, utils, { owner: args.side }, log,
+    );
 
-      turnsPlayed++;
-      log(`[Turn ${turnNo}] Completed (${turnsPlayed}/${args.maxTurns})`);
-
-      // --once 模式：执行一回合后退出
-      if (args.once) {
-        log('--once mode: exiting after one turn');
-        break;
+    if (outcome === 'retry') {
+      consecutiveTurnFailures++;
+      console.error(
+        `[Turn ${turnNo}] Algorithm error (${consecutiveTurnFailures}/${MAX_TURN_FAILURES}): ${error.message}`,
+      );
+      if (consecutiveTurnFailures >= MAX_TURN_FAILURES) {
+        // 不提交残缺计划：退出后由监管进程重拉，队列仍保留在服务端。
+        throw error;
       }
+      await sleep(Math.min(args.pollSeconds * 1000 * consecutiveTurnFailures, 5000));
+      continue;
+    }
 
-    } catch (error) {
+    if (outcome === 'forced-end-turn') {
       console.error(`[Turn ${turnNo}] Algorithm error: ${error.message}`);
+    }
+    consecutiveTurnFailures = 0;
+    turnsPlayed++;
+    log(`[Turn ${turnNo}] Completed (${turnsPlayed}/${args.maxTurns})`);
 
-      // 尝试强制结束回合
-      try {
-        await apiClient.endTurn();
-        log(`[Turn ${turnNo}] Forced end-turn after error`);
-      } catch (endTurnError) {
-        console.error(`Failed to end turn: ${endTurnError.message}`);
-        throw error; // 无法恢复，退出
-      }
-
-      turnsPlayed++;
+    // --once 模式：执行一回合后退出
+    if (args.once) {
+      log('--once mode: exiting after one turn');
+      break;
     }
   }
 

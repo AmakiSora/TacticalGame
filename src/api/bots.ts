@@ -317,6 +317,61 @@ function algorithmBotsForGame(gameId: string): AlgorithmBotRecord[] {
   return algorithmBotsByGame.get(gameId) ?? [];
 }
 
+/**
+ * Bot 子进程全局内存预算（审计 #16）：建房无需账号即可拿到房主 token，若不设上限，
+ * 反复建房加 RL bot 开局可在 1536m 容器里拉起多个 torch 进程直接 OOM 全服。
+ * 采用统一预算而非分开计数：RL runner 的 torch 约 1.1 GB（docs/API.md 实测），
+ * 算法 node runner 按 160 MB 保守估算；默认预算 1280 MB 给主进程留约 256 MB。
+ * 即默认同时至多 1 个 RL bot（可再带 1 个算法 bot）或 8 个算法 bot；
+ * 大内存机器用 TACTICAL_GAME_BOT_MEMORY_BUDGET_MB 调高（如 2560 可跑双 RL）。
+ * 添加座位时即预留（保证加得进就开得了局），终局/淘汰/启动失败/踢出/删局后释放。
+ */
+export const RL_BOT_MEMORY_MB = 1100;
+export const ALGORITHM_BOT_MEMORY_MB = 160;
+export const DEFAULT_BOT_MEMORY_BUDGET_MB = 1280;
+
+/** Bot 内存预算上限（MB）；只校验不缓存，启动时先调一次把配置错误提前。 */
+export function botMemoryBudgetMb(
+  value: string | undefined = process.env.TACTICAL_GAME_BOT_MEMORY_BUDGET_MB,
+): number {
+  if (value === undefined || value.trim() === '') return DEFAULT_BOT_MEMORY_BUDGET_MB;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error('TACTICAL_GAME_BOT_MEMORY_BUDGET_MB must be a positive integer');
+  }
+  return parsed;
+}
+
+/** 当前已预留的 bot 内存（MB）：大厅和进行中活跃座位计费；终局/淘汰后等子进程真正退出再释放。 */
+function reservedBotMemoryMb(): number {
+  let total = 0;
+  const count = (records: Array<BotRecord | AlgorithmBotRecord>, costMb: number) => {
+    for (const record of records) {
+      if (record.failed) continue;
+      const game = globalStore.get(record.gameId);
+      if (!game) continue;
+      const seatStillInGame = game.phase === 'lobby'
+        || (game.phase === 'active' && game.players[record.playerId]?.status === 'active');
+      // 终局/淘汰会立刻放开新 bot，但旧子进程若仍在收尾（child）或等待重启（timer）还占内存，
+      // 必须继续计费到它真正退出，避免瞬间超卖。大厅座位此时还没有子进程。
+      if (!seatStillInGame && !record.child && !record.restartTimer) continue;
+      total += costMb;
+    }
+  };
+  for (const records of botsByGame.values()) count(records, RL_BOT_MEMORY_MB);
+  for (const records of algorithmBotsByGame.values()) count(records, ALGORITHM_BOT_MEMORY_MB);
+  return total;
+}
+
+function botCapacityExceeded(costMb: number): boolean {
+  return reservedBotMemoryMb() + costMb > botMemoryBudgetMb();
+}
+
+const BOT_CAPACITY_ERROR = {
+  error: 'AI 子进程内存预算已满，请等待现有 AI 对局结束后再添加',
+  code: 'bot_capacity',
+};
+
 /** 踢出玩家时同步清理注册表；非 AI 座位为空操作。 */
 export function removeBotRecord(gameId: string, playerId: PlayerId): boolean {
   const records = botsByGame.get(gameId);
@@ -528,6 +583,7 @@ export function launchBotsForGame(baseUrl: string, logger: FastifyBaseLogger, ga
 }
 
 export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Promise<void> {
+  botMemoryBudgetMb(); // 预算配置错误在启动时暴露，而不是第一次加 bot 时 500
   refreshRlModels();
   app.log.info({ dir: MODELS_DIR, count: modelsCache.length }, 'RL models indexed');
 
@@ -595,14 +651,33 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
           code: 'bot_not_supported',
         });
       }
+      if (botCapacityExceeded(RL_BOT_MEMORY_MB)) {
+        return reply.code(503).send(BOT_CAPACITY_ERROR);
+      }
       const name = uniqueLobbyName(game, normalizePlayerName(req.body?.name) || DEFAULT_BOT_NAME);
       const joined = addLobbyPlayer(game, name);
       if (!joined) return reply.code(409).send({ error: '房间已满', code: 'game_already_full' });
       appendEvent(game, globalEventBus, 'player_joined', { playerId: joined.id, name: game.players[joined.id]!.name });
-      await globalStore.persist(game);
+      // 预算在同步阶段先占位，再 await 落盘：跨对局的并发请求若都等到 persist 后才登记，
+      // 会在同一 tick 里都通过 botCapacityExceeded，合起来突破全局预算。
       const records = botsByGame.get(game.id) ?? [];
-      records.push({ gameId: game.id, playerId: joined.id, token: joined.token, modelFile: model, runnerScript: known.runner });
+      const record: BotRecord = {
+        gameId: game.id, playerId: joined.id, token: joined.token, modelFile: model, runnerScript: known.runner,
+      };
+      records.push(record);
       botsByGame.set(game.id, records);
+      try {
+        await globalStore.persist(game);
+      } catch (err) {
+        // 落盘失败仍按原语义返回 500；但本次新增的预算占位必须撤回，不能留下幽灵记录。
+        const current = botsByGame.get(game.id);
+        const index = current?.indexOf(record) ?? -1;
+        if (current && index >= 0) {
+          current.splice(index, 1);
+          if (current.length === 0) botsByGame.delete(game.id);
+        }
+        throw err;
+      }
       return {
         ok: true,
         bot: { id: joined.id, name, model },
@@ -634,19 +709,34 @@ export async function botsRoutes(app: FastifyInstance, deps: BotDeps = {}): Prom
           code: 'bot_not_supported',
         });
       }
+      if (botCapacityExceeded(ALGORITHM_BOT_MEMORY_MB)) {
+        return reply.code(503).send(BOT_CAPACITY_ERROR);
+      }
       const name = uniqueLobbyName(game, normalizePlayerName(req.body?.name) || config.name);
       const joined = addLobbyPlayer(game, name);
       if (!joined) return reply.code(409).send({ error: '房间已满', code: 'game_already_full' });
       appendEvent(game, globalEventBus, 'player_joined', { playerId: joined.id, name: game.players[joined.id]!.name });
-      await globalStore.persist(game);
+      // 同 RL bot：先同步登记预算，再 await 落盘，避免跨对局并发双花预算。
       const records = algorithmBotsByGame.get(game.id) ?? [];
-      records.push({
+      const record: AlgorithmBotRecord = {
         gameId: game.id,
         playerId: joined.id,
         token: joined.token,
         algorithmName: config.algorithm,
-      });
+      };
+      records.push(record);
       algorithmBotsByGame.set(game.id, records);
+      try {
+        await globalStore.persist(game);
+      } catch (err) {
+        const current = algorithmBotsByGame.get(game.id);
+        const index = current?.indexOf(record) ?? -1;
+        if (current && index >= 0) {
+          current.splice(index, 1);
+          if (current.length === 0) algorithmBotsByGame.delete(game.id);
+        }
+        throw err;
+      }
       return {
         ok: true,
         bot: { id: joined.id, name, algorithm: config.algorithm },

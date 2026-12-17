@@ -56,11 +56,12 @@ def test_tables_match_the_orchestrator_exactly():
 
 
 def test_standard_random_command_stays_mode_free():
-    """顺序模式不写 mode：与历史随机图评估的命令逐字一致（同盐同图可复现）。"""
+    """顺序模式不写 mode（同盐同图可复现）；gameSeed 是战斗 RNG 种子（审计第 73 条）。"""
     command = evaluate_cross.reset_command(make_args(), 1)
     assert command == {
         "cmd": "reset",
         "mapId": "random",
+        "gameSeed": "rr-random-combat-1",
         "random": {"seed": "rr-random-1", "symmetric": True},
     }
 
@@ -85,10 +86,26 @@ def test_royale_random_command_also_drops_the_turn_limit():
 
 
 def test_static_maps_send_no_random_options():
+    # 静态图不带 random 布局选项，但双人局仍带战斗种子 gameSeed（审计第 73 条）：
+    # 此前静态图双人评估的掷骰序列全部同源。
     for map_id in ("default", "artillery-zone", "standoff", "snowflake"):
         assert evaluate_cross.reset_command(make_args(map_id=map_id), 1) == {
-            "cmd": "reset", "mapId": map_id,
+            "cmd": "reset", "mapId": map_id, "gameSeed": "rr-random-combat-1",
         }
+
+
+def test_combat_seed_varies_per_game_and_differs_from_map_seed():
+    """战斗种子逐局不同（含换座配对的两局）、同参数可复现，且与布局种子分开派生。"""
+    args = make_args(swap_sides=True)
+    commands = [evaluate_cross.reset_command(args, index) for index in range(1, 5)]
+    combat = [command["gameSeed"] for command in commands]
+    assert len(set(combat)) == 4
+    assert combat == [evaluate_cross.reset_command(args, index)["gameSeed"] for index in range(1, 5)]
+    for command in commands:
+        assert command["gameSeed"] != command["random"]["seed"]
+    # 换 salt 战斗种子随之变化（旧实现 salt 只影响布局）。
+    other = evaluate_cross.reset_command(make_args(seed_prefix="other", swap_sides=True), 1)
+    assert other["gameSeed"] != combat[0]
 
 
 def test_swapped_pairs_share_one_seed_per_pair():

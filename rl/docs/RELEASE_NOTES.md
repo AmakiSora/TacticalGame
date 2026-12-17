@@ -3,6 +3,14 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
+## 未发布（2026-12-17）— 评估失败口径、评估触发与双人战斗 RNG 播种（审计第 69/70/73 条）
+
+**一句话**：修复三处评估可信度问题——评估单局失败不再从胜率分母删除且阻断 best 选择；评估触发改按距上次触发步数判定，环境数不整除间隔时不再永不评估；双人评估局的战斗掷骰按局播种，不再全批同源。训练环境、观测编码与模型接口未改。
+
+**评估口径**：`eval_worker.play_scenario` 结果新增 `planned_games`/`completed_games`（分座位同理），胜率与 Wilson 下界分母改用计划局数、失败局按未胜计；参与 best 选择的场景有失败局时 `selection_score` 返回哨兵键、该 checkpoint 不得成为 best（只记录的算法/分布外场景失败不阻断），worker 写完结果 JSON 后以 rc=2 退出，`train.py` 照常解析记录并记 `eval/failures`；内联 `MaskableEvalCallback` 同口径。`AsyncEvalCallback`/`MaskableEvalCallback` 触发改 `eval_due`（`>= last_eval_step + eval_freq`，续训基线向下对齐原网格，上一轮未结束时推迟不丢轮次）。双人评估 `reset_command` 新增 `gameSeed="{seed_prefix}-combat-{game_index}"`（逐局不同、换座配对亦不同、与布局种子 `random.seed` 分开派生），`local-worker` 双人 reset 据此以 `combat:` 命名空间播种战斗 RNG，明细 `meta` 新增 `combatSeed`；不传 `gameSeed` 的训练环境与线上对局行为不变。注意：双人评估掷骰序列自此与历史批次不同，跨批次比较胜率时口径已变（旧批次为同源序列）。
+
+**测试与验证**：新增 `tests/rl/test_eval_failures_and_trigger.py`（失败分母/全失败/best 阻断/只记录场景不阻断/不整除触发/续训对齐/推迟不丢轮次/终局读数失败不重复入账）、`tests/rl/local-worker.test.ts` 战斗种子剧本（同种子复现、异种子异掷骰、无种子保持旧口径），更新 `tests/rl/test_evaluate_cross_random_maps.py` 的 reset 命令断言并新增战斗种子用例。合入后本地 `npm run test:rl` **424 passed / 17 skipped**，全量 `npm test` **188 文件 / 2,310 例全过**。
+
 ## 4.1.4（2026-12-15）— 修复评估脚本模块入口
 
 **一句话**：`python -m rl.evaluation.round_robin` / `python -m rl.evaluation.evaluate_cross` 现在会在导入 `mode_rules` 前挂载 rl 代码目录，模块方式启动不再 `ModuleNotFoundError`；训练环境、模型接口、观测编码与评估口径未改。

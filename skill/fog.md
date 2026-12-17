@@ -143,16 +143,24 @@ spectator view, the public view after `game_over`, and non-fog games keep the gl
 
 **Per-event disclosure** (all judged at event time):
 
+- **Queue position is private**: a `wait` event is delivered only to the waiting player, and
+  `step` / `actionsUsed` / `actionsRemaining` are removed from every event delivered to anyone
+  other than the acting player (third parties, the hit unit's owner and the anonymous public view
+  included), so a visible event never reveals how many hidden actions preceded it.
 - **Area attack** (`line` / `arc`): a third party receives a hit only for a hit cell it could see at
   that moment; a hit on an unseen cell is not delivered at all (no cell, damage or HP hint). A
   **miss** (`hit: false`, including a locking ranger's miss) goes only to the attacker. When a
-  visible hit has an invisible attacker, the attacker id, owner and aim geometry
-  (`aimQ` / `aimR` / `shape`) are removed, leaving the hit cell, the visible target's id/kind and
-  the damage/HP result.
+  visible hit has an invisible attacker, the attacker id, owner, `actionId`, `locked` and aim
+  geometry (`aimQ` / `aimR` / `shape`) are removed, leaving the hit cell, the visible target's
+  id/kind and the damage/HP result.
+- **Unit death**: a third party who could see the death cell receives the death fact (unit, owner,
+  cell, `cause`) but not `killer`; only the dead unit's owner and the killer receive `killer`.
+- **Demolish**: when the demolishing unit was hidden, its `unitId`, `owner` and `actionId` are
+  removed; only the terrain change itself is public.
 - **Area heal**: a third party receives a heal event only when that event's target was visible at
   that moment; a heal on an unseen target is not delivered at all (no target id, amount or
-  post-heal HP hint). When the target is visible but the caster is not, the caster id, owner and
-  cell are removed too.
+  post-heal HP hint). When the target is visible but the caster is not, the caster id, owner,
+  `actionId` and cell are removed too.
 - **Elimination**: `player_eliminated.eliminatedBy` is delivered only to the eliminated player and
   to the killer. Do not read it from another player's stream or from the public view.
 - **Comeback supply**: the grant (`owner`, `roundNumber`, `amount`) is public; the adjudication
@@ -160,7 +168,8 @@ spectator view, the public view after `game_over`, and non-fog games keep the gl
   seated players and the spectator but removed for the anonymous public view, whose `adjudication`
   is hidden while the game is in progress.
 - Your own actions still come back to you in full, and the hit unit's owner (or the HQ owner) still
-  receives the full exchange under the 1-round contact rule.
+  receives the full exchange under the 1-round contact rule — except the acting player's queue
+  position fields above, which stay private even there.
 
 ## Sightings (残影)
 
@@ -187,8 +196,8 @@ spectator view, the public view after `game_over`, and non-fog games keep the gl
   ran into.
 - **Misses reveal nothing, to anyone but the attacker.** A blind shot into an empty cell produces
   no enemy information for third parties either; the AP is still spent.
-- **Demolition is public terrain change.** A `demolish` event may appear, but any hidden unit's
-  identity/coordinates in it are redacted; do not read a hidden position out of a terrain event.
+- **Demolition is public terrain change.** A `demolish` event may appear, but a hidden demolisher's
+  identity, owner and coordinates in it are redacted; do not read a hidden position out of a terrain event.
 - **Capture and HQ damage are public results.** A control point changing hands or an HQ taking
   damage is delivered to every viewer (including the anonymous public view) even when the cell is
   outside their vision. The executing unit's identity is redacted only when it was hidden: your own

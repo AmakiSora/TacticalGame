@@ -688,6 +688,8 @@ import './error-text.js';
       const root = container || document.getElementById('random-map-options');
       if (!root) return;
       const mode = effectiveMode(document.getElementById('rmo-game-mode')?.value);
+      const topMode = document.getElementById('map-mode');
+      if (topMode && document.getElementById('map-select')?.value === 'random') topMode.value = mode;
       // 组级显隐：整组参数都不适用于当前模式时收起整块，避免只剩一个空标题
       // （例如顺序模式没有炮火组）。组与行共用同一份 modes 判断，不会两份口径漂移。
       root.querySelectorAll('.rmo-group').forEach(section => {

@@ -47,13 +47,31 @@ describe('multi-mode map picker helpers', () => {
       expect(source, file).toContain('mapPreviewForMode(map, selectedMapMode())');
       expect(source, file).toContain('? { mode: selectedMapMode() } : {}');
       expect(source, file).toContain('!mapSupportedModes(map).includes(mapFilterMode)');
-      // 不改图只点「应用」不得把已选模式重置回默认模式
-      expect(source, file).toContain("syncMapModeSelector(mapChanged ? availableMaps.find(item => item.id === mapId)?.preview?.mode : undefined)");
+      expect(source, file).toContain('function randomSupportedModes()');
+      expect(source, file).not.toContain("els.mapModeField.classList.toggle('hidden'");
+      // 弹层按模式筛选后选图：已支持该模式时带回大厅；否则换图回到新图默认模式。
+      expect(source, file).toContain('function selectMap(mapId, preferredMode = undefined)');
+      expect(source, file).toContain("mapId === 'random' ? randomSupportedModes() : mapSupportedModes(map)");
+      expect(source, file).toContain('syncMapModeSelector(preferredMode && modes.includes(preferredMode) ? preferredMode : mapDefaultMode)');
+      expect(source, file).toContain("const preferredMode = mapId === 'random' ? undefined : (mapFilterMode || undefined);");
+      expect(source, file).toContain('selectMap(mapId, preferredMode);');
     }
     for (const file of ['public/play.html', 'public/play-m.html']) {
       const html = readFileSync(file, 'utf8');
       expect(html, file).toContain('id="map-mode-field"');
       expect(html, file).toContain('id="map-mode"');
+      expect(html, file).toContain('<div class="field" id="map-mode-field">');
+      expect(html, file).not.toContain('<div class="field hidden" id="map-mode-field">');
     }
+    const randomUi = readFileSync('public/random-map-ui.js', 'utf8');
+    expect(randomUi).toContain("document.getElementById('map-select')?.value === 'random'");
+    expect(randomUi).toContain('topMode.value = mode');
+  });
+
+  it('always reserves a desktop column for the mode selector while narrow screens stack', () => {
+    const css = readFileSync('public/play.css', 'utf8');
+    expect(css).toMatch(/\.create-row\s*\{[^}]*grid-template-columns: minmax\(0, 2fr\) minmax\(100px, 1fr\) minmax\(120px, auto\) 80px;/);
+    expect(css).not.toContain('.create-row:has(#map-mode-field');
+    expect(css).toMatch(/@media \(max-width: 720px\)[\s\S]*?\.create-row\s*\{[^}]*grid-template-columns: 1fr;/);
   });
 });

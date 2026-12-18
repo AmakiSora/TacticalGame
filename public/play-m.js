@@ -715,27 +715,49 @@ function mapModeLabel(mode) {
   return mode === 'fog' ? '迷雾+同时' : mode === 'simultaneous' ? '同时' : mode === 'annihilation' ? '歼灭' : mode === 'royale' ? '歼灭+同时' : '顺序';
 }
 
-/** 多模式图的模式选择器；缺省 / 单模式 / 随机图都保持原来的默认模式。 */
+/** 玩法模式选择器固定显示：单模式图只有一项，随机图沿用随机参数弹层的模式。 */
+function randomSupportedModes() {
+  const declared = window.RandomMapUI?.GAME_MODES;
+  return Array.isArray(declared) && declared.length
+    ? declared.map(item => item.value).filter(Boolean)
+    : ['standard', 'annihilation', 'simultaneous', 'royale'];
+}
+
 function syncMapModeSelector(preferredMode) {
-  const map = availableMaps.find(item => item.id === els.mapSelect?.value);
-  const modes = map ? mapSupportedModes(map) : [];
+  const mapId = els.mapSelect?.value;
+  const isRandom = mapId === 'random';
+  const map = availableMaps.find(item => item.id === mapId);
+  const modes = isRandom ? randomSupportedModes() : map ? mapSupportedModes(map) : [];
   if (!els.mapMode || !els.mapModeField) return modes[0] || 'standard';
   const current = els.mapMode.value;
-  const next = modes.includes(preferredMode) ? preferredMode : modes.includes(current) ? current : modes[0];
+  const randomMode = isRandom ? document.getElementById('rmo-game-mode')?.value : '';
+  const next = modes.includes(preferredMode) ? preferredMode
+    : isRandom && modes.includes(randomMode) ? randomMode
+      : !isRandom && modes.includes(current) ? current
+        : modes[0];
   els.mapMode.innerHTML = modes.map(value => `<option value="${esc(value)}">${esc(mapModeLabel(value))}</option>`).join('');
   if (next) els.mapMode.value = next;
-  els.mapModeField.classList.toggle('hidden', modes.length <= 1);
-  els.mapMode.disabled = isRoomMapView(els.mapSelect?.value);
+  els.mapMode.disabled = isRoomMapView(mapId);
   return next || 'standard';
 }
 
 function selectedMapMode() {
+  if (els.mapSelect?.value === 'random') {
+    return document.getElementById('rmo-game-mode')?.value || 'standard';
+  }
   const map = availableMaps.find(item => item.id === els.mapSelect?.value);
   const modes = mapSupportedModes(map);
   return modes.includes(els.mapMode?.value) ? els.mapMode.value : modes[0];
 }
 
 els.mapMode?.addEventListener('change', () => {
+  if (els.mapSelect?.value === 'random') {
+    const randomMode = document.getElementById('rmo-game-mode');
+    if (randomMode) {
+      randomMode.value = els.mapMode.value;
+      randomMode.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
   renderLobbyMapSummary();
   syncMaxPlayersOptions();
 });
@@ -762,13 +784,17 @@ function syncPendingSelection() {
   });
 }
 
-function selectMap(mapId) {
-  // 不改图只点「应用」时保留用户已选的模式；只有换图才回到新图的默认模式。
+function selectMap(mapId, preferredMode = undefined) {
+  // 显式传入的已支持模式优先（弹层按模式筛选后选图）；否则换图回到新图默认模式，
+  // 不改图只点「应用」时保留用户当前已选的模式。
   const mapChanged = els.mapSelect.value !== mapId;
+  const map = availableMaps.find(item => item.id === mapId);
+  const modes = mapId === 'random' ? randomSupportedModes() : mapSupportedModes(map);
+  const mapDefaultMode = mapChanged ? map?.preview?.mode : undefined;
   els.mapSelect.value = mapId;
   pendingMapId = mapId;
   syncMapSelection();
-  syncMapModeSelector(mapChanged ? availableMaps.find(item => item.id === mapId)?.preview?.mode : undefined);
+  syncMapModeSelector(preferredMode && modes.includes(preferredMode) ? preferredMode : mapDefaultMode);
   syncMaxPlayersOptions();
   renderLobbyMapSummary();
   window.RandomMapUI?.setSelected(mapId);
@@ -1216,8 +1242,9 @@ function closeMapDialog() {
 
 function applyMapDialog() {
   const mapId = pendingMapId || els.mapSelect.value;
+  const preferredMode = mapId === 'random' ? undefined : (mapFilterMode || undefined);
   closeMapDialog();
-  selectMap(mapId);
+  selectMap(mapId, preferredMode);
 }
 
 function scheduleMapDialogPreview() {

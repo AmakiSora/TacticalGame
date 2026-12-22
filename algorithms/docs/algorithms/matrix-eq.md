@@ -117,7 +117,7 @@ for step = 1..队列最长：
 
 ## 验证（冒烟，无服务器）
 
-`scripts/matrix_eq_smoke.mjs`（可独立运行）：用 maps/standoff.json 构造合成状态，双 matrix-eq 自博弈，**独立复刻 planning.ts 校验器**做合法性判定（防自证），算法自带镜像结算器当裁判：
+`script/matrix_eq_smoke.mjs`（可独立运行）：用 maps/standoff.json 构造合成状态，双 matrix-eq 自博弈，**独立复刻 planning.ts 校验器**做合法性判定（防自证），算法自带镜像结算器当裁判：
 
 - 12 轮 2 人局：**107 个动作零非法**（投影站位、地形寻路、攻击上限、部署预算全部独立校验）；
 - 单轮求解（含双方全部矩阵模拟 + CFR + 精修 + decide 循环）最大 **47ms**（K×K' ≈ 10×12 ≈ 120 次结算模拟；软时限 200ms/320ms）；
@@ -129,7 +129,7 @@ for step = 1..队列最长：
 
 ## 基准结果（镜像裁判，2026-10-22）
 
-`scripts/matrix_eq_benchmark.mjs`：无服务器基准——三方用**真实算法文件**（random-sim / dest-prob 直接 import 仓库 release/3.7.2 实现），裁判为算法镜像结算器开启**真随机掷骰**（伤害 ±3 / 治疗方差按引擎口径逐目标掷），回合生命周期镜像引擎（占点→流量累计→15 回合裁定→翻盘补给→边界收入+维修，首回合无收入），伤害结算顺序对照实验（ab/ba 各 30 局）证明**无座位/顺序伪影**。standoff 2 人局，每对阵 30 局交替座位：
+`script/matrix_eq_benchmark.mjs`：无服务器基准——三方用**真实算法文件**（random-sim / dest-prob 直接 import 仓库 release/3.7.2 实现），裁判为算法镜像结算器开启**真随机掷骰**（伤害 ±3 / 治疗方差按引擎口径逐目标掷），回合生命周期镜像引擎（占点→流量累计→15 回合裁定→翻盘补给→边界收入+维修，首回合无收入），伤害结算顺序对照实验（ab/ba 各 30 局）证明**无座位/顺序伪影**。standoff 2 人局，每对阵 30 局交替座位：
 
 | 对阵 | 胜负 | 平均裁定分 | 平均据点 | 平均军队价值 | 平均击杀价值 | 单次 decide |
 |---|---|---|---|---|---|---|
@@ -257,7 +257,7 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
   -d '{"botType":"algo_matrix-eq"}'
 ```
 
-集成入口见 `algorithms/registry.mjs`（算法注册/版本/模式）与 `algorithms/builtin/README.md`；验证脚本为 `scripts/matrix_eq_smoke.mjs` 与 `scripts/matrix_eq_benchmark.mjs`。
+集成入口见 `algorithms/registry.mjs`（算法注册/版本/模式）与 `algorithms/builtin/README.md`；验证脚本为 `script/matrix_eq_smoke.mjs` 与 `script/matrix_eq_benchmark.mjs`。
 
 ## 一句话总结
 

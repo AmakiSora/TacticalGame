@@ -3,9 +3,9 @@
 // 算法 AI 冒烟测试：创建对局、挂算法 bot、开局并验证回合推进。
 // 需要本地服务器已在运行（默认 http://localhost:3100）。
 //
-// 用法：node scripts/test-algorithm-bots.mjs [botTypeA botTypeB] [baseUrl]
+// 用法：node script/test-algorithm-bots.mjs [botTypeA botTypeB] [baseUrl]
 //   默认 mcts vs random；可选任意两个 algo_* 类型，如：
-//   node scripts/test-algorithm-bots.mjs algo_mcts algo_greedy
+//   node script/test-algorithm-bots.mjs algo_mcts algo_greedy
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('http'));
 const baseUrl = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://localhost:3100';

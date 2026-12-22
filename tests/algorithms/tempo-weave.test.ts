@@ -7,7 +7,7 @@ import { nextGameRandom } from '../../src/engine/random.js';
 import { coveredCellsFor, projectPlanQueue } from '../../src/engine/planning.js';
 import { sanitizeGameForResponse } from '../../src/api/auth.js';
 import { EventBus } from '../../src/events/bus.js';
-import { enqueue, seeded } from '../../scripts/tempo-weave-arena.mts';
+import { enqueue, seeded } from '../../script/tempo-weave-arena.mts';
 // @ts-expect-error 单文件 ESM 策略
 import algorithm, { tempoWeaveInternals as internals } from '../../algorithms/builtin/tempo-weave.mjs';
 import { getAlgorithmMeta } from '../../algorithms/registry.mjs';

@@ -27,7 +27,7 @@ const RECENT_EVENTS = 64;
 const MAX_DECISIONS = 50_000;
 const MAX_ROUNDS = 2_000;
 
-const HELP = `Usage: npx tsx scripts/sovereign-arena.mts [options]
+const HELP = `Usage: npx tsx script/sovereign-arena.mts [options]
   --opponents A,B   Registered annihilation bots (default: all except sovereign)
   --maps A,B        Static annihilation map IDs (default: all compatible maps)
   --games N         Games per opponent/map, positive EVEN integer (default: 2)
@@ -46,7 +46,7 @@ First seat is shared within each pair and rotates across pairs. Seat numbers are
 Progress/matchup summaries go to stderr; the final JSON report goes to stdout.
 Any illegal action, bot error, engine error, or unfinished game causes exit code 1.
 Guards: ${MAX_DECISIONS} decisions and ${MAX_ROUNDS} rounds per game (never force-adjudicated).
-Example: npx tsx scripts/sovereign-arena.mts --games 4 --seed 42 --output temp/sovereign.json`;
+Example: npx tsx script/sovereign-arena.mts --games 4 --seed 42 --output temp/sovereign.json`;
 
 type Options = {
   opponents?: string[];

@@ -92,7 +92,7 @@ threat[k][cell] = Σ 预测射击(0.65 × 期望伤害) + 可及火力区(0.08 �
 
 ## 基准结果（真实引擎进程内，2026-10-24）
 
-harness：`scripts/tempo_benchmark.mjs`——直接驱动 `dist/` 真实引擎，投影口径与
+harness：`script/tempo_benchmark.mjs`——直接驱动 `dist/` 真实引擎，投影口径与
 `rl/training/local-worker.ts` 的 decide 通道一致（只暴露己方 `myQueue`、携带 `adjudication`
 快照、`queue*Action` 做计划期校验、`commitAndMaybeResolve` 结算），每局交替座位，
 种子由（对手, 地图, 局号）派生，双方零非法动作。每对 60 局（standoff 40 + molten-throne 20）。

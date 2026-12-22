@@ -1,6 +1,6 @@
 // algorithms/builtin/greedy.mjs
 //
-// 贪心算法：基于 scripts/auto-standard-game.mjs 的决策逻辑
+// 贪心算法：基于 script/auto-standard-game.mjs 的决策逻辑
 // 优先级：攻击 > 治疗 > 爆破 > 部署 > 移动
 
 /**

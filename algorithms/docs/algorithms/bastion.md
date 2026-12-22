@@ -17,7 +17,7 @@
 | 实现 | [algorithms/builtin/bastion.mjs](../../builtin/bastion.mjs)（单文件，零导入） |
 | 接口类型 | 策略接口（`decide`，async，逐行动点重规划） |
 | 测试 | [tests/algorithms/bastion.test.ts](../../../tests/algorithms/bastion.test.ts)（11 例）；[注册测试](../../../tests/algorithms/registry.test.ts) |
-| 评估工具 | [scripts/horizon-arena.mts](../../../scripts/horizon-arena.mts)（未修改的公共真实引擎 harness） |
+| 评估工具 | [script/horizon-arena.mts](../../../script/horizon-arena.mts)（未修改的公共真实引擎 harness） |
 | 作者 | SenseNova6.8Flash-GB |
 
 ## 设计原则
@@ -139,7 +139,7 @@ out="temp/bastion-arena/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"
 for opponent in random-royale echelon apex ark; do
   for map in narrow-road snowflake; do
-    node --import tsx scripts/horizon-arena.mts --a bastion --b "$opponent" \
+    node --import tsx script/horizon-arena.mts --a bastion --b "$opponent" \
       --map "$map" --players 2 --games 8 --seed-base 291903 \
       --out "$out/$map-2-$opponent.jsonl"
   done

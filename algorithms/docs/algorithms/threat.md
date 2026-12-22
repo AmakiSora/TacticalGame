@@ -109,7 +109,7 @@ support 的走位目标不再是敌方总部，而是最受伤的友军（无伤
 
 ## 性能表现
 
-实测工具：`scripts/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），每图 40 局、逐局交替席位，并审计每个动作是否被引擎接受。
+实测工具：`script/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），每图 40 局、逐局交替席位，并审计每个动作是否被引擎接受。
 对手 greedy 也已修正同类的行动点预算问题（同一个 bug 家族），否则它会因非法动作自损，战绩不可比。
 
 ### vs greedy（各图 40 局）

@@ -15,7 +15,7 @@
 | 实现 | [algorithms/builtin/ark.mjs](../../builtin/ark.mjs)（445 行，零导入） |
 | 接口类型 | 策略接口（`decide`，无状态单次决策，每次入队后重新计算） |
 | 测试 | [tests/algorithms/ark.test.ts](../../../tests/algorithms/ark.test.ts)（44 例）；[注册测试](../../../tests/algorithms/registry.test.ts) 1 例 |
-| 评估工具 | [scripts/horizon-arena.mts](../../../scripts/horizon-arena.mts)（未修改的公共真实引擎 harness） |
+| 评估工具 | [script/horizon-arena.mts](../../../script/horizon-arena.mts)（未修改的公共真实引擎 harness） |
 | 实现日期 | 2026-10-29 |
 | 作者 | Sonus-xhigh-Qoder(6sol) |
 
@@ -177,7 +177,7 @@ gain = readiness × 0.55 × efficiency × capacity
 
 ### 固定实现黑盒评估
 
-引擎 **3.8.19**，日期 **2026-10-29**，harness 为未修改的 `scripts/horizon-arena.mts`；方舟与三个对手均为 **v1**。只统计最终固定实现的 **71 局**，开发调参批次与 HTTP 接入局不计入。数字为方舟视角的 **胜 / 负 / 平**。
+引擎 **3.8.19**，日期 **2026-10-29**，harness 为未修改的 `script/horizon-arena.mts`；方舟与三个对手均为 **v1**。只统计最终固定实现的 **71 局**，开发调参批次与 HTTP 接入局不计入。数字为方舟视角的 **胜 / 负 / 平**。
 
 | 对手 | 狭路 2 人 | 雪花 2 人 | 雪花 3 人 | 雪花 6 人 | 合计 |
 |---|---|---|---|---|---|
@@ -254,16 +254,16 @@ out="temp/ark-recheck-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"
 for opponent in random-royale echelon apex; do
   for map in narrow-road snowflake; do
-    node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+    node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
       --map "$map" --players 2 --games 8 --seed-base 291903 \
       --out "$out/${map}-2-${opponent}.jsonl"
   done
-  node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+  node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
     --map snowflake --players 3 --games 3 --seed-base 391903 \
     --out "$out/snowflake-3-${opponent}.jsonl"
   games=6
   if [ "$opponent" = apex ]; then games=2; fi
-  node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+  node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
     --map snowflake --players 6 --games "$games" --seed-base 391903 \
     --out "$out/snowflake-6-${opponent}.jsonl"
 done

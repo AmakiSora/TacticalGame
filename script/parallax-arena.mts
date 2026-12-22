@@ -31,7 +31,7 @@ const TEMP = join(ROOT, 'temp');
 const PARALLAX = 'parallax';
 const TIMEOUT_MS = 120_000;
 const PUBLIC_EPOCH = 1_700_000_000_000;
-const HELP = `Usage: npx tsx scripts/parallax-arena.mts [options]
+const HELP = `Usage: npx tsx script/parallax-arena.mts [options]
   --opponents LIST       Comma-separated registry names (default: all standard except parallax)
   --maps LIST            Comma-separated static standard map IDs; may include random
                          Default: all static standard maps supporting --players

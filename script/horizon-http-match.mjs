@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/horizon-http-match.mjs
+// script/horizon-http-match.mjs
 //
 // 真实 HTTP 口径的合法性验证：经 REST 建房/加入/开局，再为每个座位拉起
 // algorithms/runner.mjs（与线上算法 bot 同一条执行链），对局结束后统计：
@@ -11,8 +11,8 @@
 // - 终局原因、胜者、回合数。
 //
 // 用法（先 npm run dev，默认端口 3100）：
-//   node scripts/horizon-http-match.mjs --map standoff --players 2 --algos horizon,dest-prob
-//   node scripts/horizon-http-match.mjs --map standoff --players 3 --algos horizon,kriegspiel,matrix-eq --max-turns 4
+//   node script/horizon-http-match.mjs --map standoff --players 2 --algos horizon,dest-prob
+//   node script/horizon-http-match.mjs --map standoff --players 3 --algos horizon,kriegspiel,matrix-eq --max-turns 4
 //   （--log-dir DIR 可把每个 runner 的完整输出落盘）
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';

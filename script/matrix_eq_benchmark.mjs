@@ -1,4 +1,4 @@
-// scripts/matrix_eq_benchmark.mjs
+// script/matrix_eq_benchmark.mjs
 //
 // 无服务器基准：matrix-eq vs random-sim / dest-prob 各 30 局（交替座位），
 // 外加 dest-prob vs random-sim 30 局作为裁判保真度锚点（仓库文档口径 100:0）。
@@ -9,7 +9,7 @@
 //   → 流量累计 → 终局判定（HQ 摧毁 / 15 回合裁定）
 //   → 翻盘补给（4 回合起，分差 ≥40%） → 边界收入+维修（首回合无收入）
 //
-// 用法：node scripts/matrix_eq_benchmark.mjs [每对局数=30] [matchup=all|meq-rs|meq-dp|dp-rs]
+// 用法：node script/matrix_eq_benchmark.mjs [每对局数=30] [matchup=all|meq-rs|meq-dp|dp-rs]
 
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';

@@ -129,12 +129,12 @@ node algorithms/runner.mjs \
 
 算法开发指南见 [`algorithms/builtin/README.md`](../algorithms/builtin/README.md)，其中包含完整的算法接口文档、游戏工具函数和开发示例。
 
-强度标定与合法性回归用 [`scripts/algorithm-arena.mjs`](../scripts/algorithm-arena.mjs)（headless 自博弈，直接驱动引擎，不经 HTTP）：
+强度标定与合法性回归用 [`script/algorithm-arena.mjs`](../script/algorithm-arena.mjs)（headless 自博弈，直接驱动引擎，不经 HTTP）：
 
 ```bash
-npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --games 40 --map default
-npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --games 12 --map multiplayer-ring --players 4
-npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --map random --games 20 --strict   # 有非法动作即退出码 1
+npx tsx script/algorithm-arena.mjs --a threat --b greedy --games 40 --map default
+npx tsx script/algorithm-arena.mjs --a threat --b greedy --games 12 --map multiplayer-ring --players 4
+npx tsx script/algorithm-arena.mjs --a threat --b greedy --map random --games 20 --strict   # 有非法动作即退出码 1
 ```
 
 ## 4. 外部 LLM（通过提示词）

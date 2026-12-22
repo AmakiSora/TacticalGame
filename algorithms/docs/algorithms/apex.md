@@ -76,7 +76,7 @@ Apex 是大逃杀（royale）专用的**整轮规划 AI**。大逃杀是「同�
 
 ## 性能表现
 
-实测工具：`scripts/apex-arena.mts`（真实引擎 headless、公开快照、成对换座、随机图池、`sentinel` 独立启发式对手、多人自博弈；未自然结束的对局单列 `unresolved`，不折算成胜利；不写竞技场历史）。
+实测工具：`script/apex-arena.mts`（真实引擎 headless、公开快照、成对换座、随机图池、`sentinel` 独立启发式对手、多人自博弈；未自然结束的对局单列 `unresolved`，不折算成胜利；不写竞技场历史）。
 
 ### 当前快照（2026-10-28，3.8.14 真实引擎，Node 24.16.0，默认预算）
 
@@ -172,11 +172,11 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
 ### 本地换座标定（真实引擎 headless）
 
 ```bash
-npx tsx scripts/apex-arena.mts --maps snowflake,narrow-road --games 30 --opponent random-royale --seed 20261030
-npx tsx scripts/apex-arena.mts --maps snowflake,narrow-road --games 30 --opponent sentinel --seed 20261030
-npx tsx scripts/apex-arena.mts --maps random --games 30 --opponent sentinel --seed 20261101
-npx tsx scripts/apex-arena.mts --maps snowflake --games 3 --players 3 --opponent self --seed 20261031
-npx tsx scripts/apex-arena.mts --maps snowflake --games 2 --players 6 --opponent self --seed 20261031
+npx tsx script/apex-arena.mts --maps snowflake,narrow-road --games 30 --opponent random-royale --seed 20261030
+npx tsx script/apex-arena.mts --maps snowflake,narrow-road --games 30 --opponent sentinel --seed 20261030
+npx tsx script/apex-arena.mts --maps random --games 30 --opponent sentinel --seed 20261101
+npx tsx script/apex-arena.mts --maps snowflake --games 3 --players 3 --opponent self --seed 20261031
+npx tsx script/apex-arena.mts --maps snowflake --games 2 --players 6 --opponent self --seed 20261031
 ```
 
 ## 代码结构

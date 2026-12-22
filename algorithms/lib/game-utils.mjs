@@ -1,7 +1,7 @@
 // algorithms/lib/game-utils.mjs
 //
 // 游戏工具函数：六边形几何、寻路、目标评分等
-// 提取自 scripts/auto-standard-game.mjs 并重构
+// 提取自 script/auto-standard-game.mjs 并重构
 
 const HEX_DIRS = [
   { q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 },

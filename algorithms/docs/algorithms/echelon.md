@@ -149,7 +149,7 @@ Echelon 是大逃杀模式（同时回合 × 歼灭缩圈）的**逐拍效用决
 
 ## 校准数据
 
-**当前快照（2026-10-29，3.8.16 真实引擎，`scripts/horizon-arena.mts` headless 对拍——
+**当前快照（2026-10-29，3.8.16 真实引擎，`script/horizon-arena.mts` headless 对拍——
 计划模式专用 harness：REST 同口径快照、被拒动作记住指纹重选（上限 20）、`null` 即提交、
 逐局交换座位）**：
 
@@ -167,11 +167,11 @@ Echelon 是大逃杀模式（同时回合 × 歼灭缩圈）的**逐拍效用决
 复现命令：
 
 ```bash
-npx tsx scripts/horizon-arena.mts --a echelon --b random-royale --map snowflake --games 30 --quiet
-npx tsx scripts/horizon-arena.mts --a echelon --b random-royale --map narrow-road --games 20 --quiet
-npx tsx scripts/horizon-arena.mts --a echelon --b random-royale --map snowflake --players 3 --games 6 --quiet
-npx tsx scripts/horizon-arena.mts --a echelon --b echelon --map snowflake --games 12 --quiet
-npx tsx scripts/horizon-arena.mts --a echelon --b echelon --map narrow-road --games 12 --quiet
+npx tsx script/horizon-arena.mts --a echelon --b random-royale --map snowflake --games 30 --quiet
+npx tsx script/horizon-arena.mts --a echelon --b random-royale --map narrow-road --games 20 --quiet
+npx tsx script/horizon-arena.mts --a echelon --b random-royale --map snowflake --players 3 --games 6 --quiet
+npx tsx script/horizon-arena.mts --a echelon --b echelon --map snowflake --games 12 --quiet
+npx tsx script/horizon-arena.mts --a echelon --b echelon --map narrow-road --games 12 --quiet
 ```
 
 竞技场整链路（`round_robin.py` + evaluate 控制台）大逃杀模式自此有两个算法条目

@@ -35,7 +35,7 @@
 
 ### 变更
 
-- 对局 skill 移除决策顺序与战术建议，改由 agent 自行判断；算法实现、注册表、评估口径与 RL 均未改动。`scripts/auto-standard-game.mjs` 仅改注释，`skill/ai-player.mjs` 仍为演示用贪心基线。(Power By DS4.1F1214)
+- 对局 skill 移除决策顺序与战术建议，改由 agent 自行判断；算法实现、注册表、评估口径与 RL 均未改动。`script/auto-standard-game.mjs` 仅改注释，`skill/ai-player.mjs` 仍为演示用贪心基线。(Power By DS4.1F1214)
 
 ### 测试与验证
 
@@ -78,7 +78,7 @@
 - 新增迷雾模式基线 `fog-scout`（迷雾侦察算法，v1，`algo_fog-scout@v1`，仅注册 `fog`、`playerCounts [2,3]`）：基于同时回合 plan 队列的启发式决策，只读服务端玩家投影——`game.units`（己方 + 视野内敌军）、`game.fog.visibleCells/lastSeen`、地形/总部/据点/资源/`plan.myQueue` 等公开信息，不从地图与 `config` 反推隐藏单位。优先级为「斩杀/高价值攻击 > 治疗 > 占点与总部防御走位 > 侦察前压 > 残影盲射 > 部署」，走位按兵种分工（侦察兵买视野、游侠保持射程、支援贴伤员/维修点、步兵与重装压总部），每轮入队不超过地图 `balance.actionsPerTurn`。实现见 [algorithms/builtin/fog-scout.mjs](../../builtin/fog-scout.mjs)。
 - 合法性镜像与 `src/engine/planning.ts` 对齐：地形寻路（单位不挡路）、`single/line/arc` 形状与射程、部署起点/平原/补给、每单位攻击次数、行动点预算；残影只作为盲射瞄准格与威胁参考，不当作可攻击的活单位。
 - `algorithms/runner.mjs` 与 `algorithms/lib/interfaces.mjs` 的 `isSimultaneousMode` 镜像补入 `fog`：REST runner 对迷雾局走 plan 入队 + `end-turn` 提交，不落进逐动作分支，也不会误用歼灭/炮火语义。
-- 新增 `scripts/fog-selfplay.mjs`：不启 HTTP，直接驱动真实引擎跑 `fog-scout` 自对局（2 人 `fog-harbor`、3 人 `fog-crossing`）。每个座位只拿 `unitsForViewer` + `fogProjectionFor` 的投影视角，入队调用与 HTTP 同源的 `queueXxxAction`，被拒动作计入非法。脚本为 `.mjs`，入口自动以 `node --import tsx` 重入（引擎是 TS 源码），可直接 `node scripts/fog-selfplay.mjs --games 1`。
+- 新增 `script/fog-selfplay.mjs`：不启 HTTP，直接驱动真实引擎跑 `fog-scout` 自对局（2 人 `fog-harbor`、3 人 `fog-crossing`）。每个座位只拿 `unitsForViewer` + `fogProjectionFor` 的投影视角，入队调用与 HTTP 同源的 `queueXxxAction`，被拒动作计入非法。脚本为 `.mjs`，入口自动以 `node --import tsx` 重入（引擎是 TS 源码），可直接 `node script/fog-selfplay.mjs --games 1`。
 
 ### 评估口径
 
@@ -91,7 +91,7 @@
 - tie-break 改为**座位局部坐标系**：以自家总部为原点、总部→棋盘重心为极轴，用整数不变量 `dot`（沿极轴投影，越大越靠中心）与 `cross`（叉积，区分左右）排序。棋盘整体旋转时数值不变，三个座位的同构候选拿到同一组 `(dot, cross)`，排序结果互为旋转像。坐标退化（总部正好在重心）时退回距离 + 绝对坐标兜底。
 - 侦察收益改用 `coverageGain`：目标格视野内、且不在其他己方单位视野内的格子数——只用公开地形与己方坐标，不依赖 `visibleCells` 的逐格光栅结果；`visibleCells` 只保留「是否已揭雾」语义。游侠的「保持射程距离」改用最近敌军距离标量（原来按数组顺序取最近单位，旋转下不等变）。
 - 新增短期记忆：按 `(gameId, owner)` 记上一轮给某单位排的移动目标，下一轮没到位（`destination_conflict` / `path_blocked` / 被占）就把该格短扣 2 轮分，避免每轮把行动点重复投给同一场撞格。中央格 `(0,0)` 是旋转不动点、三座侦察兵都会把它排成最优目标；记忆把重复撞格的连带损失（`previous_action_failed` 连锁作废）压下去，但不压过占点价值（取消中央争夺反而把 2 人图拉成 28/72，已回归验证）。
-- 结果（`node scripts/fog-selfplay.mjs --games 60 --detail`，本机 2026-11-20，LOS 修复后）：4 个种子（20261120 / 20261121 / 777001 / 20261122）每图各 60 局，**每图合计 240 局**（两图共 480 局，全部 0 非法、0 未完赛，单局 0.3–0.9s）。`fog-crossing` 三座 240 局合计 east 75 胜 / northwest 82 胜 / south 83 胜 → **31.3% / 34.2% / 34.6%**（240 局无平分）；`fog-harbor` 240 局 east 113 胜 / west 116 胜 / 11 平 → 决胜局 **49.3% / 50.7%**（各占全部 240 局的 47.1% / 48.3%，平分 4.6%）。**单种子 60 局仍会明显波动**（如种子 20261120 的 crossing 为 38.3 / 26.7 / 35.0），单轮抽样噪声约 ±6 个百分点，平衡结论只看多种子合计，不读单种子。
+- 结果（`node script/fog-selfplay.mjs --games 60 --detail`，本机 2026-11-20，LOS 修复后）：4 个种子（20261120 / 20261121 / 777001 / 20261122）每图各 60 局，**每图合计 240 局**（两图共 480 局，全部 0 非法、0 未完赛，单局 0.3–0.9s）。`fog-crossing` 三座 240 局合计 east 75 胜 / northwest 82 胜 / south 83 胜 → **31.3% / 34.2% / 34.6%**（240 局无平分）；`fog-harbor` 240 局 east 113 胜 / west 116 胜 / 11 平 → 决胜局 **49.3% / 50.7%**（各占全部 240 局的 47.1% / 48.3%，平分 4.6%）。**单种子 60 局仍会明显波动**（如种子 20261120 的 crossing 为 38.3 / 26.7 / 35.0），单轮抽样噪声约 ±6 个百分点，平衡结论只看多种子合计，不读单种子。
 - 引擎侧 LOS 残差已修复（HexCore，2026-11-20）：`src/engine/fog.ts` 的 `hexLineBetween` 删掉固定 `(q+1e-6, r+1e-6, s-2e-6)` 插值偏置，改为整数有理数精确光栅化（`floorDivRem` 取整；插值点落在公共边/顶点时返回全部候选格，其中任一为 blocker 即挡视线）。候选集只由线段几何决定，随棋盘镜像与 120° 旋转等变，算法拿到的服务端投影不再带方向性偏差。验证：`fog-harbor` 单侦察兵镜像位 `(1,0)` / `(-1,0)` 各 51 格、镜像差 0 格（`对称 = true`）；`tests/engine/fog-vision.test.ts` 增两例镜像 / 120° 旋转等变回归（23 例全过）。算法本身仍只把逐格可见性当「已揭雾」语义、不写进评分，交战/威胁/防御继续走服务端投影。
 
 ### 测试与验证
@@ -99,7 +99,7 @@
 - 新增 `tests/algorithms/fog-scout.test.ts`（10 例：非 fog/缺 owner/已提交/行动点用尽守卫、同视角决策确定性、源码不触碰全量旁路接口、2p/3p 整轮零非法且队列不超 AP、两张图整局完赛、攻击目标只允许可见敌军/公开总部/残影格、残影盲射与揭雾关闭）。
 - 新增 `tests/algorithms/fog-scout-equivariance.test.ts`（4 例，约 30ms）：`fog-crossing` 三座位首轮计划互为 120° 旋转像、`fog-harbor` 两座位互为 180° 旋转像、同分候选的镜像夹具 tie-break 等变、合成镜像视角下 `decide` 等变且无随机源。旧版（字典序 tie-break）在该文件上 2 例失败。
 - 新增 `tests/algorithms/fog-scout-selfplay.test.ts`（2 例：`fog-harbor` 2p 与 `fog-crossing` 3p 各 1 局真实引擎整局，零非法并正常终局）。`tests/algorithms/registry.test.ts` 补 `fog` 模式枚举、fog-scout 注册/版本/人数断言，并把非竞技场模式的三人数例外单独钉住；`tests/algorithms/interfaces.test.ts` 补 1 例：fog 沿用同时回合的「被拒不提交、重选后继续入队」语义。
-- 2026-11-20 自对局（`node scripts/fog-selfplay.mjs --games 1`，种子 20261120）：`fog-harbor` 2p 完赛 20 轮（`turn_limit_score`，胜者 player_b@slot_west）、0 非法、261 次决策、221 个入队动作（move 133 / attack 74 / deploy 13 / heal 1）、0.18s、11 击杀、0 总部伤害、据点 west/west/east（按出生槽）；`fog-crossing` 3p 完赛 24 轮（`turn_limit_score`，胜者 player_a@slot_east）、0 非法、474 次决策、402 个入队动作（move 231 / attack 136 / deploy 31 / heal 4）、0.38s、23 击杀、334 总部伤害、据点 northwest/east/east/northwest（按出生槽）。另跑 `--games 6` 两张图各 6 局复核：12/12 完赛、0 非法；2p 按出生槽 east 4 / west 2，3p 按出生槽 south 4 / east 2 / northwest 0，两图都出现据点高度集中（一方 3–4 个）或 2-1 / 2-2 分裂的局面；6 局样本仍不足以做平衡结论（T3 标定另做，初步问题清单见交付报告）。
+- 2026-11-20 自对局（`node script/fog-selfplay.mjs --games 1`，种子 20261120）：`fog-harbor` 2p 完赛 20 轮（`turn_limit_score`，胜者 player_b@slot_west）、0 非法、261 次决策、221 个入队动作（move 133 / attack 74 / deploy 13 / heal 1）、0.18s、11 击杀、0 总部伤害、据点 west/west/east（按出生槽）；`fog-crossing` 3p 完赛 24 轮（`turn_limit_score`，胜者 player_a@slot_east）、0 非法、474 次决策、402 个入队动作（move 231 / attack 136 / deploy 31 / heal 4）、0.38s、23 击杀、334 总部伤害、据点 northwest/east/east/northwest（按出生槽）。另跑 `--games 6` 两张图各 6 局复核：12/12 完赛、0 非法；2p 按出生槽 east 4 / west 2，3p 按出生槽 south 4 / east 2 / northwest 0，两图都出现据点高度集中（一方 3–4 个）或 2-1 / 2-2 分裂的局面；6 局样本仍不足以做平衡结论（T3 标定另做，初步问题清单见交付报告）。
 
 ## 3.9.11（2026-11-17）— 双线抉择贴目下调、长弓回廊入榜
 
@@ -128,7 +128,7 @@
 ### 测试与验证
 
 - 新增 `tests/algorithms/bastion.test.ts`（11 例：模式/阶段/席位/淘汰/已提交/行动点守卫、两种队列接口、snowflake 与 narrow-road 真实引擎整轮所有动作均被接受、单次决策耗时上限）；注册表测试把 `bastion` 纳入三人名单。`npm run build` 通过；全量 `npm test` 除一个既有的 `tests/api/control-auth.test.ts` socket hook 超时外全绿（该失败在 stash 掉本次全部改动后照旧复现，与堡垒无关）。
-- 真实引擎 harness（`scripts/horizon-arena.mts`，引擎 3.9.9、双人、8 局/对手、seed-base 800、2026-11-10）黑盒对战（堡垒视角 胜:负）：对 `random-royale` snowflake 8:0、narrow-road 8:0；对 `echelon` snowflake 8:0、narrow-road 4:4；对 `apex` snowflake 4:4、narrow-road 0:8；对 `ark` snowflake 0:8、narrow-road 4:4。两图对全部对手 `illegal = 0`。单次决策最大约 40 ms、均值约 17 ms，远低于 100 ms 上限（同场景 apex 峰值 600 ms+）。harness 的原始 JSONL 只落 gitignored `temp/`，该批不进榜。
+- 真实引擎 harness（`script/horizon-arena.mts`，引擎 3.9.9、双人、8 局/对手、seed-base 800、2026-11-10）黑盒对战（堡垒视角 胜:负）：对 `random-royale` snowflake 8:0、narrow-road 8:0；对 `echelon` snowflake 8:0、narrow-road 4:4；对 `apex` snowflake 4:4、narrow-road 0:8；对 `ark` snowflake 0:8、narrow-road 4:4。两图对全部对手 `illegal = 0`。单次决策最大约 40 ms、均值约 17 ms，远低于 100 ms 上限（同场景 apex 峰值 600 ms+）。harness 的原始 JSONL 只落 gitignored `temp/`，该批不进榜。
 - 竞技场跑批（2026-11-10，`arena/matches.jsonl` 累积、`npm run arena-leaderboard` 生成）：`bastion` 双人 **384 局 rating 1537**（胜率 46.6%，分图镜湖 1500 / 狭路 1527 / 雪花 1654 / 随机图 1374）、三人 **288 局 1482**；大逃杀双人池 432→960 局（镜湖首秀 240 局）、三人池 288→576 局（96 个完整 superblock、0 残块），`algo_bastion@v1` 自此进入双人与三人分榜。原始对局明细仍在 gitignored 的 `arena/matches.jsonl` 与 `arena/details/`。
 
 ## 3.9.5（2026-11-06）— 先手贴目金币化
@@ -234,7 +234,7 @@
 
 ### 固定实现黑盒评估
 
-引擎 **3.8.19**，日期 **2026-10-29**，使用未修改的公共真实引擎 harness `scripts/horizon-arena.mts`；方舟及三个对手均为 **v1**。仅统计最终固定实现的 **71 局**，开发调参批次和 HTTP 接入局不计入。下表均从方舟视角列 **胜 / 负 / 平**，多人局为一席方舟对其余同种对手的自由混战，不是组队赛。
+引擎 **3.8.19**，日期 **2026-10-29**，使用未修改的公共真实引擎 harness `script/horizon-arena.mts`；方舟及三个对手均为 **v1**。仅统计最终固定实现的 **71 局**，开发调参批次和 HTTP 接入局不计入。下表均从方舟视角列 **胜 / 负 / 平**，多人局为一席方舟对其余同种对手的自由混战，不是组队赛。
 
 | 黑盒对手 | 狭路 2 人（8 局） | 雪花 2 人（8 局） | 雪花 3 人（3 局） | 雪花 6 人 | 合计 |
 | --- | --- | --- | --- | --- | --- |
@@ -254,16 +254,16 @@ out="temp/ark-recheck-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"
 for opponent in random-royale echelon apex; do
   for map in narrow-road snowflake; do
-    node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+    node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
       --map "$map" --players 2 --games 8 --seed-base 291903 \
       --out "$out/${map}-2-${opponent}.jsonl"
   done
-  node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+  node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
     --map snowflake --players 3 --games 3 --seed-base 391903 \
     --out "$out/snowflake-3-${opponent}.jsonl"
   games=6
   if [ "$opponent" = apex ]; then games=2; fi
-  node --import tsx scripts/horizon-arena.mts --a ark --b "$opponent" \
+  node --import tsx script/horizon-arena.mts --a ark --b "$opponent" \
     --map snowflake --players 6 --games "$games" --seed-base 391903 \
     --out "$out/snowflake-6-${opponent}.jsonl"
 done
@@ -276,7 +276,7 @@ done
 - 新增仅支持 `standard` 的 `parallax` v1（视差算法），从规则与可见状态独立实现，不导入既有算法或其策略工具；现有标准算法仅作为黑盒测试对手。原理、参数、约束与逐项限制见 [单算法档案](algorithms/parallax.md)。
 - 以单位完整行动组合搜索整回合，覆盖移动后攻击、攻击后撤、治疗、部署后攻击、击杀后进入腾空格及重装爆破开路；多首步候选分别接受反击情景检验，每个真实动作后重新规划，不预测或读取引擎随机状态。
 - 按本局配置计算地形路径、兵种价值、据点收入/折扣/维修与裁决期限；总部防守同时考虑即时伤害与后续接敌，反击场景包含偏重攻城的假想对手。无限回合的远目标不按有限期限截断；末轮最后席位在候选排序与剪枝前先模拟占点、持有统计与裁决，不扣除不存在的下一轮反击，不硬编码地图或对手身份。
-- 新增 `scripts/parallax-arena.mts`：完整公开投影、每席位独立 worker、固定随机种子与成对换座，支持多人自由混战及改变尺寸、轮廓、障碍、兵种和经济参数的随机挑战图；无限图达到评估上限时单列截断，不把强制裁决混入正常胜率，输出限制在 `temp/`。
+- 新增 `script/parallax-arena.mts`：完整公开投影、每席位独立 worker、固定随机种子与成对换座，支持多人自由混战及改变尺寸、轮廓、障碍、兵种和经济参数的随机挑战图；无限图达到评估上限时单列截断，不把强制裁决混入正常胜率，输出限制在 `temp/`。
 
 ### 测试与验证
 
@@ -286,7 +286,7 @@ done
 
 ### 固定实现评估
 
-引擎 **3.8.18**，日期 **2026-10-29**，harness 为 `scripts/parallax-arena.mts`，参评标准算法均为 **v1**。仅统计最后一次规则修正后的固定实现；开发与中断批次不计入，重复种子作回归验证、不视为独立留出集。同种子成对换座，正常胜负、截断和错误分别计数；计时含并行任务竞争，不作为严格单线程性能基准。
+引擎 **3.8.18**，日期 **2026-10-29**，harness 为 `script/parallax-arena.mts`，参评标准算法均为 **v1**。仅统计最后一次规则修正后的固定实现；开发与中断批次不计入，重复种子作回归验证、不视为独立留出集。同种子成对换座，正常胜负、截断和错误分别计数；计时含并行任务竞争，不作为严格单线程性能基准。
 
 冻结源码 SHA-256：`parallax.mjs` 为 `d9e3576b219afc90175a9d37d705aef7bede45f7ee79dceb463ca41e6f18ffbc`；评估脚本为 `6e4db874d73982ae0b6018785d4d7b16f3fe61d56bb8965d44e1420bb6bada56`。
 
@@ -315,13 +315,13 @@ done
 
 ```bash
 for map in default breach dual-lanes danger-close; do
-  npx tsx scripts/parallax-arena.mts --opponents verdict,greedy,random,mcts,threat,field --maps "$map" --games 2 --seed-base 920731 --out "temp/parallax-arena/release-$map.json"
+  npx tsx script/parallax-arena.mts --opponents verdict,greedy,random,mcts,threat,field --maps "$map" --games 2 --seed-base 920731 --out "temp/parallax-arena/release-$map.json"
 done
-npx tsx scripts/parallax-arena.mts --opponents verdict,threat --maps multiplayer-ring,whirlpool --games 2 --seed-base 720149 --max-rounds 60 --out temp/parallax-arena/release-extended.json
-npx tsx scripts/parallax-arena.mts --opponents verdict,threat --maps random --games 4 --seed-base 510947 --random-preset challenge --out temp/parallax-arena/release-challenge.json
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps multiplayer-ring --players 3 --games 2 --seed-base 731017 --out temp/parallax-arena/release-ffa3.json
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps multiplayer-ring --players 6 --games 2 --seed-base 731019 --out temp/parallax-arena/release-ffa6.json
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps random --players 8 --games 2 --seed-base 731023 --out temp/parallax-arena/release-ffa8.json
+npx tsx script/parallax-arena.mts --opponents verdict,threat --maps multiplayer-ring,whirlpool --games 2 --seed-base 720149 --max-rounds 60 --out temp/parallax-arena/release-extended.json
+npx tsx script/parallax-arena.mts --opponents verdict,threat --maps random --games 4 --seed-base 510947 --random-preset challenge --out temp/parallax-arena/release-challenge.json
+npx tsx script/parallax-arena.mts --opponents verdict --maps multiplayer-ring --players 3 --games 2 --seed-base 731017 --out temp/parallax-arena/release-ffa3.json
+npx tsx script/parallax-arena.mts --opponents verdict --maps multiplayer-ring --players 6 --games 2 --seed-base 731019 --out temp/parallax-arena/release-ffa6.json
+npx tsx script/parallax-arena.mts --opponents verdict --maps random --players 8 --games 2 --seed-base 731023 --out temp/parallax-arena/release-ffa8.json
 ```
 
 ### 强度边界
@@ -337,7 +337,7 @@ npx tsx scripts/parallax-arena.mts --opponents verdict --maps random --players 8
 - **`sovereign`（统御算法）**：仅参与歼灭，依据权威规则独立设计，单文件零导入，不使用其他算法实现或策略工具；现有算法只作为不透明对手运行。注册为 `algo_sovereign` / `algo_sovereign@v1`，大厅、runner 与评估控制台由注册表接入，歼灭算法池扩至 5 个。档案见 [algorithms/sovereign.md](algorithms/sovereign.md)。
 - **概率激活竞价**：枚举移动与攻击、治疗、爆破的组合，按精确离散伤害分布卷积评估至多 4 单位的齐射，计入行动点、目标格冲突和击杀后的反击减免；已激活单位及新部署单位可利用零剩余行动点下的免费后续动作。
 - **多轮生存与协作**：最多前瞻 6 轮炮火，以地形路径上的最小累计炮伤估计逃逸成本；向最终安全区让出通道，重装可先移动再爆破。兵种数值、据点收益、部署折扣、行动点、裁决权重与缩圈节奏读取本局配置，不按地图名、对手名或单位 ID 分支。
-- **本地评估工具**：[`scripts/sovereign-arena.mts`](../../scripts/sovereign-arena.mts) 用真实引擎黑盒对战，成对共享战斗种子并换座，支持 2–8 人与额外随机图；只向算法提供公开状态，非法动作、异常或未完成对局均以非零状态退出。报告与可选行动轨迹仅可新建于 `temp/`，不写竞技场历史或正式排行榜。
+- **本地评估工具**：[`script/sovereign-arena.mts`](../../script/sovereign-arena.mts) 用真实引擎黑盒对战，成对共享战斗种子并换座，支持 2–8 人与额外随机图；只向算法提供公开状态，非法动作、异常或未完成对局均以非零状态退出。报告与可选行动轨迹仅可新建于 `temp/`，不写竞技场历史或正式排行榜。
 
 ### 测试与验证
 
@@ -356,10 +356,10 @@ npx tsx scripts/parallax-arena.mts --opponents verdict --maps random --players 8
 - 种子与复现命令如下；随机图批次还包含默认两张静态图的 16 局（14 胜 2 负），这些局未重复计入表中静态组。全部最终独立批次共 **304 局，254 胜 50 负、0 平局、0 未完成、所有算法 0 非法动作及运行异常**；调参集及最后一次战术回归修正前的战绩均不混入这组评估。
 
 ```bash
-node --import tsx scripts/sovereign-arena.mts --games 20 --seed 215501
-node --import tsx scripts/sovereign-arena.mts --games 2 --random-maps 10 --seed 832041
-node --import tsx scripts/sovereign-arena.mts --players 3 --games 6 --seed 312901
-node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 610101
+node --import tsx script/sovereign-arena.mts --games 20 --seed 215501
+node --import tsx script/sovereign-arena.mts --games 2 --random-maps 10 --seed 832041
+node --import tsx script/sovereign-arena.mts --players 3 --games 6 --seed 312901
+node --import tsx script/sovereign-arena.mts --players 6 --games 6 --seed 610101
 ```
 
 - sovereign 单次决策 p95：静态双人 **9.94 ms**、随机图批次 **8.80 ms**、三人 **18.59 ms**、六人 **18.98 ms**，四组最大值 **100.16 ms**；为本机并行跑批观测值，不是实时延迟保证。浏览器确认歼灭目录显示统御、单算法不能启动、选择第二算法可启动，标准模式不显示统御，控制台无警告或错误；未启动写入竞技场历史的 UI 跑批。
@@ -374,13 +374,13 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 
 ### 变更
 
-- **`scripts/horizon-arena.mts` 模式校验泛化**：从写死 `simultaneous` 改为按 `maps/<id>.json` 的 `mode` 字段校验算法注册模式，royale 地图（snowflake / narrow-road）可直接用于 headless 对拍标定；对既有 simultaneous 用法无行为变化。
+- **`script/horizon-arena.mts` 模式校验泛化**：从写死 `simultaneous` 改为按 `maps/<id>.json` 的 `mode` 字段校验算法注册模式，royale 地图（snowflake / narrow-road）可直接用于 headless 对拍标定；对既有 simultaneous 用法无行为变化。
 - **评估控制台地图池按 `maps/` 自动生成**：控制台目录不再是手写清单，改为读取 `maps/*.json` 的 `name` 与 `mode`，四种模式共 13 张静态地图 + 「随机图」全部可选（此前漏了歼灭 `trench-run`、标准 `multiplayer-ring` / `whirlpool`，新图在界面上还露出英文 mapId）。榜单与玩法统计的地图中文名同步改为取自 `GET /api/maps`，不再各维护一份对照表。
 
 ### 测试与验证
 
 - 新增 `tests/algorithms/echelon.test.ts`（20 例：决策门卫、零兵力部署、前缀感知的幽灵重复入队回归、锁定射击、击杀进度集火、治疗危险区镜像、预警格疏散、链式撤离、爆破开路、确定性、真实 snowflake 整轮入队校验）与 `tests/algorithms/echelon-selfplay.test.ts`（两图整局自博弈 0 非法动作、狭路断言终局）；`tests/algorithms/registry.test.ts` 补 echelon 元数据断言。
-- 强度标定（真实引擎 headless 对拍 `scripts/horizon-arena.mts`，2026-10-29，逐局交换座位）：vs `random-royale` snowflake **30:0**、narrow-road **19:1**、snowflake 3P 1v2 **6:0**；镜像自博弈 snowflake 3:5/4 平（平局为规则允许的规避对峙、round_guard 兜底）、narrow-road 6:6 全部正常终局；全部对局 echelon 席位 **0 非法动作**；决策耗时单轮 p50 2.4–15.8ms、max 39.9ms。
+- 强度标定（真实引擎 headless 对拍 `script/horizon-arena.mts`，2026-10-29，逐局交换座位）：vs `random-royale` snowflake **30:0**、narrow-road **19:1**、snowflake 3P 1v2 **6:0**；镜像自博弈 snowflake 3:5/4 平（平局为规则允许的规避对峙、round_guard 兜底）、narrow-road 6:6 全部正常终局；全部对局 echelon 席位 **0 非法动作**；决策耗时单轮 p50 2.4–15.8ms、max 39.9ms。
 - **新图开箱即用验证**：临时合成一张全新 royale 地图（开阔盘 + 花心十字墙、attacksPerUnit 2、不同炮火节奏与兵种数值，验证后删除）跑整局自博弈与对拍，echelon 零改动 0 非法；该图暴露并修复了算法地形解析优先级 bug（地形覆盖层"后者优先"语义未对齐引擎 gameIndex）。
 - `npm run build` 通过；`npm test` 全量 **142 文件 / 1482 例全绿**（已含合入的 3.8.14 / 3.8.15 用例）。
 
@@ -389,12 +389,12 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 ### 新增功能
 
 - **`crucible`（熔炉算法）**：仅参与歼灭，整回合束搜索（束宽 7、深度 ≤8）在即时执行镜像上排激活序列（让路/集火/部署免费补刀），叶值用本局 `adjudicationWeights` 计价军力差与击杀分，扣对手下回合贪心集火回推损失与逐单位缩圈时间线逃逸推演的不可避免圈伤，再加我方威慑折算与据点安全收入。独立设计、单文件零依赖，不参考/不调用其他算法，不读地图名或对手隐藏信息；一切参数取自本局 config，随机新图（含零初始单位、非零占领权重、`minimumSafeRadius: 0` 消耗战）自动适配。档案 `algorithms/docs/algorithms/crucible.md`，设计与评估见 [开发笔记](ALGORITHMS_NOTES.md#crucible熔炉算法)。
-- **注册与评估**：`algo_crucible` / `algo_crucible@v1`，`modes: ['annihilation']`，大厅、runner 与评估控制台由注册表自动接入；歼灭算法池扩至 4 个（random-annihilation / shrinkroll / vortex / crucible）。本地换座标定 harness `scripts/crucible-arena.mts`（真实引擎进程内，成对换座、随机新图、零拒绝审计），不写竞技场历史。
+- **注册与评估**：`algo_crucible` / `algo_crucible@v1`，`modes: ['annihilation']`，大厅、runner 与评估控制台由注册表自动接入；歼灭算法池扩至 4 个（random-annihilation / shrinkroll / vortex / crucible）。本地换座标定 harness `script/crucible-arena.mts`（真实引擎进程内，成对换座、随机新图、零拒绝审计），不写竞技场历史。
 
 ### 测试与验证
 
 - 新增 `tests/algorithms/crucible.test.ts`（9 例：模式隔离、双图双座位整局零拒绝、零初始单位随机图首回合部署回归、集火斩杀记账、危险区疏散、部署补刀真实 id 解析、独立实例确定性）；`tests/api/arena-eval.test.ts` 歼灭注册算法数同步为 4。
-- 3.8.15 真实引擎本地标定（`scripts/crucible-arena.mts`，成对换座，2026-10-29）：固定两图对 vortex **80:0**、对 shrinkroll **75:5**（5 负全在 trench-run 消耗战残局）、对 random-annihilation **120:0**；随机新图 10 张对 vortex **21:1**、对 shrinkroll **20:2**、对 random-annihilation **22:0**；合计 **346 局 338 胜 8 负、零非法动作**，不写竞技场历史。种子、调参回退记录与已知限制见 [开发笔记](ALGORITHMS_NOTES.md#crucible熔炉算法)，不作未来必胜承诺。
+- 3.8.15 真实引擎本地标定（`script/crucible-arena.mts`，成对换座，2026-10-29）：固定两图对 vortex **80:0**、对 shrinkroll **75:5**（5 负全在 trench-run 消耗战残局）、对 random-annihilation **120:0**；随机新图 10 张对 vortex **21:1**、对 shrinkroll **20:2**、对 random-annihilation **22:0**；合计 **346 局 338 胜 8 负、零非法动作**，不写竞技场历史。种子、调参回退记录与已知限制见 [开发笔记](ALGORITHMS_NOTES.md#crucible熔炉算法)，不作未来必胜承诺。
 - `npm run build`、`npm run check-version` 通过，全量 **140 文件 / 1459 用例通过**；竞技场评估 API 套件（33 例，含合并参与者目录）通过。
 
 ## 3.8.14（2026-10-29）— apex 绝境算法 v1
@@ -419,11 +419,11 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 
 ### 修复
 
-- **评估 harness 快照缺 `game.artillery`**：headless `scripts/algorithm-arena.mjs` 的 `snapshot()` 未透出炮火区字段（线上 `sanitizeGameForResponse` 是透传的），`utils.inArtilleryDanger` 在竞技场对拍中恒为 false。已按线上口径补齐 `artillery` 与 `map.radius`；修复前 strict 审计报 119 次非法动作均源于此，算法侧镜像无误，修复后两算法均 0 非法。
+- **评估 harness 快照缺 `game.artillery`**：headless `script/algorithm-arena.mjs` 的 `snapshot()` 未透出炮火区字段（线上 `sanitizeGameForResponse` 是透传的），`utils.inArtilleryDanger` 在竞技场对拍中恒为 false。已按线上口径补齐 `artillery` 与 `map.radius`；修复前 strict 审计报 119 次非法动作均源于此，算法侧镜像无误，修复后两算法均 0 非法。
 
 ### 测试与验证
 
-- strict headless 对拍 `scripts/algorithm-arena.mjs --strict`：artillery-zone 与 trench-run 各 20 局 vs `random-annihilation` 全胜（均分 1161 / 953），vortex 席位 0 非法动作（两图合计 4816 次决策全部被引擎接受）。决策耗时 p50 0.08–0.12ms、p95 ≤ 2.03ms、max 8.4ms；战绩、耗时与已知限制详见 [开发笔记](ALGORITHMS_NOTES.md#vortex旋涡算法)。
+- strict headless 对拍 `script/algorithm-arena.mjs --strict`：artillery-zone 与 trench-run 各 20 局 vs `random-annihilation` 全胜（均分 1161 / 953），vortex 席位 0 非法动作（两图合计 4816 次决策全部被引擎接受）。决策耗时 p50 0.08–0.12ms、p95 ≤ 2.03ms、max 8.4ms；战绩、耗时与已知限制详见 [开发笔记](ALGORITHMS_NOTES.md#vortex旋涡算法)。
 - 竞技场 API 套件 `npx vitest run tests/api/arena-eval.test.ts`（33 场景）通过；`npm run build` 与全量 `npm test` 通过。竞技场榜单歼灭模式 vortex rating 1882 ±59（可见窗口 40W/0L）；全史口径 440W/0L（含清理前的镜像标定对局）。
 
 ## 3.8.12（2026-10-29）— 缩圈推演算法 shrinkroll v1
@@ -466,7 +466,7 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 
 - **horizon v1**：同时回合模式的第八个内置算法。把单轮分步结算后的棋盘投影到终局估胜率：据点到达时间模型、两轮攻城压力、下一轮威胁场与歼灭风险共同给出胜率；对手用同构贪心 / 静态开火 / 扰动贪心 / 斩首变体四套场景建模，逐行动点束搜索后再用对抗探针校验首选计划。分步结算镜像与 `src/engine/simultaneousResolve.ts` 逐点对拍零偏差；零依赖、不读地图 ID、不使用对手隐藏队列与事件史。
 - **注册与档案**：注册名 `horizon`（大厅 bot type `algo_horizon`，竞技场参与者 id `algo_horizon@v1`），`modes: ['simultaneous']`，`version: 'v1'`；档案 `algorithms/docs/algorithms/horizon.md`。
-- **标定与竞技场**：3.8.2 真实引擎（`scripts/horizon-arena.mts`，standoff / molten-throne ×4 对手 ×30 局，种子基 20261026）合计 **236:4（98.3%）**、零非法；HTTP + runner 23 局零被拒；竞技场首批归档 504 局 **297W/206L/1D（58.9%）**、评分 **1614**（2026-10-27 榜单快照）。molten-throne 对 matrix-eq 的 27:3 为斩首取胜、据点流量低于对手，属已知取舍。
+- **标定与竞技场**：3.8.2 真实引擎（`script/horizon-arena.mts`，standoff / molten-throne ×4 对手 ×30 局，种子基 20261026）合计 **236:4（98.3%）**、零非法；HTTP + runner 23 局零被拒；竞技场首批归档 504 局 **297W/206L/1D（58.9%）**、评分 **1614**（2026-10-27 榜单快照）。molten-throne 对 matrix-eq 的 27:3 为斩首取胜、据点流量低于对手，属已知取舍。
 
 ### 测试与验证
 
@@ -510,7 +510,7 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 ### 测试与验证
 
 - 新增 `tests/algorithms/tempo.test.ts`（11 例）：无座位 / 已提交 / 行动点用尽短路、锁定射击瞄敌人当前格、移动后按投影站位取瞄准格、支援兵治疗受伤友军、侦察兵抢可达据点、被拒动作重排、反折返，以及真实 `standoff` 双方整轮计划逐条通过引擎入队校验并连续 5 轮零非法。
-- 新增 `scripts/tempo_benchmark.mjs`：真实引擎进程内跑批，投影口径与 `rl/training/local-worker.ts` 的 decide 通道一致，支持算法名或 `.mjs` 路径对打。
+- 新增 `script/tempo_benchmark.mjs`：真实引擎进程内跑批，投影口径与 `rl/training/local-worker.ts` 的 decide 通道一致，支持算法名或 `.mjs` 路径对打。
 - 2026-10-24 标定（每对 60 局 = standoff 40 + molten-throne 20，双方零非法动作）：对 random-sim **100%**、dest-prob **55.0%**、kriegspiel **50.0%**、matrix-eq **43.3%**；按图 molten-throne 85–90%、standoff 32–40%（40/20 局样本的置信区间约 ±15 个点）。
 - `npm run build` 通过；`npm test` 114 文件 / 961 例全绿。
 
@@ -595,7 +595,7 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
 ### 测试与验证
 
 - `tests/algorithms/matrix-eq-selfplay.test.ts`：standoff / molten-throne 两人局与 standoff 三人局，整局零非法并正常完赛。
-- 无服务器脚本：`scripts/matrix_eq_smoke.mjs`（116 动作零非法、无 NaN、同局同轮可复现、单轮最大 61ms）与 `scripts/matrix_eq_benchmark.mjs`（镜像裁判、真随机掷骰 + 引擎回合生命周期）。
+- 无服务器脚本：`script/matrix_eq_smoke.mjs`（116 动作零非法、无 NaN、同局同轮可复现、单轮最大 61ms）与 `script/matrix_eq_benchmark.mjs`（镜像裁判、真随机掷骰 + 引擎回合生命周期）。
 - standoff 2 人局各 30 局（交替座位）：matrix-eq 对 random-sim 30:0、对 dest-prob 14:16（顺序对照合计 25:35，p≈0.20）、对 kriegspiel 8:22；150 局零非法，单轮求解最大 173ms。
 - 真实服务器端到端：standoff 双 matrix-eq bot 完成 15 回合裁定（149 个动作、30 次提交，零 `action_failed` / `bot_failed`）；`npm test` 109 文件 / 902 例全绿。
 
@@ -708,7 +708,7 @@ node --import tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 61010
    - **反向排程（核心）**：`siegeTimeline()` 从"敌方总部归零"逐回合倒推一个微缩攻城战——每回合行动点先供赶路单位移动、剩下的给已到位单位开火（单发伤害高的先吃行动点）——直到累计伤害 ≥ 总部剩余血，得到 `killRound`。`slack = 剩余回合 − killRound` 就是 tempo 预算，直接决定风险姿态：≥3 储备 / 0–2 压上 / 打不光 磨平换分 / 敌方排程 ≤3 回合先拿下我方总部 → **全线回防**。同一条排程反过来跑敌方 = 敌人的斩首线（四个既有算法都只看"我这步赚不赚"，没有这一步）。
    - **排程按抵达概率折损**：每单位按"路上要穿过几格敌方打击区"折算 `STEP_SURVIVAL^危险步数`（下限 0.1）。不折损的排程会对着永远打不到的终点无限乐观。
    - **tempo 量纲（`ALGORITHMS_NOTES` 点名的共同短板）**：行动点预算第一次被显式建进排程（赶路与开火争抢同一份行动点），交换阈值也不再是手工配的常数——"打击分 − 原地承伤 × 姿态系数"，进攻姿态把风险折到 0.65（够本就不怕死）、储备姿态折到 1.35（宁可绕路也不换命）。
-   - 决策 p50 0.13–0.61ms / p99 2.1–6.6ms（与 threat / field 同量级，无搜索无模拟）。实测（`scripts/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 201:9（95.7%）**，两套种子基给出完全相同的合计；vs threat 161:49（76.7%）、vs field 186:24（88.6%）、vs random 24:0。**补上了两个老短板的另一半**：`danger-close`（1 行动点/回合）24:6 / 21:9（80%/70%，threat 同口径 18%）、`multiplayer-ring`（7 行动点）30:0（100%，field 同口径 7%）；已知短板是 `forge` 对上 threat 只有 10:20、以及 4 人局未标定（four-corners 20 局 2/20 席位局）。
+   - 决策 p50 0.13–0.61ms / p99 2.1–6.6ms（与 threat / field 同量级，无搜索无模拟）。实测（`script/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 201:9（95.7%）**，两套种子基给出完全相同的合计；vs threat 161:49（76.7%）、vs field 186:24（88.6%）、vs random 24:0。**补上了两个老短板的另一半**：`danger-close`（1 行动点/回合）24:6 / 21:9（80%/70%，threat 同口径 18%）、`multiplayer-ring`（7 行动点）30:0（100%，field 同口径 7%）；已知短板是 `forge` 对上 threat 只有 10:20、以及 4 人局未标定（four-corners 20 局 2/20 席位局）。
    - 注册链路：`registry.mjs`（`verdict` + v1 展示元数据）、前端 `play.html` / `play-m.html` 下拉（`algo_verdict`；后端 `ALGORITHM_BOTS` 由注册表自动生成）；档案 `algorithms/docs/algorithms/verdict.md`。
    - 测试：`tests/algorithms/verdict.test.ts`（12 场景：裁决账本优先级、稳杀集火、斩首收束、排程单位一步只推进一格也不提前交回合、磨平线交换裁决、紧急回防、治疗、部署、被全歼仍补员、行动点门控、已移动单位不得再移动、拆墙正反例）与 `tests/algorithms/verdict-selfplay.test.ts`（default/breach/desert/dual-lanes/danger-close/multiplayer-ring/随机图整局零非法动作）。
 
@@ -761,7 +761,7 @@ vs 其他算法（各 7 图 ×30 局）：
    - **推进缓坡**：从目标点 BFS 出**波前距离场**（真实绕行步距）作为推进势，直接消掉 APF 的经典局部极小值（纯直线梯度会把单位顶在墙根，breach 图实测 37% vs 57%）。
    - **风筝走位（涌现）**：落点收益 = 势能 − 0.75×该落点本回合可打出的最优火力，贴脸格势高、外围格无火力，平衡点自发落在射程外沿（实测游侠对重装：距 5 格→落到距 3 格；打完则撤出敌方打击范围）。
    - **尺度自适应**：小图（六边形半径 ≤ 6）斥力外圈 1 环、据点井 4 格；大图 2 环 / 5 格。
-   - 决策 p50 0.1–0.2ms / p99 3–4ms（与 threat 同量级）。实测（`scripts/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 135:75（64.3%）**、vs random 24:0、vs threat 12:18（default 30 局）。**性能曲线由行动点预算决定**：danger-close（每回合 1 行动点）29:1（97%，threat 同口径仅 18%）、multiplayer-ring（7 行动点）2:28（7%，已知短板，304 回合里 280 次带着剩余行动点交回合）。
+   - 决策 p50 0.1–0.2ms / p99 3–4ms（与 threat 同量级）。实测（`script/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 135:75（64.3%）**、vs random 24:0、vs threat 12:18（default 30 局）。**性能曲线由行动点预算决定**：danger-close（每回合 1 行动点）29:1（97%，threat 同口径仅 18%）、multiplayer-ring（7 行动点）2:28（7%，已知短板，304 回合里 280 次带着剩余行动点交回合）。
    - 注册链路：`registry.mjs`（`field` + 展示元数据）、前端 `play.html` / `play-m.html` 下拉（`algo_field`；后端 `ALGORITHM_BOTS` 由注册表自动生成，无需改 `bots.ts`）；档案 `algorithms/docs/algorithms/field.md`。
    - 测试：`tests/algorithms/field.test.ts`（19 场景，含风筝走位/风筝回撤/分头抢点/火力上限截断与四条行动点-回合收尾回归）与 `tests/algorithms/field-selfplay.test.ts`（default/breach/desert/dual-lanes/随机图整局零非法动作）。
 
@@ -803,14 +803,14 @@ vs greedy（各图 30 局，逐局交替先手）：
    - **攻击**：期望伤害 + 斩杀奖励（稳杀全额 / 大概率 ×0.6）− 反击风险（稳杀目标从威胁图扣除）。
    - **移动**：与原地比较取增量，含抢点（收入按据点 kind 取实际值 + 终局裁定分）、走位火力投射、连续化威胁惩罚 `min(0.8×单位价值, 威胁×0.8×(2−hp/maxHp)))、推进项、扎堆扣分、残血贴治疗。
    - **部署**：与战斗动作同一尺度比较（`DEPLOY_UTILITY` 250），且必须排在"无事可做"判定之前，否则部队被全歼后再也不补员。
-   - 单步决策 p50 0.25ms / p95 2.0ms / p99 3.6ms。实测（`scripts/algorithm-arena.mjs`，逐局交替席位）：vs greedy 7 图 ×40 局 **197:82（70.6%）**、vs 初版 threat 31:9、vs mcts 14:6、vs random 24:0、随机地图 17:15；短板：danger-close（每回合 1 行动点）7:33、3-4 人席位未标定。
+   - 单步决策 p50 0.25ms / p95 2.0ms / p99 3.6ms。实测（`script/algorithm-arena.mjs`，逐局交替席位）：vs greedy 7 图 ×40 局 **197:82（70.6%）**、vs 初版 threat 31:9、vs mcts 14:6、vs random 24:0、随机地图 17:15；短板：danger-close（每回合 1 行动点）7:33、3-4 人席位未标定。
    - 同期修正 greedy / mcts / random 的行动点预算门控（同一个 bug 家族，动作失败会让 runner 作废整回合），修正后三方零非法动作；mcts vs greedy 的历史基线由 8:22 重测为 5:15。
    - 测试：`tests/algorithms/threat.test.ts`（15 场景，含"行动点耗尽不得返回需耗点动作""只能推进一格不得提前交回合""被全歼后仍要补员"三条回归）与 `tests/algorithms/threat-selfplay.test.ts`（跑完整对局断言零非法动作）。
    - **初版标定教训**：初版（`THREAT_SCALE=2.2` + 结束回合门槛 4 + 无预算门控）在同口径下只有 41.1%，breach 图 0 胜 40 局；6 局样本的"3:3"结论被 280 局推翻。
 
 3. **算法注册与前端集成**：`registry.mjs` 注册 `mcts`、`threat`；`src/api/bots.ts` 新增 `algo_mcts`、`algo_threat` 配置；`play.html` / `play-m.html` 下拉菜单新增对应选项。算法 AI 从 2 个扩展到 4 个（greedy / random / mcts / threat）。添加弹窗支持自定义玩家名（默认预填所选算法的中文名，类型切换时刷新；服务端接受可选 `name`，缺省用算法中文名），移动端 `play-m.html` 同步完整支持算法页签。
 4. **算法文档体系**：新建 `algorithms/docs/`（`ALGORITHMS_NOTES.md` 开发笔记、`RELEASE_NOTES.md` 发布记录、`algorithms/*.md` 单算法档案），模板与 `rl/docs/models/*.md` 对齐。
-5. **冒烟测试脚本**：新增 `scripts/test-algorithm-bots.mjs`，本地起服后一键验证算法 bot 对局推进（默认 mcts vs random，可传参指定任意两个 `algo_*` 组合）。
+5. **冒烟测试脚本**：新增 `script/test-algorithm-bots.mjs`，本地起服后一键验证算法 bot 对局推进（默认 mcts vs random，可传参指定任意两个 `algo_*` 组合）。
 
 ### 性能测试
 
@@ -823,7 +823,7 @@ vs greedy（各图 30 局，逐局交替先手）：
 | threat vs random | 100% (6:0) | 8-13 回合速胜 |
 | threat vs greedy | 50% (3:3) | 12-15 回合；威胁感知走位 + 稳杀集火，高于 mcts 但样本仅 6 局待扩 |
 
-> 上表 mcts/threat 的 6 局小样本已被推翻：3.5.1 发布前用新工具 `scripts/algorithm-arena.mjs` 重测（每图 40 局、逐局交替席位、并审计非法动作），完整口径见 `ALGORITHMS_NOTES.md` 与 `algorithms/threat.md`：threat vs greedy **197:82（70.6%）**、vs 初版 31:9、vs mcts 14:6。对 RL 模型的同口径实测仍未做；mcts 的模拟用未播种随机数，批次间会飘。
+> 上表 mcts/threat 的 6 局小样本已被推翻：3.5.1 发布前用新工具 `script/algorithm-arena.mjs` 重测（每图 40 局、逐局交替席位、并审计非法动作），完整口径见 `ALGORITHMS_NOTES.md` 与 `algorithms/threat.md`：threat vs greedy **197:82（70.6%）**、vs 初版 31:9、vs mcts 14:6。对 RL 模型的同口径实测仍未做；mcts 的模拟用未播种随机数，批次间会飘。
 
 ### 已知限制
 
@@ -908,7 +908,7 @@ vs greedy（各图 30 局，逐局交替先手）：
 ### 技术要点
 
 1. **双接口设计**：策略接口（`decide`）适合简单算法，完整控制接口（`playTurn`）适合复杂算法
-2. **工具函数复用**：从 `scripts/auto-standard-game.mjs` 提取并重构通用游戏逻辑
+2. **工具函数复用**：从 `script/auto-standard-game.mjs` 提取并重构通用游戏逻辑
 3. **进程隔离**：每个算法 AI 运行在独立 Node.js 子进程，崩溃不影响服务器
 4. **统一管理**：算法 AI 与 RL 模型使用相同的进程管理机制
 5. **仅支持标准模式**：当前版本算法 AI 不支持歼灭模式和同时回合模式

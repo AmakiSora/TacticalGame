@@ -15,7 +15,7 @@
 | 实现 | [algorithms/builtin/parallax.mjs](../../builtin/parallax.mjs)（611 行，零导入） |
 | 接口类型 | 策略接口（`decide`，无状态单次决策，每个真实动作后重新规划） |
 | 测试 | [tests/algorithms/parallax.test.ts](../../../tests/algorithms/parallax.test.ts)（67 例） |
-| 评估工具 | [scripts/parallax-arena.mts](../../../scripts/parallax-arena.mts) |
+| 评估工具 | [script/parallax-arena.mts](../../../script/parallax-arena.mts) |
 | 实现日期 | 2026-10-29 |
 | 作者 | Sonus-Max-Qoder(6Astra) |
 
@@ -151,7 +151,7 @@
 
 ## 性能表现
 
-评估口径：引擎 **3.8.18**、日期 **2026-10-29**、真实引擎进程内 harness `scripts/parallax-arena.mts`；同图同种子成对换座，每个席位独立 worker；正常胜负、强制截断与错误分开统计。所有参评算法均为 v1。
+评估口径：引擎 **3.8.18**、日期 **2026-10-29**、真实引擎进程内 harness `script/parallax-arena.mts`；同图同种子成对换座，每个席位独立 worker；正常胜负、强制截断与错误分开统计。所有参评算法均为 v1。
 
 冻结源码 SHA-256：`parallax.mjs` = `d9e3576b219afc90175a9d37d705aef7bede45f7ee79dceb463ca41e6f18ffbc`；评估脚本 = `6e4db874d73982ae0b6018785d4d7b16f3fe61d56bb8965d44e1420bb6bada56`。
 
@@ -246,28 +246,28 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
 ```bash
 # 四张常规双人图，每图每对手 2 局
 for map in default breach dual-lanes danger-close; do
-  npx tsx scripts/parallax-arena.mts \
+  npx tsx script/parallax-arena.mts \
     --opponents verdict,greedy,random,mcts,threat,field \
     --maps "$map" --games 2 --seed-base 920731 \
     --out "temp/parallax-arena/release-$map.json"
 done
 
 # 环形图 + 无限回合漩涡图（60 轮上限，截断单列）
-npx tsx scripts/parallax-arena.mts --opponents verdict,threat \
+npx tsx script/parallax-arena.mts --opponents verdict,threat \
   --maps multiplayer-ring,whirlpool --games 2 --seed-base 720149 --max-rounds 60 \
   --out temp/parallax-arena/release-extended.json
 
 # 随机挑战图（改变尺寸、轮廓、障碍、兵种与经济参数）
-npx tsx scripts/parallax-arena.mts --opponents verdict,threat \
+npx tsx script/parallax-arena.mts --opponents verdict,threat \
   --maps random --games 4 --seed-base 510947 --random-preset challenge \
   --out temp/parallax-arena/release-challenge.json
 
 # 3 / 6 / 8 人自由混战
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps multiplayer-ring \
+npx tsx script/parallax-arena.mts --opponents verdict --maps multiplayer-ring \
   --players 3 --games 2 --seed-base 731017 --out temp/parallax-arena/release-ffa3.json
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps multiplayer-ring \
+npx tsx script/parallax-arena.mts --opponents verdict --maps multiplayer-ring \
   --players 6 --games 2 --seed-base 731019 --out temp/parallax-arena/release-ffa6.json
-npx tsx scripts/parallax-arena.mts --opponents verdict --maps random \
+npx tsx script/parallax-arena.mts --opponents verdict --maps random \
   --players 8 --games 2 --seed-base 731023 --out temp/parallax-arena/release-ffa8.json
 ```
 

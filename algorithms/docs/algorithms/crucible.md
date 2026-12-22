@@ -86,9 +86,9 @@
 
 ## 性能表现
 
-（最终标定数据见下表，真实引擎进程内 harness `scripts/crucible-arena.mts`，成对换座，不写竞技场历史。）
+（最终标定数据见下表，真实引擎进程内 harness `script/crucible-arena.mts`，成对换座，不写竞技场历史。）
 
-**当前快照（2026-10-29，3.8.15 真实引擎，`scripts/crucible-arena.mts`，Node 24.18.0，成对换座）**：固定图种子基 `20261029`（每图 40 局 = 20 组换座），随机图种子基 `90210`（10 张图各换座两局）；随机图调用项目随机地图生成器（`mode: 'annihilation'`，默认参数随机），含零初始单位、非零占领/总部权重、不同缩圈表等变体：
+**当前快照（2026-10-29，3.8.15 真实引擎，`script/crucible-arena.mts`，Node 24.18.0，成对换座）**：固定图种子基 `20261029`（每图 40 局 = 20 组换座），随机图种子基 `90210`（10 张图各换座两局）；随机图调用项目随机地图生成器（`mode: 'annihilation'`，默认参数随机），含零初始单位、非零占领/总部权重、不同缩圈表等变体：
 
 | 图池 | 对手 | 局数 | 胜 | 负 | 平 | 非法动作 |
 |---|---|---:|---:|---:|---:|---:|
@@ -142,6 +142,6 @@ node algorithms/runner.mjs --algorithm crucible --url http://localhost:3100 \
 ### 本地换座标定（真实引擎 headless）
 
 ```bash
-npx tsx scripts/crucible-arena.mts --opp shrinkroll --games 40 --maps artillery-zone,trench-run
-npx tsx scripts/crucible-arena.mts --opp vortex --games 0 --random 10 --seed 90210
+npx tsx script/crucible-arena.mts --opp shrinkroll --games 40 --maps artillery-zone,trench-run
+npx tsx script/crucible-arena.mts --opp vortex --games 0 --random 10 --seed 90210
 ```

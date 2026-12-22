@@ -1,4 +1,4 @@
-// scripts/horizon-arena.mts
+// script/horizon-arena.mts
 //
 // 同时回合真实引擎 headless 对战 harness（horizon 标定用，可独立复现）。
 //
@@ -12,9 +12,9 @@
 //   记住指纹后继续 decide（上限 20），null 即提交。
 //
 // 用法：
-//   npx tsx scripts/horizon-arena.mts --a horizon --b kriegspiel --map standoff --games 30
-//   npx tsx scripts/horizon-arena.mts --a horizon --b dest-prob --map standoff --players 3 --games 6
-//   npx tsx scripts/horizon-arena.mts --a-file temp/dev.mjs --b matrix-eq --map molten-throne --games 10 --start 10
+//   npx tsx script/horizon-arena.mts --a horizon --b kriegspiel --map standoff --games 30
+//   npx tsx script/horizon-arena.mts --a horizon --b dest-prob --map standoff --players 3 --games 6
+//   npx tsx script/horizon-arena.mts --a-file temp/dev.mjs --b matrix-eq --map molten-throne --games 10 --start 10
 //
 // 参数：
 //   --a / --b         注册表算法名；--a-file / --b-file 直接加载 .mjs 文件（开发版本）

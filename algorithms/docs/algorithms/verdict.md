@@ -241,12 +241,12 @@ field 输 `multiplayer-ring`（7 行动点，井外不存在，7%）—— **两
 
 ## 性能表现
 
-实测工具：`scripts/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），
+实测工具：`script/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），
 每图 30 局、逐局交替席位，并审计每个动作是否被引擎接受（**全部 ✅，各图标定零非法动作**）。
 
 ### v2 标定（当前 7 图池，2026-10-31）
 
-同一 harness（`scripts/algorithm-arena.mjs`，真实引擎、逐局换座、种子基 1000、每图 30 局）下
+同一 harness（`script/algorithm-arena.mjs`，真实引擎、逐局换座、种子基 1000、每图 30 局）下
 v1/v2 的逐图胜场（verdict 视角，胜/30）：
 
 | 地图 | vs greedy v1 → v2 | vs threat v1 → v2 | vs field v1 → v2 |

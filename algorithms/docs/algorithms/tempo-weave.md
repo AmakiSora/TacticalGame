@@ -9,12 +9,12 @@
 | 版本 / 模式 | `v1` / 仅 `simultaneous` |
 | 基线分支 | `release/3.8.2` |
 | 基线提交 | `d8b798536b30c9bf65275691b9213e9c79773c1d` |
-| 集成版本 | 3.8.5（标定数字采集于上述 3.8.2 基线；harness 入库 `scripts/`） |
+| 集成版本 | 3.8.5（标定数字采集于上述 3.8.2 基线；harness 入库 `script/`） |
 | 接口 | `decide(game, utils, ctx)`；席位只取 `ctx.owner` |
 | 运行环境 | Node 24，单文件 ESM，零导入、零外部依赖 |
 | 日期 | 2026-10-24（北京时间） |
 | 规则依据 | `src/engine/planning.ts` 与 `src/engine/simultaneousResolve.ts` |
-| 验证入口 | `tests/algorithms/tempo-weave*.test.ts`、`scripts/tempo-weave-*.m*` |
+| 验证入口 | `tests/algorithms/tempo-weave*.test.ts`、`script/tempo-weave-*.m*` |
 | 作者 | AstraMax-CX |
 
 ## 定位
@@ -61,7 +61,7 @@
 ## 验证
 
 <!-- VERIFIED_RESULTS_START -->
-当前快照：2026-10-24（北京时间），引擎 **3.8.2**，真实引擎 harness `scripts/tempo-weave-arena.mts`；两图均为双人，每个对手/地图 **30 局（15 对换座）**，合计 **240 胜 / 0 负 / 0 平**。对手均是指定分支的 v2。种子 `1300024 + floor(i/2) × 7919`，与开发样本分离。
+当前快照：2026-10-24（北京时间），引擎 **3.8.2**，真实引擎 harness `script/tempo-weave-arena.mts`；两图均为双人，每个对手/地图 **30 局（15 对换座）**，合计 **240 胜 / 0 负 / 0 平**。对手均是指定分支的 v2。种子 `1300024 + floor(i/2) × 7919`，与开发样本分离。
 
 | 地图 | 对手 | 胜-负-平 | API 拒绝 | 结算硬失败 | 平均轮数 | decide 均值 / 最大 ms |
 |---|---|---:|---:|---:|---:|---:|
@@ -74,7 +74,7 @@
 | molten-throne | kriegspiel v2 | 30-0-0 | 0 | 23 | 5.07 | 78.09 / 530.23 |
 | molten-throne | matrix-eq v2 | 30-0-0 | 0 | 23 | 5.47 | 69.70 / 469.01 |
 
-多席位独立种子验证：同一 3.8.2 真实引擎，`scripts/tempo-weave-multiseat.mts`，日期同上；三人每席位 5 局、六人每席位 5 局，其他席位轮换四种既有策略。只代表这张图和这组混合阵容。
+多席位独立种子验证：同一 3.8.2 真实引擎，`script/tempo-weave-multiseat.mts`，日期同上；三人每席位 5 局、六人每席位 5 局，其他席位轮换四种既有策略。只代表这张图和这组混合阵容。
 
 | 地图 / 人数 | 局数 | 胜-负-平 | API 拒绝 | 结算硬失败 | decide 均值 / 最大 ms |
 |---|---:|---:|---:|---:|---:|
@@ -86,11 +86,11 @@
 计时按每次 `decide`，包含缓存与返回 null 的调用；双人加多席位验证的实测最大值 **657.57 ms**。不把各局 p95 平均冒充总体 p95。API 拒绝与结算硬失败是不同指标，上表同时披露。
 <!-- VERIFIED_RESULTS_END -->
 
-更多命令、逐局记录、时间口径、API 拒绝与结算失败的区分见交付包内 `verification/results.md`（原始记录与统计脚本随交付包归档，未入库）；仓库内可用 `scripts/tempo-weave-arena.mts`（双人矩阵）、`scripts/tempo-weave-multiseat.mts`（多席位轮换）、`scripts/tempo-weave-http.mjs`（真实 HTTP runner）复跑。
+更多命令、逐局记录、时间口径、API 拒绝与结算失败的区分见交付包内 `verification/results.md`（原始记录与统计脚本随交付包归档，未入库）；仓库内可用 `script/tempo-weave-arena.mts`（双人矩阵）、`script/tempo-weave-multiseat.mts`（多席位轮换）、`script/tempo-weave-http.mjs`（真实 HTTP runner）复跑。
 
 ### 3.8.5 集成复验
 
-集成进 `release/3.8.5` 时在当前引擎复跑（2026-10-24，种子基 3300025）：新增回归 79 项全部通过（含 2/3/6 人整局自博弈与配置扰动）；抽样对局两图 × kriegspiel / dest-prob × 各 2 局换座共 **8:0**、API 拒绝 0，decide 均值 standoff 20–23ms / molten-throne 93–100ms（单次最大 566ms），与 3.8.2 标定量级一致。真实 HTTP 链路（原版 `algorithms/runner.mjs` × `scripts/tempo-weave-http.mjs` 起的独立端口服务器）：standoff 双人 / molten-throne 双人 / standoff 三人共 3 局全部 `game_over`、动作拒绝 0、runner 退出码全 0。抽样只确认集成后行为不变，不改变上表的 3.8.2 标定口径。
+集成进 `release/3.8.5` 时在当前引擎复跑（2026-10-24，种子基 3300025）：新增回归 79 项全部通过（含 2/3/6 人整局自博弈与配置扰动）；抽样对局两图 × kriegspiel / dest-prob × 各 2 局换座共 **8:0**、API 拒绝 0，decide 均值 standoff 20–23ms / molten-throne 93–100ms（单次最大 566ms），与 3.8.2 标定量级一致。真实 HTTP 链路（原版 `algorithms/runner.mjs` × `script/tempo-weave-http.mjs` 起的独立端口服务器）：standoff 双人 / molten-throne 双人 / standoff 三人共 3 局全部 `game_over`、动作拒绝 0、runner 退出码全 0。抽样只确认集成后行为不变，不改变上表的 3.8.2 标定口径。
 
 ### 3.8.5 竞技场
 
@@ -117,7 +117,7 @@
 
 ## 使用方式
 
-本算法已随 3.8.5 集成入库：注册表已登记，标定 harness 位于 `scripts/`。大厅算法列表会从注册表自动发现“经纬算法”。
+本算法已随 3.8.5 集成入库：注册表已登记，标定 harness 位于 `script/`。大厅算法列表会从注册表自动发现“经纬算法”。
 
 ```bash
 npm install

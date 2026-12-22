@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// scripts/balance-royale.mjs
+// script/balance-royale.mjs
 //
 // 大逃杀（royale）/歼灭（annihilation）地图的 headless 数值平衡评测。
 // 不启 HTTP 服务，直接驱动 src/engine，算法看到的快照与线上
 // sanitizeGameForResponse 完全一致；逐局固定种子 + 交换席位，可复现。
 //
 // 用法：
-//   npx tsx scripts/balance-royale.mjs --map mirror-lake --games 40 --a apex --b apex --label baseline
-//   npx tsx scripts/balance-royale.mjs --map mirror-lake --games 40 --a apex --b apex --label v1 \
+//   npx tsx script/balance-royale.mjs --map mirror-lake --games 40 --a apex --b apex --label baseline
+//   npx tsx script/balance-royale.mjs --map mirror-lake --games 40 --a apex --b apex --label v1 \
 //       --patch '{"annihilation":{"artillery":{"startRound":8}}}' --out temp/balance/v1.json
-//   npx tsx scripts/balance-royale.mjs --map mirror-lake --games 40 --label v1 --patch @temp/balance/v1.patch.json
+//   npx tsx script/balance-royale.mjs --map mirror-lake --games 40 --label v1 --patch @temp/balance/v1.patch.json
 //
 // 参数：
 //   --a / --b      两个席位的算法（默认 apex / apex，同算法镜像局用于测地图偏差）

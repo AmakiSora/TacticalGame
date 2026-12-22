@@ -15,7 +15,7 @@
 | 实现 | [algorithms/builtin/sovereign.mjs](../../builtin/sovereign.mjs)（402 行，零导入） |
 | 接口类型 | 策略接口（`decide`，无状态单次决策） |
 | 测试 | [tests/algorithms/sovereign.test.ts](../../../tests/algorithms/sovereign.test.ts)（58 例） |
-| 评估工具 | [scripts/sovereign-arena.mts](../../../scripts/sovereign-arena.mts) |
+| 评估工具 | [script/sovereign-arena.mts](../../../script/sovereign-arena.mts) |
 | 实现日期 | 2026-10-29 |
 
 ## 设计原则
@@ -116,7 +116,7 @@ radius = max(minimumSafeRadius, map.radius − count)
 
 ## 性能表现
 
-评估工具为 [scripts/sovereign-arena.mts](../../../scripts/sovereign-arena.mts)：进程内驱动真实引擎，不写竞技场历史；每对相邻局共享同一战斗种子并交换 sovereign 的出生座，默认只提供公共快照，任何非法动作、异常或未完成对局都会让进程以非零退出。
+评估工具为 [script/sovereign-arena.mts](../../../script/sovereign-arena.mts)：进程内驱动真实引擎，不写竞技场历史；每对相邻局共享同一战斗种子并交换 sovereign 的出生座，默认只提供公共快照，任何非法动作、异常或未完成对局都会让进程以非零退出。
 
 **当前快照（2026-10-29，3.8.17 真实引擎，随机图生成器 v1，所有参评算法 v1，Node 24.18.0）**：
 
@@ -201,17 +201,17 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
 
 ```bash
 # 默认：全部歼灭算法、全部兼容静态图、每对 2 局
-npx tsx scripts/sovereign-arena.mts --games 2 --seed 42
+npx tsx script/sovereign-arena.mts --games 2 --seed 42
 
 # 双人静态图独立复测
-npx tsx scripts/sovereign-arena.mts --games 20 --seed 215501 --output temp/sovereign-final-static.json
+npx tsx script/sovereign-arena.mts --games 20 --seed 215501 --output temp/sovereign-final-static.json
 
 # 追加 10 张随机新图
-npx tsx scripts/sovereign-arena.mts --games 2 --random-maps 10 --seed 832041 --output temp/sovereign-final-generated.json
+npx tsx script/sovereign-arena.mts --games 2 --random-maps 10 --seed 832041 --output temp/sovereign-final-generated.json
 
 # 三人 / 六人
-npx tsx scripts/sovereign-arena.mts --players 3 --games 6 --seed 312901
-npx tsx scripts/sovereign-arena.mts --players 6 --games 6 --seed 610101
+npx tsx script/sovereign-arena.mts --players 3 --games 6 --seed 312901
+npx tsx script/sovereign-arena.mts --players 6 --games 6 --seed 610101
 ```
 
 ## 代码结构

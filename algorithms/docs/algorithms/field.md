@@ -101,7 +101,7 @@
 
 ## 性能表现
 
-实测工具：`scripts/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），每图 30 局、逐局交替席位，并审计每个动作是否被引擎接受（**全部 ✅**）。
+实测工具：`script/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP），每图 30 局、逐局交替席位，并审计每个动作是否被引擎接受（**全部 ✅**）。
 
 ### vs greedy（各图 30 局）
 

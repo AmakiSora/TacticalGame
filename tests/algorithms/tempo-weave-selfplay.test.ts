@@ -1,6 +1,6 @@
 // 实际引擎与实际公开序列化器，不用策略内部镜像担任裁判。
 import { describe, expect, it } from 'vitest';
-import { playMatch } from '../../scripts/tempo-weave-arena.mts';
+import { playMatch } from '../../script/tempo-weave-arena.mts';
 
 describe('经纬：完整对局与公开配置泛化', () => {
   it.each([

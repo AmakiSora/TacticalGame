@@ -80,7 +80,7 @@ random-annihilation 只做一层合法性过滤（`deployDecision` 跳过危险�
 
 ## 性能表现
 
-实测工具：`scripts/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP；`--strict` 审计每个动作是否被引擎接受）。
+实测工具：`script/algorithm-arena.mjs`（headless 自博弈，直接驱动 `src/engine/`，不经 HTTP；`--strict` 审计每个动作是否被引擎接受）。
 
 ### vs random-annihilation（歼灭模式基线，各 20 局 strict）
 
@@ -92,7 +92,7 @@ random-annihilation 只做一层合法性过滤（`deployDecision` 跳过危险�
 - 两图各 20 局全部 `last_player_standing` 终局、先手后手各 10:10 全胜；对手均分 6–7 意味着每局都被歼灭前几乎没有产出。
 - **strict 合法性**：vortex 席位 0 非法动作（两图合计 n=4816 次决策全部被引擎接受）；修复 harness 快照缺 `game.artillery` 字段后（见下），random-annihilation 也回到 0 非法动作。
 
-### Harness 修复记录（scripts/algorithm-arena.mjs）
+### Harness 修复记录（script/algorithm-arena.mjs）
 
 排查 vortex strict 审计初报的 119 次非法动作时确认：headless `snapshot()` 未透出 `game.artillery`（线上 `sanitizeGameForResponse` 经 `...rest` 是透传的），导致 `utils.inArtilleryDanger` 在竞技场中恒为 false——算法侧所有镜像正确，仍会"合法地"把动作发进危险区再被引擎拒绝。已按线上口径补齐 `artillery`（与 `map.radius`）字段；修复后 strict 两图均 0 非法动作，胜率不降反升（17:3 → 20:0）。
 
@@ -180,8 +180,8 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
 ### 严格审计（headless）
 
 ```bash
-npx tsx scripts/algorithm-arena.mjs --a vortex --b random-annihilation --games 20 --map artillery-zone --strict
-npx tsx scripts/algorithm-arena.mjs --a vortex --b random-annihilation --games 20 --map trench-run --strict
+npx tsx script/algorithm-arena.mjs --a vortex --b random-annihilation --games 20 --map artillery-zone --strict
+npx tsx script/algorithm-arena.mjs --a vortex --b random-annihilation --games 20 --map trench-run --strict
 ```
 
 ## 代码结构

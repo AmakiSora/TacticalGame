@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/algorithm-arena.mjs
+// script/algorithm-arena.mjs
 //
 // 算法竞技场：headless 自博弈评测工具（不启 HTTP 服务，直接驱动引擎）
 //
@@ -7,10 +7,10 @@
 // 线上 runner 遇错会 break 掉整个回合、作废剩余行动点，所以"零非法动作"是硬指标。
 //
 // 用法（需要 tsx，随 devDependencies 提供）：
-//   npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --games 40 --map default
-//   npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --games 12 --map multiplayer-ring --players 4
-//   npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --map random --games 20 --strict   # 随机地图
-//   npx tsx scripts/algorithm-arena.mjs --a threat --b greedy --games 1 --map danger-close --trace 24
+//   npx tsx script/algorithm-arena.mjs --a threat --b greedy --games 40 --map default
+//   npx tsx script/algorithm-arena.mjs --a threat --b greedy --games 12 --map multiplayer-ring --players 4
+//   npx tsx script/algorithm-arena.mjs --a threat --b greedy --map random --games 20 --strict   # 随机地图
+//   npx tsx script/algorithm-arena.mjs --a threat --b greedy --games 1 --map danger-close --trace 24
 //
 // 参数：
 //   --a / --b     算法名（内置 greedy/random/mcts/threat，或 builtin 目录下的模块名）

@@ -1,5 +1,5 @@
-// scripts/crucible-arena.mts — crucible 本地真实引擎换座标定（不写竞技场历史）
-// 用法: npx tsx scripts/crucible-arena.mts --opp vortex --games 10 --maps artillery-zone,trench-run --random 6
+// script/crucible-arena.mts — crucible 本地真实引擎换座标定（不写竞技场历史）
+// 用法: npx tsx script/crucible-arena.mts --opp vortex --games 10 --maps artillery-zone,trench-run --random 6
 import { EventBus } from '../src/events/bus.js';
 import { loadMaps, getMapConfig } from '../src/config/loader.js';
 import { generateRandomMapConfig } from '../src/config/randomMap.js';

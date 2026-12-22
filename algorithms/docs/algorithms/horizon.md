@@ -110,7 +110,7 @@
 |---|---|
 | 引擎版本 | **3.8.2**（`release/3.8.2`，提交 `d8b7985`），分步结算 |
 | 地图池 | `standoff`（2 / 3 / 6 人）+ `molten-throne`（2 人）——同时回合模式的全部内置地图，只有 2 张，无法满足「至少 3 张图」的通则 |
-| harness | `scripts/horizon-arena.mts`：直接驱动真实 `src/engine/`（`startGame` 按种子洗牌出生位与 turnOrder、播种掷骰 RNG），算法拿到与 REST `GET /api/games/:id` 同口径的快照（剥 token/rngState，带完整 events、config、adjudication，计划只暴露 myQueue），回合循环复刻 `interfaces.mjs` 的 runAlgorithm（被拒动作记非法并继续 decide，null 即提交） |
+| harness | `script/horizon-arena.mts`：直接驱动真实 `src/engine/`（`startGame` 按种子洗牌出生位与 turnOrder、播种掷骰 RNG），算法拿到与 REST `GET /api/games/:id` 同口径的快照（剥 token/rngState，带完整 events、config、adjudication，计划只暴露 myQueue），回合循环复刻 `interfaces.mjs` 的 runAlgorithm（被拒动作记非法并继续 decide，null 即提交） |
 | 种子 | `seed = 20261026 + floor(i/2) × 7919`，第 2k 与 2k+1 局同种子、交换座位；**与开发调参用的种子基 1000 不重叠** |
 | 局数与座位 | 每个「地图 × 对手」30 局，逐局交替先手 |
 | 对手版本 | random-sim v2、dest-prob v2、kriegspiel v2、matrix-eq v2（release/3.8.2 原样） |
@@ -163,12 +163,12 @@ horizon 坐一席，其余席位全是同一个对手；席位按局号轮转；
 | 计划期合法性镜像 | `isLegalNext` 与引擎入队校验逐条比对（含刻意构造的越界移动/攻击/治疗/爆破/部署） | 一致 |
 | 自博弈 | `tests/algorithms/horizon-selfplay.test.ts`：standoff / molten-throne 双人整局 + 3 人 5 轮 + 6 人 3 轮 | 零非法、双人正常完赛；同单位跨行动点多动作确有使用 |
 | 真实引擎标定 | 上表 240 局 + 多席位 66 局 | horizon 与对手均零非法 |
-| 真实服务器 + runner | `npm run dev` + `scripts/horizon-http-match.mjs`（每座位一个 `algorithms/runner.mjs`），两图 × 4 对手 × 换座各 1 局 + horizon 自对弈 + 3 人 5 轮 + 6 人 3 轮，共 23 局 | 所有 runner 被拒动作 0、runner 错误 0；20 局双人全部正常完赛；对 4 个对手 15:1 |
+| 真实服务器 + runner | `npm run dev` + `script/horizon-http-match.mjs`（每座位一个 `algorithms/runner.mjs`），两图 × 4 对手 × 换座各 1 局 + horizon 自对弈 + 3 人 5 轮 + 6 人 3 轮，共 23 局 | 所有 runner 被拒动作 0、runner 错误 0；20 局双人全部正常完赛；对 4 个对手 15:1 |
 | 官方 harness 冒烟 | `rl/evaluation/evaluate_cross.py --player-a algo:horizon@v1 --swap-sides`，两图 × 4 对手 × 2 局 | 16:0，零"动作被引擎拒绝"警告 |
 
 ### 决策耗时
 
-单进程、机器空闲（Intel i7-9700 / 8 逻辑核 / Windows 11 / Node 24.14），对手 dest-prob，2026-10-26，`scripts/horizon-arena.mts` 记录每轮全部 `decide` 调用耗时之和（每轮第一次调用完成整份规划，其余调用只吐缓存）：
+单进程、机器空闲（Intel i7-9700 / 8 逻辑核 / Windows 11 / Node 24.14），对手 dest-prob，2026-10-26，`script/horizon-arena.mts` 记录每轮全部 `decide` 调用耗时之和（每轮第一次调用完成整份规划，其余调用只吐缓存）：
 
 | 局面 | 样本（轮） | 单轮规划 p50 | p90 | p95 | 最长 | 单次 `decide` 平均 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -248,7 +248,7 @@ curl -X POST http://localhost:3100/api/games/<gameId>/bots/algorithm \
 ### 复现标定
 
 ```bash
-npx tsx scripts/horizon-arena.mts --a horizon --b matrix-eq --map molten-throne --games 30 --seed-base 20261026
+npx tsx script/horizon-arena.mts --a horizon --b matrix-eq --map molten-throne --games 30 --seed-base 20261026
 python rl/evaluation/evaluate_cross.py --player-a algo:horizon@v1 --player-b algo:kriegspiel@v2 --map standoff --games 2 --swap-sides --no-details
 ```
 

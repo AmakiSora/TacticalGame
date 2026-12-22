@@ -240,7 +240,7 @@ def resolve_mode(root: Path, maps: list[str], requested: str) -> str:
     if mode in EXCLUDED_EVAL_MODES:
         raise ValueError(
             f"地图模式 {mode} 本期不进入评估跑批（迷雾局不进竞技场/统计/RL；"
-            f"自对局请用 scripts/fog-selfplay.mjs）"
+            f"自对局请用 script/fog-selfplay.mjs）"
         )
     if mode not in SUPPORTED_EVAL_MODES:
         raise ValueError(f"地图模式 {mode} 尚未接入评估跑批（当前支持 {' / '.join(SUPPORTED_EVAL_MODES)}）")

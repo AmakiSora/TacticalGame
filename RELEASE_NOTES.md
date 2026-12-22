@@ -4,6 +4,10 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.1.7
+
+- TODO 补充本版本改动
+
 ## 4.1.6
 
 ### 新增
@@ -237,7 +241,7 @@
 
 - `npm run build` 通过；全量 `npx vitest run --minWorkers=1 --maxWorkers=2` 166 文件 / 2,005 例全过，`npm run check-version` 6 处版本引用均为 4.0.0。
 - 迷雾专项 12 文件 / 125 例全过（引擎 34、API 23、配置 18、前端 34、算法 16）；终局 `result`、他人 `adjudicationScore`、淘汰事件 `score`/`removedUnitIds`、真实 pino 日志的 `spectatorToken` 四处旁路均有断言。
-- `node scripts/fog-selfplay.mjs --games 60` 两图共 120 局：0 非法动作、0 未完赛（雾港均 20 轮、雾渡均 24 轮）。
+- `node script/fog-selfplay.mjs --games 60` 两图共 120 局：0 非法动作、0 未完赛（雾港均 20 轮、雾渡均 24 轮）。
 
 ## 3.9.11
 
@@ -292,7 +296,7 @@
 ### 测试与验证
 
 - `npm run build`、`npm run check-version` 通过；`npm test` 152 文件 / 1,861 例中 1,860 例通过，唯一失败固定在 `tests/api/control-auth.test.ts` 的真实 socket 用例（整轮并发下 5–10 s 超时，两次跑命中的用例不同；单独复跑 13 例全过），属既有偶发，与本版无关。
-- 真实引擎黑盒换座（`scripts/horizon-arena.mts`，双人 8 局/对手，seed-base 800，2026-11-10）：`bastion` 对 `random-royale` 16:0、`echelon` 12:4、`apex` 4:12、`ark` 4:12，两图均 0 非法动作；单次决策 max ≈40 ms、均值 ≈17 ms。详见 [算法日志](algorithms/docs/RELEASE_NOTES.md)。
+- 真实引擎黑盒换座（`script/horizon-arena.mts`，双人 8 局/对手，seed-base 800，2026-11-10）：`bastion` 对 `random-royale` 16:0、`echelon` 12:4、`apex` 4:12、`ark` 4:12，两图均 0 非法动作；单次决策 max ≈40 ms、均值 ≈17 ms。详见 [算法日志](algorithms/docs/RELEASE_NOTES.md)。
 - 竞技场跑批落库并刷新榜单：大逃杀双人 432→960 局（镜湖首秀 240 局）、三人 288→576 局（96 个完整 superblock、0 残块）；统计看板同步纳入 tg_0255、tg_0256 两局回放（254→256 局）。原始 `arena/matches.jsonl` 与 `arena/details/` 仍不入 git。
 
 ## 3.9.8
@@ -304,7 +308,7 @@
 
 ### 测试与验证
 
-- `npm run build` 通过，`npm test` 全部用例通过；镜湖经 headless 自博弈两批各 40 局及内置算法交叉验证完成数值标定，评测工具见 [`scripts/balance-royale.mjs`](scripts/balance-royale.mjs)。
+- `npm run build` 通过，`npm test` 全部用例通过；镜湖经 headless 自博弈两批各 40 局及内置算法交叉验证完成数值标定，评测工具见 [`script/balance-royale.mjs`](script/balance-royale.mjs)。
 
 ## 3.9.7
 
@@ -535,7 +539,7 @@
 
 ### 变更
 
-- **对拍 harness 支持 royale**：`scripts/horizon-arena.mts` 的算法模式校验从写死 `simultaneous` 改为按地图 `mode` 字段，大逃杀两张图可直接 headless 标定；评估控制台大逃杀模式自此有 `random-royale` + `echelon` 两个条目可组批。
+- **对拍 harness 支持 royale**：`script/horizon-arena.mts` 的算法模式校验从写死 `simultaneous` 改为按地图 `mode` 字段，大逃杀两张图可直接 headless 标定；评估控制台大逃杀模式自此有 `random-royale` + `echelon` 两个条目可组批。
 
 ### 修复
 
@@ -747,7 +751,7 @@
 ### 测试与验证
 
 - 新增 `tests/algorithms/tempo.test.ts`（11 例），覆盖决策短路、锁定射击、治疗、占点与真实 standoff 整轮入队校验。
-- 新增 `scripts/tempo_benchmark.mjs` 真实引擎跑批工具；2026-10-24 标定（每对 60 局）对 random-sim 100%、dest-prob 55.0%、kriegspiel 50.0%、matrix-eq 43.3%。
+- 新增 `script/tempo_benchmark.mjs` 真实引擎跑批工具；2026-10-24 标定（每对 60 局）对 random-sim 100%、dest-prob 55.0%、kriegspiel 50.0%、matrix-eq 43.3%。
 - `npm run build` 通过；`npm test` 全量 114 个测试文件 / 961 个用例通过。
 
 ## 3.8.3
@@ -844,7 +848,7 @@
 ### 测试与验证
 
 - 新增 `tests/algorithms/matrix-eq-selfplay.test.ts`，在真实 standoff / molten-throne 两人对局与 standoff 三人局（联合场景路径）中校验每个 `decide` 输出均可入队，全部接受、零非法动作并正常完赛。
-- 新增无服务器验证脚本 `scripts/matrix_eq_smoke.mjs`（合成棋盘自博弈：116 个动作零非法、无 NaN、同局同轮可复现、单轮最大 61ms）与 `scripts/matrix_eq_benchmark.mjs`（镜像裁判，真随机掷骰 + 引擎回合生命周期镜像）。
+- 新增无服务器验证脚本 `script/matrix_eq_smoke.mjs`（合成棋盘自博弈：116 个动作零非法、无 NaN、同局同轮可复现、单轮最大 61ms）与 `script/matrix_eq_benchmark.mjs`（镜像裁判，真随机掷骰 + 引擎回合生命周期镜像）。
 - standoff 2 人局各 30 局（逐局交替座位）：matrix-eq 对 random-sim **30:0**、对 dest-prob **14:16**（顺序对照合计 **25:35**，n=60 二项检验 p≈0.20）、对 kriegspiel **8:22**；全部 150 局零非法动作，单轮求解最大 173ms。当前排名 kriegspiel > dest-prob ≈ matrix-eq > random-sim；组合池一次性贪心构造是已知短板，改进方向见算法档案。
 - 真实服务器端到端：standoff 双 matrix-eq bot 完成 15 回合裁定（149 个动作、30 次提交，零 `action_failed` / `bot_failed`），验证 runner 的 `decide` 循环、整轮计划缓存与事件史读取链路。
 - `npm run build` 通过；`npm test -- --testTimeout=30000` 109 文件 / 902 例全绿。
@@ -1061,7 +1065,7 @@
 - **裁决分公式重构：消除重复计分与套利，新增「击杀价值」分项，据点分改为流量制**：旧公式存在四类重复计分（对总部伤害同时计入 HQ 分项与攻击功绩、占点同时计入据点数与占领功绩、部署同时提升军力价值与记部署功绩、治疗按治疗量记功绩反而奖励挨打），且「有效行动」功绩分鼓励无意义刷动作；补给权重普遍低于军力价值权重（1 < 2）又使「囤补给→终局爆兵」成为净赚约 +45 分/次的套利。新公式为 `总分 = 对总部伤害×enemyHqDamage + 己方总部生命×ownHqHp + 据点分 + 军力价值×armyValue + 补给×supplies + 击杀价值×killValue`，其中**据点分 = controlPoint × (flowRatio × 场均持有 + (1−flowRatio) × 期末持有)**（`controlPointFlowRatio` 默认 0.7，可按图配置）：每个回合边界为未淘汰玩家累计当期持有点数（`controlHold` / `controlHoldRounds`），终局取时间均值与期末快照按 7:3 混合——全程稳定持有的得分与旧口径完全一致，但「前期不抢点、终局一把偷点」的收益被压到约三成，反之「长期经营、末期被翻」也不再血本无归。行动功绩（actionScore / 功绩 × 有效行动）整体移除：攻击、治疗、部署、爆破、占领不再直接得分，其价值全部经由 HQ 伤害、击杀、据点持有等结果项体现（`src/engine/engine.ts` / `combat.ts` / `simultaneous.ts` / `deployment.ts` / `demolition.ts` / `src/types.ts`）。
 - **新增「击杀价值」分项：致命一击归属制，环境击杀无人得分**：击毁敌方单位时，打出致命一击的玩家获得该单位造价等值的 `killValue`（多人对局中解决「压血是公共品、无人愿补刀」的搭便车问题）；同时回合模式按 turnOrder 顺序施加伤害，归属确定且同回合互杀依然成立。同时结算下单位要到死亡阶段才标记阵亡，因此同一轮内后续打在尸体上的过量击杀（`targetHp` 仍为 0）不重复入账，击杀恒归第一个把血量清零的玩家——雪花 / 窄路这类多方集火的图必然遇到。炮火 / 环境击杀（`unit_death` 事件 `cause: 'artillery'`）不归属任何玩家。服务器重启与旧存档重放时从既有事件流重建 `killValue` 与 `controlHold`（攻击事件 `targetKind==='unit' && targetHp===0` 的首次命中定位致命一击；`round_end` 且 `gameOver !== true` 重建轮界持有累计），无需新增事件类型（`src/engine/engine.ts` `creditKill` / `accumulateControlHold`、`src/state/store.ts` `restoreActionStats`）。
 - **全部 11 张内置地图裁决权重再平衡：补给权重一律归零，新增击杀权重**：`supplies: 0` 从构造上根除囤补给 / 部署套利（补给仍是对局内经济资源，只是不再直接计分）；`killValue` 权重按图设定为军力价值权重的 0.25–0.5 倍（标准 / 突破口 / 双线 0.5、多人环 0.3、对峙 0.15、漩涡 0.15、危险距离 0.25、炮火区 0.5、雪花 1.5、窄路 1）；`effectiveActions` 权重键自全部地图移除。随机地图权重采样同步：`supplies` 恒 0，`killValue` 取 `armyValue × (0.25~0.5)`。歼灭 / 大逃杀类地图（雪花、窄路、炮火区）记分由此收敛为「军力 + 击杀」两项，与「无总部、无占领」的玩法自洽（`maps/*.json` / `src/config/randomMap.ts` / `src/config/loader.ts` 新增 `killValue ≥ 0` 与 `controlPointFlowRatio ∈ [0,1]` 校验）。
-- **四端前端与内置算法同步新口径**：计分板 / 分数明细改为「据点持有（均值）」「期末据点」「击杀价值」三项；**历史回放按文件自带的 `schemaVersion` 回到当年口径显示**（两个观战端 `app.js` / `spectator-m.js`）——裁决分公式在 3.2.4 加入行动功绩、3.6.0 换成击杀价值与据点流量，若一律按新公式复算，旧回放的实时面板会与文件内存档的结算分冲突（功绩项凭空消失、据点被按流量打折），旧局翻起来像被改了比分。现在 `[3.2.4, 3.6.0)` 的存档继续镜像行动功绩（攻击桶宽照当时服务器：同时回合 / 大逃杀自 3.3.4 起每 10HP 一档，其余每 20HP 一档）并按「据点全额 + `actionScore`」复算，更早的存档连功绩项都不列，3.6.0 及以后与**实时对局**一律走新口径（玩家页只服务实时对局，不带旧口径镜像）；最早期没有版本戳的导出按存档结算分的分项形态兜底判定，重导出旧回放时沿用其原版本戳、不再改戳成当前版本。事件镜像在攻击事件把存活单位打到 `targetHp === 0` 时累计击杀价值（同一轮内的过量击杀不重复记账，与服务器同口径）、`round_end`（非终局）累计据点持有，两处均只在当前口径下生效。地图编辑器权重键由「有效行动」改为「击杀价值」（默认 0.5，补给默认 0）；规则速查弹层同步。内置算法 `verdict.mjs` 的局势评估加入击杀项与据点流量混合，lethal 打击按目标造价 × 击杀权重加分；竞技场与自动对局脚本的统计列由 `merit` 改为 `kills`（`public/app.js` / `play.js` / `play-m.js` / `spectator-m.js` / `map-editor.js` / `rules-sheet.js` / `algorithms/builtin/verdict.mjs` / `scripts/algorithm-arena.mjs` / `scripts/auto-standard-game.mjs`）。
+- **四端前端与内置算法同步新口径**：计分板 / 分数明细改为「据点持有（均值）」「期末据点」「击杀价值」三项；**历史回放按文件自带的 `schemaVersion` 回到当年口径显示**（两个观战端 `app.js` / `spectator-m.js`）——裁决分公式在 3.2.4 加入行动功绩、3.6.0 换成击杀价值与据点流量，若一律按新公式复算，旧回放的实时面板会与文件内存档的结算分冲突（功绩项凭空消失、据点被按流量打折），旧局翻起来像被改了比分。现在 `[3.2.4, 3.6.0)` 的存档继续镜像行动功绩（攻击桶宽照当时服务器：同时回合 / 大逃杀自 3.3.4 起每 10HP 一档，其余每 20HP 一档）并按「据点全额 + `actionScore`」复算，更早的存档连功绩项都不列，3.6.0 及以后与**实时对局**一律走新口径（玩家页只服务实时对局，不带旧口径镜像）；最早期没有版本戳的导出按存档结算分的分项形态兜底判定，重导出旧回放时沿用其原版本戳、不再改戳成当前版本。事件镜像在攻击事件把存活单位打到 `targetHp === 0` 时累计击杀价值（同一轮内的过量击杀不重复记账，与服务器同口径）、`round_end`（非终局）累计据点持有，两处均只在当前口径下生效。地图编辑器权重键由「有效行动」改为「击杀价值」（默认 0.5，补给默认 0）；规则速查弹层同步。内置算法 `verdict.mjs` 的局势评估加入击杀项与据点流量混合，lethal 打击按目标造价 × 击杀权重加分；竞技场与自动对局脚本的统计列由 `merit` 改为 `kills`（`public/app.js` / `play.js` / `play-m.js` / `spectator-m.js` / `map-editor.js` / `rules-sheet.js` / `algorithms/builtin/verdict.mjs` / `script/algorithm-arena.mjs` / `script/auto-standard-game.mjs`）。
 - **skill 文档与复盘模板同步**：`skill/SKILL.md` 权威公式段落重写为新公式与分项语义，明确「3.6.0 起无行动功绩分」、旧权重键被忽略，临上限回合建议更新为「补给不计分、稳拿击杀、守住据点」；四份模式文档与四份复盘模板的账本公式、权重表同步更新（炮火击杀注明无归属）。
 
 ### 移除
@@ -1314,8 +1318,8 @@
 ### 测试与验证
 
 - 新增测试两份：`tests/algorithms/verdict.test.ts`（12 场景：裁决账本优先级、稳杀集火、斩首收束、**排程单位一步只推进一格也不提前交回合**、磨平线交换裁决、紧急回防、治疗、部署、被全歼仍补员、行动点门控、已移动单位不得再移动、拆墙正反例）与 `tests/algorithms/verdict-selfplay.test.ts`（default/breach/desert/dual-lanes/danger-close/multiplayer-ring/随机地图整局**零非法动作**、对局正常结束、开局无兵时也会补员）；`npx vitest run tests/algorithms/` 6 文件 / 71 用例全绿。
-- 强度标定（`scripts/algorithm-arena.mjs`，headless 自博弈、逐局交替先手、每图 30 局）：**vs greedy 7 图合计 201:9（95.7%）**，两套种子基（1000 / 3000）给出**完全相同**的合计；vs threat 161:49（76.7%）、vs field 186:24（88.6%）、vs random 24:0；8 张图（含随机地图与 4 人 four-corners）**零非法动作**。`STEP_SURVIVAL` 一维扫描 0.72/0.62/0.55/0.45/0.35 → 89.0/92.4/**95.7**/回落/回落。4 人局 four-corners 20 局仅 2/20 席位局（未标定，见档案已知限制）。
-- 链路验证：`npm run build` 通过；`npm run check-version` 校验 3.5.4 全部引用一致；`GET /api/algorithms` 返回 6 个算法（含 `algo_verdict` 裁决线算法）；冒烟 `node scripts/test-algorithm-bots.mjs algo_verdict algo_random` 实跑 HTTP 对局，10 回合完赛、verdict 席位获胜。
+- 强度标定（`script/algorithm-arena.mjs`，headless 自博弈、逐局交替先手、每图 30 局）：**vs greedy 7 图合计 201:9（95.7%）**，两套种子基（1000 / 3000）给出**完全相同**的合计；vs threat 161:49（76.7%）、vs field 186:24（88.6%）、vs random 24:0；8 张图（含随机地图与 4 人 four-corners）**零非法动作**。`STEP_SURVIVAL` 一维扫描 0.72/0.62/0.55/0.45/0.35 → 89.0/92.4/**95.7**/回落/回落。4 人局 four-corners 20 局仅 2/20 席位局（未标定，见档案已知限制）。
+- 链路验证：`npm run build` 通过；`npm run check-version` 校验 3.5.4 全部引用一致；`GET /api/algorithms` 返回 6 个算法（含 `algo_verdict` 裁决线算法）；冒烟 `node script/test-algorithm-bots.mjs algo_verdict algo_random` 实跑 HTTP 对局，10 回合完赛、verdict 席位获胜。
 - **过期机制链路验证**：`npx tsc --noEmit` 退出码 0（`script/modelStatus.d.mts` 供 `src/api/bots.ts` 消费，项目 `allowJs` 关闭，TS 侧只认类型声明）。新增 `tests/script/modelStatus.test.ts`（7 用例：登记表合法解析与索引；缺 `version`／`file` 与版本不匹配／非 ISO `expiredAt`／空 `reason` **一律抛错**，验证「不静默降级」）与 `tests/script/expireArenaModels.test.ts`（5 用例：逐图名次与候选判定——每图都沉底才算候选、偏科模型被排除并给出原因、已过期模型不重复入候选、`--expire`/`--restore` 往返）；`tests/script/generateArenaLeaderboard.test.ts` 新增「过期模型与作废的区别」一组（过期模型仍进 registry、对局仍进评分池、只打 `status='expired'`；作废则对局整体丢弃）。`tests/script` + `tests/public` + `tests/api` 三目录 38 文件 / 301 用例全绿（含 `tests/api/bots.test.ts` 16 用例，覆盖 `/api/rl/models` 的过期过滤），全量结果见下条。
 - 产物重算与前端复核：重跑 `arena-leaderboard` + `arena-stats` 无新增告警——registry 25 条（15 legacy + 1 recommended + 6 builtin + 3 expired），评分池 23 个参与者、**可见榜 20 行**，`source.expiredMatchesKept` = 10296 局、`expiredModelCount` = 3，过期归档段带 `rating` / 池内 `rank` / `keptMatches`（1237/22、1318/21、1328/20）。`GET /api/rl/models` 返回 16 个模型（19 − v1.0.0 − 3 过期）⇒ 大厅「添加 AI」与评估控制台下拉都不再出现过期模型；`round_robin.py --dry-run` 启动日志打印「已过期 3 个」并只纳入 15 个。浏览器实测：默认榜单 20 行，勾选「显示已过期」后 23 行且过期行带琥珀色「已过期」标签，档案页「已过期模型」归档表 3 行。
 - **`npm test` 全量通过**：61 个文件 / 562 个用例全绿（exit 0）。3.5.4 开发期曾出现 13 个失败用例，全部来自工作区中未提交的在建文件（`tests/script/deepStats.test.ts`、`tests/public/stats-entertainment-render.test.ts` 依赖的 `script/lib/deepMetrics.mjs` 尚未导出 `buildWeekday`/`buildNemesis` 等），与本次改动无关（改动前后失败数一致，均为 13）；这些依赖随后补齐，发布前复跑已无失败。
@@ -1330,7 +1334,7 @@
 - **混合循环赛**：`rl/evaluation/evaluate_cross.py` 新增 `--player-a/--player-b`（规格 = 模型 zip 路径或 `algo:<注册名>[@<版本>]`；`--model-a/--model-b` 保留为模型别名），新增 `AlgorithmController` 与模型控制器同接口；算法动作若被引擎拒绝，按线上 runner 语义"结束该回合并记录 `failed`"，不中断整批。`rl/evaluation/round_robin.py` 覆盖模型×模型、模型×算法、算法×算法三类对：算法清单经 node 动态读 `algorithms/registry.mjs`（不再维护第二份名单），新增 `--algorithms <names|none>`；断点续跑/换座配对/种子盐协议不变（算法参与者 id 为 `algo_<注册名>@<版本>`，与既有模型 id 天然不碰撞）；纯算法批次不加载 torch/sb3（`evaluate_cross` 推理栈改为惰性导入），启动与单局耗时显著更低。matches.jsonl 明细 `meta.models[seat]` 新增 `kind`/`algorithm`/`version` 字段，摘要行 `players` 字段格式不变。
 - **算法展示元数据单一来源**：`algorithms/registry.mjs` 新增 `ALGORITHM_META`（中文名/描述/当前版本）、`listAlgorithmInfo()`、`algorithmParticipantId()`（线上 bot type）、`algorithmVersionedId()`（竞技场参与者 id），并配 `registry.d.mts` 类型声明供 TS 侧消费；`src/api/bots.ts` 的 `ALGORITHM_BOTS` 改为从注册表生成（消除历史上出过不一致的双份清单）。
 - **算法版本系统**：算法与模型一样会迭代改进，为此引入版本标注并贯穿竞技场全链路。`algorithms/registry.mjs` 的 `ALGORITHM_META` 每项新增 `version` 字段（当前算法均标 `v1`；未显式标注的算法视为 `v1`），新增 `algorithmVersion()` / `algorithmVersionedId()`；竞技场参与者 id 从 `algo_<注册名>` 升级为 `algo_<注册名>@<版本>`（如 `algo_threat@v1`），算法升版后历史对局仍归属旧版本 id、新对局记入新版本 id，与模型"每个 zip 一个版本一个参与者"的口径对齐；round_robin/evaluate_cross 的算法规格相应支持 `algo:<注册名>@<版本>`（round_robin 总是从注册表带当前版本，对局明细 `meta.models[seat].version` 记 `算法 <名>@<版本>`）；两份 JSON 的算法条目新增 `version` 字段，`/arena.html` 详情面板与参与者档案算法卡片展示版本。历史 matches.jsonl 尚无算法对局，id 口径切换零迁移；线上算法 bot（`algo_greedy`）与评估控制台规格（`algo:<注册名>`）保持不带版本——它们永远指向当前实现。
-- **Field 势场算法（内置算法 AI 第 5 个）**：新增 `algorithms/builtin/field.mjs`，把棋盘建成"敌军斥力井 + 据点引力井 + 波前距离场"的叠加势场，单位沿势能梯度流动。机制：斥力井以敌军"BFS 可达格 ∪ 原地"为核心、按射程环展开并向外 `0.5^环距` 衰减（半径外势为 0，每格承伤按 `actionsPerTurn` 截断且**按敌军去重**）；据点井深按剩余回合期望收入计价、**周围 2 格内每多一个己方 canCapture 友军井深 ×0.6**（认领衰减 → 多单位自动分头抢点），己方据点另有驻军轻锚；推进势用**波前距离场**（真实绕行步距）取代直线距离，直接消掉人工势场的经典局部极小值（纯直线在 breach 图 37% vs 波前 57%）；斥力环数与据点井半径按战场尺度自适应（半径 ≤6 的小图 1 环/4 格，大图 2 环/5 格）。涌现行为：远程单位自发停在射程外沿（距 5 格 → 落到距 3 格）、打完自动撤出敌方打击范围、兵力分头抢点而非挤向同一点。实测（`scripts/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 135:75（64.3%）**、vs random 24:0、vs threat 12:18（default）。强度由行动点预算决定——danger-close（每回合 1 行动点）29:1（97%，threat 同口径仅 18%）为最强项，multiplayer-ring（7 行动点）2:28（7%）为已知短板（304 个回合里 280 次带着剩余行动点交回合）。注册链路：`registry.mjs` + 前端两处下拉（`algo_field`；`bots.ts` 由注册表自动生成）；档案 `algorithms/docs/algorithms/field.md`。
+- **Field 势场算法（内置算法 AI 第 5 个）**：新增 `algorithms/builtin/field.mjs`，把棋盘建成"敌军斥力井 + 据点引力井 + 波前距离场"的叠加势场，单位沿势能梯度流动。机制：斥力井以敌军"BFS 可达格 ∪ 原地"为核心、按射程环展开并向外 `0.5^环距` 衰减（半径外势为 0，每格承伤按 `actionsPerTurn` 截断且**按敌军去重**）；据点井深按剩余回合期望收入计价、**周围 2 格内每多一个己方 canCapture 友军井深 ×0.6**（认领衰减 → 多单位自动分头抢点），己方据点另有驻军轻锚；推进势用**波前距离场**（真实绕行步距）取代直线距离，直接消掉人工势场的经典局部极小值（纯直线在 breach 图 37% vs 波前 57%）；斥力环数与据点井半径按战场尺度自适应（半径 ≤6 的小图 1 环/4 格，大图 2 环/5 格）。涌现行为：远程单位自发停在射程外沿（距 5 格 → 落到距 3 格）、打完自动撤出敌方打击范围、兵力分头抢点而非挤向同一点。实测（`script/algorithm-arena.mjs`，逐局交替先手）：**vs greedy 7 图 ×30 局 135:75（64.3%）**、vs random 24:0、vs threat 12:18（default）。强度由行动点预算决定——danger-close（每回合 1 行动点）29:1（97%，threat 同口径仅 18%）为最强项，multiplayer-ring（7 行动点）2:28（7%）为已知短板（304 个回合里 280 次带着剩余行动点交回合）。注册链路：`registry.mjs` + 前端两处下拉（`algo_field`；`bots.ts` 由注册表自动生成）；档案 `algorithms/docs/algorithms/field.md`。
   - 开发期三处结构性 bug 与一条计费去重（均由单元测试/对拍定位，详见 `algorithms/docs/RELEASE_NOTES.md`）：反击风险误用"势能值 vs 血量"比较导致贴脸从不还手（初版 30 局 0 胜）、机会火力选完落点才补减导致单位停在射程外、孤军 cohesion 为 `Infinity` 导致只剩一个单位时不移动、同一敌军在斥力井中被重复计费（41 点承伤放大到 205）。
 - **排行榜展示名采用交付断点口径**：全量核验 17 个交付 zip 的 `num_timesteps`，发现 8 个模型展示名虚标——文件名末段是训练目标/终点，zip 内实为评估 best 断点（v2.3.1@800K 实为 7 万步、v3.0.0@3M 实为 5 万步等）。`generateArenaLeaderboard.mjs` 新增 `MODEL_DELIVERED_STEPS` 覆盖表（与 `rl/docs/MODELS_NOTES.md`「文件名步数与交付断点」对照表互为镜像，两处人工同步），`shortName` 优先按交付断点生成展示名：v2.3.1@800K→@70K、v2.3.2@800K→@340K、v2.3.3@2M→@770K、v2.6.0@4M→@3.6M、v2.8.0@6M→@4.7M、v3.0.0@3M→@50K、v3.1.0@1.5M→@100K、v3.1.1@10.9M→@8.8M；两份 JSON 参与者条目新增 `deliveredSteps` 字段，`/arena.html` 详情面板区分「交付 best 与文件名训练目标」，`arena-stats.js` 的「交付步数」改按交付断点展示。`STATUS_NOTES` 新增 v2.3.2 条目（交付 34 万步 best、交付期评估早于 `--swap-sides` 座位 bug 修复，历史 7:1 属小样本噪声），档案页可见。
 
@@ -1375,8 +1379,8 @@
 - **Threat 威胁感知算法**：新增效用 AI `algorithms/builtin/threat.mjs`。核心机制：为每个存活敌军构建两级威胁图（原地射程环权重 0.85 / 机动后覆盖权重 0.45），把攻击、治疗、移动、部署、爆破全部候选动作换算到统一效用尺度（1 点期望伤害 ≈ 6 效用）逐步选全局最优——攻击含斩杀奖励（稳杀全额、大概率 ×0.6）与反击风险（稳杀目标从威胁图中扣除），对敌方总部伤害项加压制系数；移动与原地比较增量，含抢点（收入按据点 kind 取实际值，接近回合上限附加裁定分 +80）、走位火力投射、连续化威胁惩罚 `min(0.8×单位价值, Σ前N次打击×0.8×残血疲劳)`——**落点承伤按 `actionsPerTurn` 截断**（再多也只算敌方本回合真能开火的次数），移出敌人当前打击范围即显著降罚，残血单位自动脱离贴脸位置；support 的走位目标改为最受伤友军/己方总部保持后排；爆破只拆"确实更接近目标"的墙；部署与战斗动作同尺度比较（`DEPLOY_UTILITY`）。单步决策 p50 0.25ms / p99 3.6ms（比 MCTS 快三个数量级：无搜索无模拟，威胁图一次构建后查表）。实测口径为 headless 引擎自博弈、逐局交替先手：**vs greedy 7 张标准地图 × 40 局 197:82（70.6%）**、vs 初版 31:9、vs mcts 14:6（mcts 未播种有批次波动）、vs random 24:0、随机地图 17:15；已知短板 `danger-close`（每回合 1 行动点）7:33，以及 3-4 人席位未标定（实测不优于 greedy）。与 MCTS 互为镜像互补——threat 有对手威胁建模但无回应链推演，MCTS 有推演但走位不看威胁。注册链路：`registry.mjs` / `src/api/bots.ts`（`algo_threat`）/ 前端两处下拉；档案 `algorithms/docs/algorithms/threat.md`。算法 AI 从 3 个扩展到 4 个（greedy / random / mcts / threat）。
   - **标定与踩坑（初版从未发布，故不单列修复条目）**：初版实测只有 41.1%、`breach` 图 0 胜 40 局，三处原因用竞技场逐条对照实验定位并修正——① 攻击/治疗/爆破未按行动点预算门控（20 局里 15 局返回 `action_limit_reached`，runner 遇错即作废整回合）；② 结束回合门槛 4 恰与"推进一格"的效用 4 碰磁，把还能推进的回合整局掐掉；③ 威胁惩罚 `THREAT_SCALE=2.2` 过高且对所有敌军线性求和，导致过度保守。另有两处判据随实测收紧：拆墙只要求"墙比脚下更接近目标"（旧判据还要求墙后是空地 → 隘口图永不拆墙），据点收入按 kind 取实际值（部分图的 `controlPointIncome` 配为 0）。修正后 70.6%。
 - **MCTS 算法实现**：新增蒙特卡洛树搜索算法 `algorithms/builtin/mcts.mjs`。核心特性：UCB1 选择策略平衡探索与利用、每个决策 100 次模拟推演、最大深度 8 层、目标导向动作采样（移动取最贴近 `movementGoal` 的可达格，`canCapture` 单位对可达中立/敌方据点生成显式占领动作，采样未覆盖到可动单位时回退贪心移动避免提前结束回合）、部署决策由入口按补给/兵力状况先行判断、手工评估函数综合我方单位价值/据点/总部血量/敌方存活单位价值/敌方总部伤害与阵亡判定。决策耗时 0.5-1 秒，符合实时对战要求。实测对 random 全胜（12 局）、对 greedy 胜率 26.7%（30 局 8:22）：攻击/抢点/部署等宏观指标与 greedy 持平，差距在集火补刀效率，详见 `algorithms/docs/`。
-- **算法竞技场**：新增 `scripts/algorithm-arena.mjs`，headless 自博弈评测工具——直接驱动引擎（不经 HTTP），逐局交替席位、审计每个动作是否被引擎接受（`--strict` 可作 CI 门禁）、输出裁定分项与决策耗时分位（p50/p95/p99），支持 `--players 2-8` 多席位与 `--map random` 随机图。本文档中 threat 的全部战绩（7 图 ×40 局等）均以该工具口径测得。
-- **算法冒烟脚本**：新增 `scripts/test-algorithm-bots.mjs`，本地服务器运行时一键验证算法 bot 对局推进（默认 mcts vs random，可传参指定任意两个 `algo_*` 组合）。
+- **算法竞技场**：新增 `script/algorithm-arena.mjs`，headless 自博弈评测工具——直接驱动引擎（不经 HTTP），逐局交替席位、审计每个动作是否被引擎接受（`--strict` 可作 CI 门禁）、输出裁定分项与决策耗时分位（p50/p95/p99），支持 `--players 2-8` 多席位与 `--map random` 随机图。本文档中 threat 的全部战绩（7 图 ×40 局等）均以该工具口径测得。
+- **算法冒烟脚本**：新增 `script/test-algorithm-bots.mjs`，本地服务器运行时一键验证算法 bot 对局推进（默认 mcts vs random，可传参指定任意两个 `algo_*` 组合）。
 - **算法注册与前端集成**：`algorithms/registry.mjs` 新增 `mcts` 注册；`src/api/bots.ts` 的 `ALGORITHM_BOTS` 新增 `algo_mcts` 配置；`public/play.html` 和 `public/play-m.html` 的"算法脚本"下拉菜单新增"蒙特卡洛树搜索（MCTS）"选项。算法 AI 从 2 个扩展到 3 个（greedy / random / mcts），用户可在前端直接选择。算法 AI 支持自定义玩家名：弹窗新增名称输入框，默认预填所选算法的中文名（类型切换时同步刷新），服务端 `/bots/algorithm` 接受可选 `name`（截断至 50 字符），缺省用算法中文名（`algo_mcts` 默认名为"蒙特卡洛树搜索"）；移动端 `play-m.html` 同步完整支持算法页签（页签切换、名称输入、确认添加）。
 - **算法文档体系**：仿照 RL 文档结构创建完整算法文档 `algorithms/docs/`——`ALGORITHMS_NOTES.md` 算法开发笔记（系统概览、接口设计、工具函数、算法清单、性能对比、历史里程碑）；`RELEASE_NOTES.md` 版本发布记录（3.5.0/3.5.1 完整变更、性能测试、技术要点、已知限制）；`algorithms/greedy.md` / `mcts.md` / `random.md` 单算法详细档案（身份信息、原理详解、实现细节、性能表现、决策时间、使用方式、改进方向、一句话总结）。文档模板与 `rl/docs/models/*.md` 完全对齐，包含详细的性能数据、技术分析和使用指南。
 
@@ -1408,7 +1412,7 @@
 - **前端界面**：`public/play.html` 与 `public/play.js` 修改——"添加 AI"对话框从 2 标签页（强化模型 / 对战提示词）扩展为 3 标签页（强化模型 / **算法脚本** / 对战提示词）；算法脚本标签提供下拉框选择算法类型（贪心算法 / 随机算法），确认后 POST 到算法 bot 端点；标签切换逻辑、元素引用、事件监听全部适配；移动端 `play-m.html` 同步。
 - **手动运行支持**：算法 AI 可独立于服务器自动管理手动运行，用于开发调试或自定义场景。命令行参数：`--algorithm <name>`（算法名称）、`--url <url>`（服务器地址）、`--game <id>`（游戏 ID）、`--token <token>`（玩家 token）、`--side <id>`（玩家席位）、`--poll-seconds <n>`（轮询间隔，默认 0.5）、`--max-turns <n>`（最多处理回合数，默认 120）、`--once`（只处理一个回合后退出）、`--quiet`（减少日志输出）。
 - **文档更新**：README.md 新增"算法 AI"章节，与强化学习 AI、LLM AI 并列说明；包含功能介绍、内置算法列表、手动运行示例、完整参数说明、算法开发指南链接；AI 自动对战章节重组为四类 AI 玩家（LLM AI / 强化学习 AI / **算法 AI** / 外部 LLM）。
-- **自动游玩脚本**：新增 `scripts/auto-standard-game.mjs`——标准模式自动游玩演示脚本，可在单进程内同时驱动多个 AI 席位，支持全自动对战（AI vs AI）或与真人玩家混合对战；决策逻辑来自 `skill/standard.md`，内建 rate_limit 退避处理；用于快速演示、回归测试或无头环境批量对局。
+- **自动游玩脚本**：新增 `script/auto-standard-game.mjs`——标准模式自动游玩演示脚本，可在单进程内同时驱动多个 AI 席位，支持全自动对战（AI vs AI）或与真人玩家混合对战；决策逻辑来自 `skill/standard.md`，内建 rate_limit 退避处理；用于快速演示、回归测试或无头环境批量对局。
 
 ### 测试与验证
 

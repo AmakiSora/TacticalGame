@@ -265,7 +265,7 @@ export default {
 
 ## 代码来源
 
-greedy 算法的核心决策逻辑提取自 `scripts/auto-standard-game.mjs`，该脚本是早期用于自动化测试的 LLM 玩家基准。通过重构和模块化，将决策逻辑封装为独立算法模块。
+greedy 算法的核心决策逻辑提取自 `script/auto-standard-game.mjs`，该脚本是早期用于自动化测试的 LLM 玩家基准。通过重构和模块化，将决策逻辑封装为独立算法模块。
 
 ## 一句话总结
 

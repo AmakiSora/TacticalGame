@@ -1,4 +1,4 @@
-window.APP_VERSION = '4.1.6';
+window.APP_VERSION = '4.1.7';
 
 function renderAppVersionBadges() {
   document.querySelectorAll('.version-badge').forEach(el => {

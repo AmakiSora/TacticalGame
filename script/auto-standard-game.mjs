@@ -7,9 +7,9 @@
 // 也支持 --human-side 把其中一席交给真人（"人机 1v1"）。
 //
 // 用法（Node >= 24，纯 ESM，无第三方依赖）：
-//   node scripts/auto-standard-game.mjs --url http://localhost:3100
-//   node scripts/auto-standard-game.mjs --url http://localhost:3100 --map desert --players 2 --human-side a
-//   node scripts/auto-standard-game.mjs --url http://localhost:3100 --game <gameId> --side b --token <token>
+//   node script/auto-standard-game.mjs --url http://localhost:3100
+//   node script/auto-standard-game.mjs --url http://localhost:3100 --map desert --players 2 --human-side a
+//   node script/auto-standard-game.mjs --url http://localhost:3100 --game <gameId> --side b --token <token>
 //
 // 与 skill/ai-player.mjs 的差异：
 //   * 单进程驱动多个席位，无需开多个终端。
@@ -83,17 +83,17 @@ function printHelp() {
   console.log(`TacticalGame 标准模式自动游玩脚本
 
 用法：
-  node scripts/auto-standard-game.mjs --url <serverUrl> [选项]
+  node script/auto-standard-game.mjs --url <serverUrl> [选项]
 
 常用示例：
   # 双 AI 打完整局 default 地图
-  node scripts/auto-standard-game.mjs --url http://localhost:3100
+  node script/auto-standard-game.mjs --url http://localhost:3100
 
   # 一席真人（浏览器手动）+ 脚本扮演对手
-  node scripts/auto-standard-game.mjs --url http://localhost:3100 --human-side a
+  node script/auto-standard-game.mjs --url http://localhost:3100 --human-side a
 
   # 连入既有对局、只扮演某一席
-  node scripts/auto-standard-game.mjs --url http://localhost:3100 \\
+  node script/auto-standard-game.mjs --url http://localhost:3100 \\
     --game <gameId> --side b --token <playerToken>
 
 选项：

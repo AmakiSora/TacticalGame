@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// scripts/tempo_benchmark.mjs
+// script/tempo_benchmark.mjs
 //
 // 无服务器基准：真实 TS 引擎进程内驱动算法对打（与 rl/training/local-worker.ts
 // 的 decide 通道同口径——每步只暴露该座位自己的 myQueue、携带 adjudication 快照、
 // 由引擎 queue*Action 做计划期校验、commitAndMaybeResolve 结算）。
 //
 // 用法：
-//   node scripts/tempo_benchmark.mjs [每对每图局数=20] [matchups=all|tempo|control]
+//   node script/tempo_benchmark.mjs [每对每图局数=20] [matchups=all|tempo|control]
 // 输出：每 (对局组合 × 地图) 的 胜/负/和、胜率、平均轮数、非法动作数、决策耗时；
 // 明细 JSON 落在 temp/tempo-bench/<时间戳>.json（temp/ 已 gitignore）。
 

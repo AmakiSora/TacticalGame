@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/fog-selfplay.mjs
+// script/fog-selfplay.mjs
 //
 // 迷雾模式（fog）headless 自对局跑批：不启 HTTP 服务，直接驱动真实引擎。
 //
@@ -15,11 +15,11 @@
 // 任何被拒动作都计入 illegal（线上 runner 遇拒会空耗重问配额，所以硬指标是 0）。
 //
 // 用法：
-//   node scripts/fog-selfplay.mjs --games 1
-//   node scripts/fog-selfplay.mjs --games 4 --seed 1000 --json
-//   node scripts/fog-selfplay.mjs --map fog-harbor --games 2 --trace
-//   node scripts/fog-selfplay.mjs --games 60 --detail --out temp/fog-mind/baseline.json
-//   node scripts/fog-selfplay.mjs --map fog-harbor --games 24 --set balance.adjudicationWeights.controlPoint=40
+//   node script/fog-selfplay.mjs --games 1
+//   node script/fog-selfplay.mjs --games 4 --seed 1000 --json
+//   node script/fog-selfplay.mjs --map fog-harbor --games 2 --trace
+//   node script/fog-selfplay.mjs --games 60 --detail --out temp/fog-mind/baseline.json
+//   node script/fog-selfplay.mjs --map fog-harbor --games 24 --set balance.adjudicationWeights.controlPoint=40
 //
 // 参数：
 //   --games N       每张图的对局数（默认 1；每局固定换新种子）
@@ -103,7 +103,7 @@ function printHelp() {
   console.log(`迷雾模式自对局跑批（fog-scout vs fog-scout）
 
 用法：
-  node scripts/fog-selfplay.mjs [--games N] [--seed N] [--map ID] [--trace] [--json]
+  node script/fog-selfplay.mjs [--games N] [--seed N] [--map ID] [--trace] [--json]
                               [--detail] [--out PATH] [--set PATH=JSON] [--config PATH]
                               [--algo PATH]
 

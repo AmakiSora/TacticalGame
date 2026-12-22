@@ -1,5 +1,5 @@
 // 本地 royale benchmark：不启动服务器、不访问网络、不保存 GameStore / arena 战绩。
-// node --import tsx scripts/apex-arena.mts --maps snowflake,narrow-road --games 4 \
+// node --import tsx script/apex-arena.mts --maps snowflake,narrow-road --games 4 \
 //   --players 2 --opponent random-royale --seed 20261028 --max-rounds 80
 // games 为每图局数；每 players 局共用开局种子并轮换 apex 席位；trace 为 stderr JSONL。
 import { resolve } from 'node:path';
@@ -414,7 +414,7 @@ async function main() {
   console.log = console.info = console.debug = (...args: unknown[]) => console.error(...args);
   try {
     if (process.argv.slice(2).includes('--help')) {
-      process.stdout.write(JSON.stringify({ usage: 'node --import tsx scripts/apex-arena.mts [--maps snowflake,narrow-road|random] [--games 4] [--players 2|3|6] [--opponent random-royale|self|sentinel] [--seed 20261028] [--max-rounds 80] [--trace]',
+      process.stdout.write(JSON.stringify({ usage: 'node --import tsx script/apex-arena.mts [--maps snowflake,narrow-road|random] [--games 4] [--players 2|3|6] [--opponent random-royale|self|sentinel] [--seed 20261028] [--max-rounds 80] [--trace]',
         notes: ['maps 接受已注册的 royale 地图 ID；random 按种子生成新图，人数须与地图匹配', 'games 为每图局数；每 players 局共用地图与开局种子并轮换 apex 席位', 'W/L 为轮换的 apex 席位视角（self 亦然）', 'trace 写 stderr；延迟包含返回 null 的 decide 调用，不含构造视图', 'fizzleCodes 汇总 failed/fizzled/missed；无 reason 的落空记为 missed'] }) + '\n');
       return;
     }

@@ -305,7 +305,7 @@ node algorithms/runner.mjs --algorithm my-algorithm ...
 
 ## 参考资料
 
-- `scripts/auto-standard-game.mjs` - 完整的决策逻辑参考
+- `script/auto-standard-game.mjs` - 完整的决策逻辑参考
 - `skill/sequential.md` - 顺序回合共享骨架；`skill/standard.md` - 顺序模式（总部层）规则与决策优先级
 - `README.md` - 游戏规则和 API 文档
 

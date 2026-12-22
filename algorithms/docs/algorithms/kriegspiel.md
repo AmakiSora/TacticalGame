@@ -247,7 +247,7 @@ v1 与 v2 直接对打（同 harness、同种子序列）：
 | 日期 | 2026-10-23 |
 | 统计项 | 胜率、非法动作、裁定分、总部伤害、击杀价值、终局据点/军力/补给、回合数、`decide` 耗时、行动构成 |
 
-> harness 与保真度对拍脚本都在 gitignored 的 `temp/` 下，**不是长期复现入口**（同 `ALGORITHMS_NOTES.md`「数据源与复现」对 `temp/threat-bench.mts` 的口径）。要复现需按上面参数重建；把 harness 提升到 `scripts/` 是待办。
+> harness 与保真度对拍脚本都在 gitignored 的 `temp/` 下，**不是长期复现入口**（同 `ALGORITHMS_NOTES.md`「数据源与复现」对 `temp/threat-bench.mts` 的口径）。要复现需按上面参数重建；把 harness 提升到 `script/` 是待办。
 
 ### v2 当前快照（可用于选型）
 

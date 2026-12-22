@@ -1,4 +1,4 @@
-// scripts/matrix_eq_smoke.mjs
+// script/matrix_eq_smoke.mjs
 //
 // matrix-eq 冒烟测试（无服务器依赖）：
 //   1. 用 maps/standoff.json 构造 2 人局合成状态（slot_1 × slot_4）；
@@ -9,7 +9,7 @@
 //   4. 断言：零非法动作、无重复单位/重复认领、AP 不超限、无 NaN、
 //      决策可复现（同局同轮种子）、单轮求解耗时 < 3s。
 //
-// 用法：node scripts/matrix_eq_smoke.mjs [下载目录中的 matrix-eq.mjs 路径]
+// 用法：node script/matrix_eq_smoke.mjs [下载目录中的 matrix-eq.mjs 路径]
 
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';

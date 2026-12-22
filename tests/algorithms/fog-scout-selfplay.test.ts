@@ -1,6 +1,6 @@
 // tests/algorithms/fog-scout-selfplay.test.ts
 // fog-scout 整局自对局回归：真实引擎 + 玩家视角投影，两张首批迷雾图各跑 1 局。
-// 与 scripts/fog-selfplay.mjs 同口径（脚本可重复跑任意局数；这里只钉最小回归）。
+// 与 script/fog-selfplay.mjs 同口径（脚本可重复跑任意局数；这里只钉最小回归）。
 // 任何被 planning.ts 拒绝的动作都算失败——线上 runner 遇拒会空耗重问配额。
 import { describe, expect, it } from 'vitest';
 import { loadMaps } from '../../src/config/loader.js';

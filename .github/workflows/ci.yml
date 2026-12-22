@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check-version
+      - run: npm run check-readme
       - run: npm run build
       - run: npm test
       - run: docker build --tag tactical-game:ci .

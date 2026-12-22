@@ -9,10 +9,12 @@
 ### 变更
 
 - **前端构建与测试链升级**：Vite 5 → 8（Rolldown + Oxc 打包，CSS 改由 Lightning CSS 压缩，JS 仍由 terser 压缩），Vitest 2 → 5；`build.target` 沿用原浏览器下限，页面入口与 chunk 结构不变，前端产物约 1142 kB → 1154 kB（不含 sourcemap）。
+- **脚本目录合并**：原 `scripts/` 下的竞技场跑批、自博弈与自动对局脚本迁入 `script/`，同步 README、skill、算法/RL 文档、测试 import 与内部 usage 路径，入口统一改为 `script/<name>`。见 [docs/AI_PLAYERS.md](docs/AI_PLAYERS.md)。
+- **README 规则文档收口与漂移门禁**：README 删除规则细则复写，只保留模式入口与一句摘要，迷雾观战与回放的前端说明迁至 [docs/API.md](docs/API.md)；新增 `npm run check-readme`（接入 CI）与单测，拦截失效链接、规则字段/数值及逐字重合回流。见 [README.md](README.md)。
 
 ### 测试与验证
 
-- 新增 CSS 静态回归，拦截会被 Lightning CSS 重排而失效的 `font` 简写写法；`npm run build`、`npm run build:frontend`、`npm run check-version` 通过，全量 `npm test`（Vitest 5）**193 文件 / 2,373 例全过**，生产模式下 9 个页面的桌面/手机冒烟无 JS 错误。
+- 新增 CSS 静态回归与 README/skill 漂移门禁单测（4 例）；`npm run build`、`npm run build:frontend`、`npm run check-version`、`npm run check-readme` 通过，全量 `npm test`（Vitest 5）**194 文件 / 2,377 例全过**，生产模式下 9 个页面的桌面/手机冒烟无 JS 错误。
 
 ## 4.1.6
 

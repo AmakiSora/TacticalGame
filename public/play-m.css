@@ -1277,7 +1277,11 @@ body.player-m-shell .lobby-add-bot { min-height: 28px; }
 .turn-badge .turn-count {
   display: block;
   color: #e8f4ff;
-  font: 800 26px/1 "SF Mono", "Consolas", "Cascadia Code", monospace;
+  /* 用长属性而非 font 简写：Lightning CSS 压缩会把 font-variant-numeric 挪到 font 简写之前而被其重置。 */
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   text-shadow: 0 0 16px rgba(120, 190, 255, 0.2);
@@ -1851,7 +1855,11 @@ body.player-m-shell .turn-strip .turn-badge .turn-count {
   grid-row: 2;
   display: block;
   color: #e8f4ff;
-  font: 800 20px/1 "SF Mono", "Consolas", "Cascadia Code", monospace;
+  /* 用长属性而非 font 简写：Lightning CSS 压缩会把 font-variant-numeric 挪到 font 简写之前而被其重置。 */
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   text-shadow: none;
@@ -1924,7 +1932,11 @@ body.player-m-shell .turn-strip .hud-label {
 }
 body.player-m-shell .turn-strip .hud-value {
   color: #e8f4ff;
-  font: 800 18px/1.05 "SF Mono", "Consolas", "Cascadia Code", monospace;
+  /* 用长属性而非 font 简写：Lightning CSS 压缩会把 font-variant-numeric 挪到 font 简写之前而被其重置。 */
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.05;
+  font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
   font-variant-numeric: tabular-nums;
 }
 body.player-m-shell .turn-strip .hud-value.zero { color: #f96; }

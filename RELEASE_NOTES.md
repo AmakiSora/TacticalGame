@@ -6,7 +6,13 @@
 
 ## 4.1.7
 
-- TODO 补充本版本改动
+### 变更
+
+- **前端构建与测试链升级**：Vite 5 → 8（Rolldown + Oxc 打包，CSS 改由 Lightning CSS 压缩，JS 仍由 terser 压缩），Vitest 2 → 5；`build.target` 沿用原浏览器下限，页面入口与 chunk 结构不变，前端产物约 1142 kB → 1154 kB（不含 sourcemap）。
+
+### 测试与验证
+
+- 新增 CSS 静态回归，拦截会被 Lightning CSS 重排而失效的 `font` 简写写法；`npm run build`、`npm run build:frontend`、`npm run check-version` 通过，全量 `npm test`（Vitest 5）**193 文件 / 2,373 例全过**，生产模式下 9 个页面的桌面/手机冒烟无 JS 错误。
 
 ## 4.1.6
 

@@ -1104,7 +1104,11 @@ body:not(.tg-editing) #sidebar section:empty { display: none; }
 .turn-count {
   display: block;
   color: #e8f4ff;
-  font: 800 28px/1 "SF Mono", "Consolas", "Cascadia Code", monospace;
+  /* 用长属性而非 font 简写：Lightning CSS 压缩会把 font-variant-numeric 挪到 font 简写之前而被其重置。 */
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  font-family: "SF Mono", "Consolas", "Cascadia Code", monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   text-shadow: 0 0 18px rgba(120, 190, 255, 0.18);

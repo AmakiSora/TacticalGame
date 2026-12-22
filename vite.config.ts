@@ -11,17 +11,23 @@ export default defineConfig({
   build: {
     outDir: '../dist-public',
     emptyOutDir: true,
-    rollupOptions: {
+    // 沿用 Vite 5 时代 'modules' 的浏览器下限，不随 Vite 8 默认值抬到 Chrome 111 / Safari 16.4：
+    // Lightning CSS 在默认目标下会把 @media (max-width: N) 压成区间语法 (width <= N)，
+    // Safari < 16.4、Chrome < 104 不识别，旧设备上的响应式样式会整体失效。
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    // Vite 8 起打包器为 Rolldown，rollupOptions 更名为 rolldownOptions；
+    // 入口路径用 import.meta.dirname（未来的 configLoader: 'native' 不再注入 __dirname）。
+    rolldownOptions: {
       input: {
-        index: resolve(__dirname, 'public/index.html'),
-        play: resolve(__dirname, 'public/play.html'),
-        'play-m': resolve(__dirname, 'public/play-m.html'),
-        spectator: resolve(__dirname, 'public/spectator.html'),
-        'spectator-m': resolve(__dirname, 'public/spectator-m.html'),
-        'map-editor': resolve(__dirname, 'public/map-editor.html'),
-        stats: resolve(__dirname, 'public/stats.html'),
-        entertainment: resolve(__dirname, 'public/entertainment.html'),
-        arena: resolve(__dirname, 'public/arena.html'),
+        index: resolve(import.meta.dirname, 'public/index.html'),
+        play: resolve(import.meta.dirname, 'public/play.html'),
+        'play-m': resolve(import.meta.dirname, 'public/play-m.html'),
+        spectator: resolve(import.meta.dirname, 'public/spectator.html'),
+        'spectator-m': resolve(import.meta.dirname, 'public/spectator-m.html'),
+        'map-editor': resolve(import.meta.dirname, 'public/map-editor.html'),
+        stats: resolve(import.meta.dirname, 'public/stats.html'),
+        entertainment: resolve(import.meta.dirname, 'public/entertainment.html'),
+        arena: resolve(import.meta.dirname, 'public/arena.html'),
       },
     },
     minify: 'terser',

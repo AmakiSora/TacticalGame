@@ -61,22 +61,18 @@ describe('迷雾投影埋点（4.1.8）', () => {
 
   it('状态接口按 surface/viewer 打标签，标签取值有界', async () => {
     resetMetrics();
-    const { gameId, seats } = await createFogGame(app);
+    const { gameId, seats, spectatorToken } = await createFogGame(app);
     await fetchFogState(app, gameId, { player: seats[0]!.token });
     await fetchFogState(app, gameId);
-    await fetchFogState(app, gameId, { spectator: '' });
+    await fetchFogState(app, gameId, { spectator: spectatorToken });
 
     expect(histogramCount('tactical_fog_projection_duration_ms')).toBeGreaterThan(0);
     const labels = new Set(seriesLabels('tactical_fog_projection_duration_ms').map(withoutBucket));
-    // 只允许 surface 与 viewer 两个维度，且取值来自固定枚举。
-    for (const label of labels) {
-      for (const part of label.split(',')) {
-        const [key, raw] = part.split('=');
-        const value = raw?.replaceAll('"', '');
-        if (key === 'surface') expect(['state', 'events_list', 'sse_handshake']).toContain(value);
-        else if (key === 'viewer') expect(['player', 'spectator', 'public']).toContain(value);
-        else throw new Error(`意外的指标标签：${part}`);
-      }
-    }
+    // 状态接口三条路径（玩家 / 匿名 public / 观战）都必须落到固定枚举组合，多一个少一个都算回归。
+    expect(labels).toEqual(new Set([
+      'surface="state",viewer="player"',
+      'surface="state",viewer="public"',
+      'surface="state",viewer="spectator"',
+    ]));
   });
 });

@@ -328,14 +328,12 @@ export function sanitizeGameForResponse(
   if (projection.events !== false) {
     if (!fog) {
       body.events = structuredClone(events);
-    } else if (viewer.kind === 'spectator') {
-      // 观战内嵌事件：全量 + 剥离固化表 + 引擎固化的增量 vision（与 /events、SSE 逐条一致）。
-      body.events = projectSpectatorEvents(game, events);
     } else {
+      // 观战内嵌事件：全量 + 剥离固化表 + 引擎固化的增量 vision（与 /events、SSE 逐条一致）；
       // 进行中历史按观者序号（seq 已改写）；终局 public 由 engine 返回原始全量 + 全局 seq。
-      // 长局的历史投影是迷雾的主要开销（逐条投影 + 观者序号过滤），单独计时便于定位。
+      // 所有迷雾历史投影（含观战与终局全量）统一计时，按观者打 viewer 标签。
       const started = performance.now();
-      body.events = publicRevealed
+      body.events = (viewer.kind === 'spectator' || publicRevealed)
         ? projectSpectatorEvents(game, events)
         : projectFogHistoryForViewer(game, fogViewerId, 0);
       observe('tactical_fog_projection_duration_ms', performance.now() - started, {

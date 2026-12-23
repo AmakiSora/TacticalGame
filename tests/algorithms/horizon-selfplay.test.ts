@@ -4,7 +4,7 @@
 // 视界算法内部用 JS 分步结算镜像做规划，与引擎计划期语义若有偏差，会体现在越界移动、
 // 形状不合法的瞄准、超 attacksPerUnit 的攻击或非法部署上，所以"整局零非法"是硬指标。
 // 同时统计 3.8 分步语义的实际使用：同一单位一轮内跨行动点多次行动。
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { loadMaps } from '../../src/config/loader.js';
 import { addLobbyPlayer, createLobby } from '../../src/state/store.js';
 import { buildAdjudicationSnapshot, startGame } from '../../src/engine/engine.js';
@@ -21,12 +21,19 @@ import * as utils from '../../algorithms/lib/game-utils.mjs';
 // 900ms），而本文件断言的 multiStepUnits 取决于搜索是否吃满预算：CPU 争用（全量并行、
 // 覆盖率采集）会让预算提前到点，搜索被截断到次优计划，「同一单位跨行动点多次行动」就可能
 // 归零——基线代码在 16 核打满时即可复现（与本版本改动无关）。静态 import 会被提升到
-// 赋值之前，所以必须在赋值之后动态导入；放大后单文件耗时几乎不变（搜索本就自然收敛）。
-process.env.HORIZON_TIME_MS = '100000';
+// 赋值之前，所以必须在赋值之后动态导入。
+// 预算不必拉到 100s：确定性种子 + 3000ms 已能让各轮搜索在自然收敛前完成，单文件耗时
+// 从约 28s 压到约 20s；用例结束恢复原环境变量，避免 --no-isolate 下泄漏到其他文件。
+const originalHorizonTimeMs = process.env.HORIZON_TIME_MS;
+process.env.HORIZON_TIME_MS = '3000';
 // @ts-expect-error 算法模块为 ESM .mjs，无类型声明
 const horizon = (await import('../../algorithms/builtin/horizon.mjs')).default as {
   decide: (view: unknown, utils: unknown, opts: { owner: string }) => Promise<{ type: string; payload: Record<string, unknown> } | null>;
 };
+afterAll(() => {
+  if (originalHorizonTimeMs === undefined) delete process.env.HORIZON_TIME_MS;
+  else process.env.HORIZON_TIME_MS = originalHorizonTimeMs;
+});
 
 loadMaps();
 

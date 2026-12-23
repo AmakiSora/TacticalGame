@@ -11,7 +11,7 @@
 - **新增静态检查门禁**：`npm run lint`（Biome）拦未使用的导入/变量、隐式 `any` 声明与遮蔽全局名，已接入 CI；首轮清掉 38 处存量问题（主要是死代码与无类型声明），`public/` 因测试靠源码切片取符号暂不纳入。见 [README.md](README.md)。
 - **新增配置文件入库门禁**：`.gitignore` 的 `/*.json` 会静默忽略新增的根目录 `.json`，新加的 `biome.json` 曾在本地全绿而 CI 因缺配置直接失败（Biome 无配置时退回默认规则，报出 4 万+ 错误）；现显式放行并用单测锁定。见 [README.md](README.md)。
 - **新增覆盖率门禁**：`npm run test:coverage` 校验 `src/` 覆盖率阈值（statements 84 / branches 77 / functions 89 / lines 87，只防退化），已接入 CI；当前基线 86 / 79 / 91 / 90。
-- **CI 提速**：同一分支连续推送时取消上一轮任务；镜像构建改用 buildx + GHA 层缓存；覆盖率采集使 test job 时限从 10 分钟放到 15 分钟。
+- **CI 提速**：同一分支连续推送时取消上一轮任务；镜像构建改用 buildx + GHA 层缓存，并通过 `docker/setup-buildx-action` 使用 docker-container driver，避免依赖 runner 的 Docker 驱动/containerd image store；覆盖率采集使 test job 时限从 10 分钟放到 30 分钟。
 - **新增 `npm run test:fast`**：跳过 12 个算法自博弈用例（占全量耗时约 47%）供本地快速回归，182 文件 / 2,331 例约 68s；`npm test` 与 CI 仍跑全量，语义不变。
 - **热点可观测性**：迷雾投影与同时回合分步结算此前在 `/metrics` 里完全不可见，新增 4 个指标（标签只取低基数维度）。见 [docs/API.md](docs/API.md)。
 

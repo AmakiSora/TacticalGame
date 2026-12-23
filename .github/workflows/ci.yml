@@ -17,8 +17,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # 覆盖率采集让全量套件从约 90s 拉长到约 170s，留出余量（原 10 分钟偏紧）。
-    timeout-minutes: 15
+    # 覆盖率采集实测约 7 分钟，叠加镜像冷缓存构建与 GHA 缓存导出，15 分钟会超时。
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,7 +34,10 @@ jobs:
       - run: npm run test:coverage
       # 用 buildx + GHA 缓存：Dockerfile 分层合理，package-lock 与 src 未变时可复用
       # npm ci / tsc / vite 各层，省掉每次从零构建。--load 保留本地 tag 供下面冒烟。
-      # runner 自带 buildx 默认 builder，不额外引入 action。
+      # 必须用 docker-container driver 的独立 builder：GHA 缓存导出不依赖 runner
+      # 的 Docker 版本/containerd image store（Docker 28 默认 docker driver 会报
+      # Cache export is not supported for the docker driver）。
+      - uses: docker/setup-buildx-action@v4
       - name: Build image
         run: |
           docker buildx build \

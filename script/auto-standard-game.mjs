@@ -409,7 +409,6 @@ async function tryDeploy(game, seat) {
 async function tryMove(game, seat) {
   const owner = seat.owner;
   const budget = actionsRemaining(game);
-  const activatedCount = livingUnits(game, owner).filter(u => u.actionSpent).length;
   // 每个已激活的单位（含新部署的）都可以免费移动；未激活的单位需消耗 1 AP。
   const movable = livingUnits(game, owner)
     .filter(u => !u.hasMoved)

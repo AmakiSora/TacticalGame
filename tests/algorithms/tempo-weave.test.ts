@@ -149,10 +149,10 @@ describe('经纬：与 3.8.2 权威结算器逐点对拍', () => {
     });
   });
   it('锁定按轮初位置识别目标，目标出射程才逃脱', () => {
-    for (const escape of [false, true]) {
+    for (const escapes of [false, true]) {
       const g = setup(); g.units = [];
       const a = unit(g, 'player_a', 'ranger', 0, 0), b = unit(g, 'player_b', 'scout', 1, 0);
-      compare(g, { player_a: [action('attack', { attackerId: a.id, q: 1, r: 0 })], player_b: [action('move', { unitId: b.id, q: escape ? 4 : 2, r: 0 })] });
+      compare(g, { player_a: [action('attack', { attackerId: a.id, q: 1, r: 0 })], player_b: [action('move', { unitId: b.id, q: escapes ? 4 : 2, r: 0 })] });
     }
   });
   it('同一步治疗先封顶再扣伤，阵亡攻击者仍开火', () => {

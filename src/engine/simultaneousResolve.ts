@@ -23,6 +23,7 @@ import { getGameIndex } from './gameIndex.js';
 import { createUnitFromConfig } from '../state/store.js';
 import { deployDiscountForOrigin } from './controlPoints.js';
 import { activePlayerIds, creditKill, markPlayerEliminated } from './engine.js';
+import { observe } from '../utils/metrics.js';
 import { coveredCellsFor, reachableCells } from './planning.js';
 import type { ShapeAim } from './planning.js';
 import { isArtilleryDanger } from './artillery.js';
@@ -714,7 +715,6 @@ function resolveAttacksAndHeals(ctx: ResolveContext, stepActions: QueuedAction[]
   for (const strike of strikes) {
     const { item } = strike;
     const action = item.action;
-    const spec = game.config.units[strike.attacker.type];
     const targets: { kind: 'unit' | 'headquarters'; entity: Unit | Headquarters; defense: number }[] = [];
     let lockMissReason: 'target_escaped' | 'target_gone' | undefined;
     if (strike.wasLocked) {
@@ -864,6 +864,7 @@ export function resolveRoundSteps(
   order: PlayerId[],
   queues: Map<PlayerId, PendingAction[]>,
 ): StepResolution {
+  const started = performance.now();
   const outcomes: PlayerRecord<PlanOutcome[]> = {};
   for (const id of order) outcomes[id] = [];
   let maxSteps = 0;
@@ -911,6 +912,12 @@ export function resolveRoundSteps(
     ending = endingFor(game, ctx.zeroUnitAtRoundStart);
     if (ending) break;
   }
+
+  // 分步结算是同时回合的主要开销（步数 × 玩家数 × 动作数），同时回合每轮只走一次。
+  // 耗时与步数分开记、都不带标签：steps 没有上限（actionsPerTurn 只校验下界 1），
+  // 当标签会让基数无界，与 metrics.ts「标签必须低基数」的要求冲突。
+  observe('tactical_round_resolve_duration_ms', performance.now() - started);
+  observe('tactical_round_resolve_steps', steps);
 
   return { outcomes, steps, ending };
 }

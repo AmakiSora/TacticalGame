@@ -6,6 +6,7 @@ import { computeDamage } from '../../src/engine/combat.js';
 import { invalidateGameIndex } from '../../src/engine/gameIndex.js';
 import { hexNeighbors } from '../../src/engine/hex.js';
 import { coveredCellsFor, queueAttackAction, queueDemolishAction, queueDeployAction, queueHealAction, queueMoveAction, queueWaitAction } from '../../src/engine/planning.js';
+import type { Result } from '../../src/engine/result.js';
 import { resolveRound } from '../../src/engine/simultaneous.js';
 import { resolveRoundSteps } from '../../src/engine/simultaneousResolve.js';
 import * as random from '../../src/engine/random.js';
@@ -77,7 +78,7 @@ function queue(game: GameState, M: any, s: number, action: Action, validate: boo
     (game.plan!.queues[owner] ??= []).push(pending);
     return;
   }
-  let result;
+  let result: Result<unknown> | undefined;
   switch (action.type) {
     case 'move': result = queueMoveAction(game, owner, id, target.q, target.r); break;
     case 'attack': result = queueAttackAction(game, owner, id, target.q, target.r); break;

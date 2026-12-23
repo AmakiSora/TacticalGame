@@ -412,7 +412,7 @@ describe('host seat assignment', () => {
     await app.inject({ method: 'POST', url: `/api/games/${gameId}/start`, headers: { 'X-Host-Token': hostToken } });
     const game = globalStore.get(gameId)!;
     expect(game.headquarters).toEqual({});
-    const ownedBySeat = slots.map((slotId, index) => {
+    const ownedBySeat = slots.map(slotId => {
       const slot = config.spawnSlots.find(candidate => candidate.id === slotId)!;
       return game.controlPoints.find(point => point.id === slot.controlPointId)!.owner;
     });

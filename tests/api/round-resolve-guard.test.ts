@@ -57,7 +57,7 @@ async function simultaneousGame(app: FastifyInstance) {
   };
 }
 
-function counts(app: FastifyInstance, gameId: string, type: string): number {
+function counts(_app: FastifyInstance, gameId: string, type: string): number {
   const game = globalStore.get(gameId)!;
   return game.events.filter(event => event.type === type).length;
 }

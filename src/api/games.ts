@@ -215,7 +215,7 @@ export async function gamesRoutes(app: FastifyInstance): Promise<void> {
         participate: req.body?.participate !== false,
         playerName: req.body?.playerName,
       };
-      let game;
+      let game: GameState;
       if (mapId === 'random') {
         // 随机地图：服务端按参数现生成完整配置，不写入静态地图表。玩法模式走
         // `random.mode`（大厅随机图面板也是这么发的），地图 id 恒为 `random`；

@@ -269,3 +269,5 @@
 | `GET` | `/healthz` | 进程存活：`{ status: "ok" }` |
 | `GET` | `/readyz` | 就绪：正常 `{ status: "ready" }`；启动中返回 503 `{ status: "starting" }`，地图或持久化异常返回 503 `{ status: "degraded", checks }` |
 | `GET` | `/metrics` | Prometheus 文本指标；设置 `METRICS_TOKEN` 后需 `X-Metrics-Token` 或 `Authorization: Bearer <token>` |
+
+指标标签只取低基数维度（HTTP 按路由模板而非原始 URL，迷雾投影按 `surface`/`viewer`）；禁止把 `gameId`、`playerId` 等放进标签。4.1.8 新增 `tactical_fog_projection_duration_ms`（迷雾历史投影耗时，按 `surface` = `state` / `events_list` / `sse_handshake` 与 `viewer` = `player` / `spectator` / `public`）、`tactical_fog_frame_projection_duration_ms`（SSE 单帧投影）与 `tactical_round_resolve_duration_ms` / `tactical_round_resolve_steps`（同时回合分步结算，步数单独成指标而不当标签——`actionsPerTurn` 只校验下界，步数无上限）。

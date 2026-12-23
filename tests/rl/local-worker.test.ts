@@ -255,16 +255,16 @@ describe('local engine worker simultaneous mode', () => {
   }
 
   async function planAndCommit(seat: string, algorithm = 'random-sim'): Promise<PlanState> {
-    let state = await handleCommand({ cmd: 'state' }) as PlanState;
     for (let step = 0; step < 40; step++) {
       const result = await handleCommand({ cmd: 'decide', owner: seat, algorithm }) as DecideResult;
       if (result.endTurn) {
         return await handleCommand({ cmd: 'apply', owner: seat, action: { type: 'end_turn' } }) as PlanState;
       }
       if (!result.action) throw new Error('decide returned neither action nor endTurn');
-      state = await handleCommand({
+      // 中间状态无人读取，只为推进 worker；最终状态由 end_turn 分支返回。
+      await handleCommand({
         cmd: 'apply', owner: seat, action: { type: result.action.type, ...result.action.payload },
-      }) as PlanState;
+      });
     }
     throw new Error(`${seat} did not commit within 40 actions`);
   }

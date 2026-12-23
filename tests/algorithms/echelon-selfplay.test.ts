@@ -68,7 +68,6 @@ async function playSelfplay(mapId: string, seed: number, maxRounds = 60) {
   addLobbyPlayer(game, 'B');
   const started = startGame(game, globalEventBus, mulberry32(seed));
   expect(started.ok).toBe(true);
-  const seats = Object.keys(game.players) as PlayerId[];
   const illegal: string[] = [];
   const types = new Set<string>();
   let decisions = 0;

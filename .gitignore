@@ -38,6 +38,10 @@ arena/*.lock
 
 # Temporary debug state snapshots
 /*.json
+# 仓库根的工程配置文件必须显式放行（package.json / package-lock.json / tsconfig.json
+# 靠「已跟踪」身份绕过 /*.json，新文件不加白就会被静默忽略：4.1.8 的 biome.json 曾在
+# 本地 lint 全绿而 CI 因缺配置直接失败）。
+!/biome.json
 /nul
 skill.zip
 

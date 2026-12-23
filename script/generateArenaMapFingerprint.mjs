@@ -159,7 +159,7 @@ export function fingerprintMap(id, config) {
   const hqDistance = hq[0] && hq[1] ? hexDist(hq[0], hq[1]) : null;
 
   // 出生点→HQ、出生点→最近控制点（有控制点时）。
-  const spawnMetrics = SEATS.map((s, i) => {
+  const spawnMetrics = SEATS.map((_s, i) => {
     const toHq = spawns[i].length && hq[i]
       ? spawns[i].map(p => hexDist(p, hq[i])).reduce((a, b) => Math.min(a, b)) : null;
     const toCp = spawns[i].length && cps.length

@@ -1,5 +1,5 @@
 // src/engine/deployment.ts
-import type { GameState, PlayerId, Position, Unit, UnitType } from '../types.js';
+import type { GameState, PlayerId, Unit, UnitType } from '../types.js';
 import type { EventBus } from '../events/bus.js';
 import type { Result } from './result.js';
 import { hexDistance } from './hex.js';

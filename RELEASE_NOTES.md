@@ -4,6 +4,30 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.1.8
+
+### 变更
+
+- **新增静态检查门禁**：`npm run lint`（Biome）拦未使用的导入/变量、隐式 `any` 声明与遮蔽全局名，已接入 CI；首轮清掉 38 处存量问题（主要是死代码与无类型声明），`public/` 因测试靠源码切片取符号暂不纳入。见 [README.md](README.md)。
+- **新增配置文件入库门禁**：`.gitignore` 的 `/*.json` 会静默忽略新增的根目录 `.json`，新加的 `biome.json` 曾在本地全绿而 CI 因缺配置直接失败（Biome 无配置时退回默认规则，报出 4 万+ 错误）；现显式放行并用单测锁定。见 [README.md](README.md)。
+- **新增覆盖率门禁**：`npm run test:coverage` 校验 `src/` 覆盖率阈值（statements 84 / branches 77 / functions 89 / lines 87，只防退化），已接入 CI；当前基线 86 / 79 / 91 / 90。
+- **CI 提速**：同一分支连续推送时取消上一轮任务；镜像构建改用 buildx + GHA 层缓存；覆盖率采集使 test job 时限从 10 分钟放到 15 分钟。
+- **新增 `npm run test:fast`**：跳过 12 个算法自博弈用例（占全量耗时约 47%）供本地快速回归，182 文件 / 2,331 例约 68s；`npm test` 与 CI 仍跑全量，语义不变。
+- **热点可观测性**：迷雾投影与同时回合分步结算此前在 `/metrics` 里完全不可见，新增 4 个指标（标签只取低基数维度）。见 [docs/API.md](docs/API.md)。
+
+### 修复
+
+- **随机图模式表漂移**：`script/generateArenaLeaderboard.mjs` 的 `RANDOM_MAP_MODES` 此前无任何测试锁定，漏改会让歼灭/歼灭+同时随机图局掉进「未知地图按 standard」兜底而算进顺序榜；现与权威表对齐断言。
+- **horizon 自博弈用例依赖墙钟**：`multiStepUnits` 断言取决于搜索是否吃满 900ms 预算，CPU 争用（全量并行、覆盖率采集）下预算提前到点会使断言偶发失败（基线代码在 16 核打满时即可复现）；用例现固定 `HORIZON_TIME_MS`，单文件耗时几乎不变。
+
+### 移除
+
+- 删除零引用的 `src/engine/specs.ts`（自始未被任何模块 import）。
+
+### 测试与验证
+
+- 新增跨语言随机图表契约测试、热点埋点回归（断言指标标签基数有界）与工具链配置入库门禁；`npm run lint`、`npm run check-version`、`npm run check-readme`、`npm run build` 通过，全量 `npm test` **196 文件 / 2,384 例全过**，覆盖率 86.15% / 79.47% / 91.14% / 89.67%。
+
 ## 4.1.7
 
 ### 变更

@@ -10,7 +10,7 @@
 // 索引按 (mtimeMs, size) 校验，文件变化时只重建对应条目。
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync, type Stats } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -188,7 +188,7 @@ function loadRecords(log: (msg: string) => void): Map<string, IndexedRecord> {
     for (const fileName of names.sort()) {
       if (!fileName.endsWith('.json')) continue;
       const full = join(dir, fileName);
-      let stat;
+      let stat: Stats;
       try {
         stat = statSync(full);
         if (!stat.isFile()) continue;
@@ -264,7 +264,7 @@ export async function recordsRoutes(app: FastifyInstance): Promise<void> {
     const entry = entries.get(id);
     if (!entry) return reply.code(404).send({ error: '找不到该回放', code: 'record_not_found' });
     const full = join(RECORDS_DIR, id);
-    let stat;
+    let stat: Stats;
     try {
       stat = statSync(full);
       if (!stat.isFile()) throw new Error('not a file');

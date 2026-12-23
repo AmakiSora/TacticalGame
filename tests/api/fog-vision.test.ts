@@ -518,7 +518,6 @@ describe('resident SSE connection (no close): live vision frames', () => {
   function moveOwnUnitOnlyA(game: GameState): Record<string, string[]> {
     const before = expectedVision(game);
     const seatA = 'player_a' as PlayerId;
-    const others = (Object.keys(game.players) as PlayerId[]).filter(id => id !== seatA);
     for (const step of [1, 2, 3]) {
       for (const unit of game.units.filter(u => u.owner === seatA && u.alive)) {
         for (const [dq, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]] as const) {
@@ -556,7 +555,6 @@ describe('resident SSE connection (no close): live vision frames', () => {
     const baseline = history.find(f => f.event.vision !== undefined)!;
     expect(baseline.type).toBe('game_start');
     sameVision(baseline.event.vision!, expectedVision(game));
-    const historyCount = history.length;
     raw.frames.length = 0;
 
     // 2) 只影响 A 的事件：同一连接上只收到 A 增量（只含 A 的键，其他座位不出现）。

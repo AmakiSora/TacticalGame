@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { globalStore } from '../state/store.js';
 import { globalEventBus } from '../events/bus.js';
 import type { GameEvent } from '../types.js';
-import { inc, setGauge } from '../utils/metrics.js';
+import { inc, observe, setGauge } from '../utils/metrics.js';
 import { isFogGame, resolveViewer } from './auth.js';
 import { fogViewerSeqOf, isFogPublicRevealed, projectEventForViewer, projectFogHistoryForViewer } from '../engine/fog.js';
 import { projectSpectatorEvent, projectSpectatorEvents } from './fog-vision.js';
@@ -70,6 +70,7 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
         Number.isFinite(headerAfter) ? headerAfter : 0,
       );
       const viewerId = viewer.kind === 'player' ? viewer.player : null;
+      const projectionStarted = Date.now();
       // 观战与终局 public 的事件：全量 + 剥离固化表 + 引擎固化的增量 vision。
       // 终局 player 仍按自己的观者序号与固化投影（vision 绝不给玩家）。
       const spectatorLike = fog && viewer.kind !== 'player'
@@ -81,6 +82,14 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
         : spectatorLike
           ? projectSpectatorEvents(game, game.events.filter(e => e.seq > after))
           : projectFogHistoryForViewer(game, viewerId, after);
+      // 历史补发与 SSE 握手是迷雾投影的两条热路径；与状态接口共用同一指标名，
+      // 用 surface 标签区分（低基数：只有三个取值）。
+      if (fog) {
+        observe('tactical_fog_projection_duration_ms', Date.now() - projectionStarted, {
+          surface: wantsSse ? 'sse_handshake' : 'events_list',
+          viewer: viewer.kind,
+        });
+      }
 
       if (!wantsSse) {
         return { events: filtered };
@@ -197,6 +206,7 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
         // 观者序号，终局 public 用原始全量 + 全局 seq。
         let visible: GameEvent | null = ev;
         if (fog) {
+          const frameStarted = Date.now();
           if (spectatorLike) {
             // 实时帧：frozen=true 跳过旧档补种子，只透传引擎固化的 vision。
             visible = projectSpectatorEvent(game, ev, true);
@@ -205,6 +215,11 @@ export async function eventsRoutes(app: FastifyInstance): Promise<void> {
             const projected = seq === null ? null : projectEventForViewer(game, ev, viewerId);
             visible = projected && seq !== null ? { ...projected, seq } : null;
           }
+          // 单帧投影通常亚毫秒，指标的用途是抓「旧存档无固化表→按当前状态重算」
+          // 造成的慢帧；不拆细标签，保持单条 series。
+          observe('tactical_fog_frame_projection_duration_ms', Date.now() - frameStarted, {
+            viewer: viewer.kind,
+          });
         }
         if (!visible) return;
         const frame = encodeSseEvent(visible);

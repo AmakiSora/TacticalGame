@@ -57,7 +57,7 @@ function newGame(mapId = 'artillery-zone', seed = 11): GameState {
   return game;
 }
 
-function tryEngine(game: GameState, owner: PlayerId, apply: (clone: GameState) => { ok: boolean; code?: string }) {
+function tryEngine(game: GameState, _owner: PlayerId, apply: (clone: GameState) => { ok: boolean; code?: string }) {
   const clone = structuredClone(game);
   const result = apply(clone);
   return { ok: result.ok, code: result.ok ? null : result.code ?? null, after: clone };
@@ -72,10 +72,6 @@ function setRound(game: GameState, round: number) {
   game.turn.roundNumber = round;
   game.turn.turnNumber = round;
   game.artillery = artilleryStateForRound(game, round);
-}
-
-function setKey(set: Set<string>) {
-  return [...set].sort();
 }
 
 describe('shrinkroll mirror: reachable & move', () => {
@@ -513,7 +509,6 @@ describe('shrinkroll mirror: turn boundary / artillery / elimination', () => {
     // 半径 1 → 0，轮界 tick 会把圈外单位全打死并当场淘汰 B —— 一旦 tick 跑到累积之前，
     // 累积就再也不会发生（controlHold 停在 0、round 停在 16），用例必挂。
     const game = newGame('trench-run', 21);
-    const owner: PlayerId = 'player_a';
     setRound(game, 15);
     const offCenter = game.cells.filter(cell => Math.max(Math.abs(cell.q), Math.abs(cell.r), Math.abs(-cell.q - cell.r)) > 0);
     expect(offCenter.length).toBeGreaterThan(6);

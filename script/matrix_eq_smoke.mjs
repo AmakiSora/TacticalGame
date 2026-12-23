@@ -12,7 +12,7 @@
 // 用法：node script/matrix_eq_smoke.mjs [下载目录中的 matrix-eq.mjs 路径]
 
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -163,12 +163,6 @@ function covered(from, unitType, kind, target, range) {
   return null;
 }
 
-function legalOccupant(state, q, r) {
-  for (const u of state.units) if (u.alive && u.q === q && u.r === r) return u;
-  for (const hq of Object.values(state.headquarters)) if (hq.alive && hq.q === q && hq.r === r) return hq;
-  return null;
-}
-
 function inBounds(state, q, r) {
   return state.cells.some(c => c.q === q && c.r === r);
 }
@@ -205,7 +199,7 @@ function deployOriginOf(state, owner, fromId) {
   return null;
 }
 
-function terrainReachableOf(state, from, range, projection) {
+function terrainReachableOf(state, from, range, _projection) {
   const visited = new Set([key(from)]);
   const result = [];
   const frontier = [{ q: from.q, r: from.r, d: 0 }];

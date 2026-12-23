@@ -1,7 +1,7 @@
 #!/usr/bin/env -S npx tsx
 // Independent standard-mode black-box evaluator. No GameStore.save or official arena writes.
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync, type Stats } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -127,7 +127,7 @@ export function validateOutput(output: string): void {
   for (const part of ['', ...parts]) {
     if (part) cursor = join(cursor, part);
     // lstat also catches dangling links (existsSync alone would not).
-    let stat;
+    let stat: Stats;
     try { stat = lstatSync(cursor); }
     catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;

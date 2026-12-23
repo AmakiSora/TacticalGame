@@ -151,7 +151,6 @@ describe('fog combat reveal', () => {
     const bus = new EventBus();
     const a = unitOf(game, 'player_a');
     const b = unitOf(game, 'player_b');
-    const c = unitOf(game, 'player_c');
     retype(game, a, 'ranger');
     retype(game, b, 'heavy');
     b.hp = 5;

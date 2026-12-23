@@ -14,5 +14,23 @@ export default defineConfig({
     // 代价仅是真挂死的用例 15s 才报失败（原 5s）。
     testTimeout: 15_000,
     hookTimeout: 30_000,
+
+    // 覆盖率只对 src/ 计量：public/ 是浏览器脚本（靠 readFileSync + vm 切片测，
+    // 覆盖率对其无意义），algorithms/、rl/、script/ 不在 vitest 采集范围内。
+    // 阈值按 4.1.8 基线（statements 86.15 / branches 79.49 / functions 91.05 /
+    // lines 89.64）留 2–3 个点余量设定，只防退化、不是目标值；后续提升覆盖率时
+    // 应同步上调阈值（只升不降），否则新增的死代码不会被门禁发现。
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      reporter: ['text-summary', 'json-summary'],
+      reportsDirectory: './coverage',
+      thresholds: {
+        statements: 84,
+        branches: 77,
+        functions: 89,
+        lines: 87,
+      },
+    },
   },
 });

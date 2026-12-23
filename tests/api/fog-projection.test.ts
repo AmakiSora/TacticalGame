@@ -310,7 +310,7 @@ describe('fog state projection', () => {
     const visibleIds = new Set((await fetchFogState(app, gameId, { player: seats[0]!.token }))
       .body.units.map(unit => unit.id));
     const hidden = game.units.find(unit => unit.owner === 'player_b' && !visibleIds.has(unit.id))!;
-    const hiddenEvent = appendEvent(game, globalEventBus, 'move', {
+    appendEvent(game, globalEventBus, 'move', {
       owner: 'player_b', unitId: hidden.id,
       fromQ: hidden.q, fromR: hidden.r, toQ: hidden.q + 1, toR: hidden.r,
     });

@@ -1,9 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  getMapConfig, getMapConfigForMode, listMaps, loadMaps, resetConfig, resolveMapConfig, validateGeneratedMap,
+  getMapConfig, getMapConfigForMode, listMaps, loadMaps, resolveMapConfig, validateGeneratedMap,
 } from '../../src/config/loader.js';
 import { multiModeMap, MULTI_MODE_MAP_ID } from '../fixtures/multiModeMap.js';
 

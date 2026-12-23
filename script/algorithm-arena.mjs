@@ -21,7 +21,7 @@
 //   --trace N     打印前 N 次决策的候选效用（诊断用）
 //   --strict      出现任何非法动作即以退出码 1 结束（适合 CI）
 import { pathToFileURL } from 'node:url';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadMaps } from '../src/config/loader.js';
@@ -119,7 +119,6 @@ function applyAction(game, owner, action) {
   }
 }
 
-const load = async (name, file) => (file ? (await import(pathToFileURL(resolve(process.cwd(), file)).href)).default : await loadAlgorithm(name));
 const loadSeat = async (name, file) => {
   const mod = file
     ? (await import(pathToFileURL(resolve(process.cwd(), file)).href)).default

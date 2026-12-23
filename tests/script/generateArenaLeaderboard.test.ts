@@ -13,8 +13,10 @@ import {
   loadMatches,
   loadMapModes,
   mulberry32,
+  RANDOM_MAP_MODES as LEADERBOARD_RANDOM_MAP_MODES,
 } from '../../script/generateArenaLeaderboard.mjs';
 import { RETIRED_VERSIONS } from '../../script/modelStatus.mjs';
+import { RANDOM_MAP_MODES } from '../../src/config/randomMap.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -133,6 +135,14 @@ describe('loadMatches winner 校验（审计 #76）', () => {
 });
 
 describe('按玩法模式归档对局', () => {
+  // 跨语言副本：src/config/randomMap.ts（权威）、本脚本、rl/evaluation/{round_robin,evaluate_cross}.py
+  // 各有一份 RANDOM_MAP_MODES，Python 两份已有 tests/rl 互等断言，本脚本此前没有任何锁定。
+  // 漏改的后果很具体：随机图对局会掉进「未知地图按 standard」的兜底，把歼灭/歼灭+同时局
+  // 算进顺序榜，所以这里直接对齐权威表。
+  it('随机图 id → 模式与 src/config/randomMap.ts 完全一致', () => {
+    expect(LEADERBOARD_RANDOM_MAP_MODES).toEqual(RANDOM_MAP_MODES);
+  });
+
   it('loadMapModes 读取地图 mode，未知地图按 standard 兼容', () => {
     const modes = loadMapModes();
     expect(modes.get('default')).toBe('standard');

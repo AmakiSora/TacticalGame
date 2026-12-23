@@ -14,10 +14,19 @@ import {
   queueWaitAction,
 } from '../../src/engine/planning.js';
 import { globalEventBus } from '../../src/events/bus.js';
-// @ts-expect-error 算法模块为 ESM .mjs，无类型声明
-import horizon from '../../algorithms/builtin/horizon.mjs';
 // @ts-expect-error 工具库为 ESM .mjs，无类型声明
 import * as utils from '../../algorithms/lib/game-utils.mjs';
+
+// horizon 的单轮墙钟预算在模块加载时从 HORIZON_TIME_MS 读取（PARAMS.timeBudgetMs，默认
+// 900ms），而本文件断言的 multiStepUnits 取决于搜索是否吃满预算：CPU 争用（全量并行、
+// 覆盖率采集）会让预算提前到点，搜索被截断到次优计划，「同一单位跨行动点多次行动」就可能
+// 归零——基线代码在 16 核打满时即可复现（与本版本改动无关）。静态 import 会被提升到
+// 赋值之前，所以必须在赋值之后动态导入；放大后单文件耗时几乎不变（搜索本就自然收敛）。
+process.env.HORIZON_TIME_MS = '100000';
+// @ts-expect-error 算法模块为 ESM .mjs，无类型声明
+const horizon = (await import('../../algorithms/builtin/horizon.mjs')).default as {
+  decide: (view: unknown, utils: unknown, opts: { owner: string }) => Promise<{ type: string; payload: Record<string, unknown> } | null>;
+};
 
 loadMaps();
 

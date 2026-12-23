@@ -8,10 +8,17 @@ on:
 permissions:
   contents: read
 
+# 同一分支连续推送时取消上一轮还在跑的任务：单轮 test+rl-test+e2e 合计可达 20 分钟，
+# 推送频繁时排队会累积成倍等待。注意只对同一 ref 生效，不同分支互不干扰。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 覆盖率采集让全量套件从约 90s 拉长到约 170s，留出余量（原 10 分钟偏紧）。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -21,9 +28,19 @@ jobs:
       - run: npm ci
       - run: npm run check-version
       - run: npm run check-readme
+      - run: npm run lint
       - run: npm run build
-      - run: npm test
-      - run: docker build --tag tactical-game:ci .
+      # 覆盖率阈值见 vitest.config.ts（只防退化，基线 86/79/91/90）。
+      - run: npm run test:coverage
+      # 用 buildx + GHA 缓存：Dockerfile 分层合理，package-lock 与 src 未变时可复用
+      # npm ci / tsc / vite 各层，省掉每次从零构建。--load 保留本地 tag 供下面冒烟。
+      # runner 自带 buildx 默认 builder，不额外引入 action。
+      - name: Build image
+        run: |
+          docker buildx build \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            --load --tag tactical-game:ci .
       # 构建全绿 ≠ 容器起得来：dist/ 里有两处逃出 dist/ 的相对 import
       # （../../script/modelStatus.mjs、../../algorithms/registry.mjs），Dockerfile 漏 COPY
       # 就是启动期 ERR_MODULE_NOT_FOUND，只有真把容器起来才能发现（3.5.4 漏 modelStatus 即此）。

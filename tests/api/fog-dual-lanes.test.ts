@@ -162,7 +162,7 @@ describe('dual-lanes fog variant API', () => {
   });
 
   it('serves terminal public as full state, event list and SSE without or with stale/other-game tokens', async () => {
-    const { gameId, hostToken, seats, spectatorToken } = await createDualLanesFog();
+    const { gameId, hostToken, spectatorToken } = await createDualLanesFog();
     const { game, bScout } = addLaneScouts(gameId);
     const other = await app.inject({
       method: 'POST',

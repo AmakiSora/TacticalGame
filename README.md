@@ -2,7 +2,7 @@
 
 尖顶六边形、轴坐标 `q/r` 的回合制多人战棋，支持 2-8 名玩家自由混战。游戏提供 `standard`（顺序）、`annihilation`（歼灭）、`simultaneous`（同时回合）、`royale`（歼灭+同时）与 `fog`（迷雾+同时）五种模式，各模式规则、地图清单与人数限制统一以 [`skill/SKILL.md`](skill/SKILL.md) 与 `GET /api/maps` 为准。
 
-当前版本：`4.1.7`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
+当前版本：`4.1.8`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
 
 ## 技术栈
 
@@ -116,10 +116,13 @@ npm run export-state
 
 ```bash
 npm run check-readme
+npm run lint
 npm run build
 npm test
+npm run test:coverage
+npm run test:fast
 npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run check-readme` 校验 README 的入口链接、摘要小节边界与规则字段/数值回流。浏览器回归覆盖桌面和移动端，在 `127.0.0.1:32106` 启动不读写真实存档的独立服务；失败截图与 trace 写入 `temp/e2e-results/`。已有 Chrome / Edge 时可设置 `PLAYWRIGHT_CHANNEL=chrome` / `msedge` 使用本机浏览器。
+`npm run check-readme` 校验 README 的入口链接、摘要小节边界与规则字段/数值回流；`npm run lint`（Biome）拦未使用的导入/变量、隐式 `any` 声明与遮蔽全局名。`npm run test:coverage` 在全量用例上校验 `src/` 覆盖率阈值（见 `vitest.config.ts`，只防退化）；`npm run test:fast` 跳过算法自博弈用例用于本地快速回归，CI 仍跑全量。浏览器回归覆盖桌面和移动端，在 `127.0.0.1:32106` 启动不读写真实存档的独立服务；失败截图与 trace 写入 `temp/e2e-results/`。已有 Chrome / Edge 时可设置 `PLAYWRIGHT_CHANNEL=chrome` / `msedge` 使用本机浏览器。

@@ -2238,8 +2238,6 @@ function loadHardeningHarness(file: string, options: { events?: any[]; step?: nu
   const geometry = ['hexToRaw', 'hexToPixel', 'cubeRound', 'pixelToHex', 'hexCorners', 'pathHex', 'hexCornersRaw', 'computeLayout']
     .map(name => fnSource(source, name)).join('\n');
   const constants = slice(source, 'const UNIT_NAMES =', 'function entityShortName(');
-  const constantsEnd = source.indexOf('const CONTROL_POINT_SHORT_NAMES');
-  const cpConstants = source.slice(constantsEnd, source.indexOf('\n', constantsEnd) + 1);
   const labelsBlock = slice(source, 'const EVENT_LABELS = {', 'const PHASE_LABELS');
   const phasBlock = slice(source, 'const PHASE_LABELS = {', 'const MODE_LABELS');
 
@@ -2252,7 +2250,6 @@ function loadHardeningHarness(file: string, options: { events?: any[]; step?: nu
     drawerDetail: elsById['drawer-event-detail'], drawerSel: elsById['drawer-selection'], turnInfo: elsById['turn-info'],
   };
   const keyboardHandlers: Array<(e: any) => void> = [];
-  let played = 0;
   const documentMock = {
     getElementById: (id: string) => elsById[id] ?? null,
     addEventListener: (type: string, fn: (e: any) => void) => { if (type === 'keydown') keyboardHandlers.push(fn); },

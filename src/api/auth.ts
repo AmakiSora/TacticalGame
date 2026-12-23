@@ -12,6 +12,7 @@ import {
 } from '../engine/fog.js';
 import type { GameEvent } from '../types.js';
 import { projectSpectatorEvents, shouldExposeViewerVision, viewerVisionFor } from './fog-vision.js';
+import { observe } from '../utils/metrics.js';
 
 const errorStatus: Record<string, number> = {
   game_not_found: 404,
@@ -332,9 +333,15 @@ export function sanitizeGameForResponse(
       body.events = projectSpectatorEvents(game, events);
     } else {
       // 进行中历史按观者序号（seq 已改写）；终局 public 由 engine 返回原始全量 + 全局 seq。
+      // 长局的历史投影是迷雾的主要开销（逐条投影 + 观者序号过滤），单独计时便于定位。
+      const started = performance.now();
       body.events = publicRevealed
         ? projectSpectatorEvents(game, events)
         : projectFogHistoryForViewer(game, fogViewerId, 0);
+      observe('tactical_fog_projection_duration_ms', performance.now() - started, {
+        surface: 'state',
+        viewer: viewer.kind,
+      });
     }
   }
   if (projection.config !== false) body.config = structuredClone(config);

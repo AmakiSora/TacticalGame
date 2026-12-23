@@ -318,7 +318,7 @@ async function planPhase(state, bot, owner, meter) {
 
 // ---------------------------------------------------------------- 回合生命周期
 
-function applyBoundaryIncome(state, round) {
+function applyBoundaryIncome(state, _round) {
   // 自第 2 回合起：基础收入 + 据点收入；维修站治疗相邻友军。
   for (const owner of SEAT_ORDER) {
     if (state.players[owner].status !== 'active') continue;
@@ -355,33 +355,6 @@ function grantComeback(state, round) {
       state.resources[o].supplies += cfg.amountPerRound;
     }
   }
-}
-
-function emitRoundResolved(state, round, queues, preBoard) {
-  const results = {};
-  for (const [owner, queue] of Object.entries(queues)) {
-    results[owner] = queue.map(a => {
-      if (a.type === 'move') {
-        const u = preBoard.units.find(x => x.id === a.unitId);
-        return { type: 'move', owner, status: 'executed', unitId: a.unitId,
-          detail: { fromQ: u?.q, fromR: u?.r, toQ: a.q, toR: a.r } };
-      }
-      if (a.type === 'attack') {
-        return { type: 'attack', owner, status: 'executed', unitId: a.attackerId,
-          detail: { attackerId: a.attackerId, q: a.q, r: a.r } };
-      }
-      if (a.type === 'heal') {
-        return { type: 'heal', owner, status: 'executed', unitId: a.supportId,
-          detail: { supportId: a.supportId, q: a.q, r: a.r } };
-      }
-      if (a.type === 'deploy') {
-        return { type: 'deploy', owner, status: 'executed',
-          detail: { cost: map.units[a.unitType]?.cost ?? 0 } };
-      }
-      return { type: a.type, owner, status: 'executed' };
-    });
-  }
-  state.events.push({ type: 'round_resolved', roundNumber: round, results });
 }
 
 async function playGame(gameId, seatA, seatB, rngSeed) {

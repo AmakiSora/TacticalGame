@@ -863,7 +863,7 @@ describe('simultaneous resolution', () => {
 
   it('force-resolves with only partially committed players', () => {
     const { game, bus } = createStandoffGame();
-    const [a, b] = game.turn.turnOrder as [PlayerId, PlayerId];
+    const [, b] = game.turn.turnOrder as [PlayerId, PlayerId];
     const unitB = game.units.find(u => u.owner === b && u.type === 'infantry')!;
     place(unitB, -4, -1);
     expect(queueMoveAction(game, b, unitB.id, -3, 0).ok).toBe(true);

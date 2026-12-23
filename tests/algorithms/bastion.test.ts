@@ -16,7 +16,6 @@ import { addLobbyPlayer, createLobby } from '../../src/state/store.js';
 import type { AdjudicationSnapshot, GameState, PendingAction, PlayerId, PlayerRecord } from '../../src/types.js';
 
 const OWNER: PlayerId = 'player_a';
-const ENEMY: PlayerId = 'player_b';
 const utils = Object.freeze({ hexDistance, hexKey, hexNeighbors, hexRange, isValidHex });
 
 type Action =

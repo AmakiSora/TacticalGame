@@ -4,7 +4,7 @@
 // rl/runners/run_model.py，让训练好的模型作为普通玩家参与 REST 对局。
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, type Stats } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
@@ -292,7 +292,7 @@ export function refreshRlModels(): RlModelInfo[] {
   const next: RlModelInfo[] = [];
   for (const file of files) {
     const full = join(MODELS_DIR, file);
-    let stat;
+    let stat: Stats;
     try {
       stat = statSync(full);
       if (!stat.isFile()) continue;

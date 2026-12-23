@@ -138,7 +138,8 @@ export function hexLineBetween(from: Position, to: Position): Position[] {
     const y = -x - z;
     const [qx, rx] = floorDivRem(x, distance);
     const [qz, rz] = floorDivRem(z, distance);
-    const [qy, ry] = floorDivRem(y, distance);
+    // y 只用于取余数 ry（三个余数之和决定取整方向），格坐标 qy 用不上。
+    const [, ry] = floorDivRem(y, distance);
     // 三个余数之和必为 0、distance 或 2·distance：
     // - 0：插值点正落在格中心，唯一格；
     // - distance：需把一个轴向上取整，取余数最大的轴（并列=公共边，全取）；
@@ -402,22 +403,6 @@ function payloadNumber(payload: Record<string, unknown>, key: string): number | 
 function payloadUnitId(payload: Record<string, unknown>, key: string): string | null {
   const value = payload[key];
   return typeof value === 'string' && value.length > 0 ? value : null;
-}
-
-/** 只在事件确实携带、且该单位对观者不可见时删除对应键。 */
-function redactHiddenUnit(
-  payload: Record<string, unknown>,
-  key: string,
-  game: GameState,
-  viewer: PlayerId | null,
-  isVisible: (unit: Unit) => boolean,
-): void {
-  const unitId = payloadUnitId(payload, key);
-  if (!unitId) return;
-  const unit = game.units.find(candidate => candidate.id === unitId);
-  if (!unit) return;
-  if (viewer && (unit.owner === viewer || isVisible(unit))) return;
-  delete payload[key];
 }
 
 function projectScoresForViewer(

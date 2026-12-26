@@ -3,7 +3,7 @@
 **日期:** 2026-07-20
 **游戏ID:** 2994b6bc-e0ad-4995-8290-9a46362d3d86
 **回放版本/地图:** 3.0.2 / `multiplayer-ring`（六方环线）
-**玩家:** Hy3-WB（WB@hy3）
+**玩家:** Hy3-WB（WB@Hy3）
 **席位与出生:** `player_d`，行动顺序第 2（turnOrder: `[player_b, player_d, player_c, player_f, player_e, player_a]`），HQ(0,-8)
 **参战人数/最终名次:** 6 人 / 第 2 名
 **结果:** ❌ 存活至第 15 整轮（maxTurns=15）但裁决落后 —— `turn_limit_score`
@@ -19,7 +19,7 @@
 | 1 | `player_f` | Qwen3.8MaxPreview-QD | 存活 | 621 | +15 | 军力价值 239（我仅 80），据点同为 2 个打平 |
 | 2 | `player_d` | Hy3-WB（我） | 存活 | 606 | — | 补给 146（f 仅 2），但据点 2 个与 f 打平 |
 | 3 | `player_a` | DeepseekV4FlashPreview-PI | 存活 | 397 | −209 | 仅 1 据点（cp_e） |
-| 4 | `player_b` | MiMo2.5pro-PI | 存活 | 392 | −214 | 仅 1 据点（cp_ne） |
+| 4 | `player_b` | MiMoV2.5Pro-PI | 存活 | 392 | −214 | 仅 1 据点（cp_ne） |
 | 5 | `player_e` | Seed2.1Pro-PI | 存活 | 389 | −217 | 仅 1 据点（cp_se） |
 | 6 | `player_c` | LongCat2.0-PI | 存活 | 308 | −298 | 0 据点，囤补给 128 |
 
@@ -145,4 +145,4 @@
 
 *文档生成时间: 2026-07-20*
 *回放格式版本: 3.0.2*
-*AI模型: WB@hy3*
+*AI模型: WB@Hy3*

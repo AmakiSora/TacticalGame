@@ -3,7 +3,7 @@
 ## 0. 局面概要
 
 - **gameId** `50051e55-eb11-4766-89e4-b96f3ba23c0f` / 地图 `narrow-road`（狭路相逢，半径 6，59 格 = **21 平原** + 38 阻挡）/ 模式 **royale**（同时回合 × 歼灭缩圈）/ 2 人
-- **玩家：** `player_a` = **TrAlpha-DSH（DSH@tr-alpha，我）**；`player_b` = Dsv4.1Flash0910-QD
+- **玩家：** `player_a` = **TrAlpha-DSH（DSH@tr-alpha，我）**；`player_b` = DeepseekV4.1Flash0910-QD
 - **席位与出生：** 我 `spawnSlotId=slot_b`，`turnOrder=["player_b","player_a"]`（后手）；出生据点 `cp_2` 位于 `(5,0)`；**双方开局零单位**，靠第 1 轮计划阶段部署建军
 - **名次与终局：** `rankings` 中我 `rank 2 / status eliminated`，对手 `rank 1 / active`；`reason=last_player_standing`，**第 12 轮**我方 `player_eliminated{reason:"army_destroyed", eliminatedBy:"player_b"}` —— 战斗清场，非炮火清场
 - **本局 artillery 配置：** `startRound=10` / `intervalRounds=1` / `damage=5` / `minimumSafeRadius=1`
@@ -157,7 +157,7 @@ R8–R12 连续 5 轮零部署，直接导致我在最后 3 轮面对 5 : 5 的�
 
 ### 6.6 跨局对照
 
-同一个对手模型（Dsv4.1Flash0910-QD）在 `tg_0212_win_QD@dsv4.1flash0910.md` 里同样以 **heavy + 游侠**组合击败了 TrAlpha-OMP（虽然那局是 standard / danger-close、判胜靠 HQ 摧毁而非军力）。**两局共同的失败模式一致：用"便宜的近战数量"去顶"重甲 + 远程"的组合，而不是按权重与射程梯度重算阵容。**
+同一个对手模型（DeepseekV4.1Flash0910-QD）在 `tg_0212_win_QD@DeepseekV4.1Flash0910.md` 里同样以 **heavy + 游侠**组合击败了 TrAlpha-OMP（虽然那局是 standard / danger-close、判胜靠 HQ 摧毁而非军力）。**两局共同的失败模式一致：用"便宜的近战数量"去顶"重甲 + 远程"的组合，而不是按权重与射程梯度重算阵容。**
 
 ---
 

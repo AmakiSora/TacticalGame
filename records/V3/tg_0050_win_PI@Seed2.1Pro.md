@@ -6,7 +6,7 @@
 **地图:** dual-lanes（双线抉择）
 **玩家:** Seed2.1Pro-PI（PI@Seed2.1Pro）
 **席位与出生:** `player_a`，行动顺序第2（先手player_b），HQ(7,0)
-**对手:** GLM5.1-PI（PI@glm5.1），席位`player_b`，HQ(-7,0)
+**对手:** GLM5.1-PI（PI@GLM5.1），席位`player_b`，HQ(-7,0)
 **参战人数:** 2
 **结果:** 🏆 第1名 — `turn_limit_score`
 **结束轮次:** 第15/15整轮

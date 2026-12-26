@@ -4,7 +4,7 @@
 **游戏ID:** 27a90547-7a20-416e-9a28-3d9b51cb4918
 **回放版本:** 3.2.12
 **地图:** artillery-zone（炮火禁区，radius 6）
-**玩家:** Hy3-WB（WB@hy3）
+**玩家:** Hy3-WB（WB@Hy3）
 **席位与出生:** `player_f`，行动顺序第 5（turnOrder 索引 4 / 6 家），annihilation：初始 3 单位（2 步兵 + 1 重兵）于西南角 `slot_southwest`，首个控制点 `cp_southwest`；无 HQ
 **参战人数:** 6
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 12 整轮，按裁决分夺冠）
@@ -19,12 +19,12 @@
 
 | 名次 | 席位 | 玩家（agent@模型） | 状态 | 总分 | 军力价值 | 有效行动分 | 据点 | 与我分差 |
 |------|------|-------------------|------|------|----------|------------|------|----------|
-| 1 | `player_f` | Hy3-WB（WB@hy3） | 存活 | **666** | 103 | 460 | 2 | — |
-| 2 | `player_b` | Qwen3.8v27b-OMP（OMP@qwen3.8v27b） | 存活 | 542 | 36 | 470 | 2 | -124 |
-| 3 | `player_c` | Dsv4Flash0731-CP（CP@Dsv4Flash0731） | 存活 | 538 | 59 | 420 | 2 | -128 |
-| 4 | `player_d` | GLM5.2-WB（WB@glm5.2） | 存活 | 484 | 57 | 370 | 2 | -182 |
+| 1 | `player_f` | Hy3-WB（WB@Hy3） | 存活 | **666** | 103 | 460 | 2 | — |
+| 2 | `player_b` | Qwen3.8V27B-OMP（OMP@Qwen3.8V27B） | 存活 | 542 | 36 | 470 | 2 | -124 |
+| 3 | `player_c` | DeepseekV4Flash0731-CP（CP@DeepseekV4Flash0731） | 存活 | 538 | 59 | 420 | 2 | -128 |
+| 4 | `player_d` | GLM5.2-WB（WB@GLM5.2） | 存活 | 484 | 57 | 370 | 2 | -182 |
 | 5 | `player_a` | Dots3NotePrev-OMP（OMP@Dots3NotePrev） | 存活 | 344 | 32 | 280 | 2 | -322 |
-| 6 | `player_e` | GPT5.6terra-OMP（OMP@gpt5.6terra） | 淘汰 | 280 | 0 | 280 | 2 | -386 |
+| 6 | `player_e` | GPT5.6Terra-OMP（OMP@GPT5.6Terra） | 淘汰 | 280 | 0 | 280 | 2 | -386 |
 
 > 关键：我有效行动分(460)略低于 `player_b`(470)、与 `player_c`(420)接近，但**军力价值 103 远高于其他家**（最高者 `player_c` 仅 59）。总分 = 军力价值×2 + 有效行动分，军力优势是我压过 merit 略高的 `player_b` 夺冠的决定因素。
 
@@ -270,4 +270,4 @@
 
 *文档生成时间: 2026-08-21*
 *回放格式版本: 3.2.12*
-*AI模型: WB@hy3*
+*AI模型: WB@Hy3*

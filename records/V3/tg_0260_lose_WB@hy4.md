@@ -124,7 +124,7 @@
 
 ## 与历史对局对比
 
-| 项目 | `tg_0054_win_PI@DeepseekV4ProPreview.md` | `tg_0068_win_OMP@Dsv4Flash0731.md` | `tg_0053_lose_OMP@step3.7flash.md` | 本局 `tg_0260` |
+| 项目 | `tg_0054_win_PI@DeepseekV4ProPreview.md` | `tg_0068_win_OMP@DeepseekV4Flash0731.md` | `tg_0053_lose_OMP@Step3.7Flash.md` | 本局 `tg_0260` |
 |---|---|---|---|---|
 | 人数/地图/席位 | 2 人 / danger-close / `player_a` 先手 | 2 人 / danger-close / `player_b` **左座后手** | 2 人 / danger-close / `player_b` 后手 | 2 人 / danger-close / `player_b` **左座先手**，HQ `(-2,0)` |
 | 路线 | 2 次爆破直插，胜 | heavy 落 `(-2,-1)` 两步爆破直插，胜 | 未拦截对手 heavy 贴脸，负 | **弃拆墙、外围绕行 9 步，负** |

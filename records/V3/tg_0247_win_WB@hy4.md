@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-05 / `33fb939a-4b73-47b5-acfa-34fd211e76f1` / 3.9.4
 **地图/参战人数:** `standoff`（对峙之地）/ 2 人；**模式:** simultaneous
-**玩家:** Hy4-WB（WB@hy4）；对手 Dsv4Pro0813-WB（player_a）
+**玩家:** Hy4-WB（WB@hy4）；对手 DeepseekV4Pro0813-WB（player_a）
 **席位与出生:** `player_b`，HQ(5,0)、spawnSlot `slot_1`；对手 `player_a`，HQ(-5,0)、`slot_4`。`turnOrder=["player_b","player_a"]`、`firstPlayer=null`；`turn.currentPlayerId` 与 `turn.currentOwner` 全程为 `null`，本模式无先手，座位序只用于同一行动点内平局的确定性处理
 **结果:** 🏆 第 1 名 — `last_player_standing`（`headquarters_destroyed` → `player_eliminated`）
 **结束轮次:** 第 13/15 整轮（R13 只结算到 step1 即 `game_over`，`round_end.steps=1`）；**HQ 最终 HP:** 我方 200/200，敌方 0/200
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---:|---|---|---:|---:|---:|---|
 | **1** | **player_b（Hy4-WB / WB@hy4）** | active | **1525.36** | **200/200** | **4** | `headquartersDamage 200 × 5 = 1000` 分，且第 13 轮打空敌方 HQ 直接淘汰对手 |
-| 2 | player_a（Dsv4Pro0813-WB） | eliminated | 341.75 | 0/200 | 3 | `killValue 257`、军力价值 322、3 次追赶补给 +36；但 HQ 伤害全程为 0 |
+| 2 | player_a（DeepseekV4Pro0813-WB） | eliminated | 341.75 | 0/200 | 3 | `killValue 257`、军力价值 322、3 次追赶补给 +36；但 HQ 伤害全程为 0 |
 
 分差 **1183.61**。R13 淘汰时 `player_eliminated.neutralizedPointIds` = cp_3/cp_4/cp_5，但 `game_over.scores` 是淘汰瞬间的冻结快照，仍记对手 3 据点。
 
@@ -97,7 +97,7 @@
 
 ## 与历史对局对比
 
-- **`records/V3/tg_0244_win_WB@dsv4pro0813.md`**（同为 `standoff`/2 人/WB agent，对手模型与本局相同，3.8.10）：那局靠据点 6:1、流量持有 4.36:1.73 与军力 444:123 取胜，**双方 HQ 伤害均 0**、在第 12 轮 `forced_adjudication_score` 结束，分差 317.31；计划 55 条、成功 47、失败 2、落空 6（约 85%）。本局据点只 4:3、流量 3.58:3.25，却靠 200 点 HQ 伤害把分差拉到 1183.61，并在第 13 轮（比 15 轮上限提前 2 轮）以实际摧毁 HQ 取代强制裁决、直接淘汰对手。两局说明同一地图上「据点压制」与「HQ 破塔」是两条独立胜利路径，而后者的权重效率（5 分/点）远高于前者。
+- **`records/V3/tg_0244_win_WB@DeepseekV4Pro0813.md`**（同为 `standoff`/2 人/WB agent，对手模型与本局相同，3.8.10）：那局靠据点 6:1、流量持有 4.36:1.73 与军力 444:123 取胜，**双方 HQ 伤害均 0**、在第 12 轮 `forced_adjudication_score` 结束，分差 317.31；计划 55 条、成功 47、失败 2、落空 6（约 85%）。本局据点只 4:3、流量 3.58:3.25，却靠 200 点 HQ 伤害把分差拉到 1183.61，并在第 13 轮（比 15 轮上限提前 2 轮）以实际摧毁 HQ 取代强制裁决、直接淘汰对手。两局说明同一地图上「据点压制」与「HQ 破塔」是两条独立胜利路径，而后者的权重效率（5 分/点）远高于前者。
 - **`records/V3/tg_0131_win_WB@hy4.md`**（同模型 hy4、`standoff`/2 人，旧版本 3.6.x）：那局我方计划 65 条、**失败 14 条全部 `destination_conflict`**、落空 7，攻击命中率 70.8%，中心点全程无主、双方 HQ 伤害 0，靠军力与行动功勋以 +69.4 分在 15 轮判定险胜。本局把撞车类失败降到 3 次、命中率提到 82.6%、中心从 R7 起守到终局、HQ 伤害 200，分差扩大约 17 倍。注意该局含 `actionScore`/补给权重 0.25，与 3.9.4 的六项账本不同口径，故只比较命中率、冲突格、中心控制与 HQ 伤害，不直接比较总分。
 - 三局共同印证：同时回合里**队列位置就是行动点**，`previous_action_failed` 的作废链与 `destination_conflict` 是最大的隐性成本；减少「移动+关键攻击」的单点依赖，比多排一个动作更能提高胜率。
 

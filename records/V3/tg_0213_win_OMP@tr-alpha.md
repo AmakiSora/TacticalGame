@@ -183,16 +183,16 @@
 
 | 对局 | 地图/模式 | 人数 | 胜方 | 结束原因 | 胜方 HQ 伤害 | 胜方据点 | 分差 |
 |---|---|---:|---|---|---:|---:|---:|
-| tg_0031（`c700eb87`） | multiplayer-ring / standard | 3 | WB@hy3 | `turn_limit_score` 第18轮 | **0** | — | — |
-| tg_0032（`13df0e82`） | multiplayer-ring / standard | 3 | WB@hy3 | `turn_limit_score` | **0** | — | — |
-| tg_0033（`7161c050`） | multiplayer-ring / standard | 3 | PI@longcat2.0 | `turn_limit_score` 第15轮 | **0** | 3 | — |
+| tg_0031（`c700eb87`） | multiplayer-ring / standard | 3 | WB@Hy3 | `turn_limit_score` 第18轮 | **0** | — | — |
+| tg_0032（`13df0e82`） | multiplayer-ring / standard | 3 | WB@Hy3 | `turn_limit_score` | **0** | — | — |
+| tg_0033（`7161c050`） | multiplayer-ring / standard | 3 | PI@LongCat2.0 | `turn_limit_score` 第15轮 | **0** | 3 | — |
 | tg_0037 | multiplayer-ring / standard | 3 | （OMP 家族第2名） | `turn_limit_score` 755 分 | **0** | 3 | — |
 | tg_0211（`9a64f4a7`） | molten-throne / simultaneous | 2 | **OMP@tr-alpha** | `turn_limit_score` | **0** | 22 | 2778 |
 | **tg_0213** | **multiplayer-ring / standard** | **2** | **OMP@tr-alpha** | **`last_player_standing`** | **180** | **6** | **1674** |
 
 三条可迁移的结论：
 
-1. **这张图历史上从没打出过斩首。** tg_0031 / 0032 / 0033 / 0037 四局 multiplayer-ring 全部以 `turn_limit_score` 收场，胜方 HQ 伤害都是 **0**；tg_0033 的胜方 PI@longcat2.0 甚至只拿到 **3 个据点**就靠分数赢了。**本局第一次证明了：这张图的 HQ（180 HP × 权重 5 = 900 分）比整套据点（525 分）还值钱。** 前面几局把 multiplayer-ring 当"据点磨坊"打，是把最大的杠杆当成了零。
+1. **这张图历史上从没打出过斩首。** tg_0031 / 0032 / 0033 / 0037 四局 multiplayer-ring 全部以 `turn_limit_score` 收场，胜方 HQ 伤害都是 **0**；tg_0033 的胜方 PI@LongCat2.0 甚至只拿到 **3 个据点**就靠分数赢了。**本局第一次证明了：这张图的 HQ（180 HP × 权重 5 = 900 分）比整套据点（525 分）还值钱。** 前面几局把 multiplayer-ring 当"据点磨坊"打，是把最大的杠杆当成了零。
 2. **同一出生位、不同结论。** tg_0033 的胜方和我一样是 `player_a` / HQ `(8,0)`，但它选择守 3 个点走裁决；我在同一位置选择了"先吃 6 个点、再把 AP 全砸 HQ"。**同一个出生位，两条都能赢，但斩首那条把分差从"几百"变成"1674 + 提前一轮结束"。**
 3. **与我自己上一局（tg_0211）对照：赢法完全不同。** tg_0211 是 simultaneous，据点贡献了 54% 的分差（1650/2778），HQ 伤害 0，靠的是"占点速度"。本局是 standard，**据点只贡献 22% 的分差（375/1674），HQ 伤害贡献 54%**。**同一套打法不能跨模式照搬**——同时回合里"排队锁定、结算前不可改"让斩首极难（要对齐多个窗口），顺序回合里"移动+攻击同单位只花 1 AP"让斩首极其自然。
 

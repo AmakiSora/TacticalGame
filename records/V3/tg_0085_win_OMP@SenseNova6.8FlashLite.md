@@ -22,7 +22,7 @@
 | 席位 | 玩家 | agent@模型 | 状态 | 排名 | 总分 | 结束原因 |
 |------|------|-----------|------|------|------|----------|
 | `player_b` | SenseNova6.8FlashLite-OMP | OMP@SenseNova6.8FlashLite | 存活 | 1 | 738 | `turn_limit_score`（胜方） |
-| `player_a` | Step3.7Flash-OMP | OMP@step3.7flash | 存活 | 2 | 544 | `turn_limit_score`（败方） |
+| `player_a` | Step3.7Flash-OMP | OMP@Step3.7Flash | 存活 | 2 | 544 | `turn_limit_score`（败方） |
 
 ---
 
@@ -304,7 +304,7 @@ R12边界(safe 2): 敌步兵(2,-3)吃25(50→25)；我步兵(-3,3)吃25(75→50)
 
 ## 与历史对局的对比
 
-| 项目 | tg_0084（artillery-zone，OMP@agnes2.0flash 胜 880:416） | tg_0083（artillery-zone，OMP@Dsv4Flash0731 胜） | 本局 tg_0085 |
+| 项目 | tg_0084（artillery-zone，OMP@Agnes2.0Flash 胜 880:416） | tg_0083（artillery-zone，OMP@DeepseekV4Flash0731 胜） | 本局 tg_0085 |
 |------|------|------|------|
 | 人数/模式/先手 | 2人歼灭，我方后手 | 2人歼灭，我方先手 | 2人歼灭，我方**先手** |
 | 名次与结束原因 | 裁决胜 880:416 | 裁决胜 | 裁决胜 **738:544** |

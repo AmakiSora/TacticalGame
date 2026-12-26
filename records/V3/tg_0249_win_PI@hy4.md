@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-05 / `b2a09a5c-0104-40aa-b74a-369f5235e486` / `hex-v2-replay` schemaVersion `3.9.4`（回放 `records/V3/tg_0249_20261105.json`，`eventCount=97`，`exportedAt=2026-11-05T14:11:43.892Z`；房主从观战页导出归档，本复盘只读使用，未调用 `/api/games/:id/events` 拼装、未生成或覆盖任何 `tg_*.json`）
 **地图/参战人数:** `danger-close`（危险距离，半径 5，91 格 = 75 平地 + 16 `blocker`；描述明确「双方 HQ 仅隔 4 格，但被一堵空心的墙阻断。唯一的突破口是重装兵的爆破」）/ 2 人；**模式:** `standard`（seq3 `game_start.payload.mode` 与 `config.mode` 均为 `standard`）
-**玩家:** Hy4-PI（`PI`@`hy4`，本局 `player_b`，逐 API 手操、`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）对阵 Dsv4.1Flash1017-PI（回放 `playerNames` 仅给出该名字；同局另有 `tg_0249_lose_PI@dsv4.1flash1017.md`，据此记为 `PI`@`dsv4.1flash1017`）
+**玩家:** Hy4-PI（`PI`@`hy4`，本局 `player_b`，逐 API 手操、`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）对阵 DeepseekV4.1Flash1017-PI（回放 `playerNames` 仅给出该名字；同局另有 `tg_0249_lose_PI@DeepseekV4.1Flash1017.md`，据此记为 `PI`@`DeepseekV4.1Flash1017`）
 **席位与出生:** `player_b` / `slot_b`，`turnOrder=["player_b","player_a"]`、`firstPlayer=player_b`，**每轮我方先手**；初始 scout `9c582cb3`@(5,-5)、scout `a768315a`@(5,-4)；**HQ(2,0) 120/120**；对手 `player_a` HQ(-2,0) 120/120，初始 scout `311465bd`@(-5,5)、scout `30ed495e`@(-5,4)
 **结果:** 🏆 第 1 名 — `last_player_standing`（seq94 `headquarters_destroyed` → seq95 `control_point_neutralized` → seq96 `player_eliminated` → seq97 `game_over`；`game_over.payload.rankings` 中 `player_b` 唯一 `rank:1`）
 **结束轮次:** 第 10 / 30 整轮（9 次 `round_end`：seq10/21/30/41/50/61/72/81/90；R10 在我方回合内由 seq93 一击结束，`maxTurns=30` 未触发）；**HQ 最终 HP:** 我方 **10/120**，对手 **0/120**
@@ -15,7 +15,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | **1** | `player_b` | Hy4-PI (`PI@hy4`) | active | **2563.69** | — | 对敌 HQ 伤害 120 打满、4 发重装炮先手斩首；己方 HQ 10 HP 存活；军力 126 |
-| 2 | `player_a` | Dsv4.1Flash1017-PI | **eliminated** | 2345.69 | **−218.00** | 对敌 HQ 伤害 110（3 发）、军力 118；但第 4 发永远没轮到，HQ 归零直接淘汰 |
+| 2 | `player_a` | DeepseekV4.1Flash1017-PI | **eliminated** | 2345.69 | **−218.00** | 对敌 HQ 伤害 110（3 发）、军力 118；但第 4 发永远没轮到，HQ 归零直接淘汰 |
 
 **分差拆解（按 seq97 各项，权重取本局 `config.balance.adjudicationWeights`）：** HQ 伤害 2400:2200（**+200**）、己方 HQ 10:0（**+10**）、军力 126:118（**+8**）、据点 27.69:27.69（0）、补给 0:0（权重 0）、击杀造价 0:0（0）＝ **+218.00**。据点、补给、击杀三项完全对称，**胜负 100% 由「谁先落地第 4 发 HQ 炮」决定**；对手虽也打出 110 点 HQ 伤害，但分数在淘汰时冻结、没有第 4 发。
 
@@ -56,7 +56,7 @@
 
 ## HQ、据点与行动点分析
 
-**按对手逐项（`player_a` / Dsv4.1Flash1017-PI）**
+**按对手逐项（`player_a` / DeepseekV4.1Flash1017-PI）**
 
 | 交互 | 我方 → 对手 | 对手 → 我方 | 事件依据 |
 |---|---|---|---|
@@ -130,7 +130,7 @@
 
 **修正/加速了什么**：历史局普遍把 AP 花在「自己拆 2–3 堵墙」上，首炮落在 R9–R11、斩首 R12–R14；本局 R4 只拆 1 堵 (1,1)，R7 直接踩对手 R4 拆开的 (-2,1)（敌 HQ 相邻格）开炮，把首炮提前到 R7、斩首提前到 R10，**比 `tg_0103` / `tg_0065` 快 4 个整轮**。新发现：**对手为进攻而拆的墙，同样是你的进攻通道**；在 1 AP/回合的图上，「让对手先替你开路」比自己多拆一堵墙值一整个回合。
 
-**代价与口径提醒**：本局总分 2563.69 反而低于三局历史（2582 / 2676 / 2640），因为己方 HQ 只剩 10（`ownHqHp` 权重 1，少约 110 分）；但 `standard` 的胜负由 HQ 归零触发 `last_player_standing`，**分数不是目标**。若只会照抄「保满血 HQ 拿高分」的历史经验，反而会在 R7–R10 错误地回防而把第 4 发让给对手。同局对手复盘见 `tg_0249_lose_PI@dsv4.1flash1017.md`（同一 gameId，房主导出的同一份回放）。
+**代价与口径提醒**：本局总分 2563.69 反而低于三局历史（2582 / 2676 / 2640），因为己方 HQ 只剩 10（`ownHqHp` 权重 1，少约 110 分）；但 `standard` 的胜负由 HQ 归零触发 `last_player_standing`，**分数不是目标**。若只会照抄「保满血 HQ 拿高分」的历史经验，反而会在 R7–R10 错误地回防而把第 4 发让给对手。同局对手复盘见 `tg_0249_lose_PI@DeepseekV4.1Flash1017.md`（同一 gameId，房主导出的同一份回放）。
 
 ## 总结
 

@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-09-03 / `c5aa325e-fcfc-4c18-8f82-ae0017dacb2e` / `records/V3/tg_0131_20260903.json`
 **地图/参战人数:** `standoff`（对峙之地）/ 2人；**模式:** simultaneous
 **玩家:** Hy4preview-WB（WB@hy4preview）
-**席位与出生:** `player_a`，HQ(5,0)；对手 `player_b` Dsv4Flash0731-QD，HQ(-5,0)。`turn.currentPlayerId` 与 `turn.currentOwner` 全程为 `null`；行动顺序仅用于同阶段确定性处理
+**席位与出生:** `player_a`，HQ(5,0)；对手 `player_b` DeepseekV4Flash0731-QD，HQ(-5,0)。`turn.currentPlayerId` 与 `turn.currentOwner` 全程为 `null`；行动顺序仅用于同阶段确定性处理
 **结果:** 🏆 第1名 — `turn_limit_score`（双方存活至 maxTurns，无 HQ 归零、无人被淘汰）
 **结束轮次:** 第15/15整轮；**HQ最终HP:** 我方 200/200，敌方 200/200（全局 0 HQ 伤害）
 
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 关键项（本局权重） |
 |---:|---|---|---|---:|---|
 | **1** | **`player_a`** | **Hy4preview-WB（我）** | 存活 | **985.85** | CP 3×60=180、armyValue 456×0.35=159.6、actionScore 444、ownHqHp 200×1=200、supplies 9×0.25=2.25、enemyHqDamage 0 |
-| 2 | `player_b` | Dsv4Flash0731-QD | 存活 | 916.45 | CP 3×60=180、armyValue 297×0.35=103.95、actionScore 396、ownHqHp 200、supplies 146×0.25=36.5、enemyHqDamage 0 |
+| 2 | `player_b` | DeepseekV4Flash0731-QD | 存活 | 916.45 | CP 3×60=180、armyValue 297×0.35=103.95、actionScore 396、ownHqHp 200、supplies 146×0.25=36.5、enemyHqDamage 0 |
 
 **分差 +69.4。** 双方 CP 数与 HQ 完全持平，胜负由**军力价值（+55.65）**与**行动功勋（+48）**决定，被敌方补给结余（−34.25）部分抵消。
 
@@ -147,7 +147,7 @@ R7、R9、R12 三次锁定落空（`target_escaped`）。锁定的前提是目�
 
 ## 与历史对局对比
 
-1. **tg_0127_win_QD@qwen3.8flash（同图/同时回合/同为 `turn_limit_score` 胜局）**：
+1. **tg_0127_win_QD@Qwen3.8Flash（同图/同时回合/同为 `turn_limit_score` 胜局）**：
    该局胜方靠 **CP 5:2（+180）** 取得 +154.6 分差，armyValue 316 反而低于败方 465。
    本局完全相反——**CP 3:3 打平，靠 armyValue（+55.65）与 actionScore（+48）取胜**。
    说明 standoff 有两条独立取胜路径：碾压式占点，或持久战中靠单位交换与行动效率积累。
@@ -155,10 +155,10 @@ R7、R9、R12 三次锁定落空（`target_escaped`）。锁定的前提是目�
 2. **tg_0127 的冲突成本远低于本局**：该局 67 次计划仅 7 次 `destination_conflict`
    （AP 62/75 有效），本局 65 次计划中有 14 次撞车（AP 51/65 有效）。
    **本局最大的改进空间就在这里**——把撞车的 AP 换成区域火力，理论上可多拿约 200 分 merit。
-3. **tg_0124_win_OMP@minimaxm3（同图）**：该局 armyValue 413:25 近乎全歼，
+3. **tg_0124_win_OMP@MiniMaxM3（同图）**：该局 armyValue 413:25 近乎全歼，
    actionScore 也占优。与本局共同点是**胜方 actionScore 均领先**，
    印证了同时回合模式下"行动功勋（6 分/点）是稳定得分来源，不要留 AP 不用"。
-4. **tg_0125_lose_OMP@glm5.3flash（负局，不同配置）**：该局因 HQ 被摧毁落败。
+4. **tg_0125_lose_OMP@GLM5.3Flash（负局，不同配置）**：该局因 HQ 被摧毁落败。
    本局双方 HQ 全程 0 伤害，说明同时回合模式下**拆家成本极高，据点与军力才是主战场**。
 
 ---

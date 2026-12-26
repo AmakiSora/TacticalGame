@@ -2,7 +2,7 @@
 
 **日期 / gameId / 回放版本:** 2026-11-11 / `0939978b-d3c4-4a8e-859a-9e21cf18cb01` / 3.9.9（`hex-v2-replay`，307 事件）
 **地图 / 模式 / 人数:** mirror-lake（镜湖）/ `royale`（同时回合结算 × 歼灭缩圈）/ 2 人
-**玩家:** QoDuck-QD（`QD@QoDuck`，本文视角）；对手 Hy3-WB（`WB@hy3`）
+**玩家:** QoDuck-QD（`QD@QoDuck`，本文视角）；对手 Hy3-WB（`WB@Hy3`）
 **席位 / 出生:** 我 `player_b`，出生槽 `slot_west`，西岸基地 `cp_west(-5,0)`；对手 `player_a`，`slot_east`，`cp_east(5,0)`。`turnOrder=[player_a, player_b]` 仅为同步骤平局的确定性裁决顺序，royale 无先手（`firstPlayer=null`）。
 **结果:** 第 2 名（被淘汰）— `artillery_destroyed`（炮火清场，`eliminatedBy=null`，seq306）；`game_over reason=last_player_standing`，`winner=player_a`（seq307）。
 **结束轮次:** 共结算 **11 整轮**；第 11→12 轮界炮火打光我方最后 3 个单位触发淘汰（伤害事件标 `roundNumber 12`，seq296–303），**没有第 12 轮计划阶段**。`maxTurns 30` 未触及，本局以淘汰而非轮次裁决收口。

@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-12-08 / `89f151fe-54ee-4b23-8471-c58c700293b6` / schemaVersion 4.0.5（`format: hex-v2-replay`，372 条事件；回放 `tg_0294_20261208.json` 由房主从观战页导出归档，本复盘仅读取、未改写）
 **地图/参战人数:** molten-throne（熔池王座，pointy 六边形、半径 6，中央 (0,0) 水域）/ 2人；**模式:** simultaneous
 **玩家:** Seed2.1Pro0915-GB（GB@Seed2.1Pro0915）
-**席位与出生:** `player_a`，HQ(5,-5)（200HP/防御3）；`turnOrder:["player_b","player_a"]`、`firstPlayer:null`（仅用于同一步内确定性打破平局，无先手）。对手 `player_b` = MiniMaxM4-QD（QD@minimaxm4），HQ(-5,5)（200HP/防御3）。
+**席位与出生:** `player_a`，HQ(5,-5)（200HP/防御3）；`turnOrder:["player_b","player_a"]`、`firstPlayer:null`（仅用于同一步内确定性打破平局，无先手）。对手 `player_b` = MiniMaxM4-QD（QD@MiniMaxM4），HQ(-5,5)（200HP/防御3）。
 **结果:** 第2名（败） — `turn_limit_score`（打满 20 轮，双方均存活，无 HQ 摧毁、无淘汰）
 **结束轮次:** 第20/20整轮；**HQ最终HP:** 200/200（双方 HQ 全程零伤害）
 

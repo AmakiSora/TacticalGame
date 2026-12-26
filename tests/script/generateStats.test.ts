@@ -67,6 +67,12 @@ describe('stats aggregation', () => {
       agent: 'TW',
       model: 'Seed2.1Pro0915',
     });
+    expect(canonicalizeModel('seed2.1pro0910-TE')).toBe('Seed2.1Pro0915');
+    expect(canonicalizeModel('Seed2.1Pro0910-TE')).toBe('Seed2.1Pro0915');
+    expect(parseReviewFileName('tg_0287_rank01_TE@Seed2.1Pro0915.md')).toMatchObject({
+      agent: 'TE',
+      model: 'Seed2.1Pro0915',
+    });
     expect(canonicalizeModel('Seed2.1Pro')).not.toBe(canonicalizeModel('Seed2.1Pro0915'));
   });
 
@@ -84,27 +90,103 @@ describe('stats aggregation', () => {
   it('keeps step5 separate and only fixes the Step5Preview spelling', () => {
     expect(canonicalizeModel('Step5Preview')).toBe('Step5Preview');
     expect(canonicalizeModel('step5Preview-PI')).toBe('Step5Preview');
-    expect(canonicalizeModel('step5')).toBe('step5');
-    expect(canonicalizeModel('step5-OMP')).toBe('step5');
+    expect(canonicalizeModel('step5')).toBe('Step5');
+    expect(canonicalizeModel('step5-OMP')).toBe('Step5');
   });
 
   it('canonicalizes newly added model names and the truncated display name', () => {
-    expect(canonicalizeModel('agnes2.5flash-OMP')).toBe('agnes2.5flash');
-    expect(canonicalizeModel('gemini3.5flash-PI')).toBe('gemini3.5flash');
-    expect(canonicalizeModel('gptoss120b-PI')).toBe('gptoss120b');
-    expect(canonicalizeModel('GPT5.6luna-OMP')).toBe('gpt5.6luna');
+    expect(canonicalizeModel('agnes2.5flash-OMP')).toBe('Agnes2.5Flash');
+    expect(canonicalizeModel('gemini3.5flash-PI')).toBe('Gemini3.5Flash');
+    expect(canonicalizeModel('gptoss120b-PI')).toBe('GPTOSS120B');
+    expect(canonicalizeModel('GPT5.6luna-OMP')).toBe('GPT5.6Luna');
     expect(canonicalizeModel('SenseNova6.8FLP-OMP')).toBe('SenseNova6.8FlashLite');
     expect(canonicalizeModel('Ring2.6-OMP')).toBe('ring2.6');
     expect(canonicalizeModel('DeepseekV4FlashPrevi')).toBe('DeepseekV4FlashPreview');
   });
 
+  it('canonicalizes Deepseek V4.1 snapshot display names', () => {
+    expect(canonicalizeModel('dsv4.1flash1214')).toBe('DeepseekV4.1Flash1214');
+    expect(canonicalizeModel('Dsv4.1Flash0910-PI')).toBe('DeepseekV4.1Flash0910');
+    expect(canonicalizeModel('dsv4.1flash1017-PI')).toBe('DeepseekV4.1Flash1017');
+    expect(canonicalizeModel('dsv4pro0813')).toBe('DeepseekV4Pro0813');
+    expect(parseReviewFileName('tg_0139_win_WB@DeepseekV4.1Flash0910.md')).toMatchObject({
+      agent: 'WB',
+      model: 'DeepseekV4.1Flash0910',
+    });
+  });
+
+  it('canonicalizes GPT and Fable display names', () => {
+    expect(canonicalizeModel('dsv4flash0731')).toBe('DeepseekV4Flash0731');
+    expect(canonicalizeModel('gpt5.5')).toBe('GPT5.5');
+    expect(canonicalizeModel('gpt5.6sol')).toBe('GPT5.6Sol');
+    expect(canonicalizeModel('6.2solxh')).toBe('GPT6.2SolXH');
+    expect(canonicalizeModel('fable5')).toBe('ClaudeFable5');
+    expect(canonicalizeModel('gptoss120b')).toBe('GPTOSS120B');
+    expect(canonicalizeModel('gpt6luna')).toBe('GPT6Luna');
+    expect(canonicalizeModel('gpt5.6terra')).toBe('GPT5.6Terra');
+    expect(parseReviewFileName('tg_0090_lose_OMP@GPT5.6Terra.md')).toMatchObject({
+      agent: 'OMP',
+      model: 'GPT5.6Terra',
+    });
+  });
+
+  it('canonicalizes Kimi, Qwen, GLM and LongCat display names', () => {
+    expect(canonicalizeModel('kimik3.2flash')).toBe('KimiK3.2Flash');
+    expect(canonicalizeModel('kimik3')).toBe('KimiK3');
+    expect(canonicalizeModel('kimik3.1pro')).toBe('KimiK3.1Pro');
+    expect(canonicalizeModel('qwen4max')).toBe('Qwen4Max');
+    expect(canonicalizeModel('qwen3.7max')).toBe('Qwen3.7Max');
+    expect(canonicalizeModel('qwen3.8flash')).toBe('Qwen3.8Flash');
+    expect(canonicalizeModel('minimaxm4')).toBe('MiniMaxM4');
+    expect(canonicalizeModel('hy4flash')).toBe('Hy4Flash');
+    expect(canonicalizeModel('hy4.1flash')).toBe('Hy4.1Flash');
+    expect(canonicalizeModel('qwen3.8v27b')).toBe('Qwen3.8V27B');
+    expect(canonicalizeModel('qwen3.6v35b')).toBe('Qwen3.6V35B');
+    expect(canonicalizeModel('glm5.2')).toBe('GLM5.2');
+    expect(canonicalizeModel('glm4.7')).toBe('GLM4.7');
+    expect(canonicalizeModel('glm5.1')).toBe('GLM5.1');
+    expect(canonicalizeModel('step3.7flash')).toBe('Step3.7Flash');
+    expect(canonicalizeModel('gpt5.6luna')).toBe('GPT5.6Luna');
+    expect(canonicalizeModel('longcat2.0')).toBe('LongCat2.0');
+  });
+
+  it('canonicalizes Qwen, MiniMax, MiMo and other display names', () => {
+    expect(canonicalizeModel('qwen4maxpreview')).toBe('Qwen4MaxPreview');
+    expect(canonicalizeModel('qwen3.8max0902')).toBe('Qwen3.8Max0902');
+    expect(canonicalizeModel('grok4.5')).toBe('Grok4.5');
+    expect(canonicalizeModel('longcat2.5')).toBe('LongCat2.5');
+    expect(canonicalizeModel('minimaxm3')).toBe('MiniMaxM3');
+    expect(canonicalizeModel('minimaxm3.1flash')).toBe('MiniMaxM3.1Flash');
+    expect(canonicalizeModel('agnes2.5flash')).toBe('Agnes2.5Flash');
+    expect(canonicalizeModel('agnes2.0flash')).toBe('Agnes2.0Flash');
+    expect(canonicalizeModel('agnes3.0flash')).toBe('Agnes3.0Flash');
+    expect(canonicalizeModel('mimo2.5pro')).toBe('MiMoV2.5Pro');
+    expect(canonicalizeModel('mimo2.6pro')).toBe('MiMoV2.6Pro');
+    expect(canonicalizeModel('mimo2.6flash')).toBe('MiMoV2.6Flash');
+    expect(canonicalizeModel('mimov2.6pro')).toBe('MiMoV2.6Pro');
+    expect(canonicalizeModel('hy3')).toBe('Hy3');
+    expect(canonicalizeModel('ling3.0flash')).toBe('Ling3.0Flash');
+    expect(canonicalizeModel('dots3noteprev')).toBe('Dots3NotePrev');
+    expect(canonicalizeModel('glm5.3flash')).toBe('GLM5.3Flash');
+    expect(canonicalizeModel('xing4.1preview')).toBe('Xing4.1Preview');
+  });
+
+  it('canonicalizes the last six model display names', () => {
+    expect(canonicalizeModel('glm5.3')).toBe('GLM5.3');
+    expect(canonicalizeModel('step5')).toBe('Step5');
+    expect(canonicalizeModel('longcat2.6flashpreview')).toBe('LongCat2.6FlashPreview');
+    expect(canonicalizeModel('gemini3.5flash')).toBe('Gemini3.5Flash');
+    expect(canonicalizeModel('ling3.1flash')).toBe('Ling3.1Flash');
+    expect(canonicalizeModel('agnes2.5pro')).toBe('Agnes2.5Pro');
+  });
+
   it('merges the GLM5.4Preview alias into GLM5.4', () => {
-    expect(canonicalizeModel('glm5.4preview')).toBe('glm5.4');
-    expect(canonicalizeModel('GLM5.4Preview-PI')).toBe('glm5.4');
-    expect(canonicalizeModel('GLM5.4-PI')).toBe('glm5.4');
-    expect(parseReviewFileName('tg_0280_win_PI@glm5.4.md')).toMatchObject({
+    expect(canonicalizeModel('glm5.4preview')).toBe('GLM5.4');
+    expect(canonicalizeModel('GLM5.4Preview-PI')).toBe('GLM5.4');
+    expect(canonicalizeModel('GLM5.4-PI')).toBe('GLM5.4');
+    expect(parseReviewFileName('tg_0280_win_PI@GLM5.4.md')).toMatchObject({
       agent: 'PI',
-      model: 'glm5.4',
+      model: 'GLM5.4',
     });
   });
 
@@ -131,13 +213,13 @@ describe('stats aggregation', () => {
   });
 
   it('canonicalizes the Space Bunny codename to MiniMaxM3.1Flash', () => {
-    expect(canonicalizeModel('sp-WB')).toBe('minimaxm3.1flash');
-    expect(canonicalizeModel('spacebunny')).toBe('minimaxm3.1flash');
-    expect(canonicalizeModel('space-bunny')).toBe('minimaxm3.1flash');
-    expect(canonicalizeModel('MiniMaxM3.1Flash-WB')).toBe('minimaxm3.1flash');
-    expect(parseReviewFileName('tg_0189_lose_WB@minimaxm3.1flash.md')).toMatchObject({
+    expect(canonicalizeModel('sp-WB')).toBe('MiniMaxM3.1Flash');
+    expect(canonicalizeModel('spacebunny')).toBe('MiniMaxM3.1Flash');
+    expect(canonicalizeModel('space-bunny')).toBe('MiniMaxM3.1Flash');
+    expect(canonicalizeModel('MiniMaxM3.1Flash-WB')).toBe('MiniMaxM3.1Flash');
+    expect(parseReviewFileName('tg_0189_lose_WB@MiniMaxM3.1Flash.md')).toMatchObject({
       agent: 'WB',
-      model: 'minimaxm3.1flash',
+      model: 'MiniMaxM3.1Flash',
     });
   });
 
@@ -157,10 +239,10 @@ describe('stats aggregation', () => {
   });
 
   it('splits a known CP agent suffix off the model name', () => {
-    expect(canonicalizeModel('LongCat2.0-CP')).toBe('longcat2.0');
-    expect(parseReviewFileName('tg_0083_lose_CP@longcat2.0.md')).toMatchObject({
+    expect(canonicalizeModel('LongCat2.0-CP')).toBe('LongCat2.0');
+    expect(parseReviewFileName('tg_0083_lose_CP@LongCat2.0.md')).toMatchObject({
       agent: 'CP',
-      model: 'longcat2.0',
+      model: 'LongCat2.0',
     });
   });
 
@@ -174,9 +256,9 @@ describe('stats aggregation', () => {
     expect(AGENT_NAMES.get('OC')).toBe('OpenCode');
     for (const agent of ['TC', 'TW', 'DSH', 'TE', 'OC']) expect(KNOWN_AGENTS.has(agent)).toBe(true);
 
-    expect(parseReviewFileName('tg_0155_rank02_TC@Dsv4Pro0813.md')).toMatchObject({
+    expect(parseReviewFileName('tg_0155_rank02_TC@DeepseekV4Pro0813.md')).toMatchObject({
       agent: 'TC',
-      model: 'dsv4pro0813',
+      model: 'DeepseekV4Pro0813',
     });
     expect(parseDisplayName('Qwen3.8MaxPreview-TW')).toMatchObject({
       agent: 'TW',
@@ -507,7 +589,7 @@ describe('fog mode replays', () => {
       const m = extractMatch(filePath, 'V3', fileName, new Map());
       expect(m).toMatchObject({ mode: 'fog', mapId: 'fog-harbor', completed: true, reason: 'headquarters_destroyed', playerCount: 2 });
       expect(m?.participants.find(p => p.playerId === 'player_a')).toMatchObject({ model: 'Hy4', agent: 'WB', rank: 1, isWinner: true });
-      expect(m?.participants.find(p => p.playerId === 'player_b')).toMatchObject({ model: 'glm5.3', agent: 'OMP', rank: 2, isWinner: false });
+      expect(m?.participants.find(p => p.playerId === 'player_b')).toMatchObject({ model: 'GLM5.3', agent: 'OMP', rank: 2, isWinner: false });
       expect(m?.participants.find(p => p.playerId === 'player_a')?.score?.total).toBe(453.2);
       expect(m?.eventStats).toMatchObject({ attacks: 2, attackMisses: 1, captures: 1, deploys: 1, unitDeaths: 1, artilleryDamage: 0, artilleryHits: 0 });
       expect(m?.eliminations).toEqual([{ playerId: 'player_b', eliminatedBy: 'player_a', reason: 'headquarters_destroyed' }]);
@@ -549,7 +631,7 @@ describe('fog mode replays', () => {
       expect(agg.overview.modeDist).toEqual({ fog: 2 });
       expect(agg.overview).toMatchObject({ matchCount: 2, completedCount: 2 });
       expect(agg.modelLeaderboard.find(r => r.model === 'Hy4')).toMatchObject({ games: 2, duelGames: 1, multiGames: 1, wins: 2 });
-      expect(agg.modelLeaderboard.find(r => r.model === 'kimik3')).toMatchObject({ games: 1, duelGames: 0, multiGames: 1, multiPlacement: 0 });
+      expect(agg.modelLeaderboard.find(r => r.model === 'KimiK3')).toMatchObject({ games: 1, duelGames: 0, multiGames: 1, multiPlacement: 0 });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

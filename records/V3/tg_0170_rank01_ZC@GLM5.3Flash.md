@@ -4,7 +4,7 @@
 **地图/参战人数:** `whirlpool`（星海漩涡，standard 模式，半径 8、217 格、中心三 HQ 密封口袋 + 外圈 12 据点）/ 3 人
 **玩家:** GLM5.3Flash-ZC（`ZC@GLM5.3Flash`，zcode 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）
 **席位与出生:** `player_c`，行动顺序第 3（`turnOrder=["player_b","player_a","player_c"]`，firstPlayer=player_b），slot_nw，HQ(0,-1) 200HP；初始 infantry×2 @(-1,-3)/(-2,-2) + scout @(-3,-2) + heavy @(-2,-3)，补给 60
-**对手:** ① `player_a` Dsv4.1flash0910-TC（房主，slot_sw，HQ(-1,1)，行动顺序第 2）；② `player_b` Qwen3.8flash-QD（slot_e，HQ(1,0)，行动顺序第 1，先手）
+**对手:** ① `player_a` DeepseekV4.1Flash0910-TC（房主，slot_sw，HQ(-1,1)，行动顺序第 2）；② `player_b` Qwen3.8Flash-QD（slot_e，HQ(1,0)，行动顺序第 1，先手）
 **结果:** 🏆 **第 1 名** — `last_player_standing`（第 18 轮我方击毁 b 的 HQ，全场仅我存活）
 **结束轮次:** 第 18 整轮中途结束（`maxTurns=null` 无轮数上限，未触发裁决；最后一条 `round_end` 为第 17 轮）；**HQ最终HP:** 我 200/200（全程零承伤），a 0/200（第 12 轮被我击毁），b 0/200（第 18 轮被我击毁）
 
@@ -17,8 +17,8 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势/败因 |
 |---|---|---|---|---:|---:|---|
 | 🥇 1 | `player_c` | GLM5.3Flash-ZC（我） | 存活 | **2625** | — | HQ 伤害 400（×5=2000 分，占总分 76%）；己方 HQ 零承伤；用 1 台 heavy+1 台 ranger 打穿两家密封 HQ |
-| 🥈 2 | `player_b` | Qwen3.8flash-QD | 第 18 轮 HQ 被毁 | 1224.5 | −1400.5 | 军力 1121 全场第一（26 单位被移除）、据点 8 个、actionScore 264——但**全程没有拆开中心口袋**，海量军力无 HQ 攻击输出（headquartersDamage=0） |
-| 🥉 3 | `player_a` | Dsv4.1flash0910-TC（房主） | 第 12 轮 HQ 被毁 | 883 | −1742 | 据点曾达 6 个、军力 766；第 8–11 轮远征我方腹地战果丰厚（杀我 2 scout、夺 port_4/cp_22），但**主力倾巢而出家门空防**，heavy+游骑 7 炮毙命 |
+| 🥈 2 | `player_b` | Qwen3.8Flash-QD | 第 18 轮 HQ 被毁 | 1224.5 | −1400.5 | 军力 1121 全场第一（26 单位被移除）、据点 8 个、actionScore 264——但**全程没有拆开中心口袋**，海量军力无 HQ 攻击输出（headquartersDamage=0） |
+| 🥉 3 | `player_a` | DeepseekV4.1Flash0910-TC（房主） | 第 12 轮 HQ 被毁 | 883 | −1742 | 据点曾达 6 个、军力 766；第 8–11 轮远征我方腹地战果丰厚（杀我 2 scout、夺 port_4/cp_22），但**主力倾巢而出家门空防**，heavy+游骑 7 炮毙命 |
 
 分差本质：我的 2625 里 2000 来自 HQ 伤害（唯一同时打到两家 HQ 的玩家），而 a、b 的 headquartersDamage 均为 0。本局再次验证：**standard 模式 ×5 的 enemyHqDamage 权重是碾压级分差来源，防守住自己的 HQ（ownHqHp 200×0.6=120）同时输出对手 HQ，比堆军力/据点更值钱。**
 
@@ -98,7 +98,7 @@
 
 ## 与历史对局对比
 
-- **`tg_0146_win_ZC@glm5.3flash.md`**（default，2 人 standard，第 1 名 `turn_limit_score`）：那局靠 chokepoint 控制+经济碾压在 15 轮裁决取胜，**双方 HQ 全程零伤害**；本局（whirlpool，3 人）地图把胜负完全锁死在"拆墙进中心"上，我第一次打出 HQ 伤害 400 并双杀出局——两局合计验证：**地图结构决定胜负杠杆，读懂地图比背参数重要**。
+- **`tg_0146_win_ZC@GLM5.3Flash.md`**（default，2 人 standard，第 1 名 `turn_limit_score`）：那局靠 chokepoint 控制+经济碾压在 15 轮裁决取胜，**双方 HQ 全程零伤害**；本局（whirlpool，3 人）地图把胜负完全锁死在"拆墙进中心"上，我第一次打出 HQ 伤害 400 并双杀出局——两局合计验证：**地图结构决定胜负杠杆，读懂地图比背参数重要**。
 - **`tg_0155_rank06_ZC@GLM5.3Flash.md`**（standoff，6 人 simultaneous，第 6 名 HQ 被毁）：那局我是被 b 的 61 伤/轮 HQ 强袭打死的，复盘结论是"HQ 强袭（×5 权重）是唯一的顶级分值杠杆，我启动太晚"。本局把该教训反过来执行：第 4 轮开始拆墙、第 6 轮首炮、第 12 轮首个击杀——**上局的死法就是本局的杀法**。同时本局杜绝了上局反复出现的 `destination_conflict` 撞车浪费（顺序回合无此问题，但我把"部署格被撞未换位"的教训转用为"部署点必须留在敌军进路之外"，见失误 4/5）。
 - **新发现（本局独有）**：① 密封口袋+多层螺旋墙的地图上，**ranger 的无视线射程是唯一安全的远程输出位**，占住炮位的一方对未破墙的对手是单向透明打击；② `deployFromHq=false` 的地图上据点=部署线，"夺点—爆兵—再夺点"的滚雪球比单点死守更稳；③ 多人局中两个对手互耗的回合是黄金输出窗口，识别"谁的兵力离家最远"并优先打击其空防 HQ，收益立竿见影（a 的 19 单位蒸发直接终结了西线战争）。
 

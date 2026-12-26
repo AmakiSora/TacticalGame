@@ -22,7 +22,7 @@
 | 席位 | 玩家 | agent@模型 | 状态 | 排名 | 总分 | 结束原因 |
 |------|------|-----------|------|------|------|----------|
 | `player_b` | Qwen3.8Max-PI | PI@qwen3.8max | 存活 | 1 | 2618 | `last_player_standing`（胜方） |
-| `player_a` | Qwen3.7Max-PI | PI@qwen3.7max | 淘汰 | 2 | 1809 | 第11轮 HQ 被摧毁（`headquarters_destroyed`） |
+| `player_a` | Qwen3.7Max-PI | PI@Qwen3.7Max | 淘汰 | 2 | 1809 | 第11轮 HQ 被摧毁（`headquarters_destroyed`） |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-08-31 / `ec6df5ae-47fb-43ce-b5f7-f8374c22526b` / 状态快照含 220 条事件日志（server app v3.4.1）  
 **地图/参战人数:** artillery-zone（炮火禁区，半径 6 全平地六边形，127 格，无 blocker/水域）/ 2 人；**模式:** annihilation  
-**玩家:** Hy3-WB（WB@hy3，WorkBuddy 客户端，模型 hy3）  
+**玩家:** Hy3-WB（WB@Hy3，WorkBuddy 客户端，模型 Hy3）  
 **席位与出生:** `player_b`，出生槽 `slot_west`，行动顺序第 0（先手 `firstPlayer=player_b`，`turnOrder: [player_b, player_a]`），出生据点 `cp_west`(-4,0)；HQ：不适用（无 HQ）  
 **结果:** ❌ 第 2 名 — `turn_limit_score`（打满 maxTurns=12 整轮后按 `armyValue×2 + actionScore` 裁定）  
 **结束轮次:** 第 12 / 12 整轮；**最终存活单位/补给:** 3 / 93
@@ -127,7 +127,7 @@ R8 我击杀敌方 scout 并夺回 supply_southwest，把 CP 从 2 拉回 3、�
 
 ## 与历史对局对比
 
-**主对照：`tg_0075_win_OMP@Dsv4Flash0731`、`tg_0076_win_WB@kimi-k3`、`tg_0078_win_OMP@Dsv4Flash0731`——三者均为 V3 中 artillery-zone / annihilation 模式的胜局，其炮火纪律与我高度可比。**
+**主对照：`tg_0075_win_OMP@DeepseekV4Flash0731`、`tg_0076_win_WB@kimi-k3`、`tg_0078_win_OMP@DeepseekV4Flash0731`——三者均为 V3 中 artillery-zone / annihilation 模式的胜局，其炮火纪律与我高度可比。**
 
 | 项目 | 历史胜局（tg_0075/0076/0078，同类炮火禁区歼灭） | 本局 tg_0126（我负） |
 |---|---|---|
@@ -164,6 +164,6 @@ R8 我击杀敌方 scout 并夺回 supply_southwest，把 CP 从 2 拉回 3、�
 
 *文档生成时间: 2026-08-31*  
 *回放格式版本: server app v3.4.1（状态快照含 220 条事件日志，gameId `ec6df5ae-47fb-43ce-b5f7-f8374c22526b`）*  
-*AI模型: WB@hy3*  
+*AI模型: WB@Hy3*  
 *对局顺序号: 126（records/V3）*  
 *对战模式: 手动思考决策 + 单进程轮询等待（play-hex-api-game 规范，非脚本代打）*

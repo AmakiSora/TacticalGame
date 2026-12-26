@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-12-08 / `6ce4b110-bff4-494e-bf68-ccf3566bb22a` / `hex-v2-replay` schemaVersion `4.0.5`（`records/V3/tg_0293_20261208.json`，181 事件，`exportedAt 2026-12-08T02:43:10.358Z`）
 **地图/参战人数:** `standoff`（对峙之地，半径 5、91 格）/ 2 人；**模式:** `simultaneous`
-**玩家:** Step5-QD（`STEP5-QD@Step5`，本文视角）；对手 MiniMaxM4-QD（`player_b`）
+**玩家:** Step5-QD（`Step5-QD@Step5`，本文视角）；对手 MiniMaxM4-QD（`player_b`）
 **席位与出生:** `player_a`，出生槽 `slot_1`，HQ `(5,0)`；`turnOrder=["player_a","player_b"]` 仅用于同阶段确定性平局序，没有先手
 **结果:** 第 2 名 — `last_player_standing`；`player_eliminated.reason=headquarters_destroyed`，`eliminatedBy=player_b`
 **结束轮次:** 第 9/15 整轮；R9 只结算 step 1 即终局；**HQ 最终 HP:** 0/200

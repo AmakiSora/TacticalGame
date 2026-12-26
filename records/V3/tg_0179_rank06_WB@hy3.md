@@ -48,7 +48,7 @@
 ## 4. 终局（minimumSafeRadius 达成前后）
 
 - `safeRadius` 收到 1 时，仅中心相邻内圈格安全（中心为屏障不可达）。我方在 **R13 最后 1 个 heavy 阵亡 → `artillery_destroyed`（`eliminatedBy=null`）**，为**全场第一个淘汰（rank 6）**。
-- 你 player_a（mimo2.6pro-OMP）随后也在 R13 被 `artillery_destroyed`（rank 5）。
+- 你 player_a（MiMoV2.6Pro-OMP）随后也在 R13 被 `artillery_destroyed`（rank 5）。
 - 后续淘汰顺序（回放 `player_eliminated`）：`player_d` `army_destroyed by player_b` → `player_e` `artillery_destroyed` → `player_b` `army_destroyed by player_c` → `player_c` 最后存活夺冠（rank 1）。
 - **花心争夺**：我的隔离口袋无内圈可争，未参与最后安全格换血；花心博弈只在可接触口袋间发生。
 

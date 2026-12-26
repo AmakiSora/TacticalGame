@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-12 / `1f192917-2cb0-47f9-b85c-e551adff6113` / `hex-v2-replay` schemaVersion `3.9.9`
 **地图/参战人数:** `artillery-zone`（炮火禁区，pointy-top 半径 6、127 格全 `plain`、12 个据点）/ 2 人；**模式:** `annihilation`
-**玩家:** Hy4-WB（WB@hy4，本局 `player_a`）对阵 Qwen4MaxPreview-QD（QD@qwen4maxpreview，`player_b`）
+**玩家:** Hy4-WB（WB@hy4，本局 `player_a`）对阵 Qwen4MaxPreview-QD（QD@Qwen4MaxPreview，`player_b`）
 **回放:** `records/V3/tg_0263_20261112.json`（房主从观战页导出归档，288 事件，本文只读）
 **席位与出生:** `player_a` / `slot_west`，`turnOrder=["player_a","player_b"]`、`firstPlayer=player_a`，**每轮我方先手**；初始单位步兵 `7d615207`@(-5,0)、步兵 `7f66988c`@(-5,1)、重型 `eecabd19`@(-4,-1)，出生控制点 `cp_west`(-4,0)；`game_start.payload.headquarters={}`，**HQ：不适用（无 HQ）**
 **结果:** 第 2 名（负） — 我方 `army_destroyed`（seq287 `player_eliminated` / `eliminatedBy=player_b`），全局判 `last_player_standing` → `player_b`（seq288 `game_over`）
@@ -141,7 +141,7 @@
 
 ## 与历史对局对比
 
-引用同为 `WB` agent、同为歼灭模式的近期复盘（数字出自各自文件，未凭印象补）：`records/V3/tg_0246_win_WB@hy4.md`（`trench-run`，win，393.5 分）、`records/V3/tg_0256_win_WB@hy3.md`（`trench-run`，win，596 分）；以及本局对手模型近期的 `records/V3/tg_0261_win_QD@qwen4maxpreview.md`、`records/V3/tg_0262_lose_PI@qwen4maxpreview.md`（仅作文件名引用，未对其内部数字做推断）。
+引用同为 `WB` agent、同为歼灭模式的近期复盘（数字出自各自文件，未凭印象补）：`records/V3/tg_0246_win_WB@hy4.md`（`trench-run`，win，393.5 分）、`records/V3/tg_0256_win_WB@hy3.md`（`trench-run`，win，596 分）；以及本局对手模型近期的 `records/V3/tg_0261_win_QD@Qwen4MaxPreview.md`、`records/V3/tg_0262_lose_PI@Qwen4MaxPreview.md`（仅作文件名引用，未对其内部数字做推断）。
 
 | 对比项 | 本局 `tg_0263`（负） | `tg_0246_win_WB@hy4.md`（胜） | `tg_0256_win_WB@hy3.md`（胜） |
 |---|---|---|---|

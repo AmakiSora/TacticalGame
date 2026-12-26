@@ -5,7 +5,7 @@
 **玩家:** Hy4preview-WB（`WB@hy4preview`，逐 API 手操，`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）
 **席位与出生:** `player_a`；slot_east，出生控制点 `cp_east`(4,0)（forward_base，income 4，d4）；初始单位 infantry `8f6ce110`@(5,0)、infantry `392d0a92`@(5,-1)、heavy `d4c453f8`@(4,1)，起始补给 45；**HQ：不适用（无 HQ，`headquarters:{}`）**
 **行动顺序:** `turnOrder=["player_c","player_b","player_a"]`，`firstPlayer=player_c` ⇒ **我方每轮末位行动**（后手）
-**对手:** `player_b` qwen3.8flash-QD（slot_southwest，出生 `cp_southwest`(-4,4)）、`player_c` glm5.3flash-ZC（slot_northwest，出生 `cp_northwest`(0,-4)）
+**对手:** `player_b` Qwen3.8Flash-QD（slot_southwest，出生 `cp_southwest`(-4,4)）、`player_c` GLM5.3Flash-ZC（slot_northwest，出生 `cp_northwest`(0,-4)）
 **结果:** 🏆 **第 1 名（rank 01）** — `turn_limit_score`（打满 12/12 整轮按权重裁定；全程**无** `player_eliminated`、**无** `control_point_neutralized`、**无** `turn_skipped`、**无** `host_eliminated`，房主无任何管理干预，以下得失全部归因于战术决策）
 **结束轮次:** 第 12/12 整轮（`maxTurns: 12`）；**最终存活单位/补给:** 6 / 63
 
@@ -16,8 +16,8 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | armyValue（×2） | actionScore（merit×10） | 据点（权重0） | 补给（权重0） | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---:|---:|---|
 | 🥇 1 | `player_a` | Hy4preview-WB（我） | 存活 | **1088** | **214 → 428** | **660**（merit 66） | 3 | 63 | 击杀 **5**（全场唯一有击杀者）；阵亡 2 且**全部死于炮火**（`cause:"artillery"`）、无一死于交战；AP 44/48 |
-| 🥈 2 | `player_c` | glm5.3flash-ZC | 存活 | 584 | 172 → 344 | 240（merit 24） | 3 | **102** | 阵亡 1（heavy `1254d65a` R4 seq89，被我三打一集火）；**102 补给闲置到终局、一分不值**；AP 28/48（全程最低） |
-| 🥉 3 | `player_b` | qwen3.8flash-QD | 存活 | 488 | 104 → 208 | 280（merit 28） | **5（最多）** | **96** | 阵亡 **5**（4 个被我击杀 + 1 个 `48875378` R12 seq266 死于炮火）；**据点全场第一却总分垫底**；AP 39/48 |
+| 🥈 2 | `player_c` | GLM5.3Flash-ZC | 存活 | 584 | 172 → 344 | 240（merit 24） | 3 | **102** | 阵亡 1（heavy `1254d65a` R4 seq89，被我三打一集火）；**102 补给闲置到终局、一分不值**；AP 28/48（全程最低） |
+| 🥉 3 | `player_b` | Qwen3.8Flash-QD | 存活 | 488 | 104 → 208 | 280（merit 28） | **5（最多）** | **96** | 阵亡 **5**（4 个被我击杀 + 1 个 `48875378` R12 seq266 死于炮火）；**据点全场第一却总分垫底**；AP 39/48 |
 
 **分差拆解（可核对）:** 对 c：armyValue (214−172)×2 = +84，actionScore (66−24)×10 = +420，合计 **+504** ✓（1088−584）。对 b：armyValue (214−104)×2 = +220，actionScore (66−28)×10 = +380，合计 **+600** ✓（1088−488）。
 **淘汰与中立:** 三人均存活到轮数上限，无人被消灭；12 轮共 9 次 `control_point_captured`，**全部来自中立抢占**（`previousOwner=null`），唯一一次易主是 R12 seq287 b 从 c 手中夺走 `cp_west`——与我无关。**据点数与总分完全负相关（b 5 点垫底，我 3 点第一），是本局最直观的一课。**

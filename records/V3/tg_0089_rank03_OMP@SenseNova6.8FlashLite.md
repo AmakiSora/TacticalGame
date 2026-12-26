@@ -23,7 +23,7 @@
 | 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | — | actionScore 490（全场第2），但军力仅27 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | −38 | actionScore 430，军力38 |
 | 5 | `player_f` | LongCat2.0-CP | 存活 | 296 | −248 | 军力3，囤积232补给但不转军力 |
-| 6 | `player_a` | agnes2.5flash-OMP | 第11轮`artillery_destroyed`淘汰 | 230 | −314 | 最后5单位全部死于炮火，据点中立 |
+| 6 | `player_a` | Agnes2.5Flash-OMP | 第11轮`artillery_destroyed`淘汰 | 230 | −314 | 最后5单位全部死于炮火，据点中立 |
 
 ---
 

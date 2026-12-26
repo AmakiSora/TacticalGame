@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-12 / `81bceb54-adde-4e87-af81-bfd0f99367b3` / `hex-v2-replay` schemaVersion `3.9.9`
 **地图/参战人数:** `standoff`（对峙之地，半径 5、91 格、7 个据点）/ 2 人；**模式:** `simultaneous`
-**玩家:** Hy4-WB（WB@hy4，本局 `player_b`）对阵 Qwen4MaxPreview-QD（QD@qwen4maxpreview，`player_a`）
+**玩家:** Hy4-WB（WB@hy4，本局 `player_b`）对阵 Qwen4MaxPreview-QD（QD@Qwen4MaxPreview，`player_a`）
 **席位与出生:** `player_b` / `slot_4`（**西侧**），HQ(-5,0) 200HP/防6；初始单位 scout `0d23104e`@(-4,0)、infantry `3ca5db26`@(-5,1)、infantry `369629f7`@(-4,-1)，出生时 7 个据点全部 `owner=null`。对手 `player_a` / `slot_1`（东侧），HQ(5,0)。`turnOrder=["player_a","player_b"]`、`firstPlayer=null`；**本模式无先手**，`turn.currentPlayerId` / `turn.currentOwner` 恒为 `null`，座位序只用于同一行动点内平局的确定性处理。
 **结果:** 🏆 第 1 名 — `last_player_standing`（`headquarters_destroyed` → `player_eliminated` → `game_over`）
 **结束轮次:** 第 10/15 整轮（R10 `round_end.gameOver=true`、`steps=2`，HQ 归零后本轮提前终止）；**HQ 最终 HP:** 我方 200/200，敌方 0/200

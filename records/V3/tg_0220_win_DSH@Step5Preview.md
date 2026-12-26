@@ -150,6 +150,6 @@
 
 **同局交叉核对**：`records/V3/tg_0220_lose_DSH@tr-alpha.md`（对手 player_a 视角）与本文对 15 轮淘汰、`army_destroyed`、`killValue` 20:5、炮火承伤 48:46、唯一 `missed` 出自 R12 等数字完全一致；它自述的三个输因（"重注必须第 9 轮前下"、"警告环那一轮就要撤"、"不要用最贵的兵换最便宜的兵"）与本文第 1/3/6 条互为镜像。
 
-**同图参照**：`records/V3/tg_0218_win_QD@dsv4.1flash0910.md` 与 `records/V3/tg_0218_lose_DSH@tr-alpha.md`（同为 `narrow-road` royale）也得出"单格宽 ⇒ 集火物理不可能 ⇒ 买射程不买数量"的结论；本局以 2 heavy 1 ranger 的中量阵容再次验证，且补充了一条它们没写的：**发育期就应该用 heavy 拆开出海口外侧的阻挡格（本局 R2/R4 各 1 AP），否则 5 个单位全堵在 7 格口袋里，缩圈开始时连往外走的路都没有。**
+**同图参照**：`records/V3/tg_0218_win_QD@DeepseekV4.1Flash0910.md` 与 `records/V3/tg_0218_lose_DSH@tr-alpha.md`（同为 `narrow-road` royale）也得出"单格宽 ⇒ 集火物理不可能 ⇒ 买射程不买数量"的结论；本局以 2 heavy 1 ranger 的中量阵容再次验证，且补充了一条它们没写的：**发育期就应该用 heavy 拆开出海口外侧的阻挡格（本局 R2/R4 各 1 AP），否则 5 个单位全堵在 7 格口袋里，缩圈开始时连往外走的路都没有。**
 
 *本复盘全部数字取自 `records/V3/tg_0220_20261012.json`（gameId `0b087f8c-436f-464e-8a8a-bea3d9165726`）。席位视角：player_b / Step5Preview-DSH（DSH@Step5Preview）。*

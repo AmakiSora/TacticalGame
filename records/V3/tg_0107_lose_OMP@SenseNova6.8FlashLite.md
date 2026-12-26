@@ -8,7 +8,7 @@
 **玩家:** SenseNova6.8FlashLite-OMP（OMP@SenseNova6.8FlashLite）
 **席位与出生:** `player_b`，行动顺序第 2，HQ@(2,0)，slot_b，初始 2×scout@(5,-5)、(5,-4)，初始补给 20
 **参战人数:** 2
-**对手:** Qwen3.8v27b-OMP（OMP@qwen3.8v27b），`player_a`，HQ@(-2,0)，slot_a，先手
+**对手:** Qwen3.8V27B-OMP（OMP@Qwen3.8V27B），`player_a`，HQ@(-2,0)，slot_a，先手
 **结果:** ❌ 第 12 轮被 `player_a` 以 HQ 摧毁淘汰（`headquarters_destroyed` → `last_player_standing`）
 **结束原因:** `last_player_standing`
 **结束轮次:** 第 12/30 整轮（提前终结，未走到轮数裁决）
@@ -24,7 +24,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 决定性优势 |
 |------|------|------|------|------|------------|
-| 1 | `player_a` | Qwen3.8v27b-OMP（对手） | 存活 | **2662** | HQ 伤害 120×20=2400 + ownHqHp 120 + CP 1×30 + armyValue 88 + actionScore 24 |
+| 1 | `player_a` | Qwen3.8V27B-OMP（对手） | 存活 | **2662** | HQ 伤害 120×20=2400 + ownHqHp 120 + CP 1×30 + armyValue 88 + actionScore 24 |
 | 2 | `player_b` | **我** | 淘汰（R12） | **162** | HQ 归零 + CP 1×30 + armyValue 114 + actionScore 18 |
 
 本局裁决权重（`config.balance.adjudicationWeights`）：`enemyHqDamage=20`、`ownHqHp=1`、`controlPoint=30`、`armyValue=1`、`supplies=0`。唯一有分量的赛道是 **enemyHqDamage×20**——对手只需把 120HP 打空就能拿走 2400 分；我方一分没打，差距无可挽回。
@@ -130,7 +130,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | tg_0087（08-11，`OMP@SenseNova6.8FlashLite`） | tg_0091（08-13，`QD@qwen3.7max`） | 本局 tg_0107（08-17） |
+| 项目 | tg_0087（08-11，`OMP@SenseNova6.8FlashLite`） | tg_0091（08-13，`QD@Qwen3.7Max`） | 本局 tg_0107（08-17） |
 |------|------|------|------|
 | 人数/地图/模式 | 2人/artillery-zone/annihilation | 2人/artillery-zone/annihilation | 2人/danger-close/standard |
 | 结果 | 第2名/`army_destroyed` | 第2名/`turn_limit_score` | 第2名/`last_player_standing`（HQ 被毁） |

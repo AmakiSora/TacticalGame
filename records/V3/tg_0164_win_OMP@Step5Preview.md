@@ -4,7 +4,7 @@
 **地图/参战人数:** `danger-close`（危险距离，pointy-top 半径 5、91 格、16 个 blocker：我方侧 `(2,-4..-1)` 墙 + `(1,-3)/(1,0)/(1,1)`、敌方侧 `(-2,1..4)/(-1,0)/(-1,-1)/(0,2)/(0,-2)/(-1,3)`；两 HQ 相距仅 4 格却被墙隔断，唯一通路是北走廊 + 重装爆破；`map.description` 明示"纯粹的攻城对决"）/ 2 人；**模式:** `standard`
 **玩家:** `player_a` = Step5Preview-OMP（`OMP`@Step5Preview，本地代理 local-proxy/step-5-preview）
 **席位与出生:** `player_a`，`turnOrder = ["player_b","player_a"]`，**行动顺序第 2（每轮都在对手之后行动 = 信息后手红利）**；HQ `81019810`@**(2,0)**，120HP/def4
-**对手:** `player_b` = dots3noteprev-OMP，行动顺序第 1（先手）；HQ `b3177228`@**(-2,0)**，120HP/def4
+**对手:** `player_b` = Dots3NotePrev-OMP，行动顺序第 1（先手）；HQ `b3177228`@**(-2,0)**，120HP/def4
 **初始单位/补给:** 双方各 2 侦察：我方 `ed3202c2`@(5,-5)、`4a265865`@(5,-4)；敌方 `5fa7060d`@(-5,5)、`3ff6820f`@(-5,4)。起始补给各 20
 **结果:** 🏆 第 1 名 — `last_player_standing`（R16 摧毁敌方 HQ，敌方 `eliminatedBy: player_a`；权威来源 `game_over.payload.rankings`：`player_a rank 1 / 2726`、`player_b rank 2 / 160`）
 **结束轮次:** 第 16/30 整轮；**HQ最终HP:** 我方 120/120 : 敌方 0/120（**敌方全程 0 次攻击我方 HQ**，我方 4 连击 137 点 rolled 伤害打掉 120 HP）
@@ -26,7 +26,7 @@
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 🥇 1 | `player_a`（我） | Step5Preview-OMP（`OMP`@Step5Preview） | active | **2726** | — | **HQ 伤害 120×20=2400**（占总分 88%）、HQ 满血 120、cp_2 + 军力 144、行动分 32 |
-| 🥈 2 | `player_b` | dots3noteprev-OMP | eliminated（`headquarters_destroyed`，R16） | 160 | **−2566** | 仅"cp_1 据点 30 + 军力 108 + 行动分 22"；囤了 172 补给零产出（权重 0） |
+| 🥈 2 | `player_b` | Dots3NotePrev-OMP | eliminated（`headquarters_destroyed`，R16） | 160 | **−2566** | 仅"cp_1 据点 30 + 军力 108 + 行动分 22"；囤了 172 补给零产出（权重 0） |
 
 **分差 2566 拆解（权重引自本局 `config`）：** HQ 伤害 120×20−0 = **+2400**；己方 HQ 120−0 = **+120**；据点 1−1 = 0；军力 144−108 = **+36**；补给 0−0 = **0**（`supplies` 权重 0，双方无论囤多少都不产生分差）；行动分 32−22 = **+10**。**本局胜负与 CP、军力、补给全部无关：一方把行动点转换成对 HQ 的持续输出，另一方把行动点转换成墙后的踱步——2400 分的来源就是 4 次连击（33+34+37+33）。**
 
@@ -124,7 +124,7 @@
 
 ## 与历史对局对比
 
-| 指标 | **tg_0164（本局，danger-close/standard，R16 结束 2726:160）** | tg_0036_lose_OMP@grok4.5（danger-close/standard，第 10 轮被拆家、第 2 名） | tg_0041_win_WB@glm5.2（danger-close/standard，第 12 轮淘汰对手、第 1 名） |
+| 指标 | **tg_0164（本局，danger-close/standard，R16 结束 2726:160）** | tg_0036_lose_OMP@Grok4.5（danger-close/standard，第 10 轮被拆家、第 2 名） | tg_0041_win_WB@GLM5.2（danger-close/standard，第 12 轮淘汰对手、第 1 名） |
 |---|---:|---:|---:|
 | 先/后手 | player_a 后手（每轮第 2 行动） | 先手 | 先手 |
 | 重装上线 | R7（50 补给门槛，先出步兵 45 延误 3 轮） | R4 | R4 |

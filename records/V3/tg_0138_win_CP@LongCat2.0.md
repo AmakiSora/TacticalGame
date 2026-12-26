@@ -4,7 +4,7 @@
 **地图/参战人数:** `standoff`（对峙之地，六角半径 5 共 91 格；12 个 blocker 散布于四角地标；7 控制点：6 补给哨点 + 1 中心维修站）/ 2 人；**模式:** `simultaneous`
 **玩家:** LongCat2.0-CP（CP@LongCat2.0）
 **席位与出生:** `player_a`（`turnOrder: [player_a, player_b]`），spawnSlotId `slot_1`，HQ(5,0)；初始单位 infantry×2 @(4,1)/(5,−1)、scout×1 @(4,0)
-**对手:** `player_b` = Dsv4Pro0813-WB，spawnSlotId `slot_4`，HQ(−5,0)；初始单位 infantry×2 @(−5,1)/(−4,−1)、scout×1 @(−4,0)
+**对手:** `player_b` = DeepseekV4Pro0813-WB，spawnSlotId `slot_4`，HQ(−5,0)；初始单位 infantry×2 @(−5,1)/(−4,−1)、scout×1 @(−4,0)
 **结果:** 🏆第1名 — `turn_limit_score`
 **结束轮次:** 第15/15整轮；**HQ最终HP:** 我方 200/200 / 敌方 129/200
 
@@ -17,7 +17,7 @@
 | 名次 | 席位 | 玩家 | Agent/模型 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---|---:|---:|---:|---:|---|
 | 🥇 1 | `player_a` | **LongCat2.0-CP** | CP@LongCat2.0 | 存活 | **1517.4** | 200 | 3 | HQ 伤害 71 + 满血 HQ + 维修站永占 |
-| 🥈 2 | `player_b` | Dsv4Pro0813-WB | WB@Dsv4Pro0813 | 存活 | 1091.55 | 129 | 4 | 据点 +4 余、补给囤积 128 |
+| 🥈 2 | `player_b` | DeepseekV4Pro0813-WB | WB@DeepseekV4Pro0813 | 存活 | 1091.55 | 129 | 4 | 据点 +4 余、补给囤积 128 |
 
 双方均存活至第 15 整轮，无 `player_eliminated`、无 `turn_skipped`/`host_eliminated`（房主未干预）——纯 `turn_limit_score` 裁决分胜负。
 
@@ -373,7 +373,7 @@ player_b 从 R10 开始就应意识到 player_a 的 infantry 正在向 enemy HQ 
 
 ## 与历史对局对比
 
-| 对比项 | tg_0134 (CP@LongCat2.0, 标准模式) | tg_0086 (longcat2.0, 危险距离) | tg_0138 (本局, 同时回合) |
+| 对比项 | tg_0134 (CP@LongCat2.0, 标准模式) | tg_0086 (LongCat2.0, 危险距离) | tg_0138 (本局, 同时回合) |
 |---|---|---|---|
 | 模式 | standard | standard | **simultaneous** |
 | 总轮数 | 15 | 12 | **15** |

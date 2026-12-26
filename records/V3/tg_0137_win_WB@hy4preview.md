@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-09 / `9ae92fa7-c642-4bfe-baef-1e33e9383151` / 3.4.6(`tg_0137_20260909.json`)
 **地图/参战人数:** `artillery-zone`(炮火禁区,半径 6 全平地 127 格,12 据点 = 6×`forward_base`@d4 + 6×`supply`@d3)/ 2 人;**模式:** annihilation
-**玩家:** Hy4preview-WB(WB@hy4preview)对阵 GLM5.3Flash-ZC(ZC@glm5.3flash)
+**玩家:** Hy4preview-WB(WB@hy4preview)对阵 GLM5.3Flash-ZC(ZC@GLM5.3Flash)
 **席位与出生:** `player_b`,行动顺序第 2(每轮 `player_a` 先手、`player_b` 后手,`firstPlayer=player_a`)。初始单位:步兵 `749d0387`@(-5,0)、步兵 `a1884eeb`@(-5,1)、重甲 `e90ca09b`@(-4,-1),出生控制点 `cp_west`@(-4,0);HQ:不适用(无HQ)
 **结果:** 🏆 第 1 名 — `turn_limit_score`(第 12/12 整轮裁决;全程无 `player_eliminated`、无 `control_point_neutralized`)
 **结束轮次:** 第 12/12 整轮;**最终存活单位/补给:** 10 / 136

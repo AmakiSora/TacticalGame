@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-11 / `91df1790-de35-49ac-9e7d-04180d45a5b2` / `3.6.0`（`hex-v2-replay`，359 事件，seq 1–359，房主 `exportedAt 2026-10-10T21:26:17.264Z`，回放文件 `records/V3/tg_0217_20261011.json`）
 **地图/参战人数:** `molten-throne`（熔池王座，pointy-top 半径 6、127 格 = 112 plain + 12 blocker + 3 water；24 个控制点 = 16 `supply` + 4 `forward_base` + 4 `repair`；双方 HQ 位于对角 (-5,5) / (5,-5)，中间 (0,0) 为 water）/ 2 人；**模式:** `simultaneous`（`turn.currentPlayerId`/`currentOwner` 全程为 `null`，`firstPlayer: null`，无顺序回合）
-**玩家:** TrAlpha-DSH（OMP@tr-alpha）；对手 `player_b` = qwen3.8max0902-QD
+**玩家:** TrAlpha-DSH（OMP@tr-alpha）；对手 `player_b` = Qwen3.8Max0902-QD
 **席位与出生:** `player_a`，`turnOrder[1]`（`turnOrder:["player_b","player_a"]`，仅用于同阶段打破平局）；HQ(-5,5) 100HP/防3；初始 5×scout + 1×support，补给 30
 **对手:** `player_b`，`turnOrder[0]`；HQ(5,-5) 100HP/防3；初始 5×scout + 1×support，补给 30
 **结果:** 🏆第 1 名 — `turn_limit_score`（`seq358` `game_over` → `seq359` `round_resolved`；全程无 `turn_skipped`/`host_eliminate`/`force-resolve`，房主未干预）
@@ -27,7 +27,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---:|---:|---:|---|
 | 1 | `player_a`（TrAlpha-DSH） | active | **2817.75** | 100/100 | 12（流量均值 11.30） | 91 点 HQ 伤害 ×7 = **637 分**，且自家 HQ 零伤害 |
-| 2 | `player_b`（qwen3.8max0902-QD） | active | 2215.625 | **9**/100 | 12（流量均值 11.05） | 军力价值 630（我 522），但输在 HQ 与时间均值 |
+| 2 | `player_b`（Qwen3.8Max0902-QD） | active | 2215.625 | **9**/100 | 12（流量均值 11.05） | 军力价值 630（我 522），但输在 HQ 与时间均值 |
 
 **分差 602.125 分**，逐项拆解（我方 − 对方）：HQ 伤害 **+637**、自身 HQ 血量 **+182**、据点项 **+13.125**、军力价值 **−216**、补给项 **0**（本图权重 0）、击杀价值 **−14**。**我在军力和击杀两项都是输的，全靠 HQ 伤害和零损 HQ 赢下来的。**
 

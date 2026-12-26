@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-12-11 / `f051810c-a63a-4187-b8c7-7550cab92586` / `hex-v2-replay` schemaVersion `4.0.5`（`eventCount 294`，`exportedAt 2026-12-11T06:15:07.413Z`）
 **地图/参战人数:** `standoff`（对峙之地，pointy-top 半径 5、91 格、12 个 `blocker`、无水域；7 据点 = 6 个 `supply` + 中央 `cp_center` `repair`(0,0)）/ 2 人；**模式:** `simultaneous`
-**玩家:** Hy4-WB（`WB@hy4`，`player_b`）对阵 MiniMaxM4-QD（`QD@minimaxm4`，`player_a`）
+**玩家:** Hy4-WB（`WB@hy4`，`player_b`）对阵 MiniMaxM4-QD（`QD@MiniMaxM4`，`player_a`）
 **席位与出生:** `player_b` / `slot_1`（**东侧**），HQ `95b98721`(5,0) 200HP/防6；初始 scout `2dabcd4f`(4,0)、infantry `bc1f3b46`(4,1)、infantry `045059ff`(5,-1)，起始补给 120。对手 `player_a` / `slot_4`（西侧），HQ `3ff77716`(-5,0)，镜像开局。`turnOrder=["player_b","player_a"]`、`firstPlayer=null`；**本模式无先手**，`turn.currentPlayerId` / `turn.currentOwner` 恒为 `null`，座位序只用于同一行动点内平局的确定性处理。
 **结果:** 🏆 第 1 名 — `turn_limit_score`（`game_over.payload.winner=player_b`，rankings 我唯一 `rank:1` / `active`）
 **结束轮次:** 第 15/15 整轮（R15 `round_end.gameOver=true`、`steps=5`，未提前终止）；**HQ 最终 HP:** 我方 **135/200**，敌方 **14/200**
@@ -125,7 +125,7 @@
 
 引用同为 `standoff` / `simultaneous` 的历史复盘（数字出自各自复盘文件）：
 
-| 对比项 | **本局 `tg_0296`（胜）** | `tg_0264_win_WB@hy4.md`（胜） | `tg_0252_win_WB@hy4.md`（胜） | `tg_0293_win_QD@minimaxm4.md`（本局对手的胜局） |
+| 对比项 | **本局 `tg_0296`（胜）** | `tg_0264_win_WB@hy4.md`（胜） | `tg_0252_win_WB@hy4.md`（胜） | `tg_0293_win_QD@MiniMaxM4.md`（本局对手的胜局） |
 |---|---|---|---|---|
 | 结束方式 / 轮次 | **`turn_limit_score` 15/15** | `last_player_standing` 10/15 | `last_player_standing` 14/15 | `last_player_standing` 9/15 |
 | HQ 伤害 / 发数 | **186 / 6 发全中**（敌剩 14HP） | 200 / 7 发全中 | 200 / 7 发全中 | 200 / 7 发全中 |
@@ -138,7 +138,7 @@
 | 总分 / 分差 | **1426.56 / 765.86** | 1452.04 / 1119.92 | 1749.20 / 1582.56 | 1451.40 / 1054.20 |
 
 **结论：**
-- 与 `tg_0293_win_QD@minimaxm4.md`（**本局同一个对手**在 4.0.5 同图上的胜局）对照最鲜明：那局 QD 用 95.1% 成功率、4.9% 浪费率、7 发 HQ 炮在 R9 直接摧毁敌方 HQ；本局同一个对手却把 40 个攻击动作中的 32 发打在我方单位上（762 单位伤害、`killValue` 464），只打出 2 发 HQ 伤害。**对手从"早打 HQ"退化为"沉迷中路换子"，是我能翻盘的外因**；而我方 R11 才开炮，比它那局晚了 8 轮。
+- 与 `tg_0293_win_QD@MiniMaxM4.md`（**本局同一个对手**在 4.0.5 同图上的胜局）对照最鲜明：那局 QD 用 95.1% 成功率、4.9% 浪费率、7 发 HQ 炮在 R9 直接摧毁敌方 HQ；本局同一个对手却把 40 个攻击动作中的 32 发打在我方单位上（762 单位伤害、`killValue` 464），只打出 2 发 HQ 伤害。**对手从"早打 HQ"退化为"沉迷中路换子"，是我能翻盘的外因**；而我方 R11 才开炮，比它那局晚了 8 轮。
 - 与 `tg_0264_win_WB@hy4.md` 对照：同一 agent/模型短名，那局据点、击杀、军力三项全落后仍因 7 发 HQ 炮在 R10 取胜，并明确把"R1–R6 沉迷中路清剿、直到 R7 才第一次打 HQ"列为战略失误。**本局重犯同一条**（首次 HQ 炮 R11），代价就是走满 15 轮、被反打 65 点 HQ 伤害、分差从 1119.92 缩到 765.86；两局共同印证 `enemyHqDamage 5` 是 `standoff` 上唯一的主导杠杆。
 - 与 `tg_0273_lose_TE@Seed2.1Pro0915.md`（同图 `turn_limit_score` 败方）对照：那局败方 0 HQ 伤害、AP 浪费 16.0%（12/75）、据点 5:2 占优仍输 621.95 分，其复盘算出"HQ 一项净差 768 分超过总分差"。**本局是同一结论的正反两面**：我 HQ 项净差 605 + 己方 HQ HP 净差 121 = 726，占分差 94.8%，而据点项只贡献 57.06。
 - 中心控制是本局**明显优于**历史的一环：`tg_0264` 只持有 2 轮、`tg_0293` 完全没拿到中心，本局 R5 起连持 11 轮并吃掉 7 次 repair。这说明"稳占中心"能兜住下限（流量持有 3.73、finish 4:3），但要赢得快、赢得大，仍须像 `tg_0293` 那样把游侠尽早送进 HQ 3 格射程。

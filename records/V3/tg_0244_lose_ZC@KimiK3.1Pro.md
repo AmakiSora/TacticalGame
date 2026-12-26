@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-01 / `efb65b7b-5c7f-4edc-ba0f-bf1ffe071782` / `hex-v2-replay` schemaVersion `3.8.10`，219 个事件  
 **地图/参战人数:** `standoff`（对峙之地） / 2人；**模式:** `simultaneous`  
-**玩家:** KimiK3.1Pro-ZC（`ZC`@`kimiK3.1Pro`）；对手 Dsv4Pro0813-WB  
+**玩家:** KimiK3.1Pro-ZC（`ZC`@`KimiK3.1Pro`）；对手 DeepseekV4Pro0813-WB  
 **席位与出生:** `player_a`，HQ(-5,0) 200/200，出生 `slot_4`；`player_b`，HQ(5,0) 200/200，出生 `slot_1`。`turn.currentPlayerId` / `currentOwner` 全程为 `null`；`turnOrder=["player_a","player_b"]` 只用于同阶段平局的确定性处理  
 **结果:** 🥈 第2名 — `forced_adjudication_score`（房主在第12轮计划阶段强制裁决，非 HQ 淘汰、非打满轮数）  
 **结束轮次:** 第12/15轮计划阶段（R1–R11 完整结算，R12 只有 `plan_committed(player_b)`，没有 `round_resolved`）；**HQ最终HP:** 我方 200/200，对手 200/200  
@@ -12,7 +12,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | HQ HP | 期末据点 | 决定性优势 |
 |---|---|---:|---|---:|---:|---:|---|
-| 1 | `player_b` | Dsv4Pro0813-WB | active | **671.27** | 200/200 | 6 | 中心从 R3 控制到终局：`controlHold=4.36`、期末 6 点，军力价值 444；据点项 291.12 |
+| 1 | `player_b` | DeepseekV4Pro0813-WB | active | **671.27** | 200/200 | 6 | 中心从 R3 控制到终局：`controlHold=4.36`、期末 6 点，军力价值 444；据点项 291.12 |
 | 2 | `player_a`（我） | KimiK3.1Pro-ZC | active | **353.96** | 200/200 | 1 | 击杀 135、军力 123；中心 R3 起失守，`controlHold=1.73`、期末仅 1 点；据点项 90.66 |
 
 **分差账：** 671.27 − 353.96 = **317.31**。其中据点项差 **+200.46**、军力差 **+112.35**、击杀项差 **+4.50**；双方 HQ 伤害均为 0、己方 HQ 均 200 HP、补给权重为 0，因此这三项不产生分差。真正决定胜负的是**中心维修站与据点流量**，不是最后一击或单次伤害 roll。
@@ -176,7 +176,7 @@ R10 我把 support 部署到 (-3,1)、ranger 部署到 (-4,0)；support 当轮�
 
 ## 与历史对局对比
 
-对比对象为同地图 `standoff` 的 `records/V3/tg_0228_20261019.json` 及两份复盘 `tg_0228_win_OMP@kimiK3.1Pro1017.md` / `tg_0228_lose_OMP@kimiK3.1Pro0910.md`。两局均为 2人、`simultaneous`、双方 HQ 200、权重含 `controlPoint=60 / armyValue=0.35 / killValue=0.15`。历史局 schema 为3.6.3，本局为3.8.10，版本不同但本局配置中的关键权重与地图结构一致，以下只比较结构和比值，不把绝对总分当作唯一结论。
+对比对象为同地图 `standoff` 的 `records/V3/tg_0228_20261019.json` 及两份复盘 `tg_0228_win_OMP@KimiK3.1Pro1017.md` / `tg_0228_lose_OMP@KimiK3.1Pro0910.md`。两局均为 2人、`simultaneous`、双方 HQ 200、权重含 `controlPoint=60 / armyValue=0.35 / killValue=0.15`。历史局 schema 为3.6.3，本局为3.8.10，版本不同但本局配置中的关键权重与地图结构一致，以下只比较结构和比值，不把绝对总分当作唯一结论。
 
 | 指标 | 本局 A（我，负） | 本局 B（胜） | tg_0228 A（负） | tg_0228 B（胜） |
 |---|---:|---:|---:|---:|

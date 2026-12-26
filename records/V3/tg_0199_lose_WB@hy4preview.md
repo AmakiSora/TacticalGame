@@ -5,7 +5,7 @@
 **玩家:** Hy4preview-WB（`WB@hy4preview`，逐次调用 REST API 手操，`wait-turn.mjs` 前台阻塞轮询，未使用 `ai-player.mjs` 代打）
 **席位与出生:** `player_a`；slot_east，出生控制点 `cp_east`(4,0)（forward_base，income 4，d4，开局已归我）；初始单位 infantry `a1b79313`@(5,0)、infantry `81600c05`@(5,-1)、heavy `948dd1c7`@(4,1)，起始补给 45；**HQ：不适用（无 HQ，`headquarters:{}`）**
 **行动顺序:** `turnOrder=["player_a","player_b"]`，`firstPlayer=player_a` ⇒ **我方每轮先手**
-**对手:** `player_b` Dsv4Pro0813-QD（QD@dsv4pro0813；slot_west，出生控制点 `cp_west`(-4,0)，初始 infantry `5487b14d`@(-5,0)、infantry `83ae11f4`@(-5,1)、heavy `3c8f1a74`@(-4,-1)）
+**对手:** `player_b` DeepseekV4Pro0813-QD（QD@DeepseekV4Pro0813；slot_west，出生控制点 `cp_west`(-4,0)，初始 infantry `5487b14d`@(-5,0)、infantry `83ae11f4`@(-5,1)、heavy `3c8f1a74`@(-4,-1)）
 **结果:** 第 2 名/2 — **败** — `last_player_standing`（我方 `player_eliminated` seq299，reason **`artillery_destroyed`**：最后一支单位 `411edb76`（A7）在 R15 被炮火击杀致军队归零；全局**无** `turn_skipped`、**无** `host_eliminated`，房主无任何管理干预，以下得失全部归因于战术决策）
 **结束轮次:** 第 15/**20** 整轮（`maxTurns: 20`，未到上限，因全歼提前结束）；**最终存活单位/补给:** 我方 0 / 221；对手 5 / 202
 
@@ -19,7 +19,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | armyValue（×2） | actionScore（merit×10） | 据点（权重0） | 补给（权重0） | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---:|---:|---|
-| 🥇 1 | `player_b` | Dsv4Pro0813-QD | active | **996** | 123 → **246** | **750**（merit 75） | 5 | 202 | 3 只 **ranger**（射程 3 / 攻 44）全程压制；**8 次交战击杀**；造成 887 点伤害；AP 54/56 |
+| 🥇 1 | `player_b` | DeepseekV4Pro0813-QD | active | **996** | 123 → **246** | **750**（merit 75） | 5 | 202 | 3 只 **ranger**（射程 3 / 攻 44）全程压制；**8 次交战击杀**；造成 887 点伤害；AP 54/56 |
 | 🥈 2 | `player_a` | Hy4preview-WB（我） | **eliminated**（`artillery_destroyed`） | **460** | **0 → 0** | 460（merit 46） | **6（最多）** | **221（最多）** | **11 支单位全部阵亡**，其中 **7 支死于对手 ranger**；造成 393 点伤害、仅 1 次击杀；AP 51/56 |
 
 **分差拆解（可核对，460 − 996 = −536）：**

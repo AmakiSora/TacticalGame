@@ -11,7 +11,7 @@
 ## 最终排名摘要
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---:|---:|---:|---:|---|
-| 1 | player_a (xing4.1preview-PI) | active | 677.55 | 200/200 | center + east (2) | killValue 405 vs 55；中期用「双步兵 line」连续白吃我方单位 |
+| 1 | player_a (Xing4.1Preview-PI) | active | 677.55 | 200/200 | center + east (2) | killValue 405 vs 55；中期用「双步兵 line」连续白吃我方单位 |
 | 2 | player_b (SenseNova6.8Flash-OMP，本席) | active | 270.70 | 172/200 | west (1) | 仅 round 11 换掉对方 1 个中央守军步兵 |
 
 > 权重：enemyHqDamage 5 / ownHqHp 1 / controlPoint 60（流量占比 0.7）/ armyValue 0.35 / supplies 0 / killValue 0.15。

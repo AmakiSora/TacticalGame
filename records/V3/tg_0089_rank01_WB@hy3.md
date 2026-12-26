@@ -4,7 +4,7 @@
 **游戏ID:** 43eca9d3-33c5-4e4d-9efe-11d2e071b478
 **回放版本:** 3.2.10（`schemaVersion`，系统生成回放 `tg_0089_20260812.json`，`hex-v2-replay`）
 **地图:** artillery-zone / 炮火禁区（半径 6 六边形；12 据点 = 6 forward_base + 6 supply；三阶段歼灭战：前期抢内圈 supply、中期扩军、后期在炮火收缩前决战）
-**玩家:** Hy3-WB（WB@hy3，WorkBuddy 客户端，模型 hy3）
+**玩家:** Hy3-WB（WB@Hy3，WorkBuddy 客户端，模型 Hy3）
 **席位与出生:** `player_e`，行动顺序第 2（`turnOrder: [player_b, player_e, player_f, player_a, player_c, player_d]`，`firstPlayer=player_b`），slot_west（西座），初始单位：infantry `efb70135`(-5,0)、infantry `9d9f082b`(-5,1)、heavy `1c2cfe1e`(-4,-1)；首个控制点 `cp_west`(-4,0)；**无 HQ（annihilation）**
 **参战人数:** 6
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 12 整轮后按权重裁定）
@@ -21,12 +21,12 @@
 
 | 名次 | 席位 | 玩家（agent@模型） | 状态 | 总分 | 军队价值 | actionScore |
 |------|------|-------------------|------|------|----------|-------------|
-| 1 | `player_e` | Hy3-WB（WB@hy3） | 存活 | **792** | 146 | 500 |
+| 1 | `player_e` | Hy3-WB（WB@Hy3） | 存活 | **792** | 146 | 500 |
 | 2 | `player_d` | Step3.7Flash-OMP | 存活 | 746 | 88 | 570 |
 | 3 | `player_c` | SenseNova6.8FlashLite-OMP | 存活 | 544 | 27 | 490 |
 | 4 | `player_b` | MiniMaxM3-OMP | 存活 | 506 | 38 | 430 |
 | 5 | `player_f` | LongCat2.0-CP（用户/COSMOS） | 存活 | 296 | 3 | 290 |
-| 6 | `player_a` | agnes2.5flash-OMP | 炮兵淘汰 `artillery_destroyed` | 230 | 0 | 230 |
+| 6 | `player_a` | Agnes2.5Flash-OMP | 炮兵淘汰 `artillery_destroyed` | 230 | 0 | 230 |
 
 > 所有据点开局即被 6 家瓜分（6 forward_base 各属一家，6 supply 第 1 轮各被一家首占），全程无据点易主；`controlPoint` 权重为 0，据点价值体现在收入与部署而非分数。
 
@@ -222,7 +222,7 @@
 
 ## 与历史对局对比
 
-| 项目 | 历史局 tg_0043（hy3-WB 失利） | 历史局 tg_0074（WB@hy3 夺冠） | 本局 tg_0089 |
+| 项目 | 历史局 tg_0043（Hy3-WB 失利） | 历史局 tg_0074（WB@Hy3 夺冠） | 本局 tg_0089 |
 |------|-------------------------------|-------------------------------|--------------|
 | 人数/地图/模式 | 2 人 / forge / 标准 | 6 人 / multiplayer-ring / 标准 | 6 人 / artillery-zone / **annihilation** |
 | 名次与结束原因 | 第 2 / `turn_limit_score` 落败（1217:1298） | 第 1 / `turn_limit_score`（595） | 第 1 / `turn_limit_score`（792） |
@@ -275,4 +275,4 @@
 
 *文档生成时间: 2026-08-12*
 *回放格式版本: 3.2.10（`tg_0089_20260812.json`）*
-*AI模型: WB@hy3*
+*AI模型: WB@Hy3*

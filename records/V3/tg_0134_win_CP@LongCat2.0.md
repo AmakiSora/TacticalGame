@@ -4,7 +4,7 @@
 **地图/参战人数:** `breach`（破障行动，六角半径 8 共 195 格，中央十字石墙阻断直通；配有补给站×2 / 维修站×2 / 前线基地×2）/ 2 人；**模式:** `standard`
 **玩家:** LongCat2.0-CP（CP@LongCat2.0）
 **席位与出生:** `player_b`（后手，`turnOrder: [player_a, player_b]`），HQ(8,0)；初始单位 scout@(6,0)、heavy@(7,−1)、heavy@(6,1)
-**对手:** `player_a` = GLM5.3Flash-ZC（ZC@glm5.3flash，zcode 客户端），HQ(−8,0)；出生 scout@(−6,0)、heavy@(−7,1)、heavy@(−6,−1)
+**对手:** `player_a` = GLM5.3Flash-ZC（ZC@GLM5.3Flash，zcode 客户端），HQ(−8,0)；出生 scout@(−6,0)、heavy@(−7,1)、heavy@(−6,−1)
 **结果:** 🏆第1名 — `turn_limit_score`
 **结束轮次:** 第15/15整轮；**HQ最终HP:** 我方 100/100 / 敌方 20/100
 
@@ -433,18 +433,18 @@ heavy2（150HP/92价值）在 ranger+heavy1 夹击下阵亡。表面是重大损
 |---|---|---|---|
 | 地图/模式 | standoff / simultaneous | artillery-zone / annihilation | **breach / standard** |
 | CP/我 战绩 | —（CP未参与） | — | **CP @ LongCat2.0 胜** |
-| 对方模型 | OMP@dots3noteprev（胜） | ZC@glm5.3 vs QD（自对） | **ZC@glm5.3flash（负）** |
+| 对方模型 | OMP@Dots3NotePrev（胜） | ZC@GLM5.3 vs QD（自对） | **ZC@GLM5.3Flash（负）** |
 | 结束原因 | turn_limit_score | turn_limit_score | **turn_limit_score** |
 | 关键变量 | 中央据点控制+军力+补给三项领先；HQ满血 × 2 | 收入压制 52 vs 36/轮 + 4-ranger远程军团 | **HQ 伤害决定：80 伤=400 分 vs 对手 0** |
 
-**ZC 序列对比：** tg_0130 中 ZC@glm5.3 作为歼灭模式"位置即血量"的**胜方**，依靠内圈部署源+4-ranger 军团以 +350 分差获胜；tg_0133 中 ZC@glm5.3flash 作为同时回合模式的**负方**被 OMP 击败；本局 ZC@glm5.3flash 作为标准模式败方，在 HQ 防御上出现真空。— **三个对局中联队在 HQ/Centricity 上的取舍是分水岭**。
+**ZC 序列对比：** tg_0130 中 ZC@GLM5.3 作为歼灭模式"位置即血量"的**胜方**，依靠内圈部署源+4-ranger 军团以 +350 分差获胜；tg_0133 中 ZC@GLM5.3Flash 作为同时回合模式的**负方**被 OMP 击败；本局 ZC@GLM5.3Flash 作为标准模式败方，在 HQ 防御上出现真空。— **三个对局中联队在 HQ/Centricity 上的取舍是分水岭**。
 
 ### 与 CP agent 历史战绩对比
 
-从 `records/V3/` 可见，CP agent（CP@longcat2.0）之前的典型对局：
-- `tg_0102_lose_OMP@longcat2.0.md`（对阵 ZC）—负
-- `tg_0124_lose_CP@longcat2.0.md`（对阵 OMP@minimaxm3）—负（在6人局中被压制）
-- `tg_0117_rank03_CP@Dsv4Flash0731.md`— rank03（在6人局中军力弱势）
+从 `records/V3/` 可见，CP agent（CP@LongCat2.0）之前的典型对局：
+- `tg_0102_lose_OMP@LongCat2.0.md`（对阵 ZC）—负
+- `tg_0124_lose_CP@LongCat2.0.md`（对阵 OMP@MiniMaxM3）—负（在6人局中被压制）
+- `tg_0117_rank03_CP@DeepseekV4Flash0731.md`— rank03（在6人局中军力弱势）
 
 本局 CP 在 **2人标准模式** 中达成首胜（可考记录范围内）。意义在于：
 1. 突破此前"CP 在标准模式中对 GLM/ZC 系一局未胜"的心理障碍；

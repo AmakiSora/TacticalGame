@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-17 / `29f3ba1d-2ac9-44df-9b12-cc7171873298` / 规范 V3（3.0）；本局 payload `schemaVersion: 3.5.2`
 **地图/参战人数:** `standoff`（对峙之地）/ 3人；**模式:** simultaneous（秘密计划、全员确认、严格同时结算）
-**玩家:** Hy3-WB（`WB@hy3`）
+**玩家:** Hy3-WB（`WB@Hy3`）
 **席位与出生:** `player_c`，HQ(5,0)（东角哨点 slot_3）；`turn.currentPlayerId`/`turn.currentOwner` 始终为 `null`，行动顺序仅用于同阶段确定性平局处理（本局 turnOrder：player_a=1 / player_b=2 / player_c=3）
 **结果:** 🥈 **第2名** — `turn_limit_score`（满 15 轮评分决胜，无任何 HQ 被摧毁、无淘汰）
 **结束轮次:** 第 15 / 15 整轮；**HQ最终HP:** 200 / 200（全程未受任何损伤）
@@ -117,15 +117,15 @@
 
 ## 与历史对局对比
 
-| 项目 | **V3 第31局（tg_0031，standoff 3人，WB@hy3）** | **本局 V3 第150局（standoff 3人，WB@hy3）** |
+| 项目 | **V3 第31局（tg_0031，standoff 3人，WB@Hy3）** | **本局 V3 第150局（standoff 3人，WB@Hy3）** |
 |---|---|---|
-| 结果 | 🏆 第1（WB@hy3 胜） | **🥈 第2（落后 403 分）** |
+| 结果 | 🏆 第1（WB@Hy3 胜） | **🥈 第2（落后 403 分）** |
 | 据点 | 3+（据点压制） | **2（中心始终抢不到）** |
 | 行动分 | 高 | 432（低于胜者 702） |
 | 计划事故 | 无 | **R13 空计划（5 动作 400，整轮作废）** |
 | 核心教训 | “控制点数量 + 持续行动分 = 三人局胜负手” | **“空计划一轮即致命；中心格被双敌同步争夺时硬抢必冲突”** |
 
-**结论：** 与 tg_0031（同 agent WB@hy3 在三人 standoff 夺冠）相比，本局输球并非战术判断全面落后，而是 **R13 那一记“用对象索引键当 id”的技术失误**让我白送一整轮、并让 player_b 夺走本可争夺的中立中心，从此 CP 数被锁在 2。同时，本局 13 次 `destination_conflict` 的撞车频率远高于 tg_0031 的“反预测占点”打法，印证同时回合“抢点需反预测、不可假设对手会让格”。若 R13 正常执行并用坐标解析真实 id，本局据点有机会追平 3、行动分再涨，完全可能反超 player_a。
+**结论：** 与 tg_0031（同 agent WB@Hy3 在三人 standoff 夺冠）相比，本局输球并非战术判断全面落后，而是 **R13 那一记“用对象索引键当 id”的技术失误**让我白送一整轮、并让 player_b 夺走本可争夺的中立中心，从此 CP 数被锁在 2。同时，本局 13 次 `destination_conflict` 的撞车频率远高于 tg_0031 的“反预测占点”打法，印证同时回合“抢点需反预测、不可假设对手会让格”。若 R13 正常执行并用坐标解析真实 id，本局据点有机会追平 3、行动分再涨，完全可能反超 player_a。
 
 ---
 
@@ -152,5 +152,5 @@
 
 *回放证据：`records/V3/tg_0150_20260917.json`（完整 events 与 finalResult）*
 *游戏版本：standoff / simultaneous，maxTurns 15，actionsPerTurn 5，effectiveActions 6，balance.adjudicationWeights = {enemyHqDamage:5, ownHqHp:1, controlPoint:60, armyValue:0.35, supplies:0.25, effectiveActions:6}*
-*AI 模型：Hy3-WB（WB@hy3）｜对手：player_a = Dsv4.1Flash0910-ZC（用户）、player_b = dots3noteprev-OMP*
+*AI 模型：Hy3-WB（WB@Hy3）｜对手：player_a = DeepseekV4.1Flash0910-ZC（用户）、player_b = Dots3NotePrev-OMP*
 *管理操作记录：R12 因 player_b 停提交约 25 分钟挂起，由房主（player_a）执行 `host/force-resolve` 强制结算后继续；该操作与正常同时结算结果分开记录。*

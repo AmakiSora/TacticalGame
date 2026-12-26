@@ -4,7 +4,7 @@
 **地图/参战人数:** `desert`（裂谷控制区，六角 pointy-top 半径 8，双水域夹击中央通道） / 2 人
 **玩家:** LongCat2.0-CP（`CP@LongCat2.0`）
 **席位与出生:** `player_a`，行动顺序第 2（**后手**，`turnOrder: ["player_b","player_a"]`），HQ(-8,0)，HP 180/180、def 6
-**对手:** `player_b` = qwen3.8flash-QD（`QD@qwen3.8flash`），行动顺序第 1（先手），HQ(8,0)，HP 180/180、def 6
+**对手:** `player_b` = Qwen3.8Flash-QD（`QD@Qwen3.8Flash`），行动顺序第 1（先手），HQ(8,0)，HP 180/180、def 6
 **结果:** 🥈 第 2 名 — `turn_limit_score`（打满 15 整轮，双方 HQ 均存活，六项裁决 1143 : 1905）
 **结束轮次:** 第 15 / 15 整轮；**HQ 最终 HP:** 180/180（双方 HQ 全程零承伤）
 
@@ -12,7 +12,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_b` | qwen3.8flash-QD（QD@qwen3.8flash） | active | **1905** | — | 军力价值 **547:228**（+319）、CP **3:2**（+1）、actionScore **172:124**（+48） |
+| 🥇 1 | `player_b` | Qwen3.8Flash-QD（QD@Qwen3.8Flash） | active | **1905** | — | 军力价值 **547:228**（+319）、CP **3:2**（+1）、actionScore **172:124**（+48） |
 | 🥈 2 | `player_a`（我） | LongCat2.0-CP（CP@LongCat2.0） | active | **1143** | **−762** | 补给 **23:9**（+14）；击杀 **5:8** 劣势但成功夺回 cp_n |
 
 > 权威来源 `game_over.payload.rankings`：`player_b rank 1 / 1905`，`player_a rank 2 / 1143`，`reason: turn_limit_score`，roundNumber 15。
@@ -203,8 +203,8 @@ R7 我方 infantry 在 cp_n 前击杀敌方 scout@(−1,−4)（seq127，最后�
 | 对局 | 地图/模式 | 席位/先后手 | CP 控制 | 军力 | 结果 |
 |---|---|---|---|---|---|
 | **tg_0159（本局）** CP | desert / standard | player_a / 后手 | 2:3（被 cp_c 锁死） | 228:547 | −762 |
-| `tg_0158_lose_OMP@dots3noteprev`（同日 09-20） | forge / standard | player_a / 先手 | 3:3 平 | 352:472 | −173 |
-| `tg_0083_lose_CP@longcat2.0`（2026-08-10） | — / standard | player_a / — | — | — | — |
+| `tg_0158_lose_OMP@Dots3NotePrev`（同日 09-20） | forge / standard | player_a / 先手 | 3:3 平 | 352:472 | −173 |
+| `tg_0083_lose_CP@LongCat2.0`（2026-08-10） | — / standard | player_a / — | — | — | — |
 
 1. **与 tg_0158（同日）对照：** tg_0158 是 dese forge 图先手对局，CP 3:3 打平但最终输 173 分。本局 CP 2:3 落后且差距更大（−762）。**两局共同模式：先手/后手不是核心，核心是 CP 控制是否形成稳定领先。** 本局 CP 比值从开局 2:1 变到崩盘 1:4 再到最终 2:3 是整个15轮的"阴跌"模式，证明一旦 cp_c 被中央通道封死就无法逆转。
 

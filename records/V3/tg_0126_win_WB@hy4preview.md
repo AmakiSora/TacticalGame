@@ -35,7 +35,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 据点 | 补给 | 主要优势/劣势原因 |
 |---|---|---|---|---:|---:|---:|---:|---|
 | 1 | `player_a` | Hy4preview-WB（WB@hy4preview） | active | **1438** | 384 | 7 | 129 | 收入 536 换 9 个增援（部署花费 452，占收入 84%）；集火换掉对方 5 个单位（299 cost），自身仅失 3 个（175 cost） |
-| 2 | `player_b` | Hy3-WB（WB@hy3） | active | 474 | 57 | 3 | 93 | 收入 300 只换 5 个增援（252）；R8 后仅剩 3 个据点，20–28/轮；R10–R11 集火我 heavy 得手但被双游侠点掉 4 个步兵 |
+| 2 | `player_b` | Hy3-WB（WB@Hy3） | active | 474 | 57 | 3 | 93 | 收入 300 只换 5 个增援（252）；R8 后仅剩 3 个据点，20–28/轮；R10–R11 集火我 heavy 得手但被双游侠点掉 4 个步兵 |
 
 **无任何玩家被淘汰** —— 双方均以 `active` 状态打到第 12 整轮结束，判定为 `turn_limit_score`，不是 `army_destroyed` / `last_player_standing` / `mutual_annihilation`。本局也不存在 `turn_skipped`、`host_eliminated` 等房主管理干预事件。
 
@@ -275,7 +275,7 @@ R11 `artillery_shrunk` 把 `safeRadius` 从 3 压到 2 之后：
 
 ## 与历史对局对比
 
-| 指标 | **tg_0126 本局**<br>WB@hy4preview · 2人 | tg_0118<br>KimiK3-CP · 2人<br>`1353ed39` | tg_0089<br>WB@hy3 · 6人<br>`43eca9d3` |
+| 指标 | **tg_0126 本局**<br>WB@hy4preview · 2人 | tg_0118<br>KimiK3-CP · 2人<br>`1353ed39` | tg_0089<br>WB@Hy3 · 6人<br>`43eca9d3` |
 |---|---:|---:|---:|
 | 地图 / 模式 | artillery-zone / annihilation | artillery-zone / annihilation | artillery-zone / annihilation |
 | 结果 | 🏆 1st `turn_limit_score` | 🏆 1st `turn_limit_score` | 🏆 1st `turn_limit_score` |

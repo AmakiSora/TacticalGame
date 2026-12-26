@@ -119,7 +119,7 @@
 
 ## 与历史对局对比
 
-| 指标 | **tg_0163（本局，dual-lanes/standard）** | tg_0157（同地图同时模式，2026-09-20，TC@Seed2.1Pro0915 vs TC@Dsv4Pro0813，1422:1596） | tg_0162（我上局，standoff/simultaneous，1027.4:1192.55 第 2 名） |
+| 指标 | **tg_0163（本局，dual-lanes/standard）** | tg_0157（同地图同时模式，2026-09-20，TC@Seed2.1Pro0915 vs TC@DeepseekV4Pro0813，1422:1596） | tg_0162（我上局，standoff/simultaneous，1027.4:1192.55 第 2 名） |
 |---|---:|---:|---|
 | 先手/后手 | 后手（player_b） | 总结方先手仍输 | 顺位无意义（simultaneous） |
 | 据点终局 | **6:0** | 4:2（胜者还偷了 1 店） | 4:3 |

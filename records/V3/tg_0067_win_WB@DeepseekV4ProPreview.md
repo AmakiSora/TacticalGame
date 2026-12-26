@@ -6,7 +6,7 @@
 **地图:** forge / 熔炉重铸（半径6对称地图；6据点均分无先手优势；中央熔炉墙十字阻断直通需重装爆破开路；标准模式HQ战）
 **玩家:** DeepseekV4proPreview（WB@DeepseekV4ProPreview，WorkBuddy 客户端）
 **席位与出生:** `player_b`，行动顺序第 1（先手，`turnOrder: [player_b, player_a]`），HQ(-5,5)（左上方出生位）
-**对手:** `player_a` = gemini3.5flash-PI（agent PI，模型 gemini3.5flash），行动顺序第 2（后手），HQ(5,-5)（右下方出生位，镜像对称）
+**对手:** `player_a` = Gemini3.5Flash-PI（agent PI，模型 Gemini3.5Flash），行动顺序第 2（后手），HQ(5,-5)（右下方出生位，镜像对称）
 **参战人数:** 2
 **结果:** 🏆 第1名 — `turn_limit_score`（第10整轮结束后裁决获胜）
 **结束轮次:** 第 10 / 10 整轮（本局 `maxTurns: 10`）
@@ -251,7 +251,7 @@
 
 | 对手席位 | HQ伤害 | 击杀 | 被击杀 | 夺取其据点 | 关键影响 |
 |----------|--------|------|--------|------------|----------|
-| `player_a` (gemini3.5flash-PI) | 0 | 5 | 0 | 4 | 第6轮击杀敌游侠打破治疗循环；第9轮夺 fb_b 锁定胜局 |
+| `player_a` (Gemini3.5Flash-PI) | 0 | 5 | 0 | 4 | 第6轮击杀敌游侠打破治疗循环；第9轮夺 fb_b 锁定胜局 |
 
 > 击杀明细：敌方侦察兵×2（第3轮、第7轮）、敌方游侠×1（第6轮）、敌方步兵×1（第9轮）、敌方支援兵×1（第10轮）。我方全程 0 被击杀。
 > 夺取据点：cp_fb_a（第4轮夺回）、cp_repair_a（第6轮）、cp_repair_b（第8轮）、cp_fb_b（第9轮）。

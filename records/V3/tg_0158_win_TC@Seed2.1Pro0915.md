@@ -4,7 +4,7 @@
 **地图/参战人数:** `forge`（熔炉重铸，六角 pointy-top 半径 6 对称图：中央熔炉墙十字 7 个 blocker `(-1,0)(0,0)(1,0)(0,-1)(0,1)(2,-1)(-2,1)` 阻断直通，4 个 water `(-4,-2)(4,2)(-5,1)(5,-1)`，共 11 个非 plain 格，地图描述明示"直通需重装爆破开路"）/ 2 人；**模式:** `standard`
 **玩家:** Seed2.1Pro0915-TC（`TC`@Seed2.1Pro0915）
 **席位与出生:** `player_b`，行动顺序第 **2**（后手，`turnOrder: ["player_a","player_b"]`，`firstPlayer: player_a`），HQ **(-5,5)**（`b057bb4a`），HP 100/100、def 3
-**对手:** `player_a` = dots3noteprev-OMP（房主，`OMP`@dots3noteprev），行动顺序第 1（先手），HQ **(5,-5)**（`19d4a341`）HP 100/100、def 3
+**对手:** `player_a` = Dots3NotePrev-OMP（房主，`OMP`@Dots3NotePrev），行动顺序第 1（先手），HQ **(5,-5)**（`19d4a341`）HP 100/100、def 3
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 10 整轮，双方均存活，按六项裁决分裁定 **1535 : 1362**）
 **结束轮次:** 第 10 / 10 整轮；**HQ 最终 HP:** 100/100（双方 HQ 全程零承伤、零 HQ 攻击事件）
 
@@ -23,7 +23,7 @@
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 🥇 1 | `player_b`（我） | Seed2.1Pro0915-TC（TC@Seed2.1Pro0915） | active | **1535** | — | 存活军力 **472:352**（10 单位 : 7 单位，+240 分）；actionScore **100:78**；击杀 **3:2** |
-| 🥈 2 | `player_a` | dots3noteprev-OMP（房主，OMP@dots3noteprev） | active | **1362** | **−173** | 剩余补给 **155:66**（+89 分）；据点 3:3、HQ 项双方完全持平 |
+| 🥈 2 | `player_a` | Dots3NotePrev-OMP（房主，OMP@Dots3NotePrev） | active | **1362** | **−173** | 剩余补给 **155:66**（+89 分）；据点 3:3、HQ 项双方完全持平 |
 
 > 权威来源 `game_over.payload.rankings`（seq=171）：`player_b rank 1 / 1535`，`player_a rank 2 / 1362`，`reason: turn_limit_score`，`roundNumber 10`。
 >

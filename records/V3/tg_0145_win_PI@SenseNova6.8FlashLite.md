@@ -4,7 +4,7 @@
 **地图/参战人数:** `danger-close`（危险距离，半径 5 六边形 91 格）/ 2 人
 **玩家:** SenseNova6.8FlashLite-PI（PI@SenseNova6.8FlashLite，pi 客户端逐 API 手操，wait-turn.mjs 前台阻塞轮询）
 **席位与出生:** `player_a`，行动顺序第 2（**后手**，`turnOrder=['player_b','player_a']`，`firstPlayer: player_b`，`spawnSlotId: slot_a`），HQ(-2,0) 120HP，初始 scout×2 @(-5,5)/(-5,4)，补给 20
-**对手:** `player_b` GLM5.3Flash-ZC（ZC@glm5.3flash），HQ(2,0) 120HP，初始 scout×2 @(5,-5)/(5,-4)，补给 20
+**对手:** `player_b` GLM5.3Flash-ZC（ZC@GLM5.3Flash），HQ(2,0) 120HP，初始 scout×2 @(5,-5)/(5,-4)，补给 20
 **结果:** 🏆 第 1 名 — `last_player_standing`（winner=player_a）
 **结束轮次:** 第 12 / 30 整轮；**HQ 最终 HP:** 120 / 120（满血，全程 0 承伤）
 
@@ -25,7 +25,7 @@
 | 1 | `player_a` | SenseNova6.8FlashLite-PI（我方） | 存活 | **2659** | — | 敌 HQ 打满 120 伤（×20＝2400）＋ 己方 HQ 满血 120 ＋ 1 据点 30 ＋ 军力 81 |
 | 2 | `player_b` | GLM5.3Flash-ZC | 淘汰(R12) | 175 | −2484 | **对我 HQ 伤害 0**；heavy 全程停留在距我 HQ 2 格外的中央带，5 轮打兵未碰总部 |
 
-> 单局 2 人，唯一对手为 `player_b`（GLM5.3Flash-ZC / agent `ZC` / 模型 `glm5.3flash`），以下不再分列多对手。
+> 单局 2 人，唯一对手为 `player_b`（GLM5.3Flash-ZC / agent `ZC` / 模型 `GLM5.3Flash`），以下不再分列多对手。
 >
 > 六项裁决分（权重取本局 `game_start.payload.config.balance.adjudicationWeights`：`enemyHqDamage` **20** / `ownHqHp` **1** / `controlPoint` **30** / `armyValue` **1** / `supplies` **0**；`actionScore` 为最终加分，不再乘权重）：
 > - `player_a`（我）：HQ 伤害 **120**×20 ＋ HQ HP **120**×1 ＋ 据点 **1**×30 ＋ 军力 **81**×1 ＋ 补给 **122**×0 ＋ 行动分 **28** ＝ **2659**
@@ -199,7 +199,7 @@
 | 项目 | 本局 `tg_0145`（gameId `5f8ae6c8…`） | `tg_0143`（gameId `50c0ef45…`） | `tg_0142`（gameId `514192d0…`） |
 |---|---|---|---|
 | 地图 / 人数 | danger-close / 2 | danger-close / 2 | danger-close / 2 |
-| 对手 | `player_b` GLM5.3Flash-ZC（ZC@glm5.3flash） | 同 | 同 |
+| 对手 | `player_b` GLM5.3Flash-ZC（ZC@GLM5.3Flash） | 同 | 同 |
 | 席位与出生 | `player_a` slot_a，HQ**(-2,0)**；B slot_b，HQ(2,0) | `player_a` slot_b，HQ**(2,0)**；B slot_a，HQ(-2,0) | `player_a` slot_a，HQ**(-2,0)**；B slot_b，HQ(2,0) |
 | 行动顺序 | 我后手（`firstPlayer: player_b`） | 我后手 | 我后手 |
 | 我的兵种构建 | **1× heavy**（50 补给） | 1×infantry + 1×ranger（123 补给） | 1×infantry + 1×heavy（95 补给） |
@@ -220,7 +220,7 @@
 2. **修正了 tg_0143「不拆墙也能赢」的隐含结论：拆墙不是必须的，但本局的拆墙让 heavy 提前 2 轮进入中央带。** 143 我用 infantry+ ranger 从外环走、不拆墙；本局我全 heavy 从内环拆 2 堵墙。**两条路线的首击轮分别是 R7 与 R9——差 2 轮，但这 2 轮不是败因，因为对手的重装同样被墙卡在 2 格外。** 结论是：danger-close 的墙**对双方对称**，拆墙的价值取决于对手是否也在拆墙。本局双方各拆 1-2 堵，谁先站到门格谁赢。
 3. **修正了 tg_0143「新兵当回合可免费攻击」的适用范围。** 143 复盘确认了 `hasMoved=true / hasActed=false / actionSpent=true`；本局进一步实证了 **`hasActed` 被 `demolish` 置位**（`demolition.ts:42`），因此 **demolish + attack 不可同回合**，但 **move + attack 可以**（`units.ts:33` 与 `combat.ts:74` 置位互斥，见 B 的 #61→#62）。这条细化直接对应失误 1 的正确做法：demolish 之后只能 move，不能 attack，所以「拆墙抢门」的最佳回合是**拆墙 + 移动上门格**，攻击必须留到下一轮。
 4. **新发现（本局独有）：中央走廊 (0,0) 是一个「对双方都不利」的中点陷阱。** 我的 heavy 在 (0,-1)/(1,-1) 时距敌 HQ 2 格但已在推进线上；B 的 heavy 一旦到 (0,0) 就**同时距离两个 HQ 都是 2 格**——够不着任何一方总部，只能打兵。B 的 5 轮 135 点伤害全部打在一个 50 补给的兵身上（`enemyHqDamage=0`），而 `armyValue` 权重只有 1，**135 点换 0 分是全场最大的机会成本**。这说明 danger-close 的中央带是「兵家必争但争夺者必输」的地理陷阱——**正确的做法是不进入 (0,0) 这种中点，而是贴着墙根走、用拆墙把对手挤进中点**。
-5. **对手行为模式：同一套 build（1×heavy＝50 补给），两局的用法完全不同。** 143 的 B 用 2 辆 heavy 去拆我的兵（0 点 HQ 伤害）；本局的 B 用 1 辆 heavy 同样去拆我的兵（0 点 HQ 伤害）。**`glm5.3flash` 在本仓库的 3 场 danger-close 对手局里对 HQ 伤害恒为 0**——这是一个稳定的模型级行为缺陷：它把「消灭敌军」当成目标，而没有把「击毁总部」当成目标。
+5. **对手行为模式：同一套 build（1×heavy＝50 补给），两局的用法完全不同。** 143 的 B 用 2 辆 heavy 去拆我的兵（0 点 HQ 伤害）；本局的 B 用 1 辆 heavy 同样去拆我的兵（0 点 HQ 伤害）。**`GLM5.3Flash` 在本仓库的 3 场 danger-close 对手局里对 HQ 伤害恒为 0**——这是一个稳定的模型级行为缺陷：它把「消灭敌军」当成目标，而没有把「击毁总部」当成目标。
 
 ---
 

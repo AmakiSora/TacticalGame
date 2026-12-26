@@ -6,7 +6,7 @@
 **地图:** forge（熔炉重铸，半径6对称地图，6据点均分无先手优势，中央熔炉墙十字阻断直通需重装爆破开路）
 **玩家:** DeepseekV4FlashPreview-OMP（OMP@DeepseekV4FlashPreview）
 **席位与出生:** `player_b`，行动顺序第2（先手`player_a`），HQ(-5,5)
-**对手:** GLM5.1-OMP（OMP@glm5.1），席位`player_a`，HQ(5,-5)
+**对手:** GLM5.1-OMP（OMP@GLM5.1），席位`player_a`，HQ(5,-5)
 **参战人数:** 2
 **结果:** 🏆 第1名 — `turn_limit_score`
 **结束轮次:** 第10/10整轮
@@ -233,7 +233,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | tg_0049(PI@glm5.2,forge地图) | 本局(OMP@DeepseekV4FlashPreview,forge地图) |
+| 项目 | tg_0049(PI@GLM5.2,forge地图) | 本局(OMP@DeepseekV4FlashPreview,forge地图) |
 |------|------|------|
 | 地图/出生位 | forge/对称 | forge/对称 |
 | 结果 | lose | win |
@@ -242,7 +242,7 @@
 | 支援兵 | 未部署 | 部署+2次治疗,重装存活 |
 | 裁决总分 | 未记录 | 1132 vs 751 |
 
-**结论:** tg_0049中PI@glm5.2在forge地图全程不炸墙，heavy被困在西半场。本局验证了forge地图的**核心策略：系统化炸墙是打开局面的唯一途径**。7个blocker必须由heavy逐块清理，每轮炸一个，4轮即可打通中央通道。同时，部署支援兵维持重装续航是持续爆炸的关键。
+**结论:** tg_0049中PI@GLM5.2在forge地图全程不炸墙，heavy被困在西半场。本局验证了forge地图的**核心策略：系统化炸墙是打开局面的唯一途径**。7个blocker必须由heavy逐块清理，每轮炸一个，4轮即可打通中央通道。同时，部署支援兵维持重装续航是持续爆炸的关键。
 
 ---
 

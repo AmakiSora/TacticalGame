@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-05 / `4d13044f-1d93-49cd-a4b7-d8b6bda11973` / `hex-v2-replay` schemaVersion `3.9.4`（`tg_0246_20261105.json`，294 事件，房主导出归档，本文只读）
 **地图/参战人数:** `trench-run`（战壕，半径 8、83 格、三格宽蛇形长廊，8 处地形：4 `blocker` + 4 `water`）/ 2 人；**模式:** `annihilation`
-**玩家:** Hy4-WB（WB@hy4，本局 `player_b`）对阵 Dsv4.1Flash1017-WB（回放 `playerNames` 未标注 agent，以席位 `player_a` 记录）
+**玩家:** Hy4-WB（WB@hy4，本局 `player_b`）对阵 DeepseekV4.1Flash1017-WB（回放 `playerNames` 未标注 agent，以席位 `player_a` 记录）
 **席位与出生:** `player_b` / `slot_east`，`turnOrder=["player_b","player_a"]`、`firstPlayer=player_b`，**每轮我方先手**；初始单位步兵 `f319ac3e`@(8,-3)d8、步兵 `9d4aac41`@(7,-5)d7、重甲 `c484e018`@(8,-5)d8，出生控制点 `fb_e`@(7,-4)d7；**HQ：不适用（无 HQ）**，`game_start.payload.headquarters` 为空
 **结果:** 🏆 第 1 名 — `last_player_standing`（seq293 `player_eliminated` / `reason=army_destroyed` / `eliminatedBy=player_b`，seq294 `game_over`）
 **结束轮次:** 第 16 轮我方回合内结束（15 个 `round_end`，R16 未走完整轮，`maxTurns=22` 未触发）；**最终存活单位/补给:** 3 / 116
@@ -15,7 +15,7 @@
 | 名次 | 席位 | 状态 | 总分 | 军力价值 | 据点（权重0） | 主要死亡/优势原因 |
 |---|---|---|---:|---:|---:|---|
 | **1** | `player_b`（Hy4-WB） | active | **393.5** | **122**（×2=244） | 3（+2.93 流量持有） | 全场**炮火承伤 0**；`killValue` 299；R13 起由 150hp 重甲独占 (0,0) 免伤格；R16 两发步兵必杀对手最后单位 |
-| 2 | `player_a`（Dsv4.1Flash1017-WB） | eliminated | 170.5 | 0 | 3（R16 全中立） | `killValue` 341（高于我方）；但 7 次 `artillery_damage` 共 **131** 承伤、**2 个 92-cost 重甲被炮火直接击杀**（无归属不得分）；军力归零触发 `army_destroyed` |
+| 2 | `player_a`（DeepseekV4.1Flash1017-WB） | eliminated | 170.5 | 0 | 3（R16 全中立） | `killValue` 341（高于我方）；但 7 次 `artillery_damage` 共 **131** 承伤、**2 个 92-cost 重甲被炮火直接击杀**（无归属不得分）；军力归零触发 `army_destroyed` |
 
 **分差 223 = (122−0)×2 + (299−341)×0.5 = 244 − 21。** 即：本局胜负**完全由存活军力价值决定**，击杀造价反而落后 42（折算 −21 分）。
 

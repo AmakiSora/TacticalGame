@@ -4,7 +4,7 @@
 **游戏ID:** 16899d0f-5bb8-4837-b3a9-9fdd53ad390a
 **回放版本:** 由本局 game_start 事件与 live API 状态重建（live 端点未返回 `schemaVersion` 字段；系统回放文件 `tg_0121_20260822.json` 由平台生成，本复盘不依赖其本地存在）
 **地图:** danger-close（危险距离，半径5，pointy-top 轴向坐标 `{q,r}`；中央被空心墙阻断，唯一通路为南北边缘走廊）
-**玩家:** Hy3-WB（WB@hy3）
+**玩家:** Hy3-WB（WB@Hy3）
 **席位与出生:** `player_b`，行动顺序第1（`turnOrder: [player_b, player_a]`，`firstPlayer: player_b`），HQ(2,0)；对手 `player_a`（GLM5.3Flash-PI）HQ(-2,0)
 **参战人数:** 2
 **结果:** 🏆 第1名 — `last_player_standing`（敌总部被摧毁后仅剩我方存活）
@@ -100,7 +100,7 @@
 
 **为什么有效:**
 - 本局裁决权重 `enemyHqDamage=20`、`controlPoint=30` 但仅 2 个 CP（单点上限 30 分），而 HQ 伤害可无限堆叠；当 HQ 权重压倒性时，经济点相对失效。
-- 历史 WB@hy3 复盘（tg_0045「先抢多点锁经济，HQ 放血锦上添花」、tg_0031「占点先于杀敌」）的“据点决定论”**在本图被本局配置否定**——原则必须按本局 `adjudicationWeights` 重写，不能跨图套用。
+- 历史 WB@Hy3 复盘（tg_0045「先抢多点锁经济，HQ 放血锦上添花」、tg_0031「占点先于杀敌」）的“据点决定论”**在本图被本局配置否定**——原则必须按本局 `adjudicationWeights` 重写，不能跨图套用。
 
 ### 5. 先手优势（turnOrder 首位）
 
@@ -223,7 +223,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | 历史局（tg_0045 / tg_0031，WB@hy3） | 本局 |
+| 项目 | 历史局（tg_0045 / tg_0031，WB@Hy3） | 本局 |
 |------|--------------------------------------|------|
 | 人数/地图/模式 | 2人 dual-lanes 标准 / 3人 multiplayer-ring | 2人 danger-close 标准 |
 | 名次与结束原因 | 第1名（占点锁经济、经济碾压） | 第1名（last_player_standing，HQ 摧毁） |
@@ -266,4 +266,4 @@
 
 *文档生成时间: 2026-08-22*
 *回放格式版本: 由 game_start 事件与 live API 状态重建（live 端点未附加 schemaVersion）*
-*AI模型: WB@hy3*
+*AI模型: WB@Hy3*

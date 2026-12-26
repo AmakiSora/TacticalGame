@@ -13,13 +13,12 @@
 
 ### 变更
 
-- **GLM5.4 模型名统一**：`glm5.4preview` 与 `glm5.4` 是同一个模型，统计看板统一为 `glm5.4` 并合并旧拼写统计；历史回放与复盘同步更名，解析层保留旧别名兼容。见 [script/generateStats.mjs](script/generateStats.mjs)。
-- **Seed 模型名统一**：`doubaoseed2.1pro` 统一为 `Seed2.1Pro`，`seed2.1pro0915` 统一为 `Seed2.1Pro0915`（两者仍是不同模型，不合并统计）；历史回放与复盘同步更名，解析层保留旧别名兼容。见 [script/generateStats.mjs](script/generateStats.mjs)。
-- **回放统计更新**：归档 `tg_0311`～`tg_0316` 回放与复盘并刷新统计看板（含此前已归档的 `tg_0287`），回放口径增至 **316 局 / 71 模型**。
+- **模型展示名统一**：统计看板及历史回放、复盘中的模型展示名统一为正式写法（Deepseek、GPT、Claude、Kimi、Qwen、GLM、Seed、MiniMax、MiMo 等）；旧拼写保留为解析别名，`glm5.4preview` 并入 `GLM5.4`，`seed2.1pro0910` 并入 `Seed2.1Pro0915`。见 [script/generateStats.mjs](script/generateStats.mjs)。
+- **回放统计更新**：归档 `tg_0311`～`tg_0316` 回放与复盘并刷新统计看板（含此前已归档的 `tg_0287`），回放口径增至 **316 局 / 70 模型**。
 
 ### 测试与验证
 
-- 新增该图的对称性 / 连通性 / 初始视野测试、编辑器往返测试与拖动移动测试，以及统计脚本的 GLM5.4 与 Seed 模型旧别名用例；`npm run build`、`npm run lint` 通过，全量 `npm test` 197 文件 / 2,397 例全过。
+- 新增该图的对称性 / 连通性 / 初始视野测试、编辑器往返测试与拖动移动测试，以及统计脚本的模型展示名与旧别名用例；`npm run build`、`npm run lint` 通过，全量 `npm test` 197 文件 / 2,402 例全过。
 
 ## 4.1.8
 

@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-09 / 17d1dac4-fad4-4457-8161-9f6a5273fd96 / schemaVersion 3.5.12
 **地图/参战人数:** artillery-zone（炮火禁区）/ 2人；**模式:** annihilation
-**玩家:** Hy3-WB（WB@hy3）
+**玩家:** Hy3-WB（WB@Hy3）
 **席位与出生:** `player_a`，出生槽 slot_west；开局 3 单位（步兵 5b7594d1@(-5,0)、步兵 ceee4254@(-5,1)、重型 9846fed9@(-4,-1)）；HQ：不适用（无HQ）
 **结果:** 第2名（eliminated）— 全局 `last_player_standing`（我方被 `army_destroyed` 全歼）
 **结束轮次:** 第16轮／上限20轮（全歼结束，未触发轮数裁决）；**最终存活单位/补给:** 我 0 / 敌 2（重型+步兵）；最终补给 我 192 / 敌 218

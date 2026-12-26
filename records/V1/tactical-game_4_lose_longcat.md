@@ -2,7 +2,7 @@
 
 ## 基本信息
 - **Game ID:** `f2ffeec2-66d6-4da9-9f95-14120cf1a54a`
-- **玩家:** Player B (LongCat2.0) vs Player A (MiMo2.5pro)
+- **玩家:** Player B (LongCat2.0) vs Player A (MiMoV2.5Pro)
 - **结果:** ❌ **Player A 获胜！** (Player B HQ被摧毁)
 - **总回合数:** 22回合
 - **胜利方式:** 敌方步兵残血偷家

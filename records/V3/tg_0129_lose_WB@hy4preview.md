@@ -346,7 +346,7 @@ R10 时 cp_fb_b @(2,2) 属敌方但**无单位驻守**（`e01e` 已在 R9 seq172
 
 ## 与历史对局对比
 
-| 指标 | **tg_0128 本局**<br>WB@hy4preview · 2人 | tg_0126<br>WB@hy4preview · 2人<br>`ec6df5ae` | tg_0123<br>Qwen3.8v27b-OMP vs **Qwen3.8Flash-QD** |
+| 指标 | **tg_0128 本局**<br>WB@hy4preview · 2人 | tg_0126<br>WB@hy4preview · 2人<br>`ec6df5ae` | tg_0123<br>Qwen3.8V27B-OMP vs **Qwen3.8Flash-QD** |
 |---|---:|---:|---:|
 | 地图 / 模式 | **forge / standard** | artillery-zone / annihilation | artillery-zone / standard |
 | 结果 | **第 2 名** `turn_limit_score` | 🏆 第 1 名 `turn_limit_score` | 🏆 player_a 胜（本局对手为 player_b，落败） |

@@ -110,7 +110,7 @@
 
 ## 与历史对局对比
 
-| 指标 | tg_0160（本局，OMP@Step5Preview） | tg_0156（OMP@Step5Preview，同图，2 名） | tg_0156 对手 WB@Dsv4.1Flash0910（同图，1 名） |
+| 指标 | tg_0160（本局，OMP@Step5Preview） | tg_0156（OMP@Step5Preview，同图，2 名） | tg_0156 对手 WB@DeepseekV4.1Flash0910（同图，1 名） |
 |---|---:|---:|---:|
 | 首次 warning(d6) 外圈单位 | 0 : 0 | 0 : 0 | 0 : 0 |
 | 各次收缩前未撤离单位数 | 敌 4+2+2（R11/R12 连环） | 我 2 : 敌 2（R11） | 0 |

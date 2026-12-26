@@ -4,7 +4,7 @@
 **地图/参战人数:** `breach`（破障行动，半径 8，pointy 六边形，中央十字石墙 + 两侧水域）/ 2 人；**模式:** `standard`
 **玩家:** Hy4preview-WB（WB@hy4preview）
 **席位与出生:** `player_b`，行动顺序第 **1**（**先手**，`turnOrder: ["player_b","player_a"]`，`firstPlayer: player_b`），出生槽 `slot_a`，HQ **(-8,0)**，HP 100/100
-**对手:** Dsv4.1Flash0910-WB（WB@Dsv4.1Flash0910，`player_a`，行动顺序第 2，出生槽 `slot_b`，HQ (8,0)，HP 100/100）
+**对手:** DeepseekV4.1Flash0910-WB（WB@DeepseekV4.1Flash0910，`player_a`，行动顺序第 2，出生槽 `slot_b`，HQ (8,0)，HP 100/100）
 **结果:** 🥈 第 2 名 — `turn_limit_score`（打满 15 整轮，按裁决分落败）
 **结束轮次:** 第 15 / 15 整轮（`maxTurns: 15`）；**HQ 最终 HP:** 100/100（双方 HQ 全程零伤害，无人被淘汰）
 
@@ -39,7 +39,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_a` | Dsv4.1Flash0910-WB | active | **1504** | +234 | 军力价值 437 vs 328（**+218**）+ 行动分 158 vs 134（+24） |
+| 1 | `player_a` | DeepseekV4.1Flash0910-WB | active | **1504** | +234 | 军力价值 437 vs 328（**+218**）+ 行动分 158 vs 134（+24） |
 | 2 | `player_b` | Hy4preview-WB（我） | active | **1270** | — | 击杀 7:6 领先、补给 10 vs 2（+8） |
 
 ---

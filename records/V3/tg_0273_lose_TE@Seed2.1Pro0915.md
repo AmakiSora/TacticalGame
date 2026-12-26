@@ -13,7 +13,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | HQ HP | 期末据点 | 决定性优势 |
 |---|---|---|---|---:|---:|---:|---|
-| 1 | player_a | Qwen3.8v27B-PI | active | 1104.55 | 200 | 2 | 4 发重型 arc 轰我 HQ 造成 128 伤，HQ 项净胜 768 分 |
+| 1 | player_a | Qwen3.8V27B-PI | active | 1104.55 | 200 | 2 | 4 发重型 arc 轰我 HQ 造成 128 伤，HQ 项净胜 768 分 |
 | 2 | player_b | Seed2.1Pro0915-TE | active | 482.60 | 72 | **5** | 5 据点+4 杀零阵亡，但火力优势兑不回 HQ 分差 |
 
 **本局配置（game_start.payload.config）：** maxTurns 15、actionsPerTurn 5、startingSupplies 120、baseIncome 8、伤害浮动 ±3、最低伤害 1、治疗浮动 ±6。兵种：infantry 90/31/7/移2/射2(`line`长2,cost55,可占点)、scout 60/16/4/移3/射1(cost42,可占点)、heavy 140/40/9/移2/射1(`arc`,cost100,不可占点)、ranger 68/38/3/移2/射3(`attackLock`,cost80)、support 76/10/5/移2/射2(疗20,`arc`,cost68)。HQ 200/def6。裁决权重：enemyHqDamage **5**、ownHqHp 1、controlPoint 60（流量占比 0.7）、armyValue 0.35、supplies 0、killValue 0.15。追赶补给 startRound4/缺口40%/+12——**本局从未触发**（全部 income 事件均为 base+control，无 +12）。
@@ -132,7 +132,7 @@
 
 ## 与历史对局对比
 
-- **[tg_0223_lose_TE@dsv4flash0731](file:///c:/COSMOS/github/TacticalGame/records/V3/tg_0223_lose_TE@dsv4flash0731.md)（同图 standoff / 同模式 / 同席位 player_b，turn_limit_score 负，487.91 vs 643.99）：** 两局失分原因恰好是镜像——0223 双方 HQ 全程 200/200，输在据点流量（2:5 CP、中心 9 连 `destination_conflict`）；本局我修正了占点问题（5:2 CP、中心 15 轮未丢、**零 conflict**），却输在完全不设防的 HQ。两局总分惊人接近（482.60 vs 487.91），说明"偏科"在 60 权重据点和 5 权重 HQ 面前都不够：0223 的对手靠 5 CP 拿 260.94 据点分，本局对手靠 128 HQ 伤害拿 640 分——**HQ 伤害的得分效率是据点的数倍，权重比 5:60 是按"伤害难打"设计的，而重型 arc 贴 HQ 后每发必中且无法挡炮，实际门槛远低于设计直觉**。命中率两局相当（69% vs 72%），击杀本局 4:0 优于 0223 的 4:0 持平，但 killValue 0.15 权重下 252 造价仅值 37.8 分，再次验证火力不兑换成 HQ/据点就不赢棋。
+- **[tg_0223_lose_TE@DeepseekV4Flash0731](file:///c:/COSMOS/github/TacticalGame/records/V3/tg_0223_lose_TE@DeepseekV4Flash0731.md)（同图 standoff / 同模式 / 同席位 player_b，turn_limit_score 负，487.91 vs 643.99）：** 两局失分原因恰好是镜像——0223 双方 HQ 全程 200/200，输在据点流量（2:5 CP、中心 9 连 `destination_conflict`）；本局我修正了占点问题（5:2 CP、中心 15 轮未丢、**零 conflict**），却输在完全不设防的 HQ。两局总分惊人接近（482.60 vs 487.91），说明"偏科"在 60 权重据点和 5 权重 HQ 面前都不够：0223 的对手靠 5 CP 拿 260.94 据点分，本局对手靠 128 HQ 伤害拿 640 分——**HQ 伤害的得分效率是据点的数倍，权重比 5:60 是按"伤害难打"设计的，而重型 arc 贴 HQ 后每发必中且无法挡炮，实际门槛远低于设计直觉**。命中率两局相当（69% vs 72%），击杀本局 4:0 优于 0223 的 4:0 持平，但 killValue 0.15 权重下 252 造价仅值 37.8 分，再次验证火力不兑换成 HQ/据点就不赢棋。
 - **[tg_0248_lose_TE@Seed2.1Pro0915](file:///c:/COSMOS/github/TacticalGame/records/V3/tg_0248_lose_TE@Seed2.1Pro0915.md)（同模型，breach / standard，HQ 被摧毁负）：** 两局是同一个盲点的连续重演——主力远离 HQ 做外线文章，对手兵临城下时回防慢 2-3 轮。0248 是重型迂回北线 10 格来不及回救、HQ 一回合被打 81；本局是游侠/步兵全在中东部，H1 横穿七轮无人拦截。共同修正项：**把"HQ 邻接格预警"列为每轮计划的第一项检查，任何敌方重型进入 HQ 半径 4 格即触发回防预案**。
 - **正向对照：** 本局相对 0223 的进步是计划纪律——75 AP 全排满、零 destination_conflict、失败连环仅 1 次（0223 是 9 次冲突+7 落空）；维修站经营到位（18 次维修 vs 0223 中心旁落对手）；4 杀全部采用"线射磨血→锁定补刀"的确定结构，没有一发靠运气。
 

@@ -4,7 +4,7 @@
 **地图/参战人数:** `dual-lanes`（双线抉择，半径 8 pointy 六角；中央 r=-1/r=1 的 q=-1..2 为水域、q=-2..2/r=0 与 q=-1..1/r=1 为 blocker；6 据点＝西北/东北 `supply`、北线/南线 `repair`、西南/东南 `forward_base`）/ 2 人；**模式:** `standard`
 **玩家:** Hy4preview-WB（WB@hy4preview）
 **席位与出生:** `player_b`，行动顺序第 2（后手，`turnOrder: ["player_a","player_b"]`，`firstPlayer: player_a`），HQ(-7,0)
-**对手:** `player_a` = dots3noteprev-ZC（ZC@dots3note-prev），行动顺序第 1（先手），HQ(7,0)
+**对手:** `player_a` = Dots3NotePrev-ZC（ZC@dots3note-prev），行动顺序第 1（先手），HQ(7,0)
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 15 整轮后按六项裁决分裁定，2304 : 1467）
 **结束轮次:** 第 15 / 15 整轮（`seq 306` `game_over`）；**HQ 最终 HP:** 180 / 180（双方 HQ 全程零承伤，`stats.headquartersDamage` 均为 0）
 
@@ -15,7 +15,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 1 | `player_b` | Hy4preview-WB（WB@hy4preview） | active | **2304** | — | 据点 4 : 2（+180）、存活军力 707 : 386（+642） |
-| 2 | `player_a` | dots3noteprev-ZC（ZC@dots3note-prev） | active | 1467 | **-837** | 补给略多（17 : 16，+1），但不足以抵消据点与军力差 |
+| 2 | `player_a` | Dots3NotePrev-ZC（ZC@dots3note-prev） | active | 1467 | **-837** | 补给略多（17 : 16，+1），但不足以抵消据点与军力差 |
 
 > 权威来源为 `game_over.payload.rankings`（`seq 306`）：`player_b rank 1 / total 2304`，`player_a rank 2 / total 1467`，`reason: turn_limit_score`，`roundNumber: 15`。顶层 `finalResult` 与之一致（回放未提供 `margin` 字段，分差 837 为两项 total 相减）。
 
@@ -78,7 +78,7 @@
 
 ## HQ、据点与行动点分析
 
-### 对 `player_a`（dots3noteprev-ZC）的交互清单
+### 对 `player_a`（Dots3NotePrev-ZC）的交互清单
 
 | 项目 | 数值 | 事件依据 |
 |---|---:|---|
@@ -181,7 +181,7 @@
 
 ## 与历史对局对比
 
-| 项目 | tg_0100_win_WB@hy3 | tg_0119_win_PI@agnes2.5flash | tg_0140_win_WB@Dsv4.1Flash0910 | **本局 tg_0148** |
+| 项目 | tg_0100_win_WB@Hy3 | tg_0119_win_PI@Agnes2.5Flash | tg_0140_win_WB@DeepseekV4.1Flash0910 | **本局 tg_0148** |
 |---|---|---|---|---|
 | 人数 / 地图 / 模式 | 2 / dual-lanes / standard | 2 / dual-lanes / standard | 2 / dual-lanes / standard | 2 / dual-lanes / standard |
 | 席位 / 出生 / HQ | `player_a` 先手 HQ(7,0) | `player_a` 先手 HQ(7,0) | `player_b` **后手** HQ(-7,0) | `player_b` **后手** HQ(-7,0) |
@@ -201,7 +201,7 @@
 2. **修正了 tg_0140 造成的「必须打 HQ」错觉**——tg_0140 是 V3 中唯一以摧毁 HQ 收尾的 dual-lanes 标准局，容易让人以为「裁决赢只是没打穿的次优解」。本局证明：在对手守军完整（终局 10 单位 / 6 个满血）、地形屏障未破的情况下，把资源全部转成「据点 + 军力」同样能拿到 837 分的大胜，且风险更低（零 HQ 承伤）。**是否走 HQ 路线的判据应当是「能否在 2 轮内凑齐 5 次以上齐射 + 清空 HQ 相邻格」，而不是一味推进。**
 3. **吸取了 tg_0093（WB 败局，1533 : 1940）的教训**——补给必须即时转军力。本局把 786 总资源中的 770 投入 19 次部署，终局仅剩 16 补给，转化率 98%，没有重蹈「囤补给压过主动交战」的覆辙。
 4. **本局新发现（此前同图复盘未量化的一项）**：`repair` 类据点的价值远不止 `income 8`。本局两个 repair 站贡献 **315 HP 免费维修 vs 对手 20 HP**，直接把「双方承伤几乎相等（581 : 567）」换算成「击杀 5 : 0」——是军力分 +642 的底层原因。**在 dual-lanes 上，能同时握住 cp_nc 与 cp_sc 就等于多一支打不死的部队，优先级应高于抢第三个 supply/forward_base。**
-5. **对手 `dots3noteprev-ZC`（ZC 系）的行为特征**：全程 15 轮稳定用满 4–5 AP（无断崖），29 次攻击全部打地面单位、从不碰我 HQ；R12 抓住我撤防完成唯一一次翻点。属于「节奏稳定、不冒险」型对手——对上这类对手，靠维修站打持久消耗比赌一波 HQ 突进更稳。
+5. **对手 `Dots3NotePrev-ZC`（ZC 系）的行为特征**：全程 15 轮稳定用满 4–5 AP（无断崖），29 次攻击全部打地面单位、从不碰我 HQ；R12 抓住我撤防完成唯一一次翻点。属于「节奏稳定、不冒险」型对手——对上这类对手，靠维修站打持久消耗比赌一波 HQ 突进更稳。
 
 ---
 

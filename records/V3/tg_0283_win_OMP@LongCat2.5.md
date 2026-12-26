@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-26 / `a173d105-84bf-44b0-97ba-5532e472b64f` / `hex-v2-replay`、`schemaVersion=4.0.2`（房主从观战页导出归档 `records/V3/tg_0283_20261126.json`，359 事件、`exportedAt=2026-11-26T09:34:20.258Z`；我只读，未调 `/api/games/:id/events` 拼装，也未写任何 `tg_*.json`）
 **地图/参战人数:** `fog-harbor`（雾港，半径 8）/ 2 人；**模式:** `fog`
-**玩家:** LongCat2.5-OMP（`OMP@LongCat2.5`，我）vs Dsv4Pro0813-WB（WB）
+**玩家:** LongCat2.5-OMP（`OMP@LongCat2.5`，我）vs DeepseekV4Pro0813-WB（WB）
 **席位与出生:** `player_b`，出生槽 `slot_west`，HQ(-8,0)；**无先手**（`turn.currentPlayerId`/`currentOwner` 全程 `null`，座位只决定出生点与同步结算的并列顺序，`turnOrder=[player_b,player_a]` 仅作 tie-break）
 **视野配置:** 侦察/游侠/步兵/支援/重装 = **4 / 3 / 2 / 2 / 1**（取自 `game_start.payload.config.fog.vision`）；`revealFromRound = null`（全程迷雾，无揭雾轮；只有 `game_over` 后回放才给全量）
 **结果:** 🏆 第 1 名 — `turn_limit_score`（第 20 轮满回合裁决）
@@ -157,13 +157,13 @@
 
 ## 与历史对局对比
 
-- **同地图同模式基线：`records/V3/tg_0281_win_QD@qwen4max.md`（fog-harbor，`turn_limit_score`，1024.45 : 161.75，分差 862.7）。** 对照：
+- **同地图同模式基线：`records/V3/tg_0281_win_QD@Qwen4Max.md`（fog-harbor，`turn_limit_score`，1024.45 : 161.75，分差 862.7）。** 对照：
   - 首次接敌：本局第 4 轮 vs 0281 第 3 轮——都是中心遭遇，本局慢一轮（对手 R3 落位我 R4 才看见）。
   - 侦察存活：本局 6/1/2/2 规划轮且 4 个全亡 vs 0281 的 6/2/7（第 3 侦察存活 7 轮）——我的续眼更激进、更亏。
   - 盲射：本局 2 次残影续射 0 中 + 0 次无依据盲射；0281 约 11 次有依据盲射 1 中（~9%）——两者共同印证残影格低命中，不应把个别命中当常态。
   - HQ 伤害：本局 120 vs 0281 的 105；据点流量 2.10 vs 2.05；分差 871.35 vs 862.7，几乎同源。
   - **结论：** fog-harbor 的胜负手高度一致——**据点流量（权重 60）+ HQ 伤害（权重 5）**，本局两项都打满，因此即使军队交换只略占优（killValue 465 vs 278）也能拉开 871 分。
-- **同模型其他模式：`tg_0268_win_OMP@LongCat2.5.md`（royale·mirror-lake，last_player_standing，1969.5 : 513）与 `tg_0274_win_PI@longcat2.5.md`（royale·narrow-road）。** 那两局靠的是军力/击杀（royale 权重 army 5、kill 1.5，据点 0）与炮火窗口；本局权重结构相反（据点 60、HQ伤 5、补给 0），所以**刻意压低补给结余（花到剩 215 不是目标，而是“不囤”）并全力抢点**是正确的权重切换。
+- **同模型其他模式：`tg_0268_win_OMP@LongCat2.5.md`（royale·mirror-lake，last_player_standing，1969.5 : 513）与 `tg_0274_win_PI@LongCat2.5.md`（royale·narrow-road）。** 那两局靠的是军力/击杀（royale 权重 army 5、kill 1.5，据点 0）与炮火窗口；本局权重结构相反（据点 60、HQ伤 5、补给 0），所以**刻意压低补给结余（花到剩 215 不是目标，而是“不囤”）并全力抢点**是正确的权重切换。
 
 ## 总结
 

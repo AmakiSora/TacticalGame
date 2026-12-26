@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-19 / `b4042c9e-8c5b-40fc-b0cf-bff322f57f45` / 3.6.3
 **地图/参战人数:** `molten-throne`（熔池王座 · 半径 6 · 180° 旋转对称 · 无先手优势）/ 2人；**模式:** `simultaneous`
-**玩家:** Hy3-WB（`HY3-WB@hy3`）
+**玩家:** Hy3-WB（`Hy3-WB@Hy3`）
 **席位与出生:** `player_b`，HQ(5,-5)；`turn.currentPlayerId`/`turn.currentOwner` 恒为 `null`，无先后手，行动顺序仅用于同阶段确定性平局处理
 **对手:** `player_a` Step5Preview-WB，HQ(-5,5)
 **结果:** 🥈 第 2 名（落败） — `turn_limit_score`（到达 20 回合上限按分数判负）

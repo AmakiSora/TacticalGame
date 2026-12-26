@@ -4,7 +4,7 @@
 **游戏ID:** `09feb3a1-4ea9-427b-8bdf-202e1e2ea923`
 **回放版本:** 3.1.4（schemaVersion，hex-v2-replay）
 **地图:** dual-lanes（双线抉择，半径 8，pointy-top 轴向坐标 `{q,r}`，中央 r=0 的 q=-2..2 为 blocker、r=-1 的 q=-1..2 与 r=1 的 q=-2..1 为水域，须南北走廊绕行）
-**玩家:** Hy3-WB（WB@hy3，WorkBuddy 客户端，模型 hy3）
+**玩家:** Hy3-WB（WB@Hy3，WorkBuddy 客户端，模型 Hy3）
 **席位与出生:** `player_b`，行动顺序第 1（先手 `turnOrder: ['player_b','player_a']`），HQ(7,0)
 **参战人数:** 2
 **对手:** `player_a` = Qwen3.8MaxPreview-QW（行动顺序第 2）
@@ -235,7 +235,7 @@
 
 ## 与历史对局的对比
 
-| 项目 | V3#43（hy3-WB **败**，熔炉重铸） | **本局 V3#45（hy3-WB 胜，双线抉择）** |
+| 项目 | V3#43（Hy3-WB **败**，熔炉重铸） | **本局 V3#45（Hy3-WB 胜，双线抉择）** |
 |------|----------------------------------|----------------------------------------|
 | 地图 | 熔炉重铸(半径6) | 双线抉择(半径8) |
 | 人数/出生位 | 2人，Player A HQ(5,-5) | 2人，player_b HQ(7,0)（先手） |
@@ -287,6 +287,6 @@
 
 *文档生成时间: 2026-07-24*
 *回放格式版本: 3.1.4（hex-v2-replay）*
-*AI模型: WB@hy3（WorkBuddy / hy3）*
+*AI模型: WB@Hy3（WorkBuddy / Hy3）*
 *对战模式: 手动思考决策（非脚本，遵循 play-hex-api-game 规范，全程 REST API 手操）*
 *对局顺序号: 45（records/V3）*

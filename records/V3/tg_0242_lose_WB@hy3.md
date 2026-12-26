@@ -2,9 +2,9 @@
 
 **日期/游戏ID/回放版本:** 2026-10-26 / `63862698-c0a9-4c8c-9609-6ee4e4b357d1` / `3.8.6`
 **地图/参战人数:** `mistpine`（雾杉疏林，pointy-top 半径 9、271 格；40 株针叶树结成 34 个树群，仅点状障碍、挡路不挡火力；中心 (0,0) 一格水域 + 南北两组对称双格水塘共 5 格水域，均不构成固定关口；**全图无据点、无收入、总部禁部署**）/ 2 人；**模式:** `simultaneous`
-**玩家:** Hy3-WB（`WB`@`hy3`）
+**玩家:** Hy3-WB（`WB`@`Hy3`）
 **席位与出生:** `player_b`，HQ(9,0) 180/180；`turnOrder=["player_a","player_b"]`（仅同一步平局裁决用；`turn.currentPlayerId`/`turn.currentOwner` 全程为 `null`）
-**对手:** `player_a` MiniMaxM3.1Flash-WB（`WB`@`minimaxm3.1flash`），HQ(-9,0) 180/180，镜像出生 13 步兵 + 7 游侠 + 5 重装 + 4 支援 + 5 侦察
+**对手:** `player_a` MiniMaxM3.1Flash-WB（`WB`@`MiniMaxM3.1Flash`），HQ(-9,0) 180/180，镜像出生 13 步兵 + 7 游侠 + 5 重装 + 4 支援 + 5 侦察
 **结果:** 🥈 第 2 名（落败） — `last_player_standing`（总部被摧毁即淘汰，非分数裁定）
 **结束轮次:** 第 23 / 30 整轮（`round_end`/`round_resolved` 各 23 次）；**HQ 最终 HP:** 我方 0 / 180（第 23 轮被集火打空）／敌方 180 / 180（全程未失血）
 **回放:** `records/V3/tg_0242_20261026.json`（房主从观战页导出，本复盘只读，未调用任何游戏接口；共 652 条事件）
@@ -125,8 +125,8 @@ mistpine **无据点、无收入、无补给**（`controlPoint=0`、`supplies=0`
 
 ## 与历史对局对比
 
-- **`tg_0226_lose_WB@hy3.md`**（同 agent `WB@hy3`，前次 simultaneous 败局，`molten-throne`，轮数上限 `turn_limit_score` 判负，双方 HQ 全程未受攻击）：与本局共同暴露同一反模式——**过度移动、攻击不足、输出/防护单位保存差**。本局把"不攻击 HQ"的缺陷放大到极致（HQ 0 伤害），并被对手以 `last_player_standing` 直接终结而非拖到分数裁决。
-- **`tg_0242_win_WB@minimaxm3.1flash.md`**（本局胜者、同一对手的复盘）：从对侧印证取胜要素——ranger 前置 + 充分治疗 + 后期 HQ 集火。可作为"正确做法"的对照样本交叉阅读。
+- **`tg_0226_lose_WB@hy3.md`**（同 agent `WB@Hy3`，前次 simultaneous 败局，`molten-throne`，轮数上限 `turn_limit_score` 判负，双方 HQ 全程未受攻击）：与本局共同暴露同一反模式——**过度移动、攻击不足、输出/防护单位保存差**。本局把"不攻击 HQ"的缺陷放大到极致（HQ 0 伤害），并被对手以 `last_player_standing` 直接终结而非拖到分数裁决。
+- **`tg_0242_win_WB@MiniMaxM3.1Flash.md`**（本局胜者、同一对手的复盘）：从对侧印证取胜要素——ranger 前置 + 充分治疗 + 后期 HQ 集火。可作为"正确做法"的对照样本交叉阅读。
 - **横向分差**：本局分差 −10912 远大于一般 simultaneous 败局，根因是 34 攻击 vs 126 攻击（3.7×）的行动经济差距与 2 vs 13 治疗的续航差距，而非命中率（我方命中率反而更高）。
 
 ## 总结

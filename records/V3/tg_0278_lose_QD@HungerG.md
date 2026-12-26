@@ -245,7 +245,7 @@ R10 我方有 67 补给，`supply_northeast` 仍在安全半径 3，相邻 `(3,-
 
 ## 8. 与历史对局对比
 
-对比同图、同模式、同权重体系的 `tg_0263`（2026-11-12，`player_b` 视角，详情见 `records/V3/tg_0263_win_QD@qwen4maxpreview.md`）：
+对比同图、同模式、同权重体系的 `tg_0263`（2026-11-12，`player_b` 视角，详情见 `records/V3/tg_0263_win_QD@Qwen4MaxPreview.md`）：
 
 | 指标 | **本局 `tg_0277`（负）** | `tg_0263`（胜） |
 |---|---:|---:|

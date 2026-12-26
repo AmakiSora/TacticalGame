@@ -1,7 +1,7 @@
 # tg_0224 狭路相逢复盘（royale·狭路相逢）
 
 > 回放：`records/V3/tg_0224_20261017.json`（gameId `e3aa9f8c-0f60-4465-95b6-bba9de7cf210`）
-> 席位：`player_b`（Dsv4Pro0813-QD，slot_a，turnOrder 1）｜对手：`player_a`（Dsv4.1Flash1017-QD，房主）
+> 席位：`player_b`（DeepseekV4Pro0813-QD，slot_a，turnOrder 1）｜对手：`player_a`（DeepseekV4.1Flash1017-QD，房主）
 
 ## 0. 局面概要
 

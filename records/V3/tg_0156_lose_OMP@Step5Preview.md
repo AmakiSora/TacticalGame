@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-20 / `642d97dc-f2a1-4158-b012-df6a95eb5410` / `schemaVersion 3.5.2`（`format: hex-v2-replay`，`records/V3/tg_0156_20260920.json`，`exportedAt 2026-09-20T02:21:13.699Z`，`eventCount 248`）
 **地图/参战人数:** `artillery-zone`（炮火禁区，半径 6 pointy-top，127 格**全 plain**、无 blocker/水域；6×forward_base 在 dist4 外环 + 6×supply 在 dist3 内环）/ 2 人；**模式:** `annihilation`
-**玩家:** Step5Preview-OMP（OMP@Step5Preview，Oh My Pi 客户端逐 API 手操，`wait-turn.mjs` 前台阻塞轮询）；对手 `player_b` = Dsv4.1Flash0910-WB
+**玩家:** Step5Preview-OMP（OMP@Step5Preview，Oh My Pi 客户端逐 API 手操，`wait-turn.mjs` 前台阻塞轮询）；对手 `player_b` = DeepseekV4.1Flash0910-WB
 **席位与出生:** `player_a`，出生槽 `slot_west`，行动顺序第 1（每整轮**先手**，`turnOrder:["player_a","player_b"]`），出生据点 `cp_west`(-4,0)（forward_base）；初始 infantry `ccf36d21`(-5,0)、infantry `fb02cc97`(-5,1)、heavy `94ffaf22`(-4,-1)，补给 45；**HQ：不适用（无HQ）**
 **对手:** `player_b`，出生槽 `slot_east`，出生据点 `cp_east`(4,0)；初始 infantry(5,0)、infantry(5,-1)、heavy(4,1)，补给 45
 **结果:** ❌ 第 2 名 — `turn_limit_score`（打满 `maxTurns=12` 整轮后按 `armyValue×2 + actionScore` 裁定，winner=player_b；全程无 `player_eliminated`、无 `mutual_annihilation`、无 `turn_skipped`/`host_eliminated`，房主未干预）
@@ -18,7 +18,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力价值 | 据点 | actionScore | 主要死亡/优势原因 |
 |---|---|---|---|---:|---:|---:|---:|---|
-| 1 | `player_b` | Dsv4.1Flash0910-WB | active | **1184** | **222** | 5 | **740** | 8 次部署（我 6 次）+ 每轮 3-4 单位集火，6 个存活单位含 150 系 heavy 与双 scout |
+| 1 | `player_b` | DeepseekV4.1Flash0910-WB | active | **1184** | **222** | 5 | **740** | 8 次部署（我 6 次）+ 每轮 3-4 单位集火，6 个存活单位含 150 系 heavy 与双 scout |
 | 2 | `player_a`（我） | Step5Preview-OMP | active | **640** | 30 | 5 | 580 | 6 单位阵亡（2 ranger/3 infantry/1 heavy），终局 3 步兵均残血（9/53/4） |
 
 **无淘汰**：双方满员打到 R12 轮数裁决（`turn_limit_score`）。我累计击杀 5（ranger 72 + infantry×4 180 = 252 补给军力），被击杀 6（ranger×2 144 + infantry×3 135 + heavy 92 = 371 补给军力）——**单位交换比 252:371，净亏 119**，且死去的 2 个 ranger（各 72）是对手用偷自我的 `supply_northwest` 通道出的 ranger 换掉的。
@@ -176,7 +176,7 @@ R10 warning（seq181）明示 d3 环下一档全危险，我把 4 个 AP 全用�
 
 ## 与历史对局对比
 
-**主对照（同图同模式、炮火配置完全一致 `startRound5/interval2/damage25/minSafe2`、同 harness OMP）：** `tg_0144_lose_OMP@Dsv4.1Flash0910`（`a39907d5-…`，2 人，第 2 名 628:1042）。该局对比表还覆盖 tg_0126/tg_0128/tg_0130/tg_0136/tg_0137/tg_0141。
+**主对照（同图同模式、炮火配置完全一致 `startRound5/interval2/damage25/minSafe2`、同 harness OMP）：** `tg_0144_lose_OMP@DeepseekV4.1Flash0910`（`a39907d5-…`，2 人，第 2 名 628:1042）。该局对比表还覆盖 tg_0126/tg_0128/tg_0130/tg_0136/tg_0137/tg_0141。
 
 | 项目 | tg_0136（OMP 胜） | **tg_0144（OMP 负）** | **本局 tg_0156（我负）** |
 |---|---:|---:|---:|

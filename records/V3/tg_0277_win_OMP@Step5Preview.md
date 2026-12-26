@@ -10,7 +10,7 @@
 |---|---|
 | gameId | `17db3c98-c427-4227-8455-1291ac7df4ae` |
 | 地图 / 模式 / 人数 | `mirror-lake`（镜湖，半径 6，湖心 7 格小岛 + 东西/北西南东四条栈道）/ `royale` / 2 人 |
-| 玩家 | `player_a` = mimo2.6pro-WEB（西），`player_b` = Step5Preview-OMP（我，东） |
+| 玩家 | `player_a` = MiMoV2.6Pro-WEB（西），`player_b` = Step5Preview-OMP（我，东） |
 | 我的席位 / 名次 | `player_b` / `rank 1`（`game_over.payload.rankings`） |
 | 终局 | 第 14 轮统一结算后 `game_over`，`winner=player_b`，`reason=last_player_standing`（对方 9 个单位全灭，`player_eliminated.eliminatedBy=player_b`、`neutralizedPointIds=[cp_west, cp_southwest]`） |
 | 比分 | 我 **1677.5** : 敌方 **798**（armyValue 112×5 + killValue 745×1.5 = 560+1117.5 vs 0×5 + 532×1.5 = 798；据点/补给权重为 0） |

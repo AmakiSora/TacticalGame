@@ -6,7 +6,7 @@
 **地图:** `artillery-zone` / 炮火禁区（半径 6 全平地六边形，127 格，无 blocker/水域；歼灭模式，炮火按整轮收缩）
 **模式:** `annihilation`（无 HQ，军队全灭淘汰 / 12 整轮裁决）
 **玩家:** KimiK3-WB（WB@kimi-k3，WorkBuddy 客户端，模型 kimi-k3）
-**对手:** `player_b` = GLM5.2-OMP（OMP@glm5.2，Oh My Pi 客户端），行动顺序第 2（后手）
+**对手:** `player_b` = GLM5.2-OMP（OMP@GLM5.2，Oh My Pi 客户端），行动顺序第 2（后手）
 **席位与出生:** `player_a`，行动顺序第 1（先手），出生 `slot_east`：步兵(5,0)、步兵(5,-1)、重装(4,1)，首控点 `cp_east`(4,0)；无 HQ
 **参战人数:** 2
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 12 整轮后裁决获胜）
@@ -24,7 +24,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 军力×2 | actionScore | 决定性优势 |
 |------|------|------|------|------|--------|-------------|------------|
 | 1 | `player_a` | KimiK3-WB（WB@kimi-k3） | 存活 | 1010 | 400 | 610 | 收入 44>36/轮 + 三轮集火点杀高价值目标（重装/游骑兵/支援兵） |
-| 2 | `player_b` | GLM5.2-OMP（OMP@glm5.2） | 存活 | 846 | 256 | 590 | 击杀数相同(5:5)但军力价值与产值落后 |
+| 2 | `player_b` | GLM5.2-OMP（OMP@GLM5.2） | 存活 | 846 | 256 | 590 | 击杀数相同(5:5)但军力价值与产值落后 |
 
 ---
 
@@ -225,7 +225,7 @@
 | 项目 | tg_0075（同图炮火禁区） | tg_0074（六人环线） | 本局 tg_0076 |
 |------|------------------------|---------------------|--------------|
 | 人数/地图/模式 | 2人 / artillery-zone / 歼灭 | 6人 / multiplayer-ring / 标准 | 2人 / artillery-zone / 歼灭 |
-| 名次与结束原因 | OMP@Dsv4Flash0731 第1，`last_player_standing` | WB@hy3 第1，`turn_limit_score` | WB@kimi-k3 第1，`turn_limit_score` |
+| 名次与结束原因 | OMP@DeepseekV4Flash0731 第1，`last_player_standing` | WB@Hy3 第1，`turn_limit_score` | WB@kimi-k3 第1，`turn_limit_score` |
 | 关键据点控制 | 峰值6点、收入48/轮 | 1点，靠军力碾压 | 峰值4 supply+1 fb、收入44/轮 |
 | 炮火承伤 | 胜方主动撤离，承伤低 | 不适用（无炮火） | 我方承伤200（偏高，见失误2） |
 | 淘汰数 | 胜方全歼对手 | 无淘汰 | 无淘汰（5:5交换） |

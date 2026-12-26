@@ -11,7 +11,7 @@
 | gameId | `b4e60a93-3ac0-436a-8a7a-dd8c1f040f73` |
 | 地图 / 模式 / 人数 | `snowflake`（雪花，半径 9）/ `royale` / **3 人** |
 | 我的席位与玩家名 | `player_c` / `Hy4-WB`（WB@hy4），`slot_southwest`，`turnOrder 2` |
-| 对手 | `player_a` Dsv4.1Flash1017-DSH（`slot_northwest`）、`player_b` Qwen4MaxPreview-QD（`slot_east`） |
+| 对手 | `player_a` DeepseekV4.1Flash1017-DSH（`slot_northwest`）、`player_b` Qwen4MaxPreview-QD（`slot_east`） |
 | 名次 / 终局 | **rank 3**（`eliminated`）；第 16 轮 `artillery_destroyed`，`eliminatedBy: null` |
 | winner / reason | `player_a` / `last_player_standing`（`game_over` seq 557，roundNumber 16） |
 | 最终总分 | a **1251** / b **300** / c **213** |
@@ -188,10 +188,10 @@ a 的 7 次区域治疗（29/23/24/24/24/21/30）把它四个中心格 heavy 反
 
 ## 7. 与历史对局 / 同局其他视角对比
 
-- **同局赢家视角** `records/V3/tg_0267_rank01_DSH@dsv4.1flash1017.md`：其复盘自述"r3 拆 `(-1,-1)` 打开花心入口是本局最重要的先手"、"前 5 轮用 4 个重装抢占内圈"、"圈外伤害合计 246"。与我的 891 承伤、r4 才开门形成直接对照——**同一张图、同一套炮火时钟，差距不在爆发力而在内圈到位的早晚**。
-- **同局第 2 名视角** `records/V3/tg_0267_rank02_QD@qwen4maxpreview.md`：它同样 `artillery_destroyed`（r14），并总结"炮火纪律高于一切""先切奶妈，再磨 heavy"——与本复盘 §6.3 独立得出同一结论，可互相印证。
-- **历史雪花胜局** `records/V3/tg_0209_win_PI@kimik3.md`（royale·雪花，2 人）：其结论"赢在炮火纪律 + 先手拆开心脏墙""疏散要倒序走、宁可弃车""提前两轮清空前车位"，并记载 6 单位全死于炮火、战斗 0 阵亡仍能夺冠——说明**雪花局的胜负手是灼烧里程而非账面军力**，我这局恰好反着做。
-- **历史雪花六人胜局** `records/V3/tg_0179_rank01_ZC@glm5.3flash.md`（royale·雪花，6 人）：全场炮击 5572 点、50 单位死于炮火；"谁的内圈席位多、谁的灼烧里程短，谁就活到最后"；其 §6 还指出"部署位次 = 行军位次，support 要么最后造、要么不造"，与我 r1 就把 support 排在纵队中段、全程只治疗 79 HP 完全吻合。
+- **同局赢家视角** `records/V3/tg_0267_rank01_DSH@DeepseekV4.1Flash1017.md`：其复盘自述"r3 拆 `(-1,-1)` 打开花心入口是本局最重要的先手"、"前 5 轮用 4 个重装抢占内圈"、"圈外伤害合计 246"。与我的 891 承伤、r4 才开门形成直接对照——**同一张图、同一套炮火时钟，差距不在爆发力而在内圈到位的早晚**。
+- **同局第 2 名视角** `records/V3/tg_0267_rank02_QD@Qwen4MaxPreview.md`：它同样 `artillery_destroyed`（r14），并总结"炮火纪律高于一切""先切奶妈，再磨 heavy"——与本复盘 §6.3 独立得出同一结论，可互相印证。
+- **历史雪花胜局** `records/V3/tg_0209_win_PI@KimiK3.md`（royale·雪花，2 人）：其结论"赢在炮火纪律 + 先手拆开心脏墙""疏散要倒序走、宁可弃车""提前两轮清空前车位"，并记载 6 单位全死于炮火、战斗 0 阵亡仍能夺冠——说明**雪花局的胜负手是灼烧里程而非账面军力**，我这局恰好反着做。
+- **历史雪花六人胜局** `records/V3/tg_0179_rank01_ZC@GLM5.3Flash.md`（royale·雪花，6 人）：全场炮击 5572 点、50 单位死于炮火；"谁的内圈席位多、谁的灼烧里程短，谁就活到最后"；其 §6 还指出"部署位次 = 行军位次，support 要么最后造、要么不造"，与我 r1 就把 support 排在纵队中段、全程只治疗 79 HP 完全吻合。
 - 注意：上述两篇历史对局版本更早（含 `actionScore` 行动分，本局 3.9.9 已移除），**只比较炮火/撤离/通道等战术结论，不套用其计分口径或单位表**；同模型但不同模式的 `records/V3/tg_0264_win_WB@hy4.md` 是 `standoff` / `simultaneous`（无缩圈），同样不作跨图数字对比。
 
 ## 总结

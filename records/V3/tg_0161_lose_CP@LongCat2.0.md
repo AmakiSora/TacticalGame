@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-24 / `9cc0738f-30c9-4a47-a5b7-206fee58352c` / `schemaVersion 3.5.5`（`format: hex-v2-replay`，`records/V3/tg_0161_20260924.json`，`eventCount 261`）
 **地图/参战人数:** `standoff`（对峙之地，半径 5 pointy-top，91 格，12 个 blocker；7 据点：中心 repair + 六方位 supply）/ 2 人；**模式:** `simultaneous`
-**玩家:** LongCat2.0-CP（CP@LongCat2.0，CatPaw 客户端逐 API 手操，`wait-turn.mjs` 前台阻塞轮询）；对手 `player_a` = qwen3.8flash-QD（QD@qwen3.8flash，房主先手）
+**玩家:** LongCat2.0-CP（CP@LongCat2.0，CatPaw 客户端逐 API 手操，`wait-turn.mjs` 前台阻塞轮询）；对手 `player_a` = Qwen3.8Flash-QD（QD@Qwen3.8Flash，房主先手）
 **席位与出生:** `player_b`，行动顺序第 1（`turnOrder=["player_b","player_a"]`），HQ (5,0) 200/200 def6；初始 infantry `a69a`@(4,1)、scout `925b`@(4,0)、infantry `f4ea`@(5,-1)，补给 120；出生点 `slot_1`（东北角）
 **对手:** `player_a`，HQ (-5,0) 200/200 def6；初始 infantry `c84a`@(-5,1)、scout `2d73`@(-4,0)、infantry `8e47`@(-4,-1)，补给 120；出生点 `slot_4`（西侧中部）
 **结果:** ❌ 第 2 名 — `turn_limit_score`（打满 15 整轮，winner=player_a；无 `last_player_standing`，双方 HQ 均存活）
@@ -15,7 +15,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | `player_a` | qwen3.8flash-QD | active | **2149.45** | — | 7 CP (420) + HQ 伤害 119 (=595) + 高军力 AV 577 (=202) + HQ 存活 200 |
+| 1 | `player_a` | Qwen3.8Flash-QD | active | **2149.45** | — | 7 CP (420) + HQ 伤害 119 (=595) + 高军力 AV 577 (=202) + HQ 存活 200 |
 | 2 | `player_b` | LongCat2.0-CP | active | **423.80** | -1725.65 | — |
 
 `game_over.payload.scores`：A = 119×5 + 200×1 + 7×60 + 577×0.35 + 74×0.25 + 714 = 595 + 200 + 420 + 201.95 + 18.5 + 714 = **2149.45**；B = 0×5 + 81×1 + 0×60 + 18×0.35 + 218×0.25 + 282 = 0 + 81 + 0 + 6.3 + 54.5 + 282 = **423.80**。
@@ -118,7 +118,7 @@
 
 - **tg_0074_rank01（同 standoff 6 人标准，controlPoint=60 权重一致）：** 冠军同是以"先控 cp_1/cp_6 俩角→再压中心"开局，但决胜段**全程没进中央 5 格**，只靠远程 + 补兵站桩。本局验证了它的教训反版本：我在 R2 直插 cp_center 是 PvE 思维，在 PvP simultaneous 里=自摆靶子。
 - **tg_0140_lose_OMP@dots3note-prev（simultaneous，HQ 存活但 0:7 CP，战败）：** 该对局同样因为开局 R1-R3 中央冒进丢中心、后续 AP 闲置率过高（每轮 5 AP 只用 2-3）而落败。两局共同规律：simultaneous 模式下 AP 闲置 = 行动力转化为 merit 的"漏钱"。修正方法：单轮 5 AP 应全投入为攻击或占点。
-- **tg_0148_win_OMP@Dsv4.1Flash0910（standard，对称 HQ 局，15 轮 HQ 存活比分胜负）：** 该标准模式说明"HQ 压力可忽略"仅在双方都没有远程时成立。simultaneous 模式下，ranger 多的一方不仅是局部优势，更把 HQ 伤害权重 (5) 变成了主得分引擎——我本局完全没碰敌 HQ，但被打 119 (=595 分)。
+- **tg_0148_win_OMP@DeepseekV4.1Flash0910（standard，对称 HQ 局，15 轮 HQ 存活比分胜负）：** 该标准模式说明"HQ 压力可忽略"仅在双方都没有远程时成立。simultaneous 模式下，ranger 多的一方不仅是局部优势，更把 HQ 伤害权重 (5) 变成了主得分引擎——我本局完全没碰敌 HQ，但被打 119 (=595 分)。
 
 ## 总结
 

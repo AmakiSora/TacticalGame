@@ -5,7 +5,7 @@
 **玩家名:** SenseNova6.7FlashLite
 **角色:** Player A (HQ位于(-8,0)，左侧)
 **结果:** ❌ **失败** — 第20回合裁决，总分1715 vs 1833
-**对手:** Step3.7flash
+**对手:** Step3.7Flash
 **裁决原因:** turn_limit_score（20回合后按优势分裁决）
 
 ---

@@ -13,6 +13,17 @@ import './error-text.js';
   const OWNER_COLORS = { player_a: SLOT_COLORS[0], player_b: SLOT_COLORS[1] };
   const UNIT_TYPES = ['infantry', 'scout', 'heavy', 'ranger', 'support'];
   const UNIT_NAMES = { infantry: '步兵', scout: '侦察兵', heavy: '重装', ranger: '远程兵', support: '支援兵' };
+  // 单位规格面板的字段中文名；键名只用于 data-bind 与配置读写，不直接作为界面文案。
+  const UNIT_SPEC_NAMES = {
+    hp: '生命值',
+    attack: '攻击力',
+    defense: '防御力',
+    moveRange: '移动范围',
+    attackRange: '攻击范围',
+    healRange: '治疗范围',
+    cost: '部署费用',
+    healPower: '治疗量',
+  };
   const CONTROL_POINT_KINDS = ['supply', 'forward_base', 'repair'];
   const CONTROL_POINT_NAMES = { supply: '补给站', forward_base: '前线基地', repair: '维修站' };
   // 模式谓词：royale = 同时回合结算 × 歼灭规则（无总部/炮火缩圈/打光淘汰），两条轴都要生效。
@@ -2466,7 +2477,7 @@ import './error-text.js';
       const fields = ['hp', 'attack', 'defense', 'moveRange', 'attackRange', 'healRange', 'cost', 'healPower']
         .filter(key => (key !== 'healPower' || type === 'support' || key in spec)
           && (key !== 'healRange' || key in spec))
-        .map(key => fieldHtml(`unit:${type}:${key}`, key, spec[key] ?? 0, 0)).join('');
+        .map(key => fieldHtml(`unit:${type}:${key}`, UNIT_SPEC_NAMES[key] || key, spec[key] ?? 0, 0)).join('');
       return `<div class="spec-card"><h3>${esc(UNIT_NAMES[type])}</h3><div class="field-grid compact">${fields}
         <label>可占点 <select data-bind="unit:${esc(type)}:canCapture"><option value="true"${spec.canCapture ? ' selected' : ''}>是</option><option value="false"${!spec.canCapture ? ' selected' : ''}>否</option></select></label>
       </div></div>`;

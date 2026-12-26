@@ -60,10 +60,10 @@ describe('map editor fog mode', () => {
     expect(core.validateMapConfig(serialized, 'new-fog')).toEqual([]);
   });
 
-  it('round-trips both built-in fog maps without losing vision or reveal settings', () => {
+  it('round-trips the dedicated fog maps without losing vision or reveal settings', () => {
     const core = loadCore();
 
-    for (const file of ['fog-harbor.json', 'fog-crossing.json']) {
+    for (const file of ['fog-harbor.json', 'fog-crossing.json', 'fog-paths.json']) {
       const source = JSON.parse(read(`maps/${file}`));
       const normalized = core.normalizeImportedMap(source);
       const serialized = core.serializeMapConfig(normalized);

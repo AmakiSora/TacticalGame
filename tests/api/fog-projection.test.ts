@@ -602,12 +602,12 @@ describe('fog state projection', () => {
     expect(body.players.player_b!.stats).toBeTruthy();
   });
 
-  it('works end to end on the real fog-harbor map', async () => {
+  it.each(['fog-harbor', 'fog-paths'] as const)('works end to end on the real %s map', async (mapId) => {
     app = await startTestServer();
     const create = await app.inject({
       method: 'POST',
       url: '/api/games',
-      payload: { mapId: 'fog-harbor', maxPlayers: 2, playerName: 'A' },
+      payload: { mapId, maxPlayers: 2, playerName: 'A' },
     });
     expect(create.statusCode).toBe(200);
     const created = create.json() as { gameId: string; hostToken: string; player: { token: string }; spectatorToken: string };
@@ -627,6 +627,13 @@ describe('fog state projection', () => {
     const { body: spectatorView } = await fetchFogState(app, created.gameId, { spectator: created.spectatorToken });
     expect(spectatorView.units).toHaveLength(game.units.length);
     expect(spectatorView.fog.revealed).toBe(true);
+    if (mapId === 'fog-paths') {
+      expect(game.controlPoints).toHaveLength(4);
+      expect(game.controlPoints.every(point => point.kind === 'supply')).toBe(true);
+      // 据点位置和归属是公开信息：匿名 public 也看得到。
+      const pub = await fetchFogState(app, created.gameId);
+      expect(pub.body.controlPoints).toHaveLength(4);
+    }
   });
 
   it('leaves non-fog responses unchanged: all units/events, no fog field, anonymous still 401', async () => {

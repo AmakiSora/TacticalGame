@@ -1,0 +1,356 @@
+{
+  "mode": "fog",
+  "name": "雾径寻庭",
+  "description": "迷雾模式专用双人地图，考验沿不同路径摸到对面总部。断墙与水带切出多条绕行路线，视野被压到 1–2 格，侦察与远程兵是仅有的眼睛；低经济与高兵价限制部队规模，每一步部署都要押注方向。四座补给站沿中心外圈对称分布，占点可获额外收入。180° 旋转对称，全程迷雾。",
+  "grid": "hex",
+  "orientation": "pointy",
+  "radius": 6,
+  "terrainCells": [
+    {
+      "q": -5,
+      "r": 4,
+      "terrain": "blocker"
+    },
+    {
+      "q": -4,
+      "r": -1,
+      "terrain": "water"
+    },
+    {
+      "q": -4,
+      "r": 2,
+      "terrain": "blocker"
+    },
+    {
+      "q": -4,
+      "r": 5,
+      "terrain": "blocker"
+    },
+    {
+      "q": -3,
+      "r": -3,
+      "terrain": "water"
+    },
+    {
+      "q": -3,
+      "r": 0,
+      "terrain": "blocker"
+    },
+    {
+      "q": -3,
+      "r": 1,
+      "terrain": "blocker"
+    },
+    {
+      "q": -2,
+      "r": -2,
+      "terrain": "blocker"
+    },
+    {
+      "q": -2,
+      "r": 2,
+      "terrain": "blocker"
+    },
+    {
+      "q": -1,
+      "r": -4,
+      "terrain": "water"
+    },
+    {
+      "q": -1,
+      "r": -1,
+      "terrain": "blocker"
+    },
+    {
+      "q": -1,
+      "r": 0,
+      "terrain": "blocker"
+    },
+    {
+      "q": -1,
+      "r": 2,
+      "terrain": "blocker"
+    },
+    {
+      "q": -1,
+      "r": 4,
+      "terrain": "blocker"
+    },
+    {
+      "q": 0,
+      "r": -3,
+      "terrain": "blocker"
+    },
+    {
+      "q": 0,
+      "r": 3,
+      "terrain": "blocker"
+    },
+    {
+      "q": 1,
+      "r": -4,
+      "terrain": "blocker"
+    },
+    {
+      "q": 1,
+      "r": -2,
+      "terrain": "blocker"
+    },
+    {
+      "q": 1,
+      "r": 0,
+      "terrain": "blocker"
+    },
+    {
+      "q": 1,
+      "r": 1,
+      "terrain": "blocker"
+    },
+    {
+      "q": 1,
+      "r": 4,
+      "terrain": "water"
+    },
+    {
+      "q": 2,
+      "r": -2,
+      "terrain": "blocker"
+    },
+    {
+      "q": 2,
+      "r": 2,
+      "terrain": "blocker"
+    },
+    {
+      "q": 3,
+      "r": -1,
+      "terrain": "blocker"
+    },
+    {
+      "q": 3,
+      "r": 0,
+      "terrain": "blocker"
+    },
+    {
+      "q": 3,
+      "r": 3,
+      "terrain": "water"
+    },
+    {
+      "q": 4,
+      "r": -5,
+      "terrain": "blocker"
+    },
+    {
+      "q": 4,
+      "r": -2,
+      "terrain": "blocker"
+    },
+    {
+      "q": 4,
+      "r": 1,
+      "terrain": "water"
+    },
+    {
+      "q": 5,
+      "r": -4,
+      "terrain": "blocker"
+    }
+  ],
+  "controlPoints": [
+    {
+      "id": "cp_north",
+      "name": "北岭补给站",
+      "kind": "supply",
+      "q": 0,
+      "r": -2
+    },
+    {
+      "id": "cp_south",
+      "name": "南岭补给站",
+      "kind": "supply",
+      "q": 0,
+      "r": 2
+    },
+    {
+      "id": "cp_west",
+      "name": "西翼补给站",
+      "kind": "supply",
+      "q": -2,
+      "r": -1
+    },
+    {
+      "id": "cp_east",
+      "name": "东翼补给站",
+      "kind": "supply",
+      "q": 2,
+      "r": 1
+    }
+  ],
+  "units": {
+    "infantry": {
+      "hp": 90,
+      "attack": 30,
+      "defense": 7,
+      "moveRange": 2,
+      "attackRange": 2,
+      "cost": 60,
+      "canCapture": true,
+      "attackShape": {
+        "type": "single"
+      }
+    },
+    "scout": {
+      "hp": 60,
+      "attack": 16,
+      "defense": 4,
+      "moveRange": 3,
+      "attackRange": 2,
+      "cost": 45,
+      "canCapture": true
+    },
+    "heavy": {
+      "hp": 140,
+      "attack": 40,
+      "defense": 9,
+      "moveRange": 1,
+      "attackRange": 1,
+      "cost": 110,
+      "canCapture": false,
+      "attackShape": {
+        "type": "arc"
+      }
+    },
+    "ranger": {
+      "hp": 68,
+      "attack": 38,
+      "defense": 3,
+      "moveRange": 2,
+      "attackRange": 3,
+      "cost": 95,
+      "canCapture": false,
+      "attackLock": true
+    },
+    "support": {
+      "hp": 76,
+      "attack": 10,
+      "defense": 5,
+      "moveRange": 2,
+      "attackRange": 2,
+      "cost": 85,
+      "canCapture": false,
+      "healPower": 20,
+      "healShape": {
+        "type": "arc"
+      }
+    }
+  },
+  "headquartersSpec": {
+    "hp": 180,
+    "defense": 6
+  },
+  "balance": {
+    "startingSupplies": 50,
+    "baseIncome": 4,
+    "damageVarianceRange": 3,
+    "minimumDamage": 1,
+    "healVarianceRange": 6,
+    "actionsPerTurn": 5,
+    "attacksPerUnit": 1,
+    "maxTurns": 20,
+    "adjudicationWeights": {
+      "enemyHqDamage": 5,
+      "ownHqHp": 1,
+      "controlPoint": 60,
+      "armyValue": 0.35,
+      "supplies": 0,
+      "killValue": 0.15
+    },
+    "controlPointTypes": {
+      "supply": {
+        "income": 3,
+        "deployDiscount": 0,
+        "repairAmount": 0,
+        "canDeploy": false
+      },
+      "forward_base": {
+        "income": 4,
+        "deployDiscount": 8,
+        "repairAmount": 0
+      },
+      "repair": {
+        "income": 4,
+        "deployDiscount": 0,
+        "repairAmount": 10
+      }
+    }
+  },
+  "fog": {
+    "vision": {
+      "scout": 2,
+      "ranger": 2,
+      "infantry": 1,
+      "support": 1,
+      "heavy": 1
+    },
+    "revealFromRound": null
+  },
+  "modelEval": false,
+  "modelEvalNote": "迷雾+同时本期不参与 RL 模型评估与竞技场榜单",
+  "spawnSlots": [
+    {
+      "id": "slot_east",
+      "headquarters": {
+        "q": 4,
+        "r": -4
+      },
+      "startingUnits": [
+        {
+          "type": "scout",
+          "q": 3,
+          "r": -3
+        },
+        {
+          "type": "infantry",
+          "q": 4,
+          "r": -3
+        },
+        {
+          "type": "infantry",
+          "q": 3,
+          "r": -4
+        }
+      ]
+    },
+    {
+      "id": "slot_west",
+      "headquarters": {
+        "q": -4,
+        "r": 4
+      },
+      "startingUnits": [
+        {
+          "type": "scout",
+          "q": -3,
+          "r": 3
+        },
+        {
+          "type": "infantry",
+          "q": -4,
+          "r": 3
+        },
+        {
+          "type": "infantry",
+          "q": -3,
+          "r": 4
+        }
+      ]
+    }
+  ],
+  "layouts": {
+    "2": [
+      "slot_east",
+      "slot_west"
+    ]
+  }
+}

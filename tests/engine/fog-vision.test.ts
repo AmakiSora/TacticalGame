@@ -390,6 +390,23 @@ describe('fog line of sight symmetry', () => {
     return owner!;
   }
 
+  it('gives fog-paths mirrored starting vision under its 1–2 cell overrides', () => {
+    const game = startRealGame('fog-paths', 2);
+    const east = ownerAt(game, 4, -4);
+    const west = ownerAt(game, -4, 4);
+    const eastCells = visibleCellsFor(game, east);
+    const westCells = visibleCellsFor(game, west);
+    expect(eastCells.size).toBe(16);
+    expect(westCells.size).toBe(eastCells.size);
+    expect(sorted(westCells)).toEqual(sorted([...eastCells].map(mirror180Key)));
+    // 地图把默认视野压到 1–2 格：只有侦察/游侠 2，其余 1。
+    expect(visionRadius(game, { kind: 'unit', type: 'scout' })).toBe(2);
+    expect(visionRadius(game, { kind: 'unit', type: 'ranger' })).toBe(2);
+    expect(visionRadius(game, { kind: 'unit', type: 'infantry' })).toBe(1);
+    expect(visionRadius(game, { kind: 'unit', type: 'support' })).toBe(1);
+    expect(visionRadius(game, { kind: 'unit', type: 'heavy' })).toBe(1);
+  });
+
   it('gives mirrored scouts identical (mirrored) vision on fog-harbor', () => {
     const game = startRealGame('fog-harbor', 2);
     const east = ownerAt(game, 8, 0);

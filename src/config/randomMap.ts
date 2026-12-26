@@ -49,7 +49,7 @@ export function randomMapModeForId(mapId: string): GameMode | null {
 /** 玩法模式 → 虚拟随机图 id（standard 为历史的 `random`）。fog 本期没有随机图。 */
 export function randomMapIdForMode(mode: GameMode): string {
   if (mode === 'fog') {
-    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json / maps/fog-paths.json（2 人）或 maps/fog-crossing.json（3 人）');
   }
   return RANDOM_MAP_MODES[mode];
 }
@@ -495,7 +495,7 @@ export function sanitizeRandomOptions(input: unknown): RandomMapOptions {
   }
   if (raw.mode !== undefined) {
     if (raw.mode === 'fog') {
-      throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+      throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json / maps/fog-paths.json（2 人）或 maps/fog-crossing.json（3 人）');
     }
     const MODES = ['standard', 'annihilation', 'simultaneous', 'royale'];
     if (typeof raw.mode !== 'string' || !MODES.includes(raw.mode)) {
@@ -795,7 +795,7 @@ export function generateRandomMapConfig(
   // 用浅拷贝避免改写调用方传入的对象。
   const options = { ...rawOptions };
   if (options.mode === 'fog') {
-    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json（2 人）或 maps/fog-crossing.json（3 人）');
+    throw new Error('random.mode="fog" 暂不支持：迷雾+同时请使用静态地图 maps/fog-harbor.json / maps/fog-paths.json（2 人）或 maps/fog-crossing.json（3 人）');
   }
   splitLegacyTerrainDensity(options);
   const streams = createRng(options.seed);

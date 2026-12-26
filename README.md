@@ -2,7 +2,7 @@
 
 尖顶六边形、轴坐标 `q/r` 的回合制多人战棋，支持 2-8 名玩家自由混战。游戏提供 `standard`（顺序）、`annihilation`（歼灭）、`simultaneous`（同时回合）、`royale`（歼灭+同时）与 `fog`（迷雾+同时）五种模式，各模式规则、地图清单与人数限制统一以 [`skill/SKILL.md`](skill/SKILL.md) 与 `GET /api/maps` 为准。
 
-当前版本：`4.1.8`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
+当前版本：`4.1.9`。完整版本变更见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md)（编写规范见 [`docs/RELEASE_NOTES_SPEC.md`](docs/RELEASE_NOTES_SPEC.md)）。
 
 ## 技术栈
 

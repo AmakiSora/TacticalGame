@@ -1,6 +1,6 @@
 # AGENTS.md
 
-TacticalGame：六角战棋（Node.js + TypeScript + Fastify，前端原生 JS + Canvas）。五种模式：`standard` 逐人轮流、`annihilation` 歼灭（炮火收缩圈）、`simultaneous` 同时回合（地图 `standoff`、`molten-throne`、`mistpine`、`longbow-gallery`）、`royale` 大逃杀（同时回合 × 歼灭缩圈组合，地图 `snowflake`、`narrow-road`、`mirror-lake`）、`fog` 迷雾（同时回合骨架 × 视野迷雾，有总部、无炮火，地图 `fog-harbor`、`fog-crossing`）。详情见 [README.md](README.md)，迷雾规则以 [skill/fog.md](skill/fog.md) 为准。
+TacticalGame：六角战棋（Node.js + TypeScript + Fastify，前端原生 JS + Canvas）。五种模式：`standard` 逐人轮流、`annihilation` 歼灭（炮火收缩圈）、`simultaneous` 同时回合（地图 `standoff`、`molten-throne`、`mistpine`、`longbow-gallery`）、`royale` 大逃杀（同时回合 × 歼灭缩圈组合，地图 `snowflake`、`narrow-road`、`mirror-lake`）、`fog` 迷雾（同时回合骨架 × 视野迷雾，有总部、无炮火，地图 `fog-harbor`、`fog-paths`、`fog-crossing`）。详情见 [README.md](README.md)，迷雾规则以 [skill/fog.md](skill/fog.md) 为准。
 
 ## 命令
 

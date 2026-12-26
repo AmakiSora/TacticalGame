@@ -153,7 +153,7 @@
 | mapId | 中文名 | 人数 | 地图半径 | `maxTurns` | 揭雾 | AP |
 |---|---|---|---:|---:|---|---:|
 | `fog-harbor` | 雾港 | 2 | 8 | 20 | 全程（`revealFromRound: null`） | 6 |
-| `fog-paths` | 雾庭三径 | 2 | 6 | 20 | 全程（`revealFromRound: null`） | 5 |
+| `fog-paths` | 雾径寻庭 | 2 | 6 | 20 | 全程（`revealFromRound: null`） | 5 |
 | `fog-crossing` | 雾渡 | 3 | 9 | 24 | 最后 3 轮（`revealFromRound: 22`，即 `maxTurns - 2`） | 6 |
 | `dual-lanes`（fog 变体） | 双线抉择 | 2 | 8 | 15 | 全程（`revealFromRound: null`） | 5 |
 

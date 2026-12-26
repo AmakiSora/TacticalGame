@@ -104,6 +104,7 @@ export async function createFogGame(app: FastifyInstance, playerCount = 2): Prom
 
 export interface FogStateView {
   units: { id: string; owner: string; type: string; q: number; r: number; hp: number }[];
+  controlPoints: { id: string; name?: string; kind?: string; owner?: string | null; q: number; r: number }[];
   fog: { enabled: boolean; revealed: boolean; visibleCells: string[]; lastSeen: unknown[] };
   events: { seq: number; type: string; payload: Record<string, unknown> }[];
   adjudication: Record<string, unknown> & {

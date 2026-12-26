@@ -1,7 +1,7 @@
 # Fog mode (迷雾+同时，协议值 `fog`)
 
 Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2 players,
-`fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant).
+`fog-paths` 雾径寻庭 2 players, `fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant).
 If the game is `standard`, `annihilation`, `simultaneous` or `royale`, stop and read that mode
 file instead — do not apply this file.
 
@@ -29,7 +29,7 @@ reconstruct it from the API, and never assume the UI is hiding something the JSO
 - **No artillery, no `komi`, no army-wipe elimination.** Elimination is headquarters destruction
   (same HQ rules as simultaneous): HQ destroyed → eliminated; last living player wins; at
   `config.balance.maxTurns` the game closes on adjudication score.
-- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `dual-lanes` fog uses 5).
+- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `fog-paths` / `dual-lanes` fog use 5).
   Every queued action, including `wait`, costs 1 AP, and queue length ≤ that value.
 - **Never hardcode vision radii.** Read the map override below; maps may retune per unit type.
 
@@ -251,6 +251,19 @@ Read `game.mapId`; the live `config` and `maps/*.json` always win over this summ
 Only when `game.mapId === "fog-harbor"`; 2 players. Radius 8, `maxTurns` 20, fog for the whole
 game (`revealFromRound: null`), 6 AP, comeback supplies from round 5 (40% gap → +12/round).
 Warehouses and containers cut sightlines.
+
+### `fog-paths` (雾径寻庭)
+
+Only when `game.mapId === "fog-paths"`; 2 players. Radius 6, `maxTurns` 20, fog for the whole
+game (`revealFromRound: null`), 5 AP, no comeback supplies. The theme is reaching the enemy
+headquarters along different paths: walls and water cut the board into detours, and vision is
+deliberately short — only the scout and the ranger see 2 cells, every other unit sees 1 (do not
+assume the default radii here). Attack ranges are 2 for most units (heavy 1, ranger 3), movement is
+2 (scout 3, heavy 1). The economy is tight on purpose (50 starting supplies, base income 4) and
+units are expensive (infantry 60, scout 45, heavy 110, ranger 95, support 85), so each deployment is
+a commitment to a lane. Four supply points sit around the centre — 北岭补给站 / 南岭补给站 /
+西翼补给站 / 东翼补给站 (north / south / west / east); each adds 3 income and none can deploy
+units. There is no repair point.
 
 ### `fog-crossing` (雾渡)
 

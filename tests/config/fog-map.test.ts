@@ -1,5 +1,5 @@
 // tests/config/fog-map.test.ts
-// 迷雾地图 schema 校验（契约 §5）与两张首批地图的开局冒烟。
+// 迷雾地图 schema 校验（契约 §5）与首批地图的开局冒烟。
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ import {
 import { createLobby, addLobbyPlayer } from '../../src/state/store.js';
 import { startGame } from '../../src/engine/engine.js';
 import { EventBus } from '../../src/events/bus.js';
-import { FOG_VISION_DEFAULTS, hexLineBetween, isFogRevealed, unitsForViewer } from '../../src/engine/fog.js';
+import { FOG_VISION_DEFAULTS, hexLineBetween, isFogRevealed, unitsForViewer, visibleCellsFor } from '../../src/engine/fog.js';
 import type { GameState, PlayerId } from '../../src/types.js';
 
 function unitSpecs() {
@@ -152,7 +152,7 @@ describe('fog random map rejection', () => {
 });
 
 describe('first-party fog maps', () => {
-  it('loads fog-harbor and fog-crossing with the contract settings', () => {
+  it('loads the dedicated fog maps with the contract settings', () => {
     loadMaps();
     try {
       const harbor = getMapConfig('fog-harbor');
@@ -172,6 +172,40 @@ describe('first-party fog maps', () => {
       expect(crossing.fog).toEqual({ vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: 22 });
       expect(crossing.supportedPlayerCounts).toEqual([3]);
       expect(crossing.modelEval).toBe(false);
+
+      const paths = getMapConfig('fog-paths');
+      expect(paths.mode).toBe('fog');
+      expect(paths.radius).toBe(6);
+      expect(paths.balance.maxTurns).toBe(20);
+      expect(paths.balance.actionsPerTurn).toBe(5);
+      // 本图刻意压低视野：只有侦察与游侠能看 2 格，其余兵种只照亮自身周围。
+      expect(paths.fog).toEqual({
+        vision: { scout: 2, ranger: 2, infantry: 1, support: 1, heavy: 1 },
+        revealFromRound: null,
+      });
+      // 低经济 + 高兵价，用资源自然限制可部署的部队规模。
+      expect(paths.balance.startingSupplies).toBe(50);
+      expect(paths.balance.baseIncome).toBe(4);
+      expect(paths.balance.comebackSupply).toBeUndefined();
+      expect(paths.balance.controlPointTypes.repair.income).toBe(4);
+      // 四处补给站：北/南、西/东两对 180° 对称。
+      expect(paths.controlPoints).toHaveLength(4);
+      expect(paths.controlPoints.map(point => [point.name, point.kind, point.q, point.r])).toEqual([
+        ['北岭补给站', 'supply', 0, -2],
+        ['南岭补给站', 'supply', 0, 2],
+        ['西翼补给站', 'supply', -2, -1],
+        ['东翼补给站', 'supply', 2, 1],
+      ]);
+      expect(paths.balance.controlPointTypes.supply.income).toBe(3);
+      // 重装降价后仍与 fog-harbor 同档；arc 只能点相邻格，射程写 1（写 2 是死值）。
+      expect(paths.units.heavy.cost).toBe(110);
+      expect(paths.units.heavy.attackRange).toBe(1);
+      for (const type of ['infantry', 'scout', 'heavy', 'ranger', 'support'] as const) {
+        expect(paths.units[type].attackRange, type).toBeLessThanOrEqual(3);
+      }
+      expect(paths.balance.controlPointTypes.supply.canDeploy).toBe(false);
+      expect(paths.supportedPlayerCounts).toEqual([2]);
+      expect(paths.modelEval).toBe(false);
     } finally {
       resetConfig();
     }
@@ -209,15 +243,26 @@ describe('first-party fog maps', () => {
         for (const object of objects) expect(terrainAt(crossing, object.q, object.r)).toBe('plain');
       }
       for (const point of crossing.controlPoints) expect(terrainAt(crossing, point.q, point.r)).toBe('plain');
+
+      const paths = getMapConfig('fog-paths');
+      // 断墙真实切割南北视线；水面不挡视线。
+      expect(losClear(paths, { q: 0, r: -4 }, { q: 0, r: 4 })).toBe(false);
+      expect(losClear(paths, { q: -3, r: -4 }, { q: -3, r: -1 })).toBe(true);
+      for (const slot of paths.spawnSlots) {
+        for (const object of [slot.headquarters, ...slot.startingUnits]) {
+          expect(terrainAt(paths, object.q, object.r)).toBe('plain');
+        }
+      }
+      for (const point of paths.controlPoints) expect(terrainAt(paths, point.q, point.r)).toBe('plain');
     } finally {
       resetConfig();
     }
   });
 
-  it('starts both maps and hides every enemy at deployment', () => {
+  it('starts all dedicated maps and hides every enemy at deployment', () => {
     loadMaps();
     try {
-      for (const [mapId, count] of [['fog-harbor', 2], ['fog-crossing', 3]] as const) {
+      for (const [mapId, count] of [['fog-harbor', 2], ['fog-crossing', 3], ['fog-paths', 2]] as const) {
         const game: GameState = createLobby(`fog-map-start-${mapId}`, mapId, {
           maxPlayers: count, participate: true, playerName: 'A',
         });
@@ -235,6 +280,68 @@ describe('first-party fog maps', () => {
           expect(enemiesVisible).toHaveLength(0);
           expect(game.fog!.lastSeen[viewer]).toEqual({});
         }
+      }
+    } finally {
+      resetConfig();
+    }
+  });
+
+  it('keeps fog-paths rotationally symmetric with reachable mirrored control points', () => {
+    loadMaps();
+    try {
+      const map = getMapConfig('fog-paths');
+      const rotate = (position: { q: number; r: number }) => ({ q: -position.q, r: -position.r });
+      const key = (position: { q: number; r: number }) => `${position.q},${position.r}`;
+      const terrainAt = (position: { q: number; r: number }) =>
+        map.terrainCells.find(cell => cell.q === position.q && cell.r === position.r)?.terrain ?? 'plain';
+      for (const cell of map.terrainCells) expect(terrainAt(rotate(cell))).toBe(cell.terrain);
+      for (const point of map.controlPoints) {
+        expect(map.controlPoints.find(candidate => candidate.q === -point.q && candidate.r === -point.r)?.kind)
+          .toBe(point.kind);
+      }
+
+      const steps = (from: { q: number; r: number }, to: { q: number; r: number }, demolished?: { q: number; r: number }) => {
+        const frontier = [{ position: from, steps: 0 }];
+        const visited = new Set([key(from)]);
+        const directions = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+        for (let index = 0; index < frontier.length; index++) {
+          const current = frontier[index];
+          if (key(current.position) === key(to)) return current.steps;
+          for (const [dq, dr] of directions) {
+            const next = { q: current.position.q + dq, r: current.position.r + dr };
+            const isDemolished = demolished && key(next) === key(demolished);
+            if (visited.has(key(next)) || (terrainAt(next) !== 'plain' && !isDemolished)) continue;
+            if (!map.playableCells.some(cell => cell.q === next.q && cell.r === next.r)) continue;
+            visited.add(key(next));
+            frontier.push({ position: next, steps: current.steps + 1 });
+          }
+        }
+        return Number.POSITIVE_INFINITY;
+      };
+      for (const point of map.controlPoints) {
+        const distances = map.spawnSlots.map(slot => steps(slot.headquarters, point));
+        expect(distances[0], `${point.id} must be reachable from both headquarters`).toBeLessThan(Infinity);
+        expect(distances[1]).toBeLessThan(Infinity);
+        const counterpart = map.controlPoints.find(candidate => candidate.q === -point.q && candidate.r === -point.r)!;
+        expect(distances[0]).toBe(steps(map.spawnSlots[1].headquarters, counterpart));
+      }
+      // 核心考验：双方总部之间必须存在可步行路径，且往返距离对称。
+      const [eastHq, westHq] = map.spawnSlots.map(slot => slot.headquarters);
+      expect(steps(eastHq, westHq)).toBe(steps(westHq, eastHq));
+      expect(steps(eastHq, westHq)).toBeLessThan(Infinity);
+
+      const game: GameState = createLobby('fog-paths-vision', 'fog-paths', {
+        maxPlayers: 2, participate: true, playerName: 'A',
+      });
+      addLobbyPlayer(game, 'B');
+      expect(startGame(game, new EventBus(), () => 0.42).ok).toBe(true);
+      const [first, second] = game.turn.turnOrder as PlayerId[];
+      const firstVision = visibleCellsFor(game, first);
+      const secondVision = visibleCellsFor(game, second);
+      expect(firstVision.size).toBe(secondVision.size);
+      for (const cell of firstVision) {
+        const [q, r] = cell.split(',').map(Number);
+        expect(secondVision.has(`${-q},${-r}`)).toBe(true);
       }
     } finally {
       resetConfig();

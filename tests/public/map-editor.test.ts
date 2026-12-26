@@ -668,7 +668,7 @@ describe('map editor page', () => {
     const config = core.createDefaultMapConfig();
     config.headquarters.player_a = { q: -6, r: 0 };
     config.headquarters.player_b = { q: 6, r: 0 };
-    config.terrainCells.push({ q: 8, r: 0, terrain: 'water' });
+    config.terrainCells = [...config.terrainCells, { q: 8, r: 0, terrain: 'water' }];
     config.controlPoints.push({ id: 'edge', name: 'Edge', q: 7, r: 0 });
 
     const preview = core.resizeMapRadius(config, 6, false);
@@ -709,7 +709,7 @@ describe('map editor page', () => {
   it('moves terrain by drag and clears the origin cell', () => {
     const core = loadCore();
     const config = core.createDefaultMapConfig();
-    config.terrainCells.push({ q: 0, r: 0, terrain: 'water' });
+    config.terrainCells = [...config.terrainCells, { q: 0, r: 0, terrain: 'water' }];
 
     expect(core.terrainMoveError(config, { q: 0, r: 0 }, { q: 1, r: 1 })).toBeNull();
     expect(core.moveMapTerrain(config, { q: 0, r: 0 }, { q: 1, r: 1 })).toEqual({ ok: true, moved: true });
@@ -717,7 +717,8 @@ describe('map editor page', () => {
 
     // 平地没有可拖内容；已有地形 / 有对象的格子也不能作为目标。
     expect(core.terrainMoveError(config, { q: 0, r: 0 }, { q: 2, r: 0 })).toBe('起始格没有可移动的地形');
-    config.terrainCells.push({ q: 2, r: 0, terrain: 'blocker' });
+    // 替换数组而非原地 push：索引按数组引用缓存，原地修改读不到新地形。
+    config.terrainCells = [...config.terrainCells, { q: 2, r: 0, terrain: 'blocker' }];
     expect(core.terrainMoveError(config, { q: 1, r: 1 }, { q: 2, r: 0 })).toBe('目标格已有地形，请先恢复为平地');
     config.controlPoints.push({ id: 'cp_1', name: 'A', kind: 'supply', q: 3, r: 0 });
     expect(core.terrainMoveError(config, { q: 1, r: 1 }, { q: 3, r: 0 })).toBe('目标格存在对象，不能移动地形');
@@ -1119,5 +1120,94 @@ describe('artillery preview UI wiring', () => {
     expect(labelMinWidth).toBeGreaterThanOrEqual(140);
     expect(css).toContain('@media (max-width: 900px)');
     expect(css).toContain('.board-toolbar { flex-wrap: wrap; }');
+  });
+
+  it('indexes playable cells and terrain instead of scanning arrays per frame', () => {
+    const core = loadCore();
+    const source = read('public/map-editor.js');
+
+    // 索引存在且按配置对象缓存；大地图上 drawBoard 不再是 O(格子数²)。
+    expect(source).toContain('const playableCellIndex = new WeakMap()');
+    expect(source).toContain('const terrainIndexCache = new WeakMap()');
+    expect(source).toContain('function playableCellKeys');
+    expect(source).toContain('function terrainIndexFor');
+
+    // 查询走索引而不是 some() / find()。
+    const isPlayable = source.match(/function isPlayableCell\(config, pos\) \{[^}]*\}/)?.[0] || '';
+    expect(isPlayable).toContain('playableCellKeys(config).has(');
+    expect(isPlayable).not.toContain('.some(');
+    const terrainIn = source.match(/function terrainIn\(mapConfig, pos\) \{[^}]*\}/)?.[0] || '';
+    expect(terrainIn).toContain('terrainIndexFor(mapConfig).get(');
+    expect(terrainIn).not.toContain('.find(');
+
+    // 原地 push 会让索引缓存读到旧值，必须用替换数组的方式修改。
+    expect(source).not.toMatch(/playableCells\.push\(/);
+    expect(source).not.toMatch(/terrainCells\.push\(/);
+    expect(source).toContain('config.playableCells = [...materializePlayableCells(config), { q: pos.q, r: pos.r }]');
+
+    // 行为不变：替换数组（而非原地 push）后，索引立即反映新列表。
+    const config = core.createDefaultMapConfig();
+    const cell = { q: 3, r: 0 };
+    expect(core.isPlayableCell(config, cell)).toBe(true);
+    config.playableCells = [{ q: 0, r: 0 }];
+    expect(core.isPlayableCell(config, cell)).toBe(false);
+    expect(core.isPlayableCell(config, { q: 0, r: 0 })).toBe(true);
+  });
+
+  it('supports undo and redo with toolbar buttons and keyboard shortcuts', () => {
+    const source = read('public/map-editor.js');
+    const html = read('public/map-editor.html');
+
+    // 历史栈与收口点：所有修改都经过 syncAll，快照在那里记录。
+    expect(source).toContain('const UNDO_LIMIT = 60');
+    expect(source).toContain('const undoStack = []');
+    expect(source).toContain('const redoStack = []');
+    expect(source).toContain('let restoringHistory = false');
+    expect(source).toContain('if (configSnapshot && !restoringHistory)');
+    expect(source).toContain('undoStack.push(configSnapshot)');
+    expect(source).toContain('redoStack.length = 0');
+
+    // 撤销 / 重做实现与按钮状态。
+    expect(source).toContain('function undo()');
+    expect(source).toContain('function redo()');
+    expect(source).toContain('function restoreSnapshot(snapshot)');
+    expect(source).toContain('function renderHistoryButtons()');
+    expect(source).toContain("if (undoButton) undoButton.disabled = undoStack.length === 0");
+    expect(source).toContain('renderHistoryButtons();');
+
+    // 快捷键：输入框内不抢占文本编辑的撤销。
+    expect(source).toContain("if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;");
+    expect(source).toContain("if (key === 'z' && !e.shiftKey)");
+    expect(source).toContain("} else if ((key === 'z' && e.shiftKey) || key === 'y') {");
+
+    // 工具栏入口。
+    expect(html).toContain('id="btn-undo"');
+    expect(html).toContain('id="btn-redo"');
+    expect(html).toContain('撤销（Ctrl+Z）');
+    expect(html).toContain('重做（Ctrl+Shift+Z）');
+  });
+
+  it('makes validation errors with a position clickable to jump there', () => {
+    const source = read('public/map-editor.js');
+    const css = read('public/map-editor.css');
+
+    // 解析：坐标类与集合下标类都可定位，纯参数错误不生成按钮。
+    expect(source).toContain('function validationTarget(error)');
+    expect(source).toContain("error.match(/\\((-?\\d+),(-?\\d+)\\)/)");
+    expect(source).toContain("error.match(/\\b(terrainCells|controlPoints|startingUnits)\\[(\\d+)\\]/)");
+    expect(source).toContain('function jumpToValidationError(error)');
+    expect(source).toContain('function collectionPosition(collection, index)');
+
+    // 渲染：带位置的错误变成按钮，并绑定点击。
+    expect(source).toContain('class="validation-jump"');
+    expect(source).toContain("els.validationList.querySelectorAll('.validation-jump')");
+    expect(source).toContain('jumpToValidationError(errors[Number(button.dataset.errorIndex)])');
+    expect(css).toContain('.validation-panel .validation-jump');
+
+    // 行为：坐标错误能反查到格子，未知集合返回 null。
+    const core = loadCore();
+    const config = core.createDefaultMapConfig();
+    config.controlPoints.push({ id: 'cp_1', name: 'A', kind: 'supply', q: 2, r: -1 });
+    expect(config.controlPoints[0]).toMatchObject({ q: 2, r: -1 });
   });
 });

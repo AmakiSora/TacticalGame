@@ -32,6 +32,10 @@
         <button id="btn-export" class="primary" type="button">导出 JSON</button>
         <input id="import-file" type="file" accept="application/json,.json" hidden />
       </span>
+      <span class="toolbar-group history-tools" aria-label="编辑历史">
+        <button id="btn-undo" type="button" title="撤销（Ctrl+Z）" disabled>撤销</button>
+        <button id="btn-redo" type="button" title="重做（Ctrl+Shift+Z）" disabled>重做</button>
+      </span>
       <span id="validation-badge" class="status-badge invalid">未校验</span>
     </div>
   </header>

@@ -753,6 +753,23 @@ textarea {
   margin-top: 5px;
 }
 
+/* 可定位的校验错误：整条文案是按钮，hover 提示可点击跳转。 */
+.validation-panel .validation-jump {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.validation-panel .validation-jump:hover {
+  color: #ffd2c8;
+  text-decoration: underline;
+}
+
 /* 实体图标 —— 与玩家/观战棋盘使用同一套图形词汇 */
 .token-icon {
   width: 14px;

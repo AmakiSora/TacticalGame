@@ -94,8 +94,23 @@ import './error-text.js';
     return Array.isArray(config.playableCells) ? config.playableCells : allCells(config.radius);
   }
 
+  // playableCells 的 Set 索引：按配置对象缓存，配置换新对象时自动失效。
+  // drawBoard 对每个格子都会查一次，线性扫描在大地图上是 O(格子数²)。
+  const playableCellIndex = new WeakMap();
+
+  function playableCellKeys(config) {
+    if (!config || typeof config !== 'object') return new Set();
+    let keys = playableCellIndex.get(config);
+    const source = Array.isArray(config.playableCells) ? config.playableCells : null;
+    if (keys && keys.source === source && keys.radius === config.radius) return keys.set;
+    const set = new Set(playableCells(config).map(cell => `${cell.q},${cell.r}`));
+    keys = { set, source, radius: config.radius };
+    playableCellIndex.set(config, keys);
+    return set;
+  }
+
   function isPlayableCell(config, pos) {
-    return playableCells(config).some(cell => cell.q === pos.q && cell.r === pos.r);
+    return playableCellKeys(config).has(`${pos.q},${pos.r}`);
   }
 
   function materializePlayableCells(config) {
@@ -1511,6 +1526,10 @@ import './error-text.js';
     return { minimum, maximum, uniform: minimum === maximum };
   }
 
+  // 地形索引：与 playableCells 同理，按 terrainCells 数组引用缓存，避免每格一次 find。
+  // 声明在 core 导出之前：core 在模块顶层求值并引用 terrainIn，此时缓存必须已初始化。
+  const terrainIndexCache = new WeakMap();
+
   const core = {
     createDefaultMapConfig,
     configureMapMode,
@@ -1598,6 +1617,14 @@ import './error-text.js';
   let tool = 'select';
   let hoverCell = null;
   let selected = null;
+  // 撤销 / 重做：syncAll() 是所有 config 修改的唯一收口点，改前快照、改后入栈即可覆盖全部路径。
+  // 只在 config 真正变化时入栈，避免「点了某格但没改东西」也占一步撤销。
+  const UNDO_LIMIT = 60;
+  const undoStack = [];
+  const redoStack = [];
+  let configSnapshot = null;
+  // 撤销 / 重做恢复期间置位：syncAll 不再把「恢复后的状态」当成新修改压回撤销栈。
+  let restoringHistory = false;
   // 拖拽只在 select 工具下生效：pointerdown 记下起点对象 / 地形，pointermove 画目标格高亮，pointerup 落子。
   // 拖拽过程中绝不改 config——中途松手在非法格直接取消，不留半截状态。
   let drag = null;
@@ -1779,7 +1806,16 @@ import './error-text.js';
 
   function terrainIn(mapConfig, pos) {
     if (!isPlayableCell(mapConfig, pos)) return '地图外';
-    return (mapConfig.terrainCells || []).find(cell => cell.q === pos.q && cell.r === pos.r)?.terrain || 'plain';
+    return terrainIndexFor(mapConfig).get(`${pos.q},${pos.r}`) || 'plain';
+  }
+
+  function terrainIndexFor(mapConfig) {
+    const source = mapConfig.terrainCells;
+    const cached = terrainIndexCache.get(mapConfig);
+    if (cached && cached.source === source) return cached.map;
+    const map = new Map((source || []).map(cell => [`${cell.q},${cell.r}`, cell.terrain]));
+    terrainIndexCache.set(mapConfig, { source, map });
+    return map;
   }
 
   function setTerrain(pos, terrain) {
@@ -1788,8 +1824,11 @@ import './error-text.js';
 
   function setTerrainIn(mapConfig, pos, terrain) {
     if (!isPlayableCell(mapConfig, pos)) return false;
-    mapConfig.terrainCells = (mapConfig.terrainCells || []).filter(cell => !(cell.q === pos.q && cell.r === pos.r));
-    if (terrain !== 'plain') mapConfig.terrainCells.push({ q: pos.q, r: pos.r, terrain });
+    // 同样用替换代替原地修改，保证 terrainCells 的索引缓存能察觉变化。
+    const rest = (mapConfig.terrainCells || []).filter(cell => !(cell.q === pos.q && cell.r === pos.r));
+    mapConfig.terrainCells = terrain !== 'plain'
+      ? [...rest, { q: pos.q, r: pos.r, terrain }]
+      : rest;
     return true;
   }
 
@@ -1920,8 +1959,8 @@ import './error-text.js';
     if (!isValidHex(pos, config.radius)) return;
     if (tool === 'add-cell') {
       const existed = isPlayableCell(config, pos);
-      const cells = materializePlayableCells(config);
-      if (!existed) cells.push({ q: pos.q, r: pos.r });
+      // 用新数组替换而非原地 push：playableCells 的 Set 索引按数组引用缓存，原地改会让它读到旧值。
+      if (!existed) config.playableCells = [...materializePlayableCells(config), { q: pos.q, r: pos.r }];
       selected = { type: 'cell', object: { q: pos.q, r: pos.r } };
     } else if (tool === 'remove-cell') {
       removePlayableCell(pos);
@@ -2765,11 +2804,71 @@ import './error-text.js';
     els.badge.textContent = errors.length ? `${errors.length} 个问题` : '可导出';
     els.badge.className = `status-badge ${errors.length ? 'invalid' : 'valid'}`;
     els.validationCount.textContent = `${errors.length} 个问题`;
-    els.validationList.innerHTML = errors.length ? errors.map(error => `<li>${esc(formatValidationError(error))}</li>`).join('') : '<li>地图配置有效</li>';
+    // 带坐标 / 下标的错误渲染成可点击项：点一下定位并选中对应对象，省去按文字找格子。
+    els.validationList.innerHTML = errors.length
+      ? errors.map((error, index) => {
+        const target = validationTarget(error);
+        const text = esc(formatValidationError(error));
+        return target
+          ? `<li><button type="button" class="validation-jump" data-error-index="${index}">${text}</button></li>`
+          : `<li>${text}</li>`;
+      }).join('')
+      : '<li>地图配置有效</li>';
+    els.validationList.querySelectorAll('.validation-jump').forEach(button => {
+      button.addEventListener('click', () => jumpToValidationError(errors[Number(button.dataset.errorIndex)]));
+    });
     return errors;
   }
 
+  /**
+   * 把校验错误反查成可定位目标：坐标类错误直接给格子，下标类错误给数组位置。
+   * 返回 null 表示这条错误没有对应的棋盘位置（如纯参数错误），不渲染成可点击。
+   */
+  function validationTarget(error) {
+    let match = error.match(/\((-?\d+),(-?\d+)\)/);
+    if (match) return { cell: { q: Number(match[1]), r: Number(match[2]) } };
+    // 只认已知集合，避免把「balance.xxx must be ...」这类纯参数错误误判成可定位项。
+    match = error.match(/\b(terrainCells|controlPoints|startingUnits)\[(\d+)\]/);
+    if (match) return { collection: match[1], index: Number(match[2]) };
+    return null;
+  }
+
+  /** 定位到校验错误对应的位置：优先选中该格上的对象，否则选中格子本身。 */
+  function jumpToValidationError(error) {
+    if (!error) return;
+    const target = validationTarget(error);
+    if (!target) return;
+    const cell = target.cell || collectionPosition(target.collection, target.index);
+    if (!cell) return setStatus('该问题没有对应的棋盘位置', 'info');
+    if (!isValidHex(cell, config.radius)) return setStatus('该位置已不在当前地图范围内', 'err');
+    const hit = objectAt(cell);
+    selected = hit ? { ...hit } : { type: 'cell', object: { q: cell.q, r: cell.r } };
+    activateInspectorTab('selection');
+    syncAll();
+  }
+
+  /** 按集合名与下标取坐标；集合名不在下表内时返回 null。 */
+  function collectionPosition(collection, index) {
+    const source = {
+      terrainCells: config.terrainCells,
+      controlPoints: config.controlPoints,
+      startingUnits: config.startingUnits,
+    }[collection];
+    return source?.[index] ? { q: source[index].q, r: source[index].r } : null;
+  }
+
   function syncAll() {
+    // 改前快照：只有 config 与上次快照不同才入撤销栈，纯视图刷新不占用撤销步数。
+    if (configSnapshot && !restoringHistory) {
+      const before = JSON.stringify(configSnapshot);
+      const after = JSON.stringify(config);
+      if (before !== after) {
+        undoStack.push(configSnapshot);
+        if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+        redoStack.length = 0;
+      }
+    }
+    configSnapshot = deepClone(config);
     syncToolOwnerOptions();
     renderHQToolLabel();
     renderGlobalFields();
@@ -2785,6 +2884,34 @@ import './error-text.js';
     // 先算好预览（含滑块读数），再画棋盘，避免画到上一轮的覆盖层。
     syncArtilleryPreview();
     drawBoard();
+    renderHistoryButtons();
+  }
+
+  /** 恢复到某个历史快照：把当前状态推到另一侧栈，保证撤销后还能重做。 */
+  function restoreSnapshot(snapshot) {
+    if (!snapshot) return;
+    restoringHistory = true;
+    try {
+      config = deepClone(snapshot);
+      // config 换了新对象，两个按对象缓存的索引会自动失效。
+      selected = null;
+      activateInspectorTab('map');
+      syncAll();
+    } finally {
+      restoringHistory = false;
+    }
+  }
+
+  function undo() {
+    if (!undoStack.length) return setStatus('没有可撤销的操作', 'info');
+    redoStack.push(deepClone(config));
+    restoreSnapshot(undoStack.pop());
+  }
+
+  function redo() {
+    if (!redoStack.length) return setStatus('没有可重做的操作', 'info');
+    undoStack.push(deepClone(config));
+    restoreSnapshot(redoStack.pop());
   }
 
   function exportJson() {
@@ -2840,6 +2967,29 @@ import './error-text.js';
     tab.addEventListener('click', () => activateInspectorTab(tab.dataset.inspectorTab));
   });
   document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(zoom + 0.1));
+  // 撤销 / 重做：按钮状态随两个栈的长度变化，栈空时禁用。
+  function renderHistoryButtons() {
+    const undoButton = $('btn-undo');
+    const redoButton = $('btn-redo');
+    if (undoButton) undoButton.disabled = undoStack.length === 0;
+    if (redoButton) redoButton.disabled = redoStack.length === 0;
+  }
+  $('btn-undo')?.addEventListener('click', undo);
+  $('btn-redo')?.addEventListener('click', redo);
+  document.addEventListener('keydown', e => {
+    // 输入框 / 下拉框里按 Ctrl+Z 交给浏览器处理，不抢文本编辑的撤销。
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (!e.ctrlKey && !e.metaKey) return;
+    const key = e.key.toLowerCase();
+    if (key === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      undo();
+    } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+      e.preventDefault();
+      redo();
+    }
+  });
   document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(zoom - 0.1));
   document.getElementById('btn-zoom-reset').addEventListener('click', () => setZoom(1));
   // 炮火预览滑块：只重画覆盖层与读数，不重跑 syncAll。

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:35:21.123Z",
+  "generatedAt": "2026-12-26T09:45:29.628Z",
   "note": "random 图为每局一张对称随机地图，无静态文件；其先手胜率来自竞技场统计而非本文件。",
   "symmetryNote": "mirror 为尖顶轴向竖直反射 (q,r)->(-q-r,r)，central 为中心对称 (q,r)->(-q,-r)。fullySymmetric/geometrySymmetric 只含 HQ/出生点/控制点，不含地形；地形对称单独看 terrainSymmetric（同 kind 地形格在变换下闭合，无地形格为 null）。",
   "maps": [
@@ -681,6 +681,151 @@
           },
           "repair": {
             "income": 6,
+            "deployDiscount": 0,
+            "repairAmount": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "fog-paths",
+      "name": "雾径寻庭",
+      "mode": "fog",
+      "grid": "hex",
+      "orientation": "pointy",
+      "radius": 6,
+      "playableCellCount": null,
+      "hq": {
+        "player_a": [
+          4,
+          -4
+        ],
+        "player_b": [
+          -4,
+          4
+        ]
+      },
+      "hqDistance": 8,
+      "spawnMetrics": {
+        "player_a": {
+          "toHq": 1,
+          "toNearestControlPoint": 3
+        },
+        "player_b": {
+          "toHq": 1,
+          "toNearestControlPoint": 3
+        }
+      },
+      "controlPointCount": 4,
+      "controlPointKinds": {
+        "supply": 4
+      },
+      "controlPoints": [
+        {
+          "id": "cp_north",
+          "kind": "supply",
+          "q": 0,
+          "r": -2,
+          "distToA": 4,
+          "distToB": 6,
+          "bias": 2
+        },
+        {
+          "id": "cp_south",
+          "kind": "supply",
+          "q": 0,
+          "r": 2,
+          "distToA": 6,
+          "distToB": 4,
+          "bias": -2
+        },
+        {
+          "id": "cp_west",
+          "kind": "supply",
+          "q": -2,
+          "r": -1,
+          "distToA": 6,
+          "distToB": 5,
+          "bias": -1
+        },
+        {
+          "id": "cp_east",
+          "kind": "supply",
+          "q": 2,
+          "r": 1,
+          "distToA": 5,
+          "distToB": 6,
+          "bias": 1
+        }
+      ],
+      "totalControlPointBias": 0,
+      "symmetry": {
+        "mirror": {
+          "hqMatched": false,
+          "spawnsMatched": false,
+          "controlPointsMatched": false,
+          "spawnsUnmatched": 3,
+          "controlPointsUnmatched": 4,
+          "geometrySymmetric": false,
+          "terrainSymmetric": false,
+          "terrainUnmatched": 20,
+          "fullySymmetric": false
+        },
+        "central": {
+          "hqMatched": true,
+          "spawnsMatched": true,
+          "controlPointsMatched": true,
+          "spawnsUnmatched": 0,
+          "controlPointsUnmatched": 0,
+          "geometrySymmetric": true,
+          "terrainSymmetric": true,
+          "terrainUnmatched": 0,
+          "fullySymmetric": true
+        }
+      },
+      "terrain": [
+        {
+          "kind": "water",
+          "count": 6,
+          "share": 0.05
+        },
+        {
+          "kind": "blocker",
+          "count": 24,
+          "share": 0.19
+        }
+      ],
+      "balance": {
+        "startingSupplies": 50,
+        "baseIncome": 4,
+        "damageVarianceRange": 3,
+        "minimumDamage": 1,
+        "healVarianceRange": 6,
+        "actionsPerTurn": 5,
+        "attacksPerUnit": 1,
+        "maxTurns": 20,
+        "adjudicationWeights": {
+          "enemyHqDamage": 5,
+          "ownHqHp": 1,
+          "controlPoint": 60,
+          "armyValue": 0.35,
+          "supplies": 0,
+          "killValue": 0.15
+        },
+        "controlPointTypes": {
+          "supply": {
+            "income": 3,
+            "deployDiscount": 0,
+            "repairAmount": 0,
+            "canDeploy": false
+          },
+          "forward_base": {
+            "income": 4,
+            "deployDiscount": 8,
+            "repairAmount": 0
+          },
+          "repair": {
+            "income": 4,
             "deployDiscount": 0,
             "repairAmount": 10
           }

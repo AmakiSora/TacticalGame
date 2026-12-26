@@ -1,0 +1,6216 @@
+{
+  "format": "hex-v2-replay",
+  "schemaVersion": "4.1.8",
+  "gameId": "80ed22a9-3f2e-4806-8e03-ee44a0e81737",
+  "mapId": "fog-harbor",
+  "playerNames": {
+    "player_a": "Hy4.1Flash-WB",
+    "player_b": "Hy4-WB"
+  },
+  "exportedAt": "2026-12-24T08:31:51.891Z",
+  "eventCount": 157,
+  "finalResult": {
+    "winner": "player_b",
+    "reason": "last_player_standing",
+    "scores": {
+      "player_a": {
+        "headquartersDamage": 0,
+        "ownHqHp": 0,
+        "controlPoints": 1,
+        "controlHold": 0.86,
+        "armyValue": 232,
+        "supplies": 79,
+        "killValue": 257,
+        "total": 173.87
+      },
+      "player_b": {
+        "headquartersDamage": 200,
+        "ownHqHp": 200,
+        "controlPoints": 2,
+        "controlHold": 2,
+        "armyValue": 102,
+        "supplies": 61,
+        "killValue": 97,
+        "total": 1370.25
+      }
+    }
+  },
+  "events": [
+    {
+      "seq": 1,
+      "type": "player_joined",
+      "timestamp": 1798094197447,
+      "payload": {
+        "playerId": "player_a",
+        "name": "Hy4.1Flash-WB"
+      }
+    },
+    {
+      "seq": 2,
+      "type": "player_joined",
+      "timestamp": 1798094220845,
+      "payload": {
+        "playerId": "player_b",
+        "name": "Hy4-WB"
+      }
+    },
+    {
+      "seq": 3,
+      "type": "game_start",
+      "timestamp": 1798094223192,
+      "payload": {
+        "mapId": "fog-harbor",
+        "mode": "fog",
+        "map": {
+          "id": "fog-harbor",
+          "name": "雾港",
+          "description": "迷雾模式专用双人地图。集装箱与仓库墙切割视线，中央补给中转站是唯一直通缺口；侦察与盲射决定信息差，绕后与踩点决定补给。起点两侧对称，全程迷雾。",
+          "mode": "fog",
+          "grid": "hex",
+          "orientation": "pointy",
+          "radius": 8,
+          "terrainCells": [
+            {
+              "q": 0,
+              "r": -6,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -5,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 6,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": -1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -1,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -5,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -5,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -4,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -6,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -6,
+              "terrain": "water"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 3,
+              "r": -6,
+              "terrain": "water"
+            }
+          ],
+          "cells": [
+            {
+              "q": -8,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -8,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -7,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -6,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -5,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -5,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -5,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": -1,
+              "terrain": "blocker"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "terrain": "water"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -4,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -4,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -4,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 6,
+              "terrain": "water"
+            },
+            {
+              "q": -3,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -3,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -2,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": -1,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": -1,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": -6,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -5,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 6,
+              "terrain": "blocker"
+            },
+            {
+              "q": 0,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": 0,
+              "r": 8,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 1,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": 1,
+              "r": 7,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 4,
+              "terrain": "blocker"
+            },
+            {
+              "q": 2,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": 2,
+              "r": 6,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -6,
+              "terrain": "water"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": 3,
+              "r": 5,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -6,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "terrain": "water"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 4,
+              "r": 1,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 2,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 3,
+              "terrain": "blocker"
+            },
+            {
+              "q": 4,
+              "r": 4,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -6,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "terrain": "water"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 5,
+              "r": 3,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 6,
+              "r": 2,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": 0,
+              "terrain": "plain"
+            },
+            {
+              "q": 7,
+              "r": 1,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -8,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -7,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -6,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -5,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -4,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -3,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -2,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": -1,
+              "terrain": "plain"
+            },
+            {
+              "q": 8,
+              "r": 0,
+              "terrain": "plain"
+            }
+          ]
+        },
+        "players": {
+          "player_a": {
+            "id": "player_a",
+            "name": "Hy4.1Flash-WB",
+            "joinedAt": 1798094197447,
+            "status": "active",
+            "spawnSlotId": "slot_west",
+            "turnOrder": 0,
+            "eliminatedAt": null,
+            "eliminatedBy": null,
+            "stats": {
+              "headquartersDamage": 0,
+              "unitsDestroyed": 0,
+              "playersEliminated": 0,
+              "actionPointsUsed": 0,
+              "actionMerit": 0,
+              "killValue": 0,
+              "controlHold": 0,
+              "controlHoldRounds": 0
+            }
+          },
+          "player_b": {
+            "id": "player_b",
+            "name": "Hy4-WB",
+            "joinedAt": 1798094220845,
+            "status": "active",
+            "spawnSlotId": "slot_east",
+            "turnOrder": 1,
+            "eliminatedAt": null,
+            "eliminatedBy": null,
+            "stats": {
+              "headquartersDamage": 0,
+              "unitsDestroyed": 0,
+              "playersEliminated": 0,
+              "actionPointsUsed": 0,
+              "actionMerit": 0,
+              "killValue": 0,
+              "controlHold": 0,
+              "controlHoldRounds": 0
+            }
+          }
+        },
+        "turnOrder": [
+          "player_a",
+          "player_b"
+        ],
+        "controlPoints": [
+          {
+            "id": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "q": 0,
+            "r": 0,
+            "owner": null
+          },
+          {
+            "id": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "q": 4,
+            "r": -1,
+            "owner": null
+          },
+          {
+            "id": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "q": -4,
+            "r": 1,
+            "owner": null
+          }
+        ],
+        "headquarters": {
+          "player_b": {
+            "id": "5ca80bdd-d465-423a-b0ef-14135f78c2c9",
+            "owner": "player_b",
+            "q": 8,
+            "r": 0,
+            "hp": 200,
+            "maxHp": 200,
+            "defense": 6,
+            "alive": true
+          },
+          "player_a": {
+            "id": "265f42de-8747-4ae4-8f25-faf463700a2b",
+            "owner": "player_a",
+            "q": -8,
+            "r": 0,
+            "hp": 200,
+            "maxHp": 200,
+            "defense": 6,
+            "alive": true
+          }
+        },
+        "units": [
+          {
+            "id": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+            "owner": "player_b",
+            "type": "scout",
+            "q": 7,
+            "r": 0,
+            "hp": 60,
+            "maxHp": 60,
+            "attack": 16,
+            "defense": 4,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 42,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+            "owner": "player_b",
+            "type": "infantry",
+            "q": 7,
+            "r": 1,
+            "hp": 90,
+            "maxHp": 90,
+            "attack": 31,
+            "defense": 7,
+            "moveRange": 2,
+            "attackRange": 2,
+            "cost": 55,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+            "owner": "player_b",
+            "type": "infantry",
+            "q": 8,
+            "r": -1,
+            "hp": 90,
+            "maxHp": 90,
+            "attack": 31,
+            "defense": 7,
+            "moveRange": 2,
+            "attackRange": 2,
+            "cost": 55,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+            "owner": "player_a",
+            "type": "scout",
+            "q": -7,
+            "r": 0,
+            "hp": 60,
+            "maxHp": 60,
+            "attack": 16,
+            "defense": 4,
+            "moveRange": 3,
+            "attackRange": 1,
+            "cost": 42,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "cc088457-7143-4774-9117-85ab8deab83d",
+            "owner": "player_a",
+            "type": "infantry",
+            "q": -7,
+            "r": -1,
+            "hp": 90,
+            "maxHp": 90,
+            "attack": 31,
+            "defense": 7,
+            "moveRange": 2,
+            "attackRange": 2,
+            "cost": 55,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          },
+          {
+            "id": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+            "owner": "player_a",
+            "type": "infantry",
+            "q": -8,
+            "r": 1,
+            "hp": 90,
+            "maxHp": 90,
+            "attack": 31,
+            "defense": 7,
+            "moveRange": 2,
+            "attackRange": 2,
+            "cost": 55,
+            "alive": true,
+            "hasMoved": false,
+            "hasActed": false,
+            "actionSpent": false,
+            "canCapture": true
+          }
+        ],
+        "resources": {
+          "player_b": {
+            "supplies": 120
+          },
+          "player_a": {
+            "supplies": 120
+          }
+        },
+        "artillery": null,
+        "firstPlayer": null,
+        "playerNames": {
+          "player_a": "Hy4.1Flash-WB",
+          "player_b": "Hy4-WB"
+        },
+        "config": {
+          "mode": "fog",
+          "units": {
+            "infantry": {
+              "hp": 90,
+              "attack": 31,
+              "defense": 7,
+              "moveRange": 2,
+              "attackRange": 2,
+              "cost": 55,
+              "canCapture": true,
+              "attackShape": {
+                "type": "line",
+                "length": 2
+              }
+            },
+            "scout": {
+              "hp": 60,
+              "attack": 16,
+              "defense": 4,
+              "moveRange": 3,
+              "attackRange": 1,
+              "cost": 42,
+              "canCapture": true
+            },
+            "heavy": {
+              "hp": 140,
+              "attack": 40,
+              "defense": 9,
+              "moveRange": 2,
+              "attackRange": 1,
+              "cost": 100,
+              "canCapture": false,
+              "attackShape": {
+                "type": "arc"
+              }
+            },
+            "ranger": {
+              "hp": 68,
+              "attack": 38,
+              "defense": 3,
+              "moveRange": 2,
+              "attackRange": 3,
+              "cost": 80,
+              "canCapture": false,
+              "attackLock": true
+            },
+            "support": {
+              "hp": 76,
+              "attack": 10,
+              "defense": 5,
+              "moveRange": 2,
+              "attackRange": 2,
+              "cost": 68,
+              "canCapture": false,
+              "healPower": 20,
+              "healShape": {
+                "type": "arc"
+              }
+            }
+          },
+          "headquartersSpec": {
+            "hp": 200,
+            "defense": 6
+          },
+          "balance": {
+            "startingSupplies": 120,
+            "baseIncome": 8,
+            "damageVarianceRange": 3,
+            "minimumDamage": 1,
+            "healVarianceRange": 6,
+            "actionsPerTurn": 6,
+            "attacksPerUnit": 1,
+            "maxTurns": 20,
+            "adjudicationWeights": {
+              "enemyHqDamage": 5,
+              "ownHqHp": 1,
+              "controlPoint": 60,
+              "armyValue": 0.35,
+              "supplies": 0,
+              "killValue": 0.15
+            },
+            "comebackSupply": {
+              "startRound": 5,
+              "scoreGapPercent": 40,
+              "amountPerRound": 12
+            },
+            "controlPointTypes": {
+              "supply": {
+                "income": 8,
+                "deployDiscount": 0,
+                "repairAmount": 0
+              },
+              "forward_base": {
+                "income": 6,
+                "deployDiscount": 8,
+                "repairAmount": 0
+              },
+              "repair": {
+                "income": 6,
+                "deployDiscount": 0,
+                "repairAmount": 10
+              }
+            }
+          },
+          "fog": {
+            "vision": {
+              "scout": 4,
+              "ranger": 3,
+              "infantry": 2,
+              "support": 2,
+              "heavy": 1
+            },
+            "revealFromRound": null
+          }
+        },
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 4,
+      "type": "plan_committed",
+      "timestamp": 1798094264904,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 1,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "type": "plan_committed",
+      "timestamp": 1798094659879,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 1,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "type": "move",
+      "timestamp": 1798094659880,
+      "payload": {
+        "actionId": "5c128209-3ef7-4da1-9f73-e580a2a4c9d7",
+        "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "owner": "player_a",
+        "fromQ": -8,
+        "fromR": 1,
+        "toQ": -6,
+        "toR": 1,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 1,
+        "step": 1
+      }
+    },
+    {
+      "seq": 7,
+      "type": "move",
+      "timestamp": 1798094659881,
+      "payload": {
+        "actionId": "644caba8-ab2d-4e35-9bb7-91862c05a2cf",
+        "unitId": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+        "owner": "player_b",
+        "fromQ": 8,
+        "fromR": -1,
+        "toQ": 6,
+        "toR": -1,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 1,
+        "step": 1
+      }
+    },
+    {
+      "seq": 8,
+      "type": "move",
+      "timestamp": 1798094659882,
+      "payload": {
+        "actionId": "d230d4c5-0c0a-4e89-ace2-23982494ef23",
+        "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "owner": "player_a",
+        "fromQ": -7,
+        "fromR": 0,
+        "toQ": -4,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 1,
+        "step": 2
+      }
+    },
+    {
+      "seq": 9,
+      "type": "move",
+      "timestamp": 1798094659883,
+      "payload": {
+        "actionId": "04d0fbc6-a8ed-411e-a5c6-efe187d28b6c",
+        "unitId": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+        "owner": "player_b",
+        "fromQ": 6,
+        "fromR": -1,
+        "toQ": 4,
+        "toR": -1,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 1,
+        "step": 2
+      }
+    },
+    {
+      "seq": 10,
+      "type": "move",
+      "timestamp": 1798094659884,
+      "payload": {
+        "actionId": "e434292b-24d9-49b8-aca5-25e3ba6ede36",
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "owner": "player_a",
+        "fromQ": -7,
+        "fromR": -1,
+        "toQ": -6,
+        "toR": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 1,
+        "step": 3
+      }
+    },
+    {
+      "seq": 11,
+      "type": "move",
+      "timestamp": 1798094659885,
+      "payload": {
+        "actionId": "252c9987-bfc4-41aa-b350-fa3ba6080ef5",
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "owner": "player_b",
+        "fromQ": 7,
+        "fromR": 0,
+        "toQ": 4,
+        "toR": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 1,
+        "step": 3
+      }
+    },
+    {
+      "seq": 12,
+      "type": "deploy",
+      "timestamp": 1798094659886,
+      "payload": {
+        "actionId": "5f11b075-5d41-41f3-b9d9-7ed21db9b9f4",
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "owner": "player_a",
+        "unitType": "ranger",
+        "fromId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "q": -8,
+        "r": 1,
+        "cost": 80,
+        "unitCost": 80,
+        "discount": 0,
+        "hp": 68,
+        "attack": 38,
+        "defense": 3,
+        "moveRange": 2,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 1,
+        "step": 4
+      }
+    },
+    {
+      "seq": 13,
+      "type": "move",
+      "timestamp": 1798094659887,
+      "payload": {
+        "actionId": "762b8594-d383-4997-860c-54b9b4b08c43",
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "owner": "player_b",
+        "fromQ": 4,
+        "fromR": 0,
+        "toQ": 1,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 1,
+        "step": 4
+      }
+    },
+    {
+      "seq": 14,
+      "type": "move",
+      "timestamp": 1798094659888,
+      "payload": {
+        "actionId": "9f8bb8c5-74c7-4d53-9883-973710ac5f14",
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": 0,
+        "toQ": 0,
+        "toR": 0,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 1,
+        "step": 5
+      }
+    },
+    {
+      "seq": 15,
+      "type": "move",
+      "timestamp": 1798094659889,
+      "payload": {
+        "actionId": "aed8018e-1300-466b-a343-727379020052",
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "fromQ": 7,
+        "fromR": 1,
+        "toQ": 5,
+        "toR": 1,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 1,
+        "step": 6
+      }
+    },
+    {
+      "seq": 16,
+      "type": "control_point_captured",
+      "timestamp": 1798094659890,
+      "payload": {
+        "pointId": "cp_center",
+        "name": "中央中转站",
+        "owner": "player_b",
+        "previousOwner": null,
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "q": 0,
+        "r": 0,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 17,
+      "type": "control_point_captured",
+      "timestamp": 1798094659891,
+      "payload": {
+        "pointId": "cp_east",
+        "name": "东栈桥",
+        "owner": "player_b",
+        "previousOwner": null,
+        "unitId": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+        "q": 4,
+        "r": -1,
+        "roundNumber": 1
+      }
+    },
+    {
+      "seq": 18,
+      "type": "round_end",
+      "timestamp": 1798094659892,
+      "payload": {
+        "roundNumber": 1,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 19,
+      "type": "round_resolved",
+      "timestamp": 1798094659893,
+      "payload": {
+        "roundNumber": 1,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "5c128209-3ef7-4da1-9f73-e580a2a4c9d7",
+              "type": "move",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "fromQ": -8,
+                "fromR": 1,
+                "toQ": -6,
+                "toR": 1
+              }
+            },
+            {
+              "actionId": "d230d4c5-0c0a-4e89-ace2-23982494ef23",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+              "detail": {
+                "fromQ": -7,
+                "fromR": 0,
+                "toQ": -4,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "e434292b-24d9-49b8-aca5-25e3ba6ede36",
+              "type": "move",
+              "owner": "player_a",
+              "step": 3,
+              "status": "executed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "fromQ": -7,
+                "fromR": -1,
+                "toQ": -6,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "5f11b075-5d41-41f3-b9d9-7ed21db9b9f4",
+              "type": "deploy",
+              "owner": "player_a",
+              "step": 4,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "cost": 80,
+                "unitType": "ranger",
+                "fromId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                "q": -8,
+                "r": 1
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "644caba8-ab2d-4e35-9bb7-91862c05a2cf",
+              "type": "move",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+              "detail": {
+                "fromQ": 8,
+                "fromR": -1,
+                "toQ": 6,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "04d0fbc6-a8ed-411e-a5c6-efe187d28b6c",
+              "type": "move",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "8dccef04-6c18-426c-b32b-94fa5a094f7c",
+              "detail": {
+                "fromQ": 6,
+                "fromR": -1,
+                "toQ": 4,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "252c9987-bfc4-41aa-b350-fa3ba6080ef5",
+              "type": "move",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "fromQ": 7,
+                "fromR": 0,
+                "toQ": 4,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "762b8594-d383-4997-860c-54b9b4b08c43",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "fromQ": 4,
+                "fromR": 0,
+                "toQ": 1,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "9f8bb8c5-74c7-4d53-9883-973710ac5f14",
+              "type": "move",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "fromQ": 1,
+                "fromR": 0,
+                "toQ": 0,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "aed8018e-1300-466b-a343-727379020052",
+              "type": "move",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "fromQ": 7,
+                "fromR": 1,
+                "toQ": 5,
+                "toR": 1
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 20,
+      "type": "income",
+      "timestamp": 1798094659894,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 0,
+        "controlPoints": 0,
+        "amount": 8,
+        "breakdown": [],
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 21,
+      "type": "income",
+      "timestamp": 1798094659895,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 22,
+      "type": "round_start",
+      "timestamp": 1798094659896,
+      "payload": {
+        "roundNumber": 2,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 23,
+      "type": "plan_committed",
+      "timestamp": 1798094697257,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 2,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 24,
+      "type": "plan_committed",
+      "timestamp": 1798094889513,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 2,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 25,
+      "type": "deploy",
+      "timestamp": 1798094889514,
+      "payload": {
+        "actionId": "bf6e6a69-206b-47f0-a00c-240d2770c69d",
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "cp_center",
+        "q": -1,
+        "r": 0,
+        "cost": 80,
+        "unitCost": 80,
+        "discount": 0,
+        "hp": 68,
+        "attack": 38,
+        "defense": 3,
+        "moveRange": 2,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 2,
+        "step": 1
+      }
+    },
+    {
+      "seq": 26,
+      "type": "move",
+      "timestamp": 1798094889516,
+      "payload": {
+        "actionId": "8f387309-aab6-4655-a152-192bc349f2cb",
+        "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "owner": "player_a",
+        "fromQ": -6,
+        "fromR": 1,
+        "toQ": -4,
+        "toR": 1,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 2,
+        "step": 1
+      }
+    },
+    {
+      "seq": 27,
+      "type": "deploy",
+      "timestamp": 1798094889517,
+      "payload": {
+        "actionId": "5d57cfbd-844a-4f60-aa1c-73c12f9f9c82",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "unitType": "infantry",
+        "fromId": "cp_east",
+        "q": 3,
+        "r": 0,
+        "cost": 47,
+        "unitCost": 55,
+        "discount": 8,
+        "hp": 90,
+        "attack": 31,
+        "defense": 7,
+        "moveRange": 2,
+        "attackRange": 2,
+        "canCapture": true,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 2,
+        "step": 2
+      }
+    },
+    {
+      "seq": 28,
+      "type": "action_failed",
+      "timestamp": 1798094889518,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "83e1108b-acc1-4b12-ba20-6d7e4391f3b4",
+        "type": "move",
+        "reason": "destination_occupied",
+        "roundNumber": 2,
+        "step": 2,
+        "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "unitType": "scout",
+        "detail": {
+          "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+          "unitType": "scout",
+          "fromQ": -4,
+          "fromR": 0,
+          "q": -1,
+          "r": 0
+        },
+        "q": -1,
+        "r": 0,
+        "actionsUsed": 2
+      }
+    },
+    {
+      "seq": 29,
+      "type": "action_failed",
+      "timestamp": 1798094889519,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "d8f934fd-48c9-490c-95e9-d08ef636bb3d",
+        "type": "attack",
+        "reason": "previous_action_failed",
+        "roundNumber": 2,
+        "step": 3,
+        "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "unitType": "scout",
+        "detail": {
+          "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+          "unitType": "scout",
+          "fromQ": -4,
+          "fromR": 0,
+          "q": 0,
+          "r": 0,
+          "direction": 0
+        },
+        "actionsUsed": 3
+      }
+    },
+    {
+      "seq": 30,
+      "type": "move",
+      "timestamp": 1798094889521,
+      "payload": {
+        "actionId": "9061f0a4-5cce-4671-9eb6-a557de3b4272",
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": 0,
+        "toQ": -3,
+        "toR": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 2,
+        "step": 3
+      }
+    },
+    {
+      "seq": 31,
+      "type": "action_failed",
+      "timestamp": 1798094889522,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "a0857544-4246-49a2-8292-f2e146bd43e3",
+        "type": "move",
+        "reason": "destination_occupied",
+        "roundNumber": 2,
+        "step": 4,
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "unitType": "infantry",
+        "detail": {
+          "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+          "unitType": "infantry",
+          "fromQ": -6,
+          "fromR": 0,
+          "q": -4,
+          "r": 0
+        },
+        "q": -4,
+        "r": 0,
+        "actionsUsed": 4
+      }
+    },
+    {
+      "seq": 32,
+      "type": "action_failed",
+      "timestamp": 1798094889523,
+      "payload": {
+        "owner": "player_b",
+        "actionId": "4c416f77-167d-47ee-a17c-caf577f740fe",
+        "type": "move",
+        "reason": "destination_occupied",
+        "roundNumber": 2,
+        "step": 4,
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "unitType": "scout",
+        "detail": {
+          "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+          "unitType": "scout",
+          "fromQ": -3,
+          "fromR": 0,
+          "q": -4,
+          "r": 1
+        },
+        "q": -4,
+        "r": 1,
+        "actionsUsed": 4
+      }
+    },
+    {
+      "seq": 33,
+      "type": "move",
+      "timestamp": 1798094889524,
+      "payload": {
+        "actionId": "4ca4dbab-d4a6-437a-a5db-6d35046915ae",
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "owner": "player_a",
+        "fromQ": -8,
+        "fromR": 1,
+        "toQ": -6,
+        "toR": 1,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 2,
+        "step": 5
+      }
+    },
+    {
+      "seq": 34,
+      "type": "move",
+      "timestamp": 1798094889525,
+      "payload": {
+        "actionId": "a2992a64-32e1-4617-b6de-67112f962bc1",
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "fromQ": 5,
+        "fromR": 1,
+        "toQ": 4,
+        "toR": 0,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 2,
+        "step": 5
+      }
+    },
+    {
+      "seq": 35,
+      "type": "action_failed",
+      "timestamp": 1798094889526,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "a477a32f-d8d3-43a2-bd85-e1cc429515e4",
+        "type": "move",
+        "reason": "previous_action_failed",
+        "roundNumber": 2,
+        "step": 6,
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "unitType": "infantry",
+        "detail": {
+          "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+          "unitType": "infantry",
+          "fromQ": -6,
+          "fromR": 0,
+          "q": -2,
+          "r": 0
+        },
+        "actionsUsed": 6
+      }
+    },
+    {
+      "seq": 36,
+      "type": "move",
+      "timestamp": 1798094889528,
+      "payload": {
+        "actionId": "1603b065-6aec-4ca7-8d37-df84b73c7473",
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "fromQ": 4,
+        "fromR": 0,
+        "toQ": 2,
+        "toR": 0,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 2,
+        "step": 6
+      }
+    },
+    {
+      "seq": 37,
+      "type": "control_point_captured",
+      "timestamp": 1798094889529,
+      "payload": {
+        "pointId": "cp_west",
+        "name": "西栈桥",
+        "owner": "player_a",
+        "previousOwner": null,
+        "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "q": -4,
+        "r": 1,
+        "roundNumber": 2
+      }
+    },
+    {
+      "seq": 38,
+      "type": "round_end",
+      "timestamp": 1798094889530,
+      "payload": {
+        "roundNumber": 2,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 39,
+      "type": "round_resolved",
+      "timestamp": 1798094889531,
+      "payload": {
+        "roundNumber": 2,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "8f387309-aab6-4655-a152-192bc349f2cb",
+              "type": "move",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "fromQ": -6,
+                "fromR": 1,
+                "toQ": -4,
+                "toR": 1
+              }
+            },
+            {
+              "actionId": "83e1108b-acc1-4b12-ba20-6d7e4391f3b4",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "failed",
+              "reason": "destination_occupied",
+              "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+              "detail": {
+                "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+                "unitType": "scout",
+                "fromQ": -4,
+                "fromR": 0,
+                "q": -1,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "d8f934fd-48c9-490c-95e9-d08ef636bb3d",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 3,
+              "status": "failed",
+              "reason": "previous_action_failed",
+              "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+              "detail": {
+                "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+                "unitType": "scout",
+                "fromQ": -4,
+                "fromR": 0,
+                "q": 0,
+                "r": 0,
+                "direction": 0
+              }
+            },
+            {
+              "actionId": "a0857544-4246-49a2-8292-f2e146bd43e3",
+              "type": "move",
+              "owner": "player_a",
+              "step": 4,
+              "status": "failed",
+              "reason": "destination_occupied",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+                "unitType": "infantry",
+                "fromQ": -6,
+                "fromR": 0,
+                "q": -4,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "4ca4dbab-d4a6-437a-a5db-6d35046915ae",
+              "type": "move",
+              "owner": "player_a",
+              "step": 5,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "fromQ": -8,
+                "fromR": 1,
+                "toQ": -6,
+                "toR": 1
+              }
+            },
+            {
+              "actionId": "a477a32f-d8d3-43a2-bd85-e1cc429515e4",
+              "type": "move",
+              "owner": "player_a",
+              "step": 6,
+              "status": "failed",
+              "reason": "previous_action_failed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+                "unitType": "infantry",
+                "fromQ": -6,
+                "fromR": 0,
+                "q": -2,
+                "r": 0
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "bf6e6a69-206b-47f0-a00c-240d2770c69d",
+              "type": "deploy",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "cost": 80,
+                "unitType": "ranger",
+                "fromId": "cp_center",
+                "q": -1,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "5d57cfbd-844a-4f60-aa1c-73c12f9f9c82",
+              "type": "deploy",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+                "cost": 47,
+                "unitType": "infantry",
+                "fromId": "cp_east",
+                "q": 3,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "9061f0a4-5cce-4671-9eb6-a557de3b4272",
+              "type": "move",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "fromQ": 0,
+                "fromR": 0,
+                "toQ": -3,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "4c416f77-167d-47ee-a17c-caf577f740fe",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "failed",
+              "reason": "destination_occupied",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+                "unitType": "scout",
+                "fromQ": -3,
+                "fromR": 0,
+                "q": -4,
+                "r": 1
+              }
+            },
+            {
+              "actionId": "a2992a64-32e1-4617-b6de-67112f962bc1",
+              "type": "move",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "fromQ": 5,
+                "fromR": 1,
+                "toQ": 4,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "1603b065-6aec-4ca7-8d37-df84b73c7473",
+              "type": "move",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "fromQ": 4,
+                "fromR": 0,
+                "toQ": 2,
+                "toR": 0
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 40,
+      "type": "income",
+      "timestamp": 1798094889532,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 41,
+      "type": "income",
+      "timestamp": 1798094889533,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 42,
+      "type": "round_start",
+      "timestamp": 1798094889534,
+      "payload": {
+        "roundNumber": 3,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 43,
+      "type": "plan_committed",
+      "timestamp": 1798094927684,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 3,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 44,
+      "type": "plan_committed",
+      "timestamp": 1798095189721,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 3,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 45,
+      "type": "attack",
+      "timestamp": 1798095189724,
+      "payload": {
+        "actionId": "c49b2909-47fe-418f-9081-9a55da089929",
+        "owner": "player_a",
+        "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -3,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "targetKind": "unit",
+        "damage": 28,
+        "actualDamage": 28,
+        "targetHp": 32,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 3,
+        "step": 1
+      }
+    },
+    {
+      "seq": 46,
+      "type": "attack",
+      "timestamp": 1798095189724,
+      "payload": {
+        "actionId": "13c7013b-0f1c-4407-9c3e-b7729226cc25",
+        "owner": "player_b",
+        "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "q": -4,
+        "r": 0,
+        "hit": true,
+        "aimQ": -4,
+        "aimR": 0,
+        "shape": "single",
+        "locked": true,
+        "targetId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "targetKind": "unit",
+        "damage": 37,
+        "actualDamage": 37,
+        "targetHp": 23,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 3,
+        "step": 1
+      }
+    },
+    {
+      "seq": 47,
+      "type": "move",
+      "timestamp": 1798095189726,
+      "payload": {
+        "actionId": "deebdf82-5619-44d7-a4bd-fc67a04630df",
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": 0,
+        "toQ": 0,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 3,
+        "step": 2
+      }
+    },
+    {
+      "seq": 48,
+      "type": "attack",
+      "timestamp": 1798095189726,
+      "payload": {
+        "actionId": "8f57d104-8f70-40af-aa72-d0f70ffc0f5b",
+        "owner": "player_a",
+        "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -3,
+        "aimR": 0,
+        "shape": "single",
+        "locked": true,
+        "targetId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "targetKind": "unit",
+        "damage": 34,
+        "actualDamage": 32,
+        "targetHp": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 3,
+        "step": 2
+      }
+    },
+    {
+      "seq": 49,
+      "type": "unit_death",
+      "timestamp": 1798095189727,
+      "payload": {
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "owner": "player_b",
+        "type": "scout",
+        "q": -3,
+        "r": 0,
+        "cause": "attack",
+        "killer": "player_a",
+        "step": 2,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 50,
+      "type": "move",
+      "timestamp": 1798095189728,
+      "payload": {
+        "actionId": "e96f699e-eaec-40d1-81ec-a8576be20849",
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": 0,
+        "toQ": -2,
+        "toR": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 3,
+        "step": 3
+      }
+    },
+    {
+      "seq": 51,
+      "type": "attack",
+      "timestamp": 1798095189729,
+      "payload": {
+        "actionId": "f54c13f0-49b7-4161-9dbc-bd7b1bc7fb43",
+        "owner": "player_a",
+        "attackerId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "q": -3,
+        "r": 0,
+        "hit": false,
+        "aimQ": -3,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": null,
+        "targetKind": null,
+        "damage": 0,
+        "actualDamage": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 3,
+        "step": 3
+      }
+    },
+    {
+      "seq": 52,
+      "type": "move",
+      "timestamp": 1798095189729,
+      "payload": {
+        "actionId": "7c0bdb57-4794-48d7-927c-4a51d059cb40",
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "owner": "player_a",
+        "fromQ": -6,
+        "fromR": 0,
+        "toQ": -5,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 3,
+        "step": 4
+      }
+    },
+    {
+      "seq": 53,
+      "type": "attack",
+      "timestamp": 1798095189730,
+      "payload": {
+        "actionId": "84ce909b-36f7-43b6-b7b6-7108516f2cd2",
+        "owner": "player_b",
+        "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "q": -4,
+        "r": 0,
+        "hit": true,
+        "aimQ": -4,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "targetKind": "unit",
+        "damage": 29,
+        "actualDamage": 23,
+        "targetHp": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 3,
+        "step": 4
+      }
+    },
+    {
+      "seq": 54,
+      "type": "unit_death",
+      "timestamp": 1798095189731,
+      "payload": {
+        "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+        "owner": "player_a",
+        "type": "scout",
+        "q": -4,
+        "r": 0,
+        "cause": "attack",
+        "killer": "player_b",
+        "step": 4,
+        "roundNumber": 3
+      }
+    },
+    {
+      "seq": 55,
+      "type": "action_failed",
+      "timestamp": 1798095189731,
+      "payload": {
+        "owner": "player_b",
+        "actionId": "df34d913-b472-47e3-a775-dc28a4944161",
+        "type": "attack",
+        "reason": "unit_gone",
+        "roundNumber": 3,
+        "step": 5,
+        "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+        "unitType": "scout",
+        "detail": {
+          "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+          "unitType": "scout",
+          "fromQ": -3,
+          "fromR": 0,
+          "q": -4,
+          "r": 0,
+          "direction": 0
+        },
+        "actionsUsed": 5
+      }
+    },
+    {
+      "seq": 56,
+      "type": "deploy",
+      "timestamp": 1798095189732,
+      "payload": {
+        "actionId": "a9f38176-ec45-43c0-a58f-c98e754aaad6",
+        "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "owner": "player_a",
+        "unitType": "infantry",
+        "fromId": "cp_west",
+        "q": -3,
+        "r": 1,
+        "cost": 47,
+        "unitCost": 55,
+        "discount": 8,
+        "hp": 90,
+        "attack": 31,
+        "defense": 7,
+        "moveRange": 2,
+        "attackRange": 2,
+        "canCapture": true,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 3,
+        "step": 5
+      }
+    },
+    {
+      "seq": 57,
+      "type": "move",
+      "timestamp": 1798095189733,
+      "payload": {
+        "actionId": "b8f99895-95bf-47d2-bd1a-17ca2fa6ebe0",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": 0,
+        "toQ": 1,
+        "toR": 0,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 3,
+        "step": 6
+      }
+    },
+    {
+      "seq": 58,
+      "type": "round_end",
+      "timestamp": 1798095189734,
+      "payload": {
+        "roundNumber": 3,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 59,
+      "type": "round_resolved",
+      "timestamp": 1798095189734,
+      "payload": {
+        "roundNumber": 3,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "c49b2909-47fe-418f-9081-9a55da089929",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+                "q": -3,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+                    "kind": "unit",
+                    "damage": 28,
+                    "actualDamage": 28,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "8f57d104-8f70-40af-aa72-d0f70ffc0f5b",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "q": -3,
+                "r": 0,
+                "shape": "single",
+                "locked": true,
+                "hits": [
+                  {
+                    "targetId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+                    "kind": "unit",
+                    "damage": 34,
+                    "actualDamage": 32,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "f54c13f0-49b7-4161-9dbc-bd7b1bc7fb43",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 3,
+              "status": "missed",
+              "unitId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+              "detail": {
+                "attackerId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+                "q": -3,
+                "r": 0,
+                "shape": "single",
+                "locked": false
+              }
+            },
+            {
+              "actionId": "7c0bdb57-4794-48d7-927c-4a51d059cb40",
+              "type": "move",
+              "owner": "player_a",
+              "step": 4,
+              "status": "executed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "fromQ": -6,
+                "fromR": 0,
+                "toQ": -5,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "a9f38176-ec45-43c0-a58f-c98e754aaad6",
+              "type": "deploy",
+              "owner": "player_a",
+              "step": 5,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+                "cost": 47,
+                "unitType": "infantry",
+                "fromId": "cp_west",
+                "q": -3,
+                "r": 1
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "13c7013b-0f1c-4407-9c3e-b7729226cc25",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "q": -4,
+                "r": 0,
+                "shape": "single",
+                "locked": true,
+                "hits": [
+                  {
+                    "targetId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+                    "kind": "unit",
+                    "damage": 37,
+                    "actualDamage": 37,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "deebdf82-5619-44d7-a4bd-fc67a04630df",
+              "type": "move",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "fromQ": 2,
+                "fromR": 0,
+                "toQ": 0,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "e96f699e-eaec-40d1-81ec-a8576be20849",
+              "type": "move",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "fromQ": 0,
+                "fromR": 0,
+                "toQ": -2,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "84ce909b-36f7-43b6-b7b6-7108516f2cd2",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                "q": -4,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "f4806e93-e113-44eb-ba62-f82b0da408cf",
+                    "kind": "unit",
+                    "damage": 29,
+                    "actualDamage": 23,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "df34d913-b472-47e3-a775-dc28a4944161",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 5,
+              "status": "failed",
+              "reason": "unit_gone",
+              "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+              "detail": {
+                "unitId": "5b9ed2ff-6391-448e-86d0-320f7c12c305",
+                "unitType": "scout",
+                "fromQ": -3,
+                "fromR": 0,
+                "q": -4,
+                "r": 0,
+                "direction": 0
+              }
+            },
+            {
+              "actionId": "b8f99895-95bf-47d2-bd1a-17ca2fa6ebe0",
+              "type": "move",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "fromQ": 3,
+                "fromR": 0,
+                "toQ": 1,
+                "toR": 0
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 60,
+      "type": "income",
+      "timestamp": 1798095189735,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 61,
+      "type": "income",
+      "timestamp": 1798095189736,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 4
+      }
+    },
+    {
+      "seq": 62,
+      "type": "round_start",
+      "timestamp": 1798095189736,
+      "payload": {
+        "roundNumber": 4,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 63,
+      "type": "plan_committed",
+      "timestamp": 1798095220095,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 4,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 64,
+      "type": "plan_committed",
+      "timestamp": 1798095461237,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 4,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 65,
+      "type": "move",
+      "timestamp": 1798095461238,
+      "payload": {
+        "actionId": "71233539-b744-48d7-8b7d-cd3eced1e0d0",
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "fromQ": -1,
+        "fromR": 0,
+        "toQ": -3,
+        "toR": 0,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 4,
+        "step": 1
+      }
+    },
+    {
+      "seq": 66,
+      "type": "attack",
+      "timestamp": 1798095461239,
+      "payload": {
+        "actionId": "16e578bd-bc64-405d-9558-e928658efed8",
+        "owner": "player_a",
+        "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "q": -2,
+        "r": 0,
+        "hit": true,
+        "aimQ": -2,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "targetKind": "unit",
+        "damage": 25,
+        "actualDamage": 25,
+        "targetHp": 65,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 4,
+        "step": 1
+      }
+    },
+    {
+      "seq": 67,
+      "type": "move",
+      "timestamp": 1798095461240,
+      "payload": {
+        "actionId": "9446e077-9849-47e1-88eb-fb17d3ac1a1d",
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "owner": "player_a",
+        "fromQ": -5,
+        "fromR": 0,
+        "toQ": -3,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 4,
+        "step": 2
+      }
+    },
+    {
+      "seq": 68,
+      "type": "move",
+      "timestamp": 1798095461240,
+      "payload": {
+        "actionId": "b1f31db6-9491-4a53-a88a-aac60fcbcf6d",
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "fromQ": -3,
+        "fromR": 0,
+        "toQ": -5,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 4,
+        "step": 2
+      }
+    },
+    {
+      "seq": 69,
+      "type": "attack",
+      "timestamp": 1798095461241,
+      "payload": {
+        "actionId": "5cb87ee6-f05f-467f-a427-53530df2a8a2",
+        "owner": "player_a",
+        "attackerId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "q": -2,
+        "r": 0,
+        "hit": true,
+        "aimQ": -1,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "targetKind": "unit",
+        "damage": 27,
+        "actualDamage": 27,
+        "targetHp": 38,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 4,
+        "step": 3
+      }
+    },
+    {
+      "seq": 70,
+      "type": "attack",
+      "timestamp": 1798095461242,
+      "payload": {
+        "actionId": "b69744ce-b5f0-40fc-9a7f-d813d5995e15",
+        "owner": "player_b",
+        "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 33,
+        "actualDamage": 33,
+        "targetHp": 167,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 4,
+        "step": 3
+      }
+    },
+    {
+      "seq": 71,
+      "type": "action_failed",
+      "timestamp": 1798095461243,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "f6a645a1-5afd-4c99-9398-2ba9a9c9bc82",
+        "type": "move",
+        "reason": "destination_occupied",
+        "roundNumber": 4,
+        "step": 4,
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "unitType": "ranger",
+        "detail": {
+          "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+          "unitType": "ranger",
+          "fromQ": -6,
+          "fromR": 1,
+          "q": -5,
+          "r": 0
+        },
+        "q": -5,
+        "r": 0,
+        "actionsUsed": 4
+      }
+    },
+    {
+      "seq": 72,
+      "type": "move",
+      "timestamp": 1798095461243,
+      "payload": {
+        "actionId": "8f03ee56-c2c8-419d-bcf0-6535eec3c985",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "fromQ": 1,
+        "fromR": 0,
+        "toQ": -1,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 4,
+        "step": 4
+      }
+    },
+    {
+      "seq": 73,
+      "type": "action_failed",
+      "timestamp": 1798095461244,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "bfbdb634-dc9d-406a-a014-33c32c9cae8d",
+        "type": "move",
+        "reason": "previous_action_failed",
+        "roundNumber": 4,
+        "step": 5,
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "unitType": "ranger",
+        "detail": {
+          "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+          "unitType": "ranger",
+          "fromQ": -6,
+          "fromR": 1,
+          "q": -4,
+          "r": 0
+        },
+        "actionsUsed": 5
+      }
+    },
+    {
+      "seq": 74,
+      "type": "attack",
+      "timestamp": 1798095461245,
+      "payload": {
+        "actionId": "8430b6c7-5535-4677-9826-e1258667c21a",
+        "owner": "player_b",
+        "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -3,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "targetKind": "unit",
+        "damage": 26,
+        "actualDamage": 26,
+        "targetHp": 64,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 4,
+        "step": 5
+      }
+    },
+    {
+      "seq": 75,
+      "type": "action_failed",
+      "timestamp": 1798095461245,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "74ec46cf-e297-4128-ba76-8c82cd2d4453",
+        "type": "attack",
+        "reason": "previous_action_failed",
+        "roundNumber": 4,
+        "step": 6,
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "unitType": "ranger",
+        "detail": {
+          "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+          "unitType": "ranger",
+          "fromQ": -6,
+          "fromR": 1,
+          "q": -1,
+          "r": 0,
+          "direction": 0
+        },
+        "actionsUsed": 6
+      }
+    },
+    {
+      "seq": 76,
+      "type": "attack",
+      "timestamp": 1798095461246,
+      "payload": {
+        "actionId": "fed01a4c-78b9-4f7f-85de-6c211925ce5b",
+        "owner": "player_b",
+        "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -4,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "targetKind": "unit",
+        "damage": 26,
+        "actualDamage": 26,
+        "targetHp": 38,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 4,
+        "step": 6
+      }
+    },
+    {
+      "seq": 77,
+      "type": "round_end",
+      "timestamp": 1798095461246,
+      "payload": {
+        "roundNumber": 4,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 78,
+      "type": "round_resolved",
+      "timestamp": 1798095461247,
+      "payload": {
+        "roundNumber": 4,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "16e578bd-bc64-405d-9558-e928658efed8",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+                "q": -2,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                    "kind": "unit",
+                    "damage": 25,
+                    "actualDamage": 25,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "9446e077-9849-47e1-88eb-fb17d3ac1a1d",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "fromQ": -5,
+                "fromR": 0,
+                "toQ": -3,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "5cb87ee6-f05f-467f-a427-53530df2a8a2",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 3,
+              "status": "executed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "attackerId": "cc088457-7143-4774-9117-85ab8deab83d",
+                "q": -1,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                    "kind": "unit",
+                    "damage": 27,
+                    "actualDamage": 27,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "f6a645a1-5afd-4c99-9398-2ba9a9c9bc82",
+              "type": "move",
+              "owner": "player_a",
+              "step": 4,
+              "status": "failed",
+              "reason": "destination_occupied",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "unitType": "ranger",
+                "fromQ": -6,
+                "fromR": 1,
+                "q": -5,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "bfbdb634-dc9d-406a-a014-33c32c9cae8d",
+              "type": "move",
+              "owner": "player_a",
+              "step": 5,
+              "status": "failed",
+              "reason": "previous_action_failed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "unitType": "ranger",
+                "fromQ": -6,
+                "fromR": 1,
+                "q": -4,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "74ec46cf-e297-4128-ba76-8c82cd2d4453",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 6,
+              "status": "failed",
+              "reason": "previous_action_failed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "unitType": "ranger",
+                "fromQ": -6,
+                "fromR": 1,
+                "q": -1,
+                "r": 0,
+                "direction": 0
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "71233539-b744-48d7-8b7d-cd3eced1e0d0",
+              "type": "move",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "fromQ": -1,
+                "fromR": 0,
+                "toQ": -3,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "b1f31db6-9491-4a53-a88a-aac60fcbcf6d",
+              "type": "move",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "fromQ": -3,
+                "fromR": 0,
+                "toQ": -5,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "b69744ce-b5f0-40fc-9a7f-d813d5995e15",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 33,
+                    "actualDamage": 33,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "8f03ee56-c2c8-419d-bcf0-6535eec3c985",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "fromQ": 1,
+                "fromR": 0,
+                "toQ": -1,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "8430b6c7-5535-4677-9826-e1258667c21a",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+                "q": -3,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+                    "kind": "unit",
+                    "damage": 26,
+                    "actualDamage": 26,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "fed01a4c-78b9-4f7f-85de-6c211925ce5b",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                "q": -4,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+                    "kind": "unit",
+                    "damage": 26,
+                    "actualDamage": 26,
+                    "killed": false
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 79,
+      "type": "income",
+      "timestamp": 1798095461248,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 80,
+      "type": "income",
+      "timestamp": 1798095461249,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 81,
+      "type": "round_start",
+      "timestamp": 1798095461249,
+      "payload": {
+        "roundNumber": 5,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 82,
+      "type": "plan_committed",
+      "timestamp": 1798095486358,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 5,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 83,
+      "type": "plan_committed",
+      "timestamp": 1798095595456,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 5,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 84,
+      "type": "attack",
+      "timestamp": 1798095595457,
+      "payload": {
+        "actionId": "13aa2a91-1505-48b0-9ae0-c760b7bfab27",
+        "owner": "player_a",
+        "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "q": -5,
+        "r": 0,
+        "hit": true,
+        "aimQ": -5,
+        "aimR": 0,
+        "shape": "single",
+        "locked": true,
+        "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "targetKind": "unit",
+        "damage": 35,
+        "actualDamage": 35,
+        "targetHp": 33,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 5,
+        "step": 1
+      }
+    },
+    {
+      "seq": 85,
+      "type": "attack",
+      "timestamp": 1798095595458,
+      "payload": {
+        "actionId": "68f2b208-751f-4e77-b375-7ff5202fe078",
+        "owner": "player_b",
+        "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -3,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "targetKind": "unit",
+        "damage": 24,
+        "actualDamage": 24,
+        "targetHp": 14,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 5,
+        "step": 1
+      }
+    },
+    {
+      "seq": 86,
+      "type": "attack",
+      "timestamp": 1798095595460,
+      "payload": {
+        "actionId": "732cbf2e-4d60-40dc-be6e-17d7df08f376",
+        "owner": "player_a",
+        "attackerId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "q": -5,
+        "r": 0,
+        "hit": true,
+        "aimQ": -5,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "targetKind": "unit",
+        "damage": 28,
+        "actualDamage": 28,
+        "targetHp": 5,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 5,
+        "step": 2
+      }
+    },
+    {
+      "seq": 87,
+      "type": "attack",
+      "timestamp": 1798095595460,
+      "payload": {
+        "actionId": "c27eb054-c305-4896-a2a0-fbde39e5af3d",
+        "owner": "player_b",
+        "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "q": -3,
+        "r": 0,
+        "hit": true,
+        "aimQ": -4,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "targetKind": "unit",
+        "damage": 22,
+        "actualDamage": 14,
+        "targetHp": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 5,
+        "step": 2
+      }
+    },
+    {
+      "seq": 88,
+      "type": "unit_death",
+      "timestamp": 1798095595461,
+      "payload": {
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "owner": "player_a",
+        "type": "infantry",
+        "q": -3,
+        "r": 0,
+        "cause": "attack",
+        "killer": "player_b",
+        "step": 2,
+        "roundNumber": 5
+      }
+    },
+    {
+      "seq": 89,
+      "type": "action_failed",
+      "timestamp": 1798095595462,
+      "payload": {
+        "owner": "player_a",
+        "actionId": "300e6339-75f2-4ef1-b03f-07c73e5ee40f",
+        "type": "move",
+        "reason": "unit_gone",
+        "roundNumber": 5,
+        "step": 3,
+        "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+        "unitType": "infantry",
+        "detail": {
+          "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+          "unitType": "infantry",
+          "fromQ": -3,
+          "fromR": 0,
+          "q": -5,
+          "r": 0
+        },
+        "actionsUsed": 3
+      }
+    },
+    {
+      "seq": 90,
+      "type": "attack",
+      "timestamp": 1798095595462,
+      "payload": {
+        "actionId": "3f4af9cb-f12e-4cc2-8e4d-44290aa3c956",
+        "owner": "player_b",
+        "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 29,
+        "actualDamage": 29,
+        "targetHp": 138,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 5,
+        "step": 3
+      }
+    },
+    {
+      "seq": 91,
+      "type": "move",
+      "timestamp": 1798095595463,
+      "payload": {
+        "actionId": "67557db0-b61b-4524-a6fc-a8c25e3b622a",
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "fromQ": -5,
+        "fromR": 0,
+        "toQ": -5,
+        "toR": -2,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 5,
+        "step": 4
+      }
+    },
+    {
+      "seq": 92,
+      "type": "attack",
+      "timestamp": 1798095595464,
+      "payload": {
+        "actionId": "0906deff-d90b-4ca9-a2c9-73aa19ff3dbf",
+        "owner": "player_a",
+        "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "q": -2,
+        "r": 0,
+        "hit": true,
+        "aimQ": -2,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "targetKind": "unit",
+        "damage": 21,
+        "actualDamage": 21,
+        "targetHp": 17,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 5,
+        "step": 4
+      }
+    },
+    {
+      "seq": 93,
+      "type": "deploy",
+      "timestamp": 1798095595464,
+      "payload": {
+        "actionId": "6e0f16e6-9f35-4a00-8742-c9201e61c0f5",
+        "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+        "owner": "player_a",
+        "unitType": "scout",
+        "fromId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "q": -7,
+        "r": 0,
+        "cost": 42,
+        "unitCost": 42,
+        "discount": 0,
+        "hp": 60,
+        "attack": 16,
+        "defense": 4,
+        "moveRange": 3,
+        "attackRange": 1,
+        "canCapture": true,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 5,
+        "step": 5
+      }
+    },
+    {
+      "seq": 94,
+      "type": "move",
+      "timestamp": 1798095595465,
+      "payload": {
+        "actionId": "f5d92319-7244-44f1-bb9f-7c69aaf93c30",
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "fromQ": -5,
+        "fromR": -2,
+        "toQ": -5,
+        "toR": -3,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 5,
+        "step": 5
+      }
+    },
+    {
+      "seq": 95,
+      "type": "deploy",
+      "timestamp": 1798095595466,
+      "payload": {
+        "actionId": "e8ee8420-bbde-41e8-85bf-58e35045f932",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "unitType": "ranger",
+        "fromId": "cp_east",
+        "q": 3,
+        "r": 0,
+        "cost": 72,
+        "unitCost": 80,
+        "discount": 8,
+        "hp": 68,
+        "attack": 38,
+        "defense": 3,
+        "moveRange": 2,
+        "attackRange": 3,
+        "canCapture": false,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 5,
+        "step": 6
+      }
+    },
+    {
+      "seq": 96,
+      "type": "round_end",
+      "timestamp": 1798095595467,
+      "payload": {
+        "roundNumber": 5,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 97,
+      "type": "round_resolved",
+      "timestamp": 1798095595467,
+      "payload": {
+        "roundNumber": 5,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "13aa2a91-1505-48b0-9ae0-c760b7bfab27",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "q": -5,
+                "r": 0,
+                "shape": "single",
+                "locked": true,
+                "hits": [
+                  {
+                    "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+                    "kind": "unit",
+                    "damage": 35,
+                    "actualDamage": 35,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "732cbf2e-4d60-40dc-be6e-17d7df08f376",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "attackerId": "cc088457-7143-4774-9117-85ab8deab83d",
+                "q": -5,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+                    "kind": "unit",
+                    "damage": 28,
+                    "actualDamage": 28,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "300e6339-75f2-4ef1-b03f-07c73e5ee40f",
+              "type": "move",
+              "owner": "player_a",
+              "step": 3,
+              "status": "failed",
+              "reason": "unit_gone",
+              "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+              "detail": {
+                "unitId": "cc088457-7143-4774-9117-85ab8deab83d",
+                "unitType": "infantry",
+                "fromQ": -3,
+                "fromR": 0,
+                "q": -5,
+                "r": 0
+              }
+            },
+            {
+              "actionId": "0906deff-d90b-4ca9-a2c9-73aa19ff3dbf",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 4,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+                "q": -2,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                    "kind": "unit",
+                    "damage": 21,
+                    "actualDamage": 21,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "6e0f16e6-9f35-4a00-8742-c9201e61c0f5",
+              "type": "deploy",
+              "owner": "player_a",
+              "step": 5,
+              "status": "executed",
+              "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+              "detail": {
+                "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+                "cost": 42,
+                "unitType": "scout",
+                "fromId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                "q": -7,
+                "r": 0
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "68f2b208-751f-4e77-b375-7ff5202fe078",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+                "q": -3,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+                    "kind": "unit",
+                    "damage": 24,
+                    "actualDamage": 24,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "c27eb054-c305-4896-a2a0-fbde39e5af3d",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+              "detail": {
+                "attackerId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                "q": -4,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "cc088457-7143-4774-9117-85ab8deab83d",
+                    "kind": "unit",
+                    "damage": 22,
+                    "actualDamage": 14,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "3f4af9cb-f12e-4cc2-8e4d-44290aa3c956",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 29,
+                    "actualDamage": 29,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "67557db0-b61b-4524-a6fc-a8c25e3b622a",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "fromQ": -5,
+                "fromR": 0,
+                "toQ": -5,
+                "toR": -2
+              }
+            },
+            {
+              "actionId": "f5d92319-7244-44f1-bb9f-7c69aaf93c30",
+              "type": "move",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "fromQ": -5,
+                "fromR": -2,
+                "toQ": -5,
+                "toR": -3
+              }
+            },
+            {
+              "actionId": "e8ee8420-bbde-41e8-85bf-58e35045f932",
+              "type": "deploy",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+                "cost": 72,
+                "unitType": "ranger",
+                "fromId": "cp_east",
+                "q": 3,
+                "r": 0
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 98,
+      "type": "comeback_supply",
+      "timestamp": 1798095595468,
+      "payload": {
+        "owner": "player_a",
+        "roundNumber": 5,
+        "amount": 12,
+        "leaderScore": 716.65,
+        "playerScore": 277.09999999999997,
+        "scoreGap": 439.55,
+        "scoreGapPercent": 61.3
+      }
+    },
+    {
+      "seq": 99,
+      "type": "income",
+      "timestamp": 1798095595469,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 100,
+      "type": "income",
+      "timestamp": 1798095595470,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 101,
+      "type": "round_start",
+      "timestamp": 1798095595471,
+      "payload": {
+        "roundNumber": 6,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 102,
+      "type": "plan_committed",
+      "timestamp": 1798095629897,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 6,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 103,
+      "type": "plan_committed",
+      "timestamp": 1798095800025,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 6,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 104,
+      "type": "attack",
+      "timestamp": 1798095800026,
+      "payload": {
+        "actionId": "0bebcbe7-c352-47f2-be3c-ee56d418622c",
+        "owner": "player_a",
+        "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "q": -2,
+        "r": 0,
+        "hit": true,
+        "aimQ": -2,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "targetKind": "unit",
+        "damage": 22,
+        "actualDamage": 17,
+        "targetHp": 0,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 6,
+        "step": 1
+      }
+    },
+    {
+      "seq": 105,
+      "type": "attack",
+      "timestamp": 1798095800027,
+      "payload": {
+        "actionId": "5450fb05-c0c6-44f8-907f-d31ef45f027c",
+        "owner": "player_b",
+        "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 29,
+        "actualDamage": 29,
+        "targetHp": 109,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 6,
+        "step": 1
+      }
+    },
+    {
+      "seq": 106,
+      "type": "unit_death",
+      "timestamp": 1798095800028,
+      "payload": {
+        "unitId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+        "owner": "player_b",
+        "type": "infantry",
+        "q": -2,
+        "r": 0,
+        "cause": "attack",
+        "killer": "player_a",
+        "step": 1,
+        "roundNumber": 6
+      }
+    },
+    {
+      "seq": 107,
+      "type": "move",
+      "timestamp": 1798095800029,
+      "payload": {
+        "actionId": "242f8e97-8c05-4af5-b88b-b195a4da7dae",
+        "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 1,
+        "toQ": -3,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 6,
+        "step": 2
+      }
+    },
+    {
+      "seq": 108,
+      "type": "move",
+      "timestamp": 1798095800029,
+      "payload": {
+        "actionId": "71330265-d886-4206-bde7-c061a98adc20",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": 3,
+        "fromR": 0,
+        "toQ": 2,
+        "toR": -1,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 6,
+        "step": 2
+      }
+    },
+    {
+      "seq": 109,
+      "type": "move",
+      "timestamp": 1798095800030,
+      "payload": {
+        "actionId": "eed1d8c2-5a19-41ad-9598-eb872ca2f339",
+        "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 1,
+        "toQ": -4,
+        "toR": 1,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 6,
+        "step": 3
+      }
+    },
+    {
+      "seq": 110,
+      "type": "move",
+      "timestamp": 1798095800031,
+      "payload": {
+        "actionId": "f20fdf89-9beb-49cd-88f9-96df67ebb5ec",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": 2,
+        "fromR": -1,
+        "toQ": 0,
+        "toR": -1,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 6,
+        "step": 3
+      }
+    },
+    {
+      "seq": 111,
+      "type": "move",
+      "timestamp": 1798095800033,
+      "payload": {
+        "actionId": "e850e457-795d-4091-ba23-a8612af895d4",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": 0,
+        "fromR": -1,
+        "toQ": -2,
+        "toR": -1,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 6,
+        "step": 4
+      }
+    },
+    {
+      "seq": 112,
+      "type": "attack",
+      "timestamp": 1798095800034,
+      "payload": {
+        "actionId": "cf6c6ed7-b798-461f-a61d-5100dac4d612",
+        "owner": "player_a",
+        "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "q": -1,
+        "r": 0,
+        "hit": true,
+        "aimQ": -1,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "targetKind": "unit",
+        "damage": 23,
+        "actualDamage": 23,
+        "targetHp": 67,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 6,
+        "step": 4
+      }
+    },
+    {
+      "seq": 113,
+      "type": "move",
+      "timestamp": 1798095800035,
+      "payload": {
+        "actionId": "649faa96-a7d6-4230-9496-39933b2dafbe",
+        "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "owner": "player_a",
+        "fromQ": -6,
+        "fromR": 1,
+        "toQ": -6,
+        "toR": -1,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 6,
+        "step": 5
+      }
+    },
+    {
+      "seq": 114,
+      "type": "move",
+      "timestamp": 1798095800036,
+      "payload": {
+        "actionId": "a431d2ff-f4ef-4e7f-aae2-2dd9699aa7d9",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": -2,
+        "fromR": -1,
+        "toQ": -4,
+        "toR": 0,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 6,
+        "step": 5
+      }
+    },
+    {
+      "seq": 115,
+      "type": "move",
+      "timestamp": 1798095800038,
+      "payload": {
+        "actionId": "c820449c-7993-4dad-a888-0e0b17ce19a8",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": -4,
+        "fromR": 0,
+        "toQ": -5,
+        "toR": -1,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 6,
+        "step": 6
+      }
+    },
+    {
+      "seq": 116,
+      "type": "attack",
+      "timestamp": 1798095800039,
+      "payload": {
+        "actionId": "bc01202f-161d-431d-a949-afb596682201",
+        "owner": "player_a",
+        "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "q": -5,
+        "r": -1,
+        "hit": true,
+        "aimQ": -5,
+        "aimR": -1,
+        "shape": "single",
+        "locked": false,
+        "targetId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "targetKind": "unit",
+        "damage": 37,
+        "actualDamage": 37,
+        "targetHp": 31,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 6,
+        "step": 6
+      }
+    },
+    {
+      "seq": 117,
+      "type": "round_end",
+      "timestamp": 1798095800040,
+      "payload": {
+        "roundNumber": 6,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 118,
+      "type": "round_resolved",
+      "timestamp": 1798095800041,
+      "payload": {
+        "roundNumber": 6,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "0bebcbe7-c352-47f2-be3c-ee56d418622c",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+                "q": -2,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "8fa3bc25-5598-4110-ba78-0025960cbdcd",
+                    "kind": "unit",
+                    "damage": 22,
+                    "actualDamage": 17,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "242f8e97-8c05-4af5-b88b-b195a4da7dae",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "fromQ": -4,
+                "fromR": 1,
+                "toQ": -3,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "eed1d8c2-5a19-41ad-9598-eb872ca2f339",
+              "type": "move",
+              "owner": "player_a",
+              "step": 3,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "fromQ": -3,
+                "fromR": 1,
+                "toQ": -4,
+                "toR": 1
+              }
+            },
+            {
+              "actionId": "cf6c6ed7-b798-461f-a61d-5100dac4d612",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 4,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+                "q": -1,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "0861e545-199c-4848-9111-e2883d6269c4",
+                    "kind": "unit",
+                    "damage": 23,
+                    "actualDamage": 23,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "649faa96-a7d6-4230-9496-39933b2dafbe",
+              "type": "move",
+              "owner": "player_a",
+              "step": 5,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "fromQ": -6,
+                "fromR": 1,
+                "toQ": -6,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "bc01202f-161d-431d-a949-afb596682201",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 6,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "q": -5,
+                "r": -1,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+                    "kind": "unit",
+                    "damage": 37,
+                    "actualDamage": 37,
+                    "killed": false
+                  }
+                ]
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "5450fb05-c0c6-44f8-907f-d31ef45f027c",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 29,
+                    "actualDamage": 29,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "71330265-d886-4206-bde7-c061a98adc20",
+              "type": "move",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": 3,
+                "fromR": 0,
+                "toQ": 2,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "f20fdf89-9beb-49cd-88f9-96df67ebb5ec",
+              "type": "move",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": 2,
+                "fromR": -1,
+                "toQ": 0,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "e850e457-795d-4091-ba23-a8612af895d4",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": 0,
+                "fromR": -1,
+                "toQ": -2,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "a431d2ff-f4ef-4e7f-aae2-2dd9699aa7d9",
+              "type": "move",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": -2,
+                "fromR": -1,
+                "toQ": -4,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "c820449c-7993-4dad-a888-0e0b17ce19a8",
+              "type": "move",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": -4,
+                "fromR": 0,
+                "toQ": -5,
+                "toR": -1
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 119,
+      "type": "comeback_supply",
+      "timestamp": 1798095800042,
+      "payload": {
+        "owner": "player_a",
+        "roundNumber": 6,
+        "amount": 12,
+        "leaderScore": 837.8499999999999,
+        "playerScore": 257.61,
+        "scoreGap": 580.2399999999999,
+        "scoreGapPercent": 69.3
+      }
+    },
+    {
+      "seq": 120,
+      "type": "income",
+      "timestamp": 1798095800043,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 121,
+      "type": "income",
+      "timestamp": 1798095800044,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 122,
+      "type": "control_point_repair",
+      "timestamp": 1798095800044,
+      "payload": {
+        "owner": "player_b",
+        "pointId": "cp_center",
+        "pointName": "中央中转站",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "amount": 10,
+        "unitHp": 77,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 123,
+      "type": "round_start",
+      "timestamp": 1798095800045,
+      "payload": {
+        "roundNumber": 7,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 124,
+      "type": "plan_committed",
+      "timestamp": 1798095827086,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 7,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 125,
+      "type": "plan_committed",
+      "timestamp": 1798095942612,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 7,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 126,
+      "type": "move",
+      "timestamp": 1798095942613,
+      "payload": {
+        "actionId": "a414340b-6c14-4f09-8cc0-a38a0740a80c",
+        "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+        "owner": "player_a",
+        "fromQ": -7,
+        "fromR": 0,
+        "toQ": -5,
+        "toR": 0,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 7,
+        "step": 1
+      }
+    },
+    {
+      "seq": 127,
+      "type": "attack",
+      "timestamp": 1798095942614,
+      "payload": {
+        "actionId": "b05e1596-ffdf-452c-b787-2c3fed8ed5cf",
+        "owner": "player_b",
+        "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 29,
+        "actualDamage": 29,
+        "targetHp": 80,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 7,
+        "step": 1
+      }
+    },
+    {
+      "seq": 128,
+      "type": "move",
+      "timestamp": 1798095942614,
+      "payload": {
+        "actionId": "399b7d02-2465-4bc5-a3da-7f3384b7bf8e",
+        "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "owner": "player_a",
+        "fromQ": -4,
+        "fromR": 1,
+        "toQ": -5,
+        "toR": 1,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 7,
+        "step": 2
+      }
+    },
+    {
+      "seq": 129,
+      "type": "attack",
+      "timestamp": 1798095942616,
+      "payload": {
+        "actionId": "c0b10fff-12ae-46bd-b316-a1a6078f9126",
+        "owner": "player_b",
+        "attackerId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 29,
+        "actualDamage": 29,
+        "targetHp": 51,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 7,
+        "step": 2
+      }
+    },
+    {
+      "seq": 130,
+      "type": "move",
+      "timestamp": 1798095942617,
+      "payload": {
+        "actionId": "96e15c90-0bd9-46ed-90c6-d1904bee46e7",
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "fromQ": -5,
+        "fromR": -1,
+        "toQ": -7,
+        "toR": -1,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 7,
+        "step": 3
+      }
+    },
+    {
+      "seq": 131,
+      "type": "attack",
+      "timestamp": 1798095942618,
+      "payload": {
+        "actionId": "7fc00722-a71a-4e46-b185-28268e601a3a",
+        "owner": "player_a",
+        "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+        "q": -5,
+        "r": -1,
+        "hit": false,
+        "aimQ": -5,
+        "aimR": -1,
+        "shape": "line",
+        "locked": false,
+        "targetId": null,
+        "targetKind": null,
+        "damage": 0,
+        "actualDamage": 0,
+        "actionsUsed": 3,
+        "actionsRemaining": 3,
+        "roundNumber": 7,
+        "step": 3
+      }
+    },
+    {
+      "seq": 132,
+      "type": "move",
+      "timestamp": 1798095942619,
+      "payload": {
+        "actionId": "1822d2c1-aa5c-48a2-9773-e411db90d6b4",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "fromQ": -1,
+        "fromR": 0,
+        "toQ": -2,
+        "toR": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 7,
+        "step": 4
+      }
+    },
+    {
+      "seq": 133,
+      "type": "attack",
+      "timestamp": 1798095942620,
+      "payload": {
+        "actionId": "4d5acbcb-cc71-4149-b2f7-9ae08a1e80c7",
+        "owner": "player_a",
+        "attackerId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+        "q": -5,
+        "r": -1,
+        "hit": false,
+        "aimQ": -5,
+        "aimR": -1,
+        "shape": "single",
+        "locked": false,
+        "targetId": null,
+        "targetKind": null,
+        "damage": 0,
+        "actualDamage": 0,
+        "actionsUsed": 4,
+        "actionsRemaining": 2,
+        "roundNumber": 7,
+        "step": 4
+      }
+    },
+    {
+      "seq": 134,
+      "type": "move",
+      "timestamp": 1798095942621,
+      "payload": {
+        "actionId": "b15e4d2a-6cf5-4469-9559-f3c123569a42",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "fromQ": -2,
+        "fromR": 0,
+        "toQ": -4,
+        "toR": 0,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 7,
+        "step": 5
+      }
+    },
+    {
+      "seq": 135,
+      "type": "attack",
+      "timestamp": 1798095942622,
+      "payload": {
+        "actionId": "a1f64557-636b-472a-8ca5-1be3c8e90743",
+        "owner": "player_a",
+        "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "q": -5,
+        "r": -3,
+        "hit": true,
+        "aimQ": -5,
+        "aimR": -3,
+        "shape": "single",
+        "locked": true,
+        "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "targetKind": "unit",
+        "damage": 33,
+        "actualDamage": 5,
+        "targetHp": 0,
+        "actionsUsed": 5,
+        "actionsRemaining": 1,
+        "roundNumber": 7,
+        "step": 5
+      }
+    },
+    {
+      "seq": 136,
+      "type": "unit_death",
+      "timestamp": 1798095942622,
+      "payload": {
+        "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": -5,
+        "r": -3,
+        "cause": "attack",
+        "killer": "player_a",
+        "step": 5,
+        "roundNumber": 7
+      }
+    },
+    {
+      "seq": 137,
+      "type": "move",
+      "timestamp": 1798095942623,
+      "payload": {
+        "actionId": "c605c8fb-f37f-476d-bb04-c077f592ff33",
+        "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "owner": "player_b",
+        "fromQ": -4,
+        "fromR": 0,
+        "toQ": -6,
+        "toR": 0,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 7,
+        "step": 6
+      }
+    },
+    {
+      "seq": 138,
+      "type": "attack",
+      "timestamp": 1798095942624,
+      "payload": {
+        "actionId": "4727bbf3-6620-499d-90d7-aafb664187c9",
+        "owner": "player_a",
+        "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "q": -1,
+        "r": 0,
+        "hit": false,
+        "aimQ": -1,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": null,
+        "targetKind": null,
+        "damage": 0,
+        "actualDamage": 0,
+        "actionsUsed": 6,
+        "actionsRemaining": 0,
+        "roundNumber": 7,
+        "step": 6
+      }
+    },
+    {
+      "seq": 139,
+      "type": "round_end",
+      "timestamp": 1798095942625,
+      "payload": {
+        "roundNumber": 7,
+        "gameOver": false,
+        "controlHoldCounted": true,
+        "steps": 6
+      }
+    },
+    {
+      "seq": 140,
+      "type": "round_resolved",
+      "timestamp": 1798095942625,
+      "payload": {
+        "roundNumber": 7,
+        "gameOver": false,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "a414340b-6c14-4f09-8cc0-a38a0740a80c",
+              "type": "move",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+              "detail": {
+                "fromQ": -7,
+                "fromR": 0,
+                "toQ": -5,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "399b7d02-2465-4bc5-a3da-7f3384b7bf8e",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "fromQ": -4,
+                "fromR": 1,
+                "toQ": -5,
+                "toR": 1
+              }
+            },
+            {
+              "actionId": "7fc00722-a71a-4e46-b185-28268e601a3a",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 3,
+              "status": "missed",
+              "unitId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+              "detail": {
+                "attackerId": "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+                "q": -5,
+                "r": -1,
+                "shape": "line",
+                "locked": false
+              }
+            },
+            {
+              "actionId": "4d5acbcb-cc71-4149-b2f7-9ae08a1e80c7",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 4,
+              "status": "missed",
+              "unitId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+              "detail": {
+                "attackerId": "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb",
+                "q": -5,
+                "r": -1,
+                "shape": "single",
+                "locked": false
+              }
+            },
+            {
+              "actionId": "a1f64557-636b-472a-8ca5-1be3c8e90743",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 5,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "q": -5,
+                "r": -3,
+                "shape": "single",
+                "locked": true,
+                "hits": [
+                  {
+                    "targetId": "457162b6-9273-4796-87e9-26161e0c9677",
+                    "kind": "unit",
+                    "damage": 33,
+                    "actualDamage": 5,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "4727bbf3-6620-499d-90d7-aafb664187c9",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 6,
+              "status": "missed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "attackerId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+                "q": -1,
+                "r": 0,
+                "shape": "line",
+                "locked": false
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "b05e1596-ffdf-452c-b787-2c3fed8ed5cf",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "457162b6-9273-4796-87e9-26161e0c9677",
+              "detail": {
+                "attackerId": "457162b6-9273-4796-87e9-26161e0c9677",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 29,
+                    "actualDamage": 29,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "c0b10fff-12ae-46bd-b316-a1a6078f9126",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "attackerId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 29,
+                    "actualDamage": 29,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "96e15c90-0bd9-46ed-90c6-d1904bee46e7",
+              "type": "move",
+              "owner": "player_b",
+              "step": 3,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "fromQ": -5,
+                "fromR": -1,
+                "toQ": -7,
+                "toR": -1
+              }
+            },
+            {
+              "actionId": "1822d2c1-aa5c-48a2-9773-e411db90d6b4",
+              "type": "move",
+              "owner": "player_b",
+              "step": 4,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "fromQ": -1,
+                "fromR": 0,
+                "toQ": -2,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "b15e4d2a-6cf5-4469-9559-f3c123569a42",
+              "type": "move",
+              "owner": "player_b",
+              "step": 5,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "fromQ": -2,
+                "fromR": 0,
+                "toQ": -4,
+                "toR": 0
+              }
+            },
+            {
+              "actionId": "c605c8fb-f37f-476d-bb04-c077f592ff33",
+              "type": "move",
+              "owner": "player_b",
+              "step": 6,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "fromQ": -4,
+                "fromR": 0,
+                "toQ": -6,
+                "toR": 0
+              }
+            }
+          ]
+        },
+        "steps": 6
+      }
+    },
+    {
+      "seq": 141,
+      "type": "comeback_supply",
+      "timestamp": 1798095942627,
+      "payload": {
+        "owner": "player_a",
+        "roundNumber": 7,
+        "amount": 12,
+        "leaderScore": 1127.85,
+        "playerScore": 212.87,
+        "scoreGap": 914.9799999999999,
+        "scoreGapPercent": 81.1
+      }
+    },
+    {
+      "seq": 142,
+      "type": "income",
+      "timestamp": 1798095942627,
+      "payload": {
+        "owner": "player_a",
+        "base": 8,
+        "control": 6,
+        "controlPoints": 1,
+        "amount": 14,
+        "breakdown": [
+          {
+            "pointId": "cp_west",
+            "name": "西栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 143,
+      "type": "income",
+      "timestamp": 1798095942628,
+      "payload": {
+        "owner": "player_b",
+        "base": 8,
+        "control": 12,
+        "controlPoints": 2,
+        "amount": 20,
+        "breakdown": [
+          {
+            "pointId": "cp_center",
+            "name": "中央中转站",
+            "kind": "repair",
+            "amount": 6
+          },
+          {
+            "pointId": "cp_east",
+            "name": "东栈桥",
+            "kind": "forward_base",
+            "amount": 6
+          }
+        ],
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 144,
+      "type": "round_start",
+      "timestamp": 1798095942629,
+      "payload": {
+        "roundNumber": 8,
+        "players": [
+          "player_a",
+          "player_b"
+        ],
+        "committed": []
+      }
+    },
+    {
+      "seq": 145,
+      "type": "plan_committed",
+      "timestamp": 1798095966950,
+      "payload": {
+        "playerId": "player_a",
+        "roundNumber": 8,
+        "committed": [
+          "player_a"
+        ]
+      }
+    },
+    {
+      "seq": 146,
+      "type": "plan_committed",
+      "timestamp": 1798096005478,
+      "payload": {
+        "playerId": "player_b",
+        "roundNumber": 8,
+        "committed": [
+          "player_a",
+          "player_b"
+        ]
+      }
+    },
+    {
+      "seq": 147,
+      "type": "attack",
+      "timestamp": 1798096005479,
+      "payload": {
+        "actionId": "4b281381-b5fa-477c-ae25-02fcd1ada012",
+        "owner": "player_a",
+        "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+        "q": -7,
+        "r": -1,
+        "hit": true,
+        "aimQ": -7,
+        "aimR": -1,
+        "shape": "single",
+        "locked": true,
+        "targetId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "targetKind": "unit",
+        "damage": 35,
+        "actualDamage": 31,
+        "targetHp": 0,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 8,
+        "step": 1
+      }
+    },
+    {
+      "seq": 148,
+      "type": "attack",
+      "timestamp": 1798096005480,
+      "payload": {
+        "actionId": "db29cc0d-28c4-43e6-b072-ba694417f950",
+        "owner": "player_b",
+        "attackerId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "single",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 32,
+        "actualDamage": 32,
+        "targetHp": 19,
+        "actionsUsed": 1,
+        "actionsRemaining": 5,
+        "roundNumber": 8,
+        "step": 1
+      }
+    },
+    {
+      "seq": 149,
+      "type": "unit_death",
+      "timestamp": 1798096005481,
+      "payload": {
+        "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+        "owner": "player_b",
+        "type": "ranger",
+        "q": -7,
+        "r": -1,
+        "cause": "attack",
+        "killer": "player_a",
+        "step": 1,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 150,
+      "type": "move",
+      "timestamp": 1798096005482,
+      "payload": {
+        "actionId": "a41d9aff-debd-46de-9d3b-bb7c7e323094",
+        "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+        "owner": "player_a",
+        "fromQ": -3,
+        "fromR": 0,
+        "toQ": -4,
+        "toR": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 8,
+        "step": 2
+      }
+    },
+    {
+      "seq": 151,
+      "type": "attack",
+      "timestamp": 1798096005483,
+      "payload": {
+        "actionId": "5484eebd-e646-4ad0-9a1d-52fcaa37b714",
+        "owner": "player_b",
+        "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+        "q": -8,
+        "r": 0,
+        "hit": true,
+        "aimQ": -8,
+        "aimR": 0,
+        "shape": "line",
+        "locked": false,
+        "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "targetKind": "headquarters",
+        "damage": 26,
+        "actualDamage": 19,
+        "targetHp": 0,
+        "actionsUsed": 2,
+        "actionsRemaining": 4,
+        "roundNumber": 8,
+        "step": 2
+      }
+    },
+    {
+      "seq": 152,
+      "type": "headquarters_destroyed",
+      "timestamp": 1798096005484,
+      "payload": {
+        "headquartersId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+        "owner": "player_a",
+        "q": -8,
+        "r": 0,
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 153,
+      "type": "control_point_neutralized",
+      "timestamp": 1798096005485,
+      "payload": {
+        "pointId": "cp_west",
+        "previousOwner": "player_a",
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 154,
+      "type": "player_eliminated",
+      "timestamp": 1798096005485,
+      "payload": {
+        "playerId": "player_a",
+        "reason": "headquarters_destroyed",
+        "eliminatedBy": "player_b",
+        "removedUnitIds": [
+          "f4806e93-e113-44eb-ba62-f82b0da408cf",
+          "cc088457-7143-4774-9117-85ab8deab83d",
+          "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+          "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+          "3b6a1d1d-a6d5-4144-a38b-2241b74a1b54",
+          "e89a8917-e23a-4adf-aa0b-ab72bc6a1aeb"
+        ],
+        "neutralizedPointIds": [
+          "cp_west"
+        ],
+        "score": {
+          "headquartersDamage": 0,
+          "ownHqHp": 0,
+          "controlPoints": 1,
+          "controlHold": 0.86,
+          "armyValue": 232,
+          "supplies": 79,
+          "killValue": 257,
+          "total": 173.87
+        },
+        "roundNumber": 8
+      }
+    },
+    {
+      "seq": 155,
+      "type": "round_end",
+      "timestamp": 1798096005486,
+      "payload": {
+        "roundNumber": 8,
+        "gameOver": true,
+        "steps": 2
+      }
+    },
+    {
+      "seq": 156,
+      "type": "round_resolved",
+      "timestamp": 1798096005486,
+      "payload": {
+        "roundNumber": 8,
+        "gameOver": true,
+        "results": {
+          "player_a": [
+            {
+              "actionId": "4b281381-b5fa-477c-ae25-02fcd1ada012",
+              "type": "attack",
+              "owner": "player_a",
+              "step": 1,
+              "status": "executed",
+              "unitId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+              "detail": {
+                "attackerId": "4dd8dbe1-b2d2-42a2-994c-814d4c33ec19",
+                "q": -7,
+                "r": -1,
+                "shape": "single",
+                "locked": true,
+                "hits": [
+                  {
+                    "targetId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+                    "kind": "unit",
+                    "damage": 35,
+                    "actualDamage": 31,
+                    "killed": true
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "a41d9aff-debd-46de-9d3b-bb7c7e323094",
+              "type": "move",
+              "owner": "player_a",
+              "step": 2,
+              "status": "executed",
+              "unitId": "5d3896ef-c424-43ce-8e97-03ce8c115f36",
+              "detail": {
+                "fromQ": -3,
+                "fromR": 0,
+                "toQ": -4,
+                "toR": 0
+              }
+            }
+          ],
+          "player_b": [
+            {
+              "actionId": "db29cc0d-28c4-43e6-b072-ba694417f950",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 1,
+              "status": "executed",
+              "unitId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+              "detail": {
+                "attackerId": "ee016496-de59-4d5b-8045-f6a764587b6f",
+                "q": -8,
+                "r": 0,
+                "shape": "single",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 32,
+                    "actualDamage": 32,
+                    "killed": false
+                  }
+                ]
+              }
+            },
+            {
+              "actionId": "5484eebd-e646-4ad0-9a1d-52fcaa37b714",
+              "type": "attack",
+              "owner": "player_b",
+              "step": 2,
+              "status": "executed",
+              "unitId": "0861e545-199c-4848-9111-e2883d6269c4",
+              "detail": {
+                "attackerId": "0861e545-199c-4848-9111-e2883d6269c4",
+                "q": -8,
+                "r": 0,
+                "shape": "line",
+                "locked": false,
+                "hits": [
+                  {
+                    "targetId": "265f42de-8747-4ae4-8f25-faf463700a2b",
+                    "kind": "headquarters",
+                    "damage": 26,
+                    "actualDamage": 19,
+                    "killed": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "steps": 2
+      }
+    },
+    {
+      "seq": 157,
+      "type": "game_over",
+      "timestamp": 1798096005487,
+      "payload": {
+        "winner": "player_b",
+        "reason": "last_player_standing",
+        "scores": {
+          "player_a": {
+            "headquartersDamage": 0,
+            "ownHqHp": 0,
+            "controlPoints": 1,
+            "controlHold": 0.86,
+            "armyValue": 232,
+            "supplies": 79,
+            "killValue": 257,
+            "total": 173.87
+          },
+          "player_b": {
+            "headquartersDamage": 200,
+            "ownHqHp": 200,
+            "controlPoints": 2,
+            "controlHold": 2,
+            "armyValue": 102,
+            "supplies": 61,
+            "killValue": 97,
+            "total": 1370.25
+          }
+        },
+        "rankings": [
+          {
+            "playerId": "player_b",
+            "rank": 1,
+            "status": "active",
+            "score": {
+              "headquartersDamage": 200,
+              "ownHqHp": 200,
+              "controlPoints": 2,
+              "controlHold": 2,
+              "armyValue": 102,
+              "supplies": 61,
+              "killValue": 97,
+              "total": 1370.25
+            }
+          },
+          {
+            "playerId": "player_a",
+            "rank": 2,
+            "status": "eliminated",
+            "score": {
+              "headquartersDamage": 0,
+              "ownHqHp": 0,
+              "controlPoints": 1,
+              "controlHold": 0.86,
+              "armyValue": 232,
+              "supplies": 79,
+              "killValue": 257,
+              "total": 173.87
+            }
+          }
+        ],
+        "roundNumber": 8
+      }
+    }
+  ]
+}

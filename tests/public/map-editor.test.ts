@@ -37,6 +37,11 @@ type EditorCore = {
     lastShrinkRound: number;
     intervalRounds: number;
   }) => number;
+  objectIn: (config: any, pos: { q: number; r: number }) => any;
+  objectMoveError: (config: any, ref: any, target: { q: number; r: number }) => string | null;
+  terrainMoveError: (config: any, from: { q: number; r: number }, to: { q: number; r: number }) => string | null;
+  moveMapObject: (config: any, ref: any, target: { q: number; r: number }) => { ok: boolean; moved?: boolean; error?: string };
+  moveMapTerrain: (config: any, from: { q: number; r: number }, to: { q: number; r: number }) => { ok: boolean; moved?: boolean; error?: string };
 };
 
 function read(path: string): string {
@@ -674,6 +679,73 @@ describe('map editor page', () => {
     expect(applied.config.radius).toBe(6);
     expect(applied.config.terrainCells.some((cell: any) => cell.q === 8 && cell.r === 0)).toBe(false);
     expect(applied.config.controlPoints.some((point: any) => point.id === 'edge')).toBe(false);
+  });
+
+  it('moves objects by drag instead of forcing delete-and-replace', () => {
+    const core = loadCore();
+    const config = core.createDefaultMapConfig();
+    config.controlPoints.push({ id: 'cp_1', name: 'A', kind: 'supply', q: 0, r: 0 });
+    config.startingUnits.push({ owner: 'player_a', type: 'infantry', q: 1, r: 0 });
+
+    const cpRef = { type: 'controlPoint', index: 0 };
+    expect(core.objectMoveError(config, cpRef, { q: 2, r: 0 })).toBeNull();
+    expect(core.moveMapObject(config, cpRef, { q: 2, r: 0 })).toEqual({ ok: true, moved: true });
+    expect(config.controlPoints[0]).toMatchObject({ q: 2, r: 0 });
+
+    // 落到其他对象所在格：拒绝，且不改动任何坐标。
+    const unitRef = { type: 'startingUnit', index: 0 };
+    expect(core.objectMoveError(config, unitRef, { q: 2, r: 0 })).toBe('目标格已有固定对象');
+    const rejected = core.moveMapObject(config, unitRef, { q: 2, r: 0 });
+    expect(rejected.ok).toBe(false);
+    expect(config.startingUnits[0]).toMatchObject({ q: 1, r: 0 });
+
+    // 落到地图外：拒绝。
+    expect(core.objectMoveError(config, unitRef, { q: 9, r: 0 })).toBe('目标格不属于地图，请先添加地块');
+
+    // 原地放下不算移动，也不是错误。
+    expect(core.moveMapObject(config, unitRef, { q: 1, r: 0 })).toEqual({ ok: true, moved: false });
+  });
+
+  it('moves terrain by drag and clears the origin cell', () => {
+    const core = loadCore();
+    const config = core.createDefaultMapConfig();
+    config.terrainCells.push({ q: 0, r: 0, terrain: 'water' });
+
+    expect(core.terrainMoveError(config, { q: 0, r: 0 }, { q: 1, r: 1 })).toBeNull();
+    expect(core.moveMapTerrain(config, { q: 0, r: 0 }, { q: 1, r: 1 })).toEqual({ ok: true, moved: true });
+    expect(config.terrainCells).toEqual([{ q: 1, r: 1, terrain: 'water' }]);
+
+    // 平地没有可拖内容；已有地形 / 有对象的格子也不能作为目标。
+    expect(core.terrainMoveError(config, { q: 0, r: 0 }, { q: 2, r: 0 })).toBe('起始格没有可移动的地形');
+    config.terrainCells.push({ q: 2, r: 0, terrain: 'blocker' });
+    expect(core.terrainMoveError(config, { q: 1, r: 1 }, { q: 2, r: 0 })).toBe('目标格已有地形，请先恢复为平地');
+    config.controlPoints.push({ id: 'cp_1', name: 'A', kind: 'supply', q: 3, r: 0 });
+    expect(core.terrainMoveError(config, { q: 1, r: 1 }, { q: 3, r: 0 })).toBe('目标格存在对象，不能移动地形');
+  });
+
+  it('wires drag handlers on the editor canvas and never mutates config mid-drag', () => {
+    const source = read('public/map-editor.js');
+    const html = read('public/map-editor.html');
+    const css = read('public/map-editor.css');
+
+    // 指针事件三段式：按下记录起点、移动只画预览、松手才落子。
+    expect(source).toContain("els.canvas.addEventListener('pointerdown'");
+    expect(source).toContain("els.canvas.addEventListener('pointermove'");
+    expect(source).toContain("els.canvas.addEventListener('pointerup'");
+    expect(source).toContain("els.canvas.addEventListener('pointercancel'");
+    expect(source).toContain('function beginDrag');
+    expect(source).toContain('function finishDrag');
+    expect(source).toContain('function cancelDrag');
+    expect(source).toContain('function dragError');
+
+    // 拖拽期间不写 config：落子统一走 moveMapObject / moveMapTerrain。
+    expect(source).toContain('moveMapObject(config, current.ref, cell)');
+    expect(source).toContain('moveMapTerrain(config, current.from, cell)');
+    expect(source).toContain('if (drag) {');
+
+    // 工具入口提示与抓手光标。
+    expect(html).toContain('拖动对象或地形');
+    expect(css).toContain('#map-canvas.drag-hover { cursor: grab; }');
   });
 });
 

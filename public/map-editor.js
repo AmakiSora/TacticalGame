@@ -1519,6 +1519,11 @@ import './error-text.js';
     isPlayableCell,
     createCellsFromConfig,
     hexDistance,
+    objectIn,
+    objectMoveError,
+    terrainMoveError,
+    moveMapObject,
+    moveMapTerrain,
     artilleryTimeline,
     clampPreviewRound,
     artilleryPreviewAt,
@@ -1582,6 +1587,11 @@ import './error-text.js';
   let tool = 'select';
   let hoverCell = null;
   let selected = null;
+  // 拖拽只在 select 工具下生效：pointerdown 记下起点对象 / 地形，pointermove 画目标格高亮，pointerup 落子。
+  // 拖拽过程中绝不改 config——中途松手在非法格直接取消，不留半截状态。
+  let drag = null;
+  // pointerdown 命中对象 / 地形时记下该格：随后的 click 事件由拖拽流程接管，不再触发 placeAt。
+  let dragOriginCell = null;
   let zoom = 1;
   // 炮火缩圈预览状态只活在 DOM 侧：previewRound 绝不写进 config，
   // 导出 / 校验 / 序列化必须与改动前逐字节一致（有单测锁）。
@@ -1753,21 +1763,33 @@ import './error-text.js';
   }
 
   function terrainAt(pos) {
-    if (!isPlayableCell(config, pos)) return '地图外';
-    return (config.terrainCells || []).find(cell => cell.q === pos.q && cell.r === pos.r)?.terrain || 'plain';
+    return terrainIn(config, pos);
+  }
+
+  function terrainIn(mapConfig, pos) {
+    if (!isPlayableCell(mapConfig, pos)) return '地图外';
+    return (mapConfig.terrainCells || []).find(cell => cell.q === pos.q && cell.r === pos.r)?.terrain || 'plain';
   }
 
   function setTerrain(pos, terrain) {
-    if (!isPlayableCell(config, pos)) return false;
-    config.terrainCells = (config.terrainCells || []).filter(cell => !(cell.q === pos.q && cell.r === pos.r));
-    if (terrain !== 'plain') config.terrainCells.push({ q: pos.q, r: pos.r, terrain });
+    return setTerrainIn(config, pos, terrain);
+  }
+
+  function setTerrainIn(mapConfig, pos, terrain) {
+    if (!isPlayableCell(mapConfig, pos)) return false;
+    mapConfig.terrainCells = (mapConfig.terrainCells || []).filter(cell => !(cell.q === pos.q && cell.r === pos.r));
+    if (terrain !== 'plain') mapConfig.terrainCells.push({ q: pos.q, r: pos.r, terrain });
     return true;
   }
 
   function objectAt(pos) {
-    if (config.spawnMode) {
-      for (let slotIndex = 0; slotIndex < config.spawnSlots.length; slotIndex++) {
-        const slot = config.spawnSlots[slotIndex];
+    return objectIn(config, pos);
+  }
+
+  function objectIn(mapConfig, pos) {
+    if (mapConfig.spawnMode) {
+      for (let slotIndex = 0; slotIndex < mapConfig.spawnSlots.length; slotIndex++) {
+        const slot = mapConfig.spawnSlots[slotIndex];
         if (slot.headquarters.q === pos.q && slot.headquarters.r === pos.r) {
           return { type: 'spawnHeadquarters', slotIndex, object: slot.headquarters };
         }
@@ -1776,22 +1798,26 @@ import './error-text.js';
       }
     }
     for (const player of ['player_a', 'player_b']) {
-      if (config.spawnMode) break;
-      const hq = config.headquarters[player];
+      if (mapConfig.spawnMode) break;
+      const hq = mapConfig.headquarters[player];
       if (hq.q === pos.q && hq.r === pos.r) return { type: 'headquarters', player, object: hq };
     }
-    const cpIndex = config.controlPoints.findIndex(point => point.q === pos.q && point.r === pos.r);
-    if (cpIndex >= 0) return { type: 'controlPoint', index: cpIndex, object: config.controlPoints[cpIndex] };
+    const cpIndex = mapConfig.controlPoints.findIndex(point => point.q === pos.q && point.r === pos.r);
+    if (cpIndex >= 0) return { type: 'controlPoint', index: cpIndex, object: mapConfig.controlPoints[cpIndex] };
     // 出生槽模式下 startingUnits 只是加载时从槽派生的镜像，从未随编辑同步，不能参与命中判定。
-    if (!config.spawnMode) {
-      const unitIndex = config.startingUnits.findIndex(unit => unit.q === pos.q && unit.r === pos.r);
-      if (unitIndex >= 0) return { type: 'startingUnit', index: unitIndex, object: config.startingUnits[unitIndex] };
+    if (!mapConfig.spawnMode) {
+      const unitIndex = mapConfig.startingUnits.findIndex(unit => unit.q === pos.q && unit.r === pos.r);
+      if (unitIndex >= 0) return { type: 'startingUnit', index: unitIndex, object: mapConfig.startingUnits[unitIndex] };
     }
     return null;
   }
 
   function hasFixedObjectAt(pos, ignore) {
-    const hit = objectAt(pos);
+    return hasFixedObjectIn(config, pos, ignore);
+  }
+
+  function hasFixedObjectIn(mapConfig, pos, ignore) {
+    const hit = objectIn(mapConfig, pos);
     if (!hit) return false;
     if (!ignore) return true;
     return !(
@@ -1804,7 +1830,65 @@ import './error-text.js';
   }
 
   function canPlace(pos, ignore) {
-    return isPlayableCell(config, pos) && !hasFixedObjectAt(pos, ignore);
+    return canPlaceIn(config, pos, ignore);
+  }
+
+  function canPlaceIn(mapConfig, pos, ignore) {
+    return isPlayableCell(mapConfig, pos) && !hasFixedObjectIn(mapConfig, pos, ignore);
+  }
+
+  // 选中态 / 拖拽态都只存「指向哪个对象」的引用（类型 + 下标），取实体时统一走这里，避免三处各写一遍。
+  function resolveObjectRef(mapConfig, ref) {
+    if (!ref) return null;
+    if (ref.type === 'headquarters') return mapConfig.headquarters[ref.player];
+    if (ref.type === 'spawnHeadquarters') return mapConfig.spawnSlots[ref.slotIndex]?.headquarters;
+    if (ref.type === 'controlPoint') return mapConfig.controlPoints[ref.index];
+    if (ref.type === 'spawnUnit') return mapConfig.spawnSlots[ref.slotIndex]?.startingUnits[ref.unitIndex];
+    if (ref.type === 'startingUnit') return mapConfig.startingUnits[ref.index];
+    return null;
+  }
+
+  /** 移动对象的失败原因；返回 null 表示可以放下去。同格视为无操作，不算失败。 */
+  function objectMoveError(mapConfig, ref, target) {
+    const obj = resolveObjectRef(mapConfig, ref);
+    if (!obj) return '对象已不存在';
+    if (obj.q === target.q && obj.r === target.r) return null;
+    if (!isPlayableCell(mapConfig, target)) return '目标格不属于地图，请先添加地块';
+    if (!canPlaceIn(mapConfig, target, ref)) return '目标格已有固定对象';
+    return null;
+  }
+
+  /** 移动地形的失败原因；返回 null 表示可以放下去。目标格必须是空白的平地。 */
+  function terrainMoveError(mapConfig, from, to) {
+    if (!isPlayableCell(mapConfig, from)) return '起始格不属于地图';
+    if (terrainIn(mapConfig, from) === 'plain') return '起始格没有可移动的地形';
+    if (from.q === to.q && from.r === to.r) return null;
+    if (!isPlayableCell(mapConfig, to)) return '目标格不属于地图，请先添加地块';
+    if (objectIn(mapConfig, to)) return '目标格存在对象，不能移动地形';
+    if (terrainIn(mapConfig, to) !== 'plain') return '目标格已有地形，请先恢复为平地';
+    return null;
+  }
+
+  function moveMapObject(mapConfig, ref, target) {
+    const error = objectMoveError(mapConfig, ref, target);
+    if (error) return { ok: false, error };
+    const obj = resolveObjectRef(mapConfig, ref);
+    const moved = obj.q !== target.q || obj.r !== target.r;
+    obj.q = target.q;
+    obj.r = target.r;
+    return { ok: true, moved };
+  }
+
+  function moveMapTerrain(mapConfig, from, to) {
+    const error = terrainMoveError(mapConfig, from, to);
+    if (error) return { ok: false, error };
+    const terrain = terrainIn(mapConfig, from);
+    const moved = from.q !== to.q || from.r !== to.r;
+    if (moved) {
+      setTerrainIn(mapConfig, to, terrain);
+      setTerrainIn(mapConfig, from, 'plain');
+    }
+    return { ok: true, moved };
   }
 
   function nextControlPointId() {
@@ -1991,6 +2075,22 @@ import './error-text.js';
       pathHex(hoverCell.q, hoverCell.r, 2);
       ctx.fillStyle = 'rgba(102,204,255,.13)';
       ctx.fill();
+    }
+    // 拖拽预览：起点描边、目标格按合法 / 非法着色；不写 config，松手才落子。
+    if (drag) {
+      pathHex(drag.from.q, drag.from.r, 2);
+      ctx.strokeStyle = '#66ccff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (drag.target) {
+        const invalid = dragError(drag.target);
+        pathHex(drag.target.q, drag.target.r, 2);
+        ctx.fillStyle = invalid ? 'rgba(205,55,45,.28)' : 'rgba(102,204,255,.26)';
+        ctx.fill();
+        ctx.strokeStyle = invalid ? 'rgba(255,95,75,.85)' : 'rgba(102,204,255,.9)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     }
     for (const point of config.controlPoints) drawControlPoint(point);
     if (config.spawnMode) {
@@ -2814,21 +2914,133 @@ import './error-text.js';
     const file = e.target.files[0];
     if (file) importJsonFile(file);
   });
-  els.canvas.addEventListener('mousemove', e => {
+  function updateHoverCell(e) {
     const point = eventPoint(e);
     const cell = pixelToHex(point.x, point.y);
     hoverCell = isValidHex(cell, config.radius) ? cell : null;
-    els.cellReadout.textContent = hoverCell ? `坐标 ${hoverCell.q}, ${hoverCell.r} · ${terrainAt(hoverCell)}` : '坐标 -';
+    const terrainNames = { plain: '平地', water: '水域', blocker: '阻挡', '地图外': '地图外' };
+    const terrain = hoverCell ? terrainAt(hoverCell) : null;
+    els.cellReadout.textContent = hoverCell
+      ? `坐标 ${hoverCell.q}, ${hoverCell.r} · ${terrainNames[terrain] || terrain}`
+      : '坐标 -';
+  }
+
+  function pointerCell(e) {
+    const point = eventPoint(e);
+    const cell = pixelToHex(point.x, point.y);
+    return isValidHex(cell, config.radius) ? cell : null;
+  }
+
+  // 拖拽起点：select 工具下有对象就拖对象，否则拖该格地形（平地没有可拖的内容，按普通点击处理）。
+  function beginDrag(cell) {
+    const hit = objectAt(cell);
+    if (hit) {
+      drag = { kind: 'object', ref: { ...hit, object: undefined }, from: { q: hit.object.q, r: hit.object.r } };
+      dragOriginCell = cell;
+      return;
+    }
+    if (terrainAt(cell) !== 'plain') {
+      drag = { kind: 'terrain', from: { q: cell.q, r: cell.r } };
+      dragOriginCell = cell;
+    }
+  }
+
+  function dragTargetCell(cell) {
+    return drag && cell && cell.q === drag.from.q && cell.r === drag.from.r ? null : cell;
+  }
+
+  function dragError(cell) {
+    if (!drag || !cell) return null;
+    return drag.kind === 'object'
+      ? objectMoveError(config, drag.ref, cell)
+      : terrainMoveError(config, drag.from, cell);
+  }
+
+  function finishDrag(cell) {
+    const current = drag;
+    drag = null;
+    const origin = dragOriginCell;
+    dragOriginCell = null;
+    if (!current || !cell || (cell.q === current.from.q && cell.r === current.from.r)) {
+      // 原地按下再松手不算拖拽：按普通点击处理（选中对象 / 打开地形面板）。
+      if (current && origin && cell && cell.q === origin.q && cell.r === origin.r) {
+        selectObject(current.kind === 'object' ? objectAt(cell) : null, cell);
+        syncAll();
+        return;
+      }
+      drawBoard();
+      return;
+    }
+    const result = current.kind === 'object'
+      ? moveMapObject(config, current.ref, cell)
+      : moveMapTerrain(config, current.from, cell);
+    if (!result.ok) {
+      setStatus(result.error, 'err');
+      drawBoard();
+      return;
+    }
+    selected = current.kind === 'object'
+      ? { type: current.ref.type, player: current.ref.player, slotIndex: current.ref.slotIndex, unitIndex: current.ref.unitIndex, index: current.ref.index }
+      : { type: 'cell', object: { q: cell.q, r: cell.r } };
+    syncAll();
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    drag = null;
+    dragOriginCell = null;
+    drawBoard();
+  }
+
+  els.canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const cell = pointerCell(e);
+    if (!cell || tool !== 'select') return;
+    const hit = objectAt(cell);
+    const hasTerrain = terrainAt(cell) !== 'plain';
+    if (!hit && !hasTerrain) return;
+    beginDrag(cell);
+    els.canvas.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+  els.canvas.addEventListener('pointermove', e => {
+    updateHoverCell(e);
+    const cell = pointerCell(e);
+    if (drag) {
+      drag.target = dragTargetCell(cell);
+      els.canvas.style.cursor = drag.target && !dragError(drag.target) ? 'grabbing' : 'not-allowed';
+    } else {
+      els.canvas.classList.toggle('drag-hover', tool === 'select' && !!cell && (!!objectAt(cell) || terrainAt(cell) !== 'plain'));
+    }
     drawBoard();
   });
-  els.canvas.addEventListener('mouseleave', () => {
-    hoverCell = null;
-    els.cellReadout.textContent = '坐标 -';
-    drawBoard();
+  els.canvas.addEventListener('pointerup', e => {
+    if (!drag) return;
+    e.preventDefault();
+    els.canvas.style.cursor = '';
+    finishDrag(pointerCell(e));
+  });
+  els.canvas.addEventListener('pointercancel', () => {
+    els.canvas.style.cursor = '';
+    cancelDrag();
+  });
+  // 拖出画布再松手：pointer capture 让 pointerup 仍派发到画布；离开窗口时取消，避免悬着高亮。
+  els.canvas.addEventListener('pointerleave', () => {
+    if (!drag) {
+      hoverCell = null;
+      els.canvas.classList.remove('drag-hover');
+      els.cellReadout.textContent = '坐标 -';
+      drawBoard();
+    }
   });
   els.canvas.addEventListener('click', e => {
     const point = eventPoint(e);
     const cell = pixelToHex(point.x, point.y);
+    // 从对象 / 地形起手的按下由 pointer 流程（选中或拖拽落子）接管，不再走 placeAt。
+    if (dragOriginCell) {
+      dragOriginCell = null;
+      return;
+    }
     placeAt(cell);
   });
 

@@ -358,6 +358,9 @@ button.danger:hover {
   cursor: crosshair;
 }
 
+/* select 工具下：悬停可拖动对象 / 地形时给抓手提示，拖动中由 JS 切到 grabbing / not-allowed。 */
+#map-canvas.drag-hover { cursor: grab; }
+
 .cell-readout {
   position: absolute;
   right: 14px;

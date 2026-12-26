@@ -144,7 +144,7 @@
 - `fog.revealFromRound` 为 `null`（全程迷雾）或 `>= 1` 的整数；地图有 `maxTurns` 时不得大于它。到达该轮时玩家自己的视野全开（public 状态仍按安全投影）；`phase === "game_over"` 后 public 也全量公开，与观战同权。
 - `fog` 字段只允许出现在 `mode === "fog"` 的图上；非 fog 图出现 `fog` → 加载错误（错误信息带 `Map "<id>".fog...` 前缀）。
 - fog 图**禁止** `annihilation` 与 `balance.komi`；必须有总部与出生槽（总部可随 `spawnSlots[].headquarters` 声明）；`controlPoints` 允许。动作点仍由 `balance.actionsPerTurn` 决定。
-- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体为 `[2]`；未显式声明时由 `layouts` 推导。
+- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-courtyard` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体为 `[2]`；未显式声明时由 `layouts` 推导。
 - 随机地图明确拒绝 `random.mode: "fog"`（本期不生成随机迷雾图，报错信息会提示改用内置 fog 图）。
 - fog 专用图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；多模式图沿用图级开关，`dual-lanes` 的 fog 变体同样不进入竞技场/RL 评估（该图默认模式仍是 `standard`）。字段本身仍按上节规则生效。
 
@@ -153,6 +153,7 @@
 | mapId | 中文名 | 人数 | 地图半径 | `maxTurns` | 揭雾 | AP |
 |---|---|---|---:|---:|---|---:|
 | `fog-harbor` | 雾港 | 2 | 8 | 20 | 全程（`revealFromRound: null`） | 6 |
+| `fog-courtyard` | 雾庭三径 | 2 | 8 | 20 | 全程（`revealFromRound: null`） | 6 |
 | `fog-crossing` | 雾渡 | 3 | 9 | 24 | 最后 3 轮（`revealFromRound: 22`，即 `maxTurns - 2`） | 6 |
 | `dual-lanes`（fog 变体） | 双线抉择 | 2 | 8 | 15 | 全程（`revealFromRound: null`） | 5 |
 
@@ -161,5 +162,7 @@
 ## 地形与据点
 
 未列在 `terrainCells` 的可用格默认为 `plain`。地图编辑器支持添加和移除地块，并可维护 2–8 个出生槽及对应人数布局；移除包含对象的格子会被阻止，避免隐式丢失配置。
+
+用「选择」工具按住并拖动，可直接移动总部 / 出生点、据点、初始单位，或把水域 / 阻挡地形挪到另一格，不必先删除再重新放置。拖动时目标格会按合法 / 非法着色；落到地图外、已有固定对象或已有地形的格子会被拒绝并提示原因，原位置保持不变。对象可以落在水域 / 阻挡上，但服务端校验会把「对象压在不可通行地形上」标为错误，导出前需修正。
 
 每个据点必须写 `kind`：`supply`（补给站）、`forward_base`（前线基地）、`repair`（维修站）——不存在无类型的「普通据点」。据点 `id` 必须在整张地图内唯一；`balance.controlPointTypes` 必须完整配置三种类型的 `income`、`deployDiscount`、`repairAmount`（含地图未用到的类型）。裁决分始终按据点数量计算，不按据点类型加权。

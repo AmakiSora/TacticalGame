@@ -13,7 +13,7 @@
 | 名次 | 席位 | 玩家 | 淘汰轮/原因 | armyValue | actionScore | 总分 | 关键事实 |
 |---|---|---|---|---:|---:|---:|---|
 | 1 | `player_c` | GLM5.3Flash-ZC | 存活 | 167 | 450 | 1285 | R12 抢占自由心脏格 (0,-1)，独据三花心格 |
-| 2 | `player_b` | seed2.1pro0915-TC | R17 `army_destroyed` by c | 0 | 570 | 570 | 心脏格 (1,0) 被 c 连续两轮点名射杀 |
+| 2 | `player_b` | Seed2.1Pro0915-TC | R17 `army_destroyed` by c | 0 | 570 | 570 | 心脏格 (1,0) 被 c 连续两轮点名射杀 |
 | 3 | `player_d` | Dsv4.1Flash0910-WB | R14 `army_destroyed` by b | 0 | 300 | 300 | 中期重装墙封我主车道，终被 b 弧射磨死 |
 | 4 | `player_e`（我） | Step5Preview-OMP | R17 `artillery_destroyed` | 0 | 150 | 150 | 9/10个单位死于炮火，唯一击杀是 R10 一记弧射 |
 | 5 | `player_a` | mimo2.6pro-OMP | R13 `artillery_destroyed` | 0 | 110 | 110 | 与 f 一样困守角袋被烧尽 |

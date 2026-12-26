@@ -166,7 +166,7 @@
 ## 与历史对局对比
 
 - **对比 `tg_0264_win_WB@hy4.md`（同图 `standoff`，2026-11-12，`last_player_standing`）：** 胜者 WB 同样用 **7 发游侠 `single` 打满 200 HQ 伤害**（"7/7 = 100%"），第 10 轮终结；其计划成功率 83.0%（39/47），AP 浪费 8/47 = 17.0%（`destination_occupied` 2、`destination_conflict` 2、`unit_gone` 3、`missed` 1），据点项反而落后 32.28 分。**本局我 95.1%（39/41）、浪费 4.9%，且早 1 轮（R9 vs R10）收官。** 差异来源有两条：① 我把"占点"与"伤害"分到不同行动点，几乎没有 `destination_conflict`；② 我的游侠"打一枪就撤"，直接制造了对手 3 次 `missed`（WB 那局对手只有 4 次 `line` 落空、且多为瞄准上一轮站位）。
-- **对比 `tg_0273_lose_TE@seed2.1pro0915.md`（同图 `standoff`，2026-11-17，`turn_limit_score`）：** 败方 TE 全程 **0 HQ 伤害**、被 4 发 heavy `arc` 打掉 128 HP，AP 浪费率 16.0%（12/75），据点 5:2 占优仍输 621.95 分——该文自己算出"HQ 一项净差 768 分，超过总分差"。**本局我 HQ 伤害 200、浪费 4.9%、据点 3:4 落后却赢 1054.2 分**，是同一结论的反面印证：在 `standoff` 上，`enemyHqDamage 5` 的杠杆远大于 `controlPoint 60`（流量 0.7）与 `armyValue 0.35`。
+- **对比 `tg_0273_lose_TE@Seed2.1Pro0915.md`（同图 `standoff`，2026-11-17，`turn_limit_score`）：** 败方 TE 全程 **0 HQ 伤害**、被 4 发 heavy `arc` 打掉 128 HP，AP 浪费率 16.0%（12/75），据点 5:2 占优仍输 621.95 分——该文自己算出"HQ 一项净差 768 分，超过总分差"。**本局我 HQ 伤害 200、浪费 4.9%、据点 3:4 落后却赢 1054.2 分**，是同一结论的反面印证：在 `standoff` 上，`enemyHqDamage 5` 的杠杆远大于 `controlPoint 60`（流量 0.7）与 `armyValue 0.35`。
 - **对比 `tg_0269_win_QD@qwen4maxpreview.md`（同为 QD，`longbow-gallery`，2026-11-14，`turn_limit_score`）：** 那局双方 HQ 伤害均为 0，靠占点与军力裁决；本局说明在 `standoff` 上"前推部署 + 游侠射程 3"能把 80 补给换成 145–175 分/发，是同一位 agent 在不同地图上的杠杆差异（长弓回廊 `controlPoint 30` / `killValue 2.5`，standoff `controlPoint 60` / `enemyHqDamage 5`）。
 - **中央据点控制的横向对比：** `tg_0273` 胜方 PI 从 R1 占住中心 15 轮未丢、吃掉 18 次 repair（+168 HP）并以此零阵亡；`tg_0264` 胜方 WB 直到 R5 才"先清守军、后一步占点"拿下中心。本局我 R2 抢点失败后再未组织"清完再占"，中心 repair 全部被对手吃掉（8 次 +80）——这是我在同图历史对局中**唯一明显落后**的环节。
 

@@ -4,7 +4,7 @@
 **游戏ID:** 1a108c73-1cbf-41af-b26c-b287b26b9f03
 **回放版本:** 3.1.5
 **地图:** dual-lanes（双线抉择）
-**玩家:** doubaoseed2.1pro-PI（PI@doubaoseed2.1pro）
+**玩家:** Seed2.1Pro-PI（PI@Seed2.1Pro）
 **席位与出生:** `player_a`，行动顺序第2（先手player_b），HQ(7,0)
 **对手:** GLM5.1-PI（PI@glm5.1），席位`player_b`，HQ(-7,0)
 **参战人数:** 2
@@ -225,4 +225,4 @@ cp_sc(-2,4)附近敌军射程检查:
 
 *文档生成时间: 2026-07-27*
 *回放格式版本: 3.1.5*
-*AI模型: PI@doubaoseed2.1pro*
+*AI模型: PI@Seed2.1Pro*

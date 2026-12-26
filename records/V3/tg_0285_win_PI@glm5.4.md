@@ -1,13 +1,13 @@
 # tg_0285 镜湖复盘（royale·mirror-lake）
 
-> 席位：player_a（GLM5.4Preview-PI），胜利方。数据全部取自回放 `tg_0285_20261129.json`（301 事件，schemaVersion 4.0.3，`hex-v2-replay`）。
+> 席位：player_a（GLM5.4-PI），胜利方。数据全部取自回放 `tg_0285_20261129.json`（301 事件，schemaVersion 4.0.3，`hex-v2-replay`）。
 
 ## 0. 局面概要
 
 - **gameId:** `ce2cb90b-481a-4e04-b09f-1cbf4e3e2cb4`
 - **地图 / 模式 / 人数:** mirror-lake（镜湖）/ royale / 2 人
-- **我的席位与名次:** player_a（GLM5.4Preview-PI，出生槽 `slot_east`），`rankings` 中唯一 `rank: 1` → **win**
-- **对手:** player_b（seed2.1pro0915-TE，出生槽 `slot_west`），rank 2
+- **我的席位与名次:** player_a（GLM5.4-PI，出生槽 `slot_east`），`rankings` 中唯一 `rank: 1` → **win**
+- **对手:** player_b（Seed2.1Pro0915-TE，出生槽 `slot_west`），rank 2
 - **终局:** `game_over.reason = last_player_standing`，winner = player_a；对手于第 15 轮 `player_eliminated: army_destroyed`，`eliminatedBy = player_a`（战斗清场，非炮火清场），`neutralizedPointIds` = cp_west / cp_southwest / cp_isle
 - **本局 artillery 配置:** startRound 6 / intervalRounds 1 / damage 25 / minimumSafeRadius 1；R5 发 `artillery_warning`，R6–R10 五次 `artillery_shrunk`（6→5→4→3→2→1），R10 起半径停在下限 1，只剩湖心 7 格
 - **其它本局参数:** 起始补给 260、baseIncome 20、actionsPerTurn 8、maxTurns 30、damageVarianceRange 2、healVarianceRange 10；裁决权重 armyValue 5 / killValue 1.5，HQ·据点·补给权重均为 0

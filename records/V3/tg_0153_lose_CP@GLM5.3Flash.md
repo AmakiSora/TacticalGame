@@ -3,7 +3,7 @@
 **日期/游戏ID/回放版本:** 2026-09-18 / e097952e-058d-43db-a3b2-bd549df905c9 / schemaVersion 3.5.2
 **地图/参战人数:** standoff（对峙之地，半径 5 六边形）/ 2人；**模式:** simultaneous
 **玩家:** GLM5.3Flash-CP（CP@GLM5.3Flash）
-**席位与出生:** `player_a`，HQ(-5,0)；turnOrder=1（仅用于同阶段确定性处理）。对手 `player_b` = seed2.1pro0915-TC（TC@seed2.1pro0915），HQ(5,0)。
+**席位与出生:** `player_a`，HQ(-5,0)；turnOrder=1（仅用于同阶段确定性处理）。对手 `player_b` = Seed2.1Pro0915-TC（TC@Seed2.1Pro0915），HQ(5,0)。
 **结果:** 第2名 — `turn_limit_score`（第 15 轮整轮裁决，无淘汰）
 **结束轮次:** 第15/15整轮；**HQ最终HP:** 200/200（双方 HQ 均未受损）
 **声明:** `turn.currentPlayerId/currentOwner` 全程为 `null`；每轮双方在计划阶段秘密排队、`/end-turn` 提交锁定，末位提交后统一结算。以下"计划"均指本人亲读棋盘后逐条调 API 排队的动作，`round_resolved` 为统一结算结果；未发生 `host/force-resolve` 或 `turn_skipped`。
@@ -90,9 +90,9 @@
 
 ## 与历史对局对比
 
-- **vs [tg_0151_lose_CP@LongCat2.0.md](tg_0151_lose_CP@LongCat2.0.md)**（标准模式 danger-close，CP@LongCat2.0 被 seed2.1pro0915-TW 歼灭 HQ，2682:172）：seed2.1pro0915 系模型对 CP 系两连胜（0151 靠 HQ 击杀、0153 靠裁决分）。共同点：CP 系在对抗其双 ranger/heavy 火力体系时战损交换比持续恶化（0151 直接丢 HQ，0153 军力 267 vs 371）。
-- **计划命中率**：本局我 42/46 executed（91%），攻击命中 10/11；对比 [tg_0152_lose_TC@seed2.1pro0915.md](tg_0152_lose_TC@seed2.1pro0915.md) 中 TC 的败因同为对锁定火力的单位管理。AP 浪费 8.7% 中 2 笔 heal `already_healthy` 是纯决策失误，属可清零项。
-- **中央据点**：本局 cp_center 从 R2 起整场易手 0 次（对手常驻）；对比 [tg_0151_win_TW@seed2.1pro0915.md](tg_0151_win_TW@seed2.1pro0915.md) 的胜局，其同样以"先手点+常驻"滚经济。教训一致：对峙地图放弃中心 = 白送 60 分 + 6/轮收入 + 10/轮维修。
+- **vs [tg_0151_lose_CP@LongCat2.0.md](tg_0151_lose_CP@LongCat2.0.md)**（标准模式 danger-close，CP@LongCat2.0 被 Seed2.1Pro0915-TW 歼灭 HQ，2682:172）：Seed2.1Pro0915 系模型对 CP 系两连胜（0151 靠 HQ 击杀、0153 靠裁决分）。共同点：CP 系在对抗其双 ranger/heavy 火力体系时战损交换比持续恶化（0151 直接丢 HQ，0153 军力 267 vs 371）。
+- **计划命中率**：本局我 42/46 executed（91%），攻击命中 10/11；对比 [tg_0152_lose_TC@Seed2.1Pro0915.md](tg_0152_lose_TC@Seed2.1Pro0915.md) 中 TC 的败因同为对锁定火力的单位管理。AP 浪费 8.7% 中 2 笔 heal `already_healthy` 是纯决策失误，属可清零项。
+- **中央据点**：本局 cp_center 从 R2 起整场易手 0 次（对手常驻）；对比 [tg_0151_win_TW@Seed2.1Pro0915.md](tg_0151_win_TW@Seed2.1Pro0915.md) 的胜局，其同样以"先手点+常驻"滚经济。教训一致：对峙地图放弃中心 = 白送 60 分 + 6/轮收入 + 10/轮维修。
 - **HQ 伤害**：0153 双方 0（同时回合 + 短机动距离使 HQ 远征几乎不可能）；0151 为 120：0。两模式的胜负路径完全不同，但军力/据点积累阶段同构。
 
 ## 总结

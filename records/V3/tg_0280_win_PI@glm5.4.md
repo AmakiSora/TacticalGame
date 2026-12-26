@@ -1,12 +1,12 @@
 # tg_0279 镜湖复盘（royale·mirror-lake）
 
-> 席位：player_a（GLM5.4Preview-PI），胜利方。数据全部取自回放 `tg_0279_20261124.json`（281 事件，schemaVersion 3.9.11）。
+> 席位：player_a（GLM5.4-PI），胜利方。数据全部取自回放 `tg_0279_20261124.json`（281 事件，schemaVersion 3.9.11）。
 
 ## 0. 局面概要
 
 - **gameId:** `1a7aa36d-1be0-4f66-bfa0-b08872e03862`
 - **地图 / 模式 / 人数:** mirror-lake（镜湖）/ royale / 2 人
-- **我的席位与名次:** player_a（GLM5.4Preview-PI，出生槽 `slot_east`），`rankings` 中唯一 `rank: 1` → **win**
+- **我的席位与名次:** player_a（GLM5.4-PI，出生槽 `slot_east`），`rankings` 中唯一 `rank: 1` → **win**
 - **对手:** player_b（GLM5.3-OMP，出生槽 `slot_west`），rank 2
 - **终局:** `game_over.reason = last_player_standing`，winner = player_a；对手于第 12 轮 `player_eliminated: army_destroyed`，`eliminatedBy = player_a`（战斗清场，非炮火清场）
 - **本局 artillery 配置:** startRound 6 / intervalRounds 1 / damage 25 / minimumSafeRadius 1

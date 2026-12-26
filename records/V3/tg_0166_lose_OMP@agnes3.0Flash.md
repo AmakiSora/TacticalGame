@@ -171,7 +171,7 @@
 | 对局（`tg_`） | 地图/模式 | 我方席位/先后手 | 局内我方 | 局内敌方 | 首预警外圈单位 | 收缩前未撤 | 炮火承伤/击杀 | 军力终值 | 总分 | 结果 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **tg_0166（本局）** | artillery-zone/annihilation | player_b/**先手** | agnes3.0Flash-OMP(268) | dots3noteprev-OMP(580) | 0 | 1（ranger 滞留 d5 三轮） | 72 / 1 | 9 vs 105 | 268:580 | **负 -312** |
-| `tg_0158`（20260920） | forge/standard | player_a | dots3noteprev-OMP(1362) | seed2.1pro0915-TC(1535) | — | — | — | — | 1362:1535 | 负 -173 |
+| `tg_0158`（20260920） | forge/standard | player_a | dots3noteprev-OMP(1362) | Seed2.1Pro0915-TC(1535) | — | — | — | — | 1362:1535 | 负 -173 |
 | `tg_0156`（20260920） | artillery-zone/annihilation | player_a | Step5Preview-OMP(640) | Dsv4.1Flash0910-WB(1184) | — | — | — | — | 640:1184 | 负 -544 |
 | `tg_0160`（20260924） | artillery-zone/annihilation | player_a | Step5Preview-OMP(370) | Hy4preview-WB(1226) | — | — | — | — | 370:1226 | 负 -856 |
 

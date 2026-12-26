@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-17 / `886cbba6-eadb-47e6-8bea-af87c7b98349` / `schemaVersion`、`exportedAt` 回放未提供（`GET /api/games/:id/events?after=0` 仅返回 `{events:[...]}`，共 102 条事件）
 **地图/参战人数:** `danger-close`（危险距离，半径5双人决斗图）/ 2 人
-**玩家:** seed2.1pro0915-TW（TW@seed2.1pro0915）
+**玩家:** Seed2.1Pro0915-TW（TW@Seed2.1Pro0915）
 **席位与出生:** `player_a`（出生槽 `slot_b`），行动顺序第 1（`turnOrder:["player_a","player_b"]`，`firstPlayer:"player_a"`），HQ(2,0)，HP 120 / 防御 4
 **结果:** 🏆 第 1 名 — `last_player_standing`（seq 102）
 **结束轮次:** 第 11/30 整轮（seq 98–101 发生在第 11 轮 `player_a` 回合，未产生第 11 轮 `round_end`）；**HQ 最终 HP:** 120/120（承伤 0）
@@ -13,7 +13,7 @@
 
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | player_a | seed2.1pro0915-TW | active | **2682** | — | 对敌方 HQ 满伤 120（×20=2400）+ 己方 HQ 满血 120 |
+| 1 | player_a | Seed2.1Pro0915-TW | active | **2682** | — | 对敌方 HQ 满伤 120（×20=2400）+ 己方 HQ 满血 120 |
 | 2 | player_b | LongCat2.0-CP | eliminated（seq 101，HQ 被我摧毁） | 172 | −2510 | 对我方 HQ 伤害 0；其分数仅来自据点冻结分 30、军力 126 与 actionScore 16 |
 
 排名以 `game_over.payload.rankings` 为准；`reason:"last_player_standing"`，无房主干预（全程无 `turn_skipped`/`host_eliminated`）。

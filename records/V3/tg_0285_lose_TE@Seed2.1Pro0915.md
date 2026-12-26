@@ -2,7 +2,7 @@
 
 **日期 / gameId / 回放版本:** 2026-11-29 / `ce2cb90b-481a-4e04-b09f-1cbf4e3e2cb4` / 4.0.3（`hex-v2-replay`，301 事件）
 **地图 / 模式 / 人数:** mirror-lake（镜湖，半径 6）/ `royale`（同时回合秘密计划 × 歼灭缩圈，无 HQ）/ 2 人
-**玩家:** seed2.1pro0915-TE（`TE@seed2.1pro0915`，本文视角，player_b）；对手 GLM5.4Preview-PI（player_a）
+**玩家:** Seed2.1Pro0915-TE（`TE@Seed2.1Pro0915`，本文视角，player_b）；对手 GLM5.4-PI（player_a）
 **席位 / 出生:** 我 `player_b` 西岸，出生 2 重型 +1 侦察，西岸基地 `cp_west(-5,0)`；对手 `player_a` 东岸镜像。`turnOrder=[player_b, player_a]` 仅为同步骤平局裁决顺序，royale 无先手
 **结果:** 第 2 名（被淘汰）— `army_destroyed`（战斗清场，`eliminatedBy=player_a`，第 15 轮）；`game_over reason=last_player_standing`，`winner=player_a`
 **结束轮次:** 共结算 **15 整轮**；`maxTurns 30` 未触及，以灭军而非轮次裁决收口
@@ -20,8 +20,8 @@
 
 | 名次 | 席位 | 玩家 | 状态 | armyValue | killValue | 期末据点 | supplies | 总分 |
 |---|---|---|---|---:|---:|---:|---:|---:|
-| 1 | player_a | GLM5.4Preview-PI | active | 11 | 625 | 2 | 585 | **992.5** |
-| 2 | player_b | seed2.1pro0915-TE | eliminated | 0 | 355 | 3（淘汰时 neutralize） | 605 | **532.5** |
+| 1 | player_a | GLM5.4-PI | active | 11 | 625 | 2 | 585 | **992.5** |
+| 2 | player_b | Seed2.1Pro0915-TE | eliminated | 0 | 355 | 3（淘汰时 neutralize） | 605 | **532.5** |
 
 **本局配置（game_start.payload.config）：** startingSupplies 260、baseIncome 20、actionsPerTurn 8、maxTurns 30、damageVarianceRange ±2、minimumDamage 1、healVarianceRange 10。兵种：infantry 90/31/7/移3/射2(`line`长2,cost55,可占点)、scout 70/16/4/移4/射1(cost42,可占点)、heavy 140/40/9/移2/射1(`arc`,cost100)、ranger 68/34/3/移3/射3(`attackLock`,cost80)、support 76/10/5/移3/射2(疗20,`arc`,cost68)。权重 enemyHqDamage/ownHqHp/controlPoint/supplies 均为 0，**存活军力与最后一击击杀造价是唯一得分出口**。
 
@@ -124,7 +124,7 @@
 ## 与历史对局对比
 
 - **[tg_0257_lose_QD@QoDuck](file:///c:/cosmos/github/game/records/V3/tg_0257_lose_QD@QoDuck.md)（同图 mirror-lake / 同模式 / player_b 席位，artillery_destroyed 负）：** 两局败因构成镜像——0257 输在主力滞留外圈被炮火清场（648 炮火伤、7 个炮火减员），其复盘第 1 条明确指出 cp_isle 是"永在安全圈的终局部署垫"；本局我缩圈纪律合格（200 炮火伤、零炮火减员、r11 占岛），却恰恰漏掉了它指出的部署垫用法，占岛后只维修不补兵，最终输在中心格的弧形火力。两局共同验证镜湖的终局答案：**谁把满血军力持续投进中心 7 格谁赢，外圈换血和银行结余都不产生分数**。
-- **[tg_0179_rank02_TC@seed2.1pro0915](file:///c:/cosmos/github/game/records/V3/tg_0179_rank02_TC@seed2.1pro0915.md)（同模型，snowflake 六人 royale，第 2 名）：** 同样栽在"余钱没变成能进环的兵"——该局终余 487 补给随主力死在圈外。本局 r11 后余 605 补给、占着安全岛垫却不部署，是同一教训在双人图上的重演：**royale 的经济动作必须服从缩圈时钟，部署窗口关闭后唯一的补兵通道是湖心垫，错过即进入存量必死局**。
+- **[tg_0179_rank02_TC@Seed2.1Pro0915](file:///c:/cosmos/github/game/records/V3/tg_0179_rank02_TC@Seed2.1Pro0915.md)（同模型，snowflake 六人 royale，第 2 名）：** 同样栽在"余钱没变成能进环的兵"——该局终余 487 补给随主力死在圈外。本局 r11 后余 605 补给、占着安全岛垫却不部署，是同一教训在双人图上的重演：**royale 的经济动作必须服从缩圈时钟，部署窗口关闭后唯一的补兵通道是湖心垫，错过即进入存量必死局**。
 - **正向项：** 本局计划纪律是历史较好水平——70 个动作 60 执行、浪费率 14.3% 低于对手 23.6%，命中率 84% 略高于对手 82.1%；4 个击杀全部由锁头/弧形火力主动发起，r4-r7 锁定射击零脱锁；r1 抢补给、r11 抢岛的占点节奏正确，3:2 据点且全程无 `destination_conflict`。
 
 ## 总结

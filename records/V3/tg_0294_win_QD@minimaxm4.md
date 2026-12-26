@@ -14,7 +14,7 @@
 | 名次 | 席位 | 状态 | 总分 | HQ HP | 据点 | 决定性优势 |
 |---|---|---|---:|---:|---:|---|
 | 1 | `player_b`（MiniMaxM4-QD） | active | **2517.25** | 200 | 13 | 据点流量持有 13.10 对 9.30（+3.8/轮）+ 军力价值 530 对 469 |
-| 2 | `player_a`（seed2.1pro0915-GB） | active | 2234.75 | 200 | 11 | 击杀造价 322 对 154（+168），但被据点与军力两项抵消 |
+| 2 | `player_a`（Seed2.1Pro0915-GB） | active | 2234.75 | 200 | 11 | 击杀造价 322 对 154（+168），但被据点与军力两项抵消 |
 
 **分差 282.5 分。** 按权重拆解（`controlPoint 75 / flowRatio 0.7 / armyValue 2 / ownHqHp 2 / enemyHqDamage 1 / killValue 0.5 / supplies 0`）：
 

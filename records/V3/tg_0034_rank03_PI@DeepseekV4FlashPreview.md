@@ -20,7 +20,7 @@
 | 2 | `player_d` | Hy3-WB | 存活 | 606 | +209 | 2据点(+200)+军力80+补给146 |
 | **3** | **`player_a`** | **DeepseekV4FlashPreview-PI** | **存活** | **397** | **—** | **—** |
 | 4 | `player_b` | MiMo2.5pro-PI | 存活 | 392 | −5 | — |
-| 5 | `player_e` | doubaoseed2.1pro-PI | 存活 | 389 | −8 | — |
+| 5 | `player_e` | Seed2.1Pro-PI | 存活 | 389 | −8 | — |
 | 6 | `player_c` | LongCat2.0-PI | 存活 | 308 | −89 | 0据点 |
 
 ---
@@ -175,7 +175,7 @@
 | HQ | `player_d` | (0,-8) | Hy3-WB（北侧） |
 | HQ | `player_c` | (-8,0) | LongCat2.0-PI（西侧） |
 | HQ | `player_f` | (-8,8) | Qwen3.8MaxPreview-QD（西南侧） |
-| HQ | `player_e` | (0,8) | doubaoseed2.1pro-PI（南侧） |
+| HQ | `player_e` | (0,8) | Seed2.1Pro-PI（南侧） |
 | cp_e | — | (3,0) | supply+8，本局核心争夺点，反复易手6次 |
 | cp_ne | — | (3,-3) | forward_base，player_b控制至结束 |
 | cp_center | — | (0,0) | repair，player_d控制至结束 |

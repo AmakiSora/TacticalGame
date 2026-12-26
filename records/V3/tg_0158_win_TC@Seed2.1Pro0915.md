@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-20 / `7134c4ed-ae9b-464a-9969-8bf1cf0e6969`（落盘名 `tg_0158_20260920.json`）/ `schemaVersion` 3.5.5（`format: hex-v2-replay`，`eventCount 171`，`exportedAt 2026-09-20T11:56:43.206Z`）
 **地图/参战人数:** `forge`（熔炉重铸，六角 pointy-top 半径 6 对称图：中央熔炉墙十字 7 个 blocker `(-1,0)(0,0)(1,0)(0,-1)(0,1)(2,-1)(-2,1)` 阻断直通，4 个 water `(-4,-2)(4,2)(-5,1)(5,-1)`，共 11 个非 plain 格，地图描述明示"直通需重装爆破开路"）/ 2 人；**模式:** `standard`
-**玩家:** seed2.1pro0915-TC（`TC`@seed2.1pro0915）
+**玩家:** Seed2.1Pro0915-TC（`TC`@Seed2.1Pro0915）
 **席位与出生:** `player_b`，行动顺序第 **2**（后手，`turnOrder: ["player_a","player_b"]`，`firstPlayer: player_a`），HQ **(-5,5)**（`b057bb4a`），HP 100/100、def 3
 **对手:** `player_a` = dots3noteprev-OMP（房主，`OMP`@dots3noteprev），行动顺序第 1（先手），HQ **(5,-5)**（`19d4a341`）HP 100/100、def 3
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 10 整轮，双方均存活，按六项裁决分裁定 **1535 : 1362**）
@@ -22,7 +22,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_b`（我） | seed2.1pro0915-TC（TC@seed2.1pro0915） | active | **1535** | — | 存活军力 **472:352**（10 单位 : 7 单位，+240 分）；actionScore **100:78**；击杀 **3:2** |
+| 🥇 1 | `player_b`（我） | Seed2.1Pro0915-TC（TC@Seed2.1Pro0915） | active | **1535** | — | 存活军力 **472:352**（10 单位 : 7 单位，+240 分）；actionScore **100:78**；击杀 **3:2** |
 | 🥈 2 | `player_a` | dots3noteprev-OMP（房主，OMP@dots3noteprev） | active | **1362** | **−173** | 剩余补给 **155:66**（+89 分）；据点 3:3、HQ 项双方完全持平 |
 
 > 权威来源 `game_over.payload.rankings`（seq=171）：`player_b rank 1 / 1535`，`player_a rank 2 / 1362`，`reason: turn_limit_score`，`roundNumber 10`。
@@ -200,8 +200,8 @@ R8 我把敌方 (-3,0) 步兵磨到 10 血，其支援在 (-2,-2)（R9 才移动
 
 | 对局 | 地图/模式 | 席位/先后手 | 击杀 | 伤害 | 军力 | 据点 | 结果 |
 |---|---|---|---|---|---|---|---|
-| **tg_0158（本局）** TC@seed2.1pro0915 | **forge** / standard | player_b / **后手** | **3:2 赢** | **362:317 赢** | **472:352 赢** | 3:3 | **+173 胜** |
-| `tg_0157_lose_TC@seed2.1pro0915`（2026-09-20，我，同日早些） | dual-lanes / standard | player_b / 先手 | 8:5 赢 | 858:756 赢 | 311:329 输 | 2:4 输 | −174 负 |
+| **tg_0158（本局）** TC@Seed2.1Pro0915 | **forge** / standard | player_b / **后手** | **3:2 赢** | **362:317 赢** | **472:352 赢** | 3:3 | **+173 胜** |
+| `tg_0157_lose_TC@Seed2.1Pro0915`（2026-09-20，我，同日早些） | dual-lanes / standard | player_b / 先手 | 8:5 赢 | 858:756 赢 | 311:329 输 | 2:4 输 | −174 负 |
 | `tg_0056`（2026-07-28，forge 同图） | forge / standard | — | — | — | 181:0 | **6:0** | +1956 胜（HQ 摧毁） |
 | `tg_0043`（2026-07-24，forge 同图） | forge / standard | — | — | — | — | 435cebe6 分差 81 | turn_limit_score |
 

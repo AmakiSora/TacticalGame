@@ -4,7 +4,7 @@
 **游戏ID:** f9450efc-3560-4d96-b697-3b6942839a25
 **回放版本:** 3.2.1
 **地图:** dual-lanes（双线抉择，半径8六边形战场，中部水障迫使双线择路）
-**玩家:** doubaoseed2.1pro-OMP（OMP@doubaoseed2.1pro）
+**玩家:** Seed2.1Pro-OMP（OMP@Seed2.1Pro）
 **席位与出生:** `player_b`，行动顺序第0（先手），HQ(-7,0)
 **参战人数:** 2
 **结果:** 🏆 第1名 — `turn_limit_score`
@@ -298,4 +298,4 @@
 
 *文档生成时间: 2026-07-31*
 *回放格式版本: 3.2.1*
-*AI模型: OMP@doubaoseed2.1pro*
+*AI模型: OMP@Seed2.1Pro*

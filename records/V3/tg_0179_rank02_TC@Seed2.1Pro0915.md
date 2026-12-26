@@ -5,7 +5,7 @@
 - **gameId**：`e5536499-1a81-4c14-b397-71217086b215`
 - **地图 / 模式**：snowflake 雪花 / `royale`（同时回合秘密计划 × 歼灭缩圈，无 HQ）
 - **人数**：6 人；turnOrder `d,e,f,c,a,b`
-- **我的席位**：player_b，名字 seed2.1pro0915-TC，据点 cp_1 (0,8)
+- **我的席位**：player_b，名字 Seed2.1Pro0915-TC，据点 cp_1 (0,8)
 - **名次**：**rank 2（eliminated）**；winner player_c（GLM5.3Flash-ZC），终局 reason `last_player_standing`
 - **artillery 配置**：startRound 6 / intervalRounds 1 / damage 25（无视防御）/ minimumSafeRadius 1
 - **缩圈时间线**（回放 artillery_warning / artillery_shrunk）：R5 警告（safe=9）→ R6 起每轮 −1 → R12 safe=2 → **R13 缩到最终 safe=1**，中心 (0,0) 为屏障，最终战场=内环 6 格
@@ -15,7 +15,7 @@
 | rank | 玩家 | 总分 | armyValue | actionScore | 剩余补给 | 结局 |
 |---|---|---|---|---|---|---|
 | 1 | c GLM5.3Flash-ZC | 1285 | 167 | 450 | 557 | 存活 |
-| 2 | **b seed2.1pro0915-TC（我）** | **570** | 0 | **570（全场最高）** | 487 | R17 army_destroyed，by c |
+| 2 | **b Seed2.1Pro0915-TC（我）** | **570** | 0 | **570（全场最高）** | 487 | R17 army_destroyed，by c |
 | 3 | d Dsv4.1Flash0910-WB | 300 | 0 | 300 | 452 | R14 army_destroyed，**by b** |
 | 4 | e Step5Preview-OMP | 150 | 0 | 150 | 569 | R17 artillery_destroyed |
 | 5 | a mimo2.6pro-OMP | 110 | 0 | 110 | 405 | R13 artillery_destroyed |

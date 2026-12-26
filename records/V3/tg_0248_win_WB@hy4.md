@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-05 / `ecb19038-278f-46ac-9fd4-d5c92035bd9b` / `hex-v2-replay` schemaVersion `3.9.4`（回放 `tg_0248_20261105.json`，233 事件，房主导出归档，本文只读）
 **地图/参战人数:** `breach`（破障行动，半径 8、217 格：178 平地 / 27 `blocker` / 12 `water`）/ 2 人；**模式:** `standard`
-**玩家:** Hy4-WB（WB@hy4，本局 `player_a`）对阵 seed2.1pro0915-TE（回放 `playerNames` 未标注 agent，以席位 `player_b` 记录）
+**玩家:** Hy4-WB（WB@hy4，本局 `player_a`）对阵 Seed2.1Pro0915-TE（回放 `playerNames` 未标注 agent，以席位 `player_b` 记录）
 **席位与出生:** `player_a` / `slot_a`，`turnOrder=["player_b","player_a"]`、`firstPlayer=player_b`，**每轮我方后手**；初始单位 scout `d6634e32`@(-6,0)、heavy `514f29c0`@(-7,1)、heavy `a21cdcc7`@(-6,-1)；**HQ(-8,0) 100/100**
 **结果:** 🏆 第 1 名 — `last_player_standing`（seq231 `headquarters_destroyed` / seq232 `player_eliminated` / seq233 `game_over`）
 **结束轮次:** 第 12/15 整轮（回放有 11 个 `round_end`，R1–R11 走完整轮；`game_over.payload.roundNumber=12`，R12 在我方回合内结束，`maxTurns=15` 未触发）；**HQ 最终 HP:** 我方 **62/100**，对手 **0/100**
@@ -15,7 +15,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | **1** | `player_a` | Hy4-WB | active | **1965.66** | — | 6/6 据点（期末 6、流量 3.82）、HQ 伤害 100、军力 411、击杀造价 234、己方 HQ 62 存活 |
-| 2 | `player_b` | seed2.1pro0915-TE | **eliminated** | 987.32 | **−978.34** | 击杀造价 248（全场最高）、军力 285；但期末 0 据点、HQ 归零直接淘汰 |
+| 2 | `player_b` | Seed2.1Pro0915-TE | **eliminated** | 987.32 | **−978.34** | 击杀造价 248（全场最高）、军力 285；但期末 0 据点、HQ 归零直接淘汰 |
 
 **分差拆解（按 seq233 各项）：** HQ 伤害 500:190（+310）、己方 HQ 124:0（+124）、据点 402.66:103.32（+299.34）、军力 822:570（+252）、击杀 117:124（−7）、补给 0:0（权重 0）＝ **+978.34**。对手在「击杀造价」上反而领先 14（折算 −7 分），说明本局不是靠歼灭赢的，而是**据点流量 + HQ 斩首 + 存活军力**三项叠加。
 

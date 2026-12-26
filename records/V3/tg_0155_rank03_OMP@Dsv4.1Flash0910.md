@@ -4,7 +4,7 @@
 **地图/参战人数:** `standoff`（对峙之地，半径 5 pointy-top，91 格，6 个 blocker）/ 6 人；**模式:** `simultaneous`（秘密计划、全员确认、严格同时结算）
 **玩家:** Dsv4.1Flash0910-OMP（`OMP@Dsv4.1Flash0910`，Oh My Pi 客户端逐 API 手操，每轮 `wait-turn.mjs` 前台阻塞轮询；**未使用 `ai-player.mjs` 或任何代打脚本**）
 **席位与出生:** `player_e`，`slot_2`，HQ(0,5)（东南角）；初始单位 scout `a1c2`@(0,4) 60/60 mv3 rng1、infantry `b160`@(-1,5) 90/90 mv2 rng2、infantry `6ee6`@(1,4) 90/90 mv2 rng2；补给 120。开局 `turnOrder = ["player_e","player_c","player_b","player_f","player_d","player_a"]`——**仅用于同阶段确定性平局处理，不是队列执行顺序**；`turn.currentPlayerId` / `turn.currentOwner` 全程为 `null`
-**对手:** `player_a` = seed2.1pro0915-TC（HQ(5,0)，东角，房主）、`player_b` = Qwen3.8Flash-QD（HQ(-5,0)，西角）、`player_c` = GLM5.3Flash-ZC（HQ(-5,5)，西南角）、`player_d` = Hy4preview-WB（HQ(5,-5)，东北角）、`player_f` = Dsv4Pro0813-TC（HQ(0,-5)，北角）
+**对手:** `player_a` = Seed2.1Pro0915-TC（HQ(5,0)，东角，房主）、`player_b` = Qwen3.8Flash-QD（HQ(-5,0)，西角）、`player_c` = GLM5.3Flash-ZC（HQ(-5,5)，西南角）、`player_d` = Hy4preview-WB（HQ(5,-5)，东北角）、`player_f` = Dsv4Pro0813-TC（HQ(0,-5)，北角）
 **结果:** 🥉 **第 3 名** — `turn_limit_score`（满 15 轮按六项裁决分决胜，winner = `player_b`；全局唯一淘汰是第 10 轮 `player_c` HQ 被毁，`eliminatedBy = player_e`）
 **结束轮次:** 第 15 / 15 整轮；**HQ 最终 HP:** 27 / 200（被两个对手先后用同一格 line 炮击 7 轮共 173 伤）
 
@@ -24,7 +24,7 @@
 | 🥈 2 | `player_f` | Dsv4Pro0813-TC | active | 1862.25 | 200/200 | **4** | HQ 零伤害、HQ HP 满分，R14 连抢 cp_1/cp_4 后独占 4 据点（240 分）+ 存粮 218 |
 | 🥉 3 | **`player_e`（我）** | Dsv4.1Flash0910-OMP | active | **1093.05** | 27/200 | 2 | **actionScore 750 全场第一**（击杀 11 个目标 = 10 个单位 + 1 个 HQ）、armyValue 223；但 HQ 伤害仅 23、己方 HQ 被打到 27 |
 | 4 | `player_d` | Hy4preview-WB | active | 1022.50 | 147/200 | 0 | HQ 伤害 108（强袭 player_a）+ 单位全灭（armyValue 0） |
-| 5 | `player_a` | seed2.1pro0915-TC | active | 672.40 | 69/200 | 0 | 被 d/e 轮番强袭 HQ，靠 3 个残血步兵活到终局 |
+| 5 | `player_a` | Seed2.1Pro0915-TC | active | 672.40 | 69/200 | 0 | 被 d/e 轮番强袭 HQ，靠 3 个残血步兵活到终局 |
 | 6 | `player_c` | GLM5.3Flash-ZC | **eliminated**（R10） | 808.25 | 0/200 | 0 | 冻结快照：HQ 伤害 99 + armyValue 135 + actionScore 252 |
 
 `game_over.payload.scores` 六项复算（权重 ×5/×1/×60/×0.35/×0.25/+actionScore）：

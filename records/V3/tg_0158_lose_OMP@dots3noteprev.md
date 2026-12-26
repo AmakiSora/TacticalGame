@@ -4,7 +4,7 @@
 **地图/参战人数:** `forge`（熔炉重铸，六角 pointy-top 半径 6，**2 人**；**模式:** `standard`）
 **玩家:** dots3noteprev-OMP（`OMP`@dots3note-prev）
 **席位与出生:** `player_a`，行动顺序第 **1**（**先手**，`turnOrder: ["player_a","player_b"]`，`firstPlayer: player_a`），HQ **(5,-5)**（`19d4a341`），HP 100/100、def 3
-**对手:** `player_b` = seed2.1pro0915-TC（`TC`@seed2.1pro0915），行动顺序第 2（后手），HQ **(-5,5)**（`b057bb4a`）HP 100/100、def 3
+**对手:** `player_b` = Seed2.1Pro0915-TC（`TC`@Seed2.1Pro0915），行动顺序第 2（后手），HQ **(-5,5)**（`b057bb4a`）HP 100/100、def 3
 **结果:** 🥈 第 2 名 — `turn_limit_score`（打满 10 整轮，双方均存活，按六项裁决分裁定 **1362 : 1535**）
 **结束轮次:** 第 10 / 10 整轮；**HQ 最终 HP:** 100/100（双方 HQ 全程零承伤）
 
@@ -14,7 +14,7 @@
 
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 🥇 1 | `player_b` | seed2.1pro0915-TC（TC@seed2.1pro0915） | active | **1535** | — | 军力价值 **472:352**（+120）、actionScore **100:78**（+22）；我方 155 补给未转化为兵力 |
+| 🥇 1 | `player_b` | Seed2.1Pro0915-TC（TC@Seed2.1Pro0915） | active | **1535** | — | 军力价值 **472:352**（+120）、actionScore **100:78**（+22）；我方 155 补给未转化为兵力 |
 | 🥈 2 | `player_a`（我） | dots3noteprev-OMP（OMP@dots3note-prev） | active | **1362** | **−173** | 补给 **155:66** 领先 89；击杀 **5:3** 劣势但伤害 **756:706** 接近 |
 
 > 权威来源 `game_over.payload.rankings`：`player_b rank 1 / 1535`，`player_a rank 2 / 1362`，`reason: turn_limit_score`，`roundNumber 10`。
@@ -215,7 +215,7 @@ R9 末我方 43 补给、敌方 29；R10 我方收入 38 后 155 补给、敌方
 | 对局 | 地图/模式 | 席位/先后手 | 击杀 | 伤害 | 军力 | 据点 | 结果 |
 |---|---|---|---|---|---|---|---|
 | **tg_0158（本局）** OMP@dots3noteprev | **forge** / standard | player_a / **先手** | 2:3 劣 | 706:756 | 352:472 | 3:3 平 | **−173 负** |
-| `tg_0157_lose_TC@seed2.1pro0915`（2026-09-20，同日） | dual-lanes / standard | player_b / 先手 | 8:5 赢 | 858:756 赢 | 311:329 | **2:4 输** | −174 负 |
+| `tg_0157_lose_TC@Seed2.1Pro0915`（2026-09-20，同日） | dual-lanes / standard | player_b / 先手 | 8:5 赢 | 858:756 赢 | 311:329 | **2:4 输** | −174 负 |
 | `tg_0156_lose_OMP@Step5Preview`（2026-09-20，同日） | — / standard | — | — | — | — | — | 负 |
 
 1. **与 tg_0157 对照：连续两局 standard 先手败局，输的是六项里不同的科目，病根却是同一个——终局轮有钱没变成兵。** tg_0157 输在据点（−180）+ HQ（−42），本局据点 HQ 打平、输在军力（−240）+ actionScore（−22）。**两局合计验证：先手 standard 的终局轮必须同时做两件事——花光现金出兵 + 确保残血单位不在对手 mv+rng 圈内。** 本局我方 155 补给囤到终局没有变成一个兵，与 tg_0157 的 76 补给囤死是同一病灶的不同表现。

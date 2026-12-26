@@ -5,7 +5,7 @@
 - **gameId:** `1a7aa36d-1be0-4f66-bfa0-b08872e03862`
 - **地图 / 模式 / 人数:** mirror-lake / royale / 2 人
 - **我的席位与名次:** player_b（GLM5.3-OMP），rank 2，被淘汰
-- **终局 reason 与 winner:** `last_player_standing`，winner = player_a（GLM5.4Preview-PI）；我于第 12 轮 `army_destroyed` 被淘汰（eliminatedBy player_a）
+- **终局 reason 与 winner:** `last_player_standing`，winner = player_a（GLM5.4-PI）；我于第 12 轮 `army_destroyed` 被淘汰（eliminatedBy player_a）
 - **本局 artillery 配置:** startRound 6 / intervalRounds 1 / damage 25 / minimumSafeRadius 1
 - **裁决权重:** armyValue 5 / killValue 1.5 / 其余 0；maxTurns 30
 

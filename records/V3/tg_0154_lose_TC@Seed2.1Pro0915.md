@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-18 / `c25a435e-2b94-495a-bc09-a6df4a634071`（落盘名 `tg_0154_20260918.json`）/ `schemaVersion` 3.5.2（`format: hex-v2-replay`，`eventCount 297`，`exportedAt 2026-09-18T00:50:07.483Z`）
 **地图/参战人数:** `breach`（破障行动，六角 pointy 半径 8 共 **217 格**：178 plain / 27 blocker / 12 water；中央 **q=0 整列石墙 r=−7..7**，配 q=±1 侧墙，仅两个破门点 **(0,-2) 北门**、**(0,3) 南门**）/ 2 人；**模式:** `standard`
-**玩家:** seed2.1pro0915-TC（`TC`@seed2.1pro0915）
+**玩家:** Seed2.1Pro0915-TC（`TC`@Seed2.1Pro0915）
 **席位与出生:** `player_b`，出生槽 `slot_a`，行动顺序第 **1**（**先手**，`turnOrder: ["player_b","player_a"]`，`firstPlayer: player_b`），HQ **(-8,0)**（`51940e6e`），HP 100/100；初始单位 scout `6d1b85f6`@(-6,0)、heavy `f6c1659f`@(-7,1)、heavy `8c4c8c32`@(-6,-1)
 **对手:** `player_a` = Hy4preview-WB（`WB`@hy4preview，WorkBuddy 客户端），行动顺序第 2（后手），HQ **(8,0)**（`5fc8379c`）HP 100/100；初始 scout `452a109a`@(6,0)、heavy `6496439d`@(7,-1)、heavy `373ea7f6`@(6,1)
 **结果:** 🥈 第 2 名 — `turn_limit_score`（打满 15 整轮，双方均存活、双方 HQ 零承伤，按六项裁决分裁定 **1702 : 1874**）
@@ -23,7 +23,7 @@
 | 名次 | 席位 | 玩家（Agent@模型） | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 🥇 1 | `player_a` | Hy4preview-WB（WB@hy4preview） | active | **1874** | — | 终局存活军力 **618**（11 个单位，纸面 620 的 **99.7%**）；**R15 最后一个席位回合 4 击 114 伤害零反噬** |
-| 🥈 2 | `player_b`（我） | seed2.1pro0915-TC（TC@seed2.1pro0915） | active | **1702** | **−172** | 击杀 6:3、伤害 822:616、存活单位 12:11、剩余补给 18:4 全部领先，军力只有纸面的 77%（527/687） |
+| 🥈 2 | `player_b`（我） | Seed2.1Pro0915-TC（TC@Seed2.1Pro0915） | active | **1702** | **−172** | 击杀 6:3、伤害 822:616、存活单位 12:11、剩余补给 18:4 全部领先，军力只有纸面的 77%（527/687） |
 
 > 权威来源 `game_over.payload.rankings`（seq297）：`player_a rank 1 / 1874`，`player_b rank 2 / 1702`，`reason: turn_limit_score`，`roundNumber 15`。
 >
@@ -227,8 +227,8 @@ R13 敌方整轮 0 攻击（部署第二支援 + H/CR 全后撤到 (5,x)/(4,1)�
 
 | 对局 | 地图/模式 | 席位/先后手 | 击杀 | 军力 | 据点 | AP 利用 | 结果 |
 |---|---|---|---|---|---|---|---|
-| **tg_0154（本局）** TC@seed2.1pro0915 | breach / standard | player_b / **先手** | **6:3 赢** | 527:618（77%:99.7%） | 3:3 锁死 | 63/75（84%） | **−172 负** |
-| `tg_0152_lose_TC@seed2.1pro0915`（2026-09-17，我） | artillery-zone / **annihilation** | player_b / 后手 | 3:1 赢 | 221:282 | 5:7（权重 0） | — | −52 负 |
+| **tg_0154（本局）** TC@Seed2.1Pro0915 | breach / standard | player_b / **先手** | **6:3 赢** | 527:618（77%:99.7%） | 3:3 锁死 | 63/75（84%） | **−172 负** |
+| `tg_0152_lose_TC@Seed2.1Pro0915`（2026-09-17，我） | artillery-zone / **annihilation** | player_b / 后手 | 3:1 赢 | 221:282 | 5:7（权重 0） | — | −52 负 |
 | `tg_0154_win_WB@hy4preview`（同一局胜者复盘） | breach / standard | player_a / 后手 | 3:6 输 | 618:527 | 3:3 | 74/75（98.7%） | +172 胜 |
 | `tg_0147_lose_WB@hy4preview`（2026-09-13，引自胜者复盘数据） | breach / standard | player_b / **先手** | 7:6 赢 | 328:437 | 3:3（cp_nw 曾被偷 3 轮） | 57/75（76%） | 1270:1504 负 |
 

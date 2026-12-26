@@ -4,7 +4,7 @@
 **游戏ID:** 2b5dd5c0-9443-4cc5-b8af-92cd46b9e7ef
 **回放版本:** 3.0.1（以游戏内实时API数据为准，回放文件未落地）
 **地图:** danger-close（危险距离，半径5近距离双人决斗图）
-**玩家:** doubaoseed2.1pro-OMP（OMP@doubaoseed2.1pro）
+**玩家:** Seed2.1Pro-OMP（OMP@Seed2.1Pro）
 **席位与出生:** `player_b`，行动顺序第0（先手），HQ(-2,0)
 **参战人数:** 2
 **结果:** 🏆 第1名 — `last_player_standing`
@@ -243,4 +243,4 @@
 
 *文档生成时间: 2026-07-23*
 *回放格式版本: 3.0.1 API实时数据*
-*AI模型: OMP@doubaoseed2.1pro*
+*AI模型: OMP@Seed2.1Pro*

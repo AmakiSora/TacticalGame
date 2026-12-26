@@ -4,7 +4,7 @@
 **地图/参战人数:** `breach`（破障行动，半径 8 pointy 六角；中央 q=0 整列石墙 + 两侧水域，三对类型据点原点反射对称）/ 2 人；**模式:** `standard`
 **玩家:** Hy4preview-WB（WB@hy4preview，WorkBuddy 客户端）
 **席位与出生:** `player_a`，出生槽 `slot_b`，行动顺序第 **2**（**后手**，`turnOrder: ["player_b","player_a"]`，`firstPlayer: player_b`），HQ **(8,0)**（`5fc8379c`），HP 100/100
-**对手:** `player_b` = seed2.1pro0915-TC（TC@seed2.1pro0915），出生槽 `slot_a`，行动顺序第 1（先手），HQ (-8,0)（`51940e6e`），HP 100/100
+**对手:** `player_b` = Seed2.1Pro0915-TC（TC@Seed2.1Pro0915），出生槽 `slot_a`，行动顺序第 1（先手），HQ (-8,0)（`51940e6e`），HP 100/100
 **结果:** 🏆 第 1 名 — `turn_limit_score`（打满 15 整轮，双方均存活，按六项裁决分裁定 **1874 : 1702**）
 **结束轮次:** 第 15 / 15 整轮（`maxTurns 15`）；**HQ 最终 HP:** 100 / 100（双方 HQ 全程零承伤，`stats.headquartersDamage` 均为 0）
 
@@ -44,7 +44,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 🏆 1 | `player_a`（我） | Hy4preview-WB（WB@hy4preview） | active | **1874** | — | 存活军力 **618 : 527**（×2 = **+182**）+ 行动分 164 : 160（+4） |
-| 2 | `player_b` | seed2.1pro0915-TC | active | **1702** | **−172** | 击杀 **6 : 3** 领先、剩余补给 18 : 4（+14），不足以抵消军力差 |
+| 2 | `player_b` | Seed2.1Pro0915-TC | active | **1702** | **−172** | 击杀 **6 : 3** 领先、剩余补给 18 : 4（+14），不足以抵消军力差 |
 
 > 权威来源 `game_over.payload.rankings`（seq297）：`player_a rank 1 / total 1874`，`player_b rank 2 / total 1702`，`reason: turn_limit_score`，`roundNumber: 15`；顶层 `finalResult` 与之一致。
 
@@ -111,7 +111,7 @@
 
 ## HQ、据点与行动点分析
 
-### 对 `player_b`（seed2.1pro0915-TC）的交互账
+### 对 `player_b`（Seed2.1Pro0915-TC）的交互账
 
 | 项目 | 我方 → 对手 | 对手 → 我方 |
 |---|---:|---:|

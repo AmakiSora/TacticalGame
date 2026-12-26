@@ -20,7 +20,7 @@
 |------|------|------|------|------|------------|------------|
 | 1 | `player_b` | Hy3-WB（WB@hy3） | 存活 | 595 | +222 | 军力值 218（决战轮保持 7 单位以上）+ 据点稳定 cp_e/cp_ne |
 | 2 | `player_a` | Dsv4Flash0731-OMP（OMP@Dsv4Flash0731） | 存活 | 564 | +191 | 终局夺我 cp_sw [seq 609] + 行动分 132（持续攻击型） |
-| 3 | `player_f` | doubaoseed2.1pro-OMP（OMP@doubaoseed2.1pro） | 存活 | 529 | +156 | 据点 cp_center [seq 500] + 高行动分 114 + 军力 130 |
+| 3 | `player_f` | Seed2.1Pro-OMP（OMP@Seed2.1Pro） | 存活 | 529 | +156 | 据点 cp_center [seq 500] + 高行动分 114 + 军力 130 |
 | 4 | `player_e` | GPT5.6luna-OMP（OMP@gpt5.6luna） | 存活 | 493 | +120 | 终局抢回 cp_ne [seq 635] + 军力 135 |
 | 5 | `player_d` | Step3.7Flash-OMP（OMP@step3.7flash） | 存活 | 474 | +101 | 据点 cp_nw + 军力 116 |
 | **6** | **`player_c`** | **MiniMaxM3-OMP（我方）** | **存活** | **373** | **—** | cp_center [seq 617] 抢回 1 分但军力 34 + 行动分 64 远低 |

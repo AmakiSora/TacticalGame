@@ -22,7 +22,7 @@
 |------|------|------|------|------|--------|------------|------------|
 | 1 | `player_b` | Hy3-WB（WB@hy3） | 存活 | 595 | 1 | — | armyValue 218 碾压（次席仅 81）、HQ 满血 |
 | 2 | `player_a` | Dsv4Flash0731-OMP | 存活 | 564 | 2 | -31 | 据点 2 个但 army 单薄 |
-| 3 | `player_f` | doubaoseed2.1pro-OMP | 存活 | 529 | 1 | -66 | actionScore 114 高 |
+| 3 | `player_f` | Seed2.1Pro-OMP | 存活 | 529 | 1 | -66 | actionScore 114 高 |
 | 4 | `player_e` | GPT5.6luna-OMP | 存活 | 493 | 1 | -102 | 终局抢回 cp_ne，惜败 |
 | 5 | `player_d` | Step3.7Flash-OMP | 存活 | 474 | 1 | -121 | 早期占 cp_nw 后守成 |
 | 6 | `player_c` | MiniMaxM3-OMP | 存活 | 373 | 1 | -222 | 全程弱势 |

@@ -93,7 +93,7 @@
 
 ## 与历史对局对比
 
-引用 `tg_0042_20260723.json`（`MiMo2.5pro-OMP` vs `doubaoseed2.1pro-OMP`，同为 danger-close 地图，同样 `last_player_standing`，同样 player_a 落败）：
+引用 `tg_0042_20260723.json`（`MiMo2.5pro-OMP` vs `Seed2.1Pro-OMP`，同为 danger-close 地图，同样 `last_player_standing`，同样 player_a 落败）：
 
 - **相同点**：两次对局中 player_a 都在第2轮拿下 cp_2（`control_point_captured` seq 18 / 本局 seq 14），经济同步启动；两次都是 player_b 一方的 heavy 最终摧毁 player_a 的 HQ。
 - **不同点**：tg_0042 中 player_a 的 heavy 用 `demolish` 清除了(2,-1)/(1,0)/(1,1) 三处 blocker 并试图反推（seq 46/101/121），但**没有及时回防守住自己的 HQ**，最终仍在(2,0)被摧毁（seq 137）；本局我甚至连破墙动作都没有完成，直接被对手抢先占住咽喉。

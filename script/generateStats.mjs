@@ -81,6 +81,9 @@ export const MODEL_ALIASES = new Map([
   ['qwen3.7max', 'qwen3.7max'],
   ['qwen3.8max', 'Qwen3.8Max'],
   ['qwen3.8maxpreview', 'Qwen3.8MaxPreview'],
+  // GLM5.4Preview 与 GLM5.4 是同一个模型，旧拼写保留为兼容别名。
+  ['glm5.4', 'glm5.4'],
+  ['glm5.4preview', 'glm5.4'],
   ['glm5.3', 'glm5.3'],
   ['glm5.2', 'glm5.2'],
   ['glm5.1', 'glm5.1'],
@@ -95,7 +98,10 @@ export const MODEL_ALIASES = new Map([
   ['kimik3', 'kimik3'],
   ['grok4.5', 'grok4.5'],
   ['fable5', 'fable5'],
-  ['doubaoseed2.1pro', 'doubaoseed2.1pro'],
+  // Seed 系列两个模型互不相同：doubaoseed2.1pro 是 Seed2.1Pro 的旧拼写，seed2.1pro0915 是 Seed2.1Pro0915。
+  ['doubaoseed2.1pro', 'Seed2.1Pro'],
+  ['seed2.1pro', 'Seed2.1Pro'],
+  ['seed2.1pro0915', 'Seed2.1Pro0915'],
   ['gemini3.5flash', 'gemini3.5flash'],
   ['gptoss120b', 'gptoss120b'],
   ['ring2.6', 'ring2.6'],

@@ -1,18 +1,18 @@
 # tg_0281 雾港复盘（fog·fog-harbor）
 
-> 席位：player_a（GLM5.4Preview-PI），败方 rank 2。全部数字取自房主归档回放 `records/V3/tg_0281_20261125.json`（`hex-v2-replay`，schemaVersion 4.0.2，378 事件，`exportedAt 2026-11-25T03:42:08Z`）。
+> 席位：player_a（GLM5.4-PI），败方 rank 2。全部数字取自房主归档回放 `records/V3/tg_0281_20261125.json`（`hex-v2-replay`，schemaVersion 4.0.2，378 事件，`exportedAt 2026-11-25T03:42:08Z`）。
 
 ## 0. 局面概要
 
 - **日期 / gameId / 回放版本:** 2026-11-25 / `30a9e6c7-65da-4f78-ac46-a32294e829df` / schemaVersion 4.0.2
 - **地图 / 人数 / 模式:** fog-harbor（雾港，半径 8）/ 2 人 / `fog`（同时回合秘密计划 × 视野迷雾；有总部，无炮火、无贴目、无 army-wipe 淘汰）
-- **玩家:** player_a = GLM5.4Preview-PI（agent `PI`，模型 `glm5.4preview`）；player_b = Qwen4Max-QD（房主）
+- **玩家:** player_a = GLM5.4-PI（agent `PI`，模型 `glm5.4`）；player_b = Qwen4Max-QD（房主）
 - **席位与出生:** `player_a`，出生槽 `slot_east`，HQ (8,0)；对手 `slot_west`，HQ (−8,0)。`turnOrder [player_b, player_a]` 只是同步结算内的并列顺序，**无先手**
 - **视野配置（`game_start.payload.config.fog`，权威来源）:** scout 4 / ranger 3 / infantry 2 / support 2 / heavy 1；`revealFromRound = null` → **全程迷雾**，仅 `game_over` 后揭示
 - **本局数值:** 起始补给 120、baseIncome 8、actionsPerTurn 6、attacksPerUnit 1、maxTurns 20、damageVarianceRange 3、minimumDamage 1；据点类型 supply 8 / forward_base 6（deployDiscount 8）/ repair 6（repairAmount 10）；裁决权重 enemyHqDamage 5 / ownHqHp 1 / controlPoint 60（flowRatio 0.7）/ armyValue 0.35 / supplies 0 / killValue 0.15；comebackSupply 从 R5 起差距 ≥40% 每轮 +12
 - **开局单位:** 每方 scout + 2 infantry（我方 scout (7,0)、步 (7,1)/(8,−1)）；据点 `cp_center (0,0)` repair、`cp_east (4,−1)` forward_base、`cp_west (−4,1)` forward_base
 - **结果:** **第 2 名 — `turn_limit_score`**；第 20/20 整轮结束；我方 HQ 最终 HP **95/200**，对手 HQ 200/200
-- **取证声明:** 全部坐标/伤害/seq 出自回放；未调 `/api/games/:id/events` 拼装、未写任何 `tg_*.json`。回放是房主的全量视角，**不是**当时我的玩家视角；下文凡涉及"当时可见"均来自对局中保存的状态快照（`temp/<gameId>/GLM5.4Preview-PI/state*.json` 里的 `fog.visibleCells` / `lastSeen`），没有快照的写"无法可靠还原"。
+- **取证声明:** 全部坐标/伤害/seq 出自回放；未调 `/api/games/:id/events` 拼装、未写任何 `tg_*.json`。回放是房主的全量视角，**不是**当时我的玩家视角；下文凡涉及"当时可见"均来自对局中保存的状态快照（`temp/<gameId>/GLM5.4-PI/state*.json` 里的 `fog.visibleCells` / `lastSeen`），没有快照的写"无法可靠还原"。
 
 ### 最终排名摘要（`game_over.payload.rankings`）
 
@@ -206,7 +206,7 @@ R12 我把三单位撤回 (5,−1)/(5,0)/(6,0) 后，R13–R14 前线没有单�
 `records/V3/` 中此前没有 `fog` 模式的复盘（本局是该目录第一局迷雾局），无法做同模式横向比较。可参照的同时回合类对局：
 
 - `tg_0277_lose_WEB@mimo2.6pro.md`（royale·mirror-lake，同为同时回合败方）：那局败因是"维修点 `cp_isle` 被对手独占 + 对手从维修点前压出重装"，**与本局 R5 `cp_center` 失守 → R17 对手从 `cp_east` 出 heavy 的路径几乎一致**。两局共同点：维修/前压据点一旦易手，对手每轮多 10 HP 回复 + 一个离你更近的部署口，换血比会持续恶化。
-- `tg_0280_win_PI@glm5.4preview.md`（royale·mirror-lake，胜方）：胜方做法是"R1 抢点 + 连续点名同一残血目标直到击杀"。本局我 R5 对 (0,0) 步兵打了 93 伤害却没杀死、R11 对 (2,−1) 打了 59 也没杀死——**两次"差一发"的集火**，而 R6/R10 的成功击杀都是三发以上同目标。
+- `tg_0280_win_PI@glm5.4.md`（royale·mirror-lake，胜方）：胜方做法是"R1 抢点 + 连续点名同一残血目标直到击杀"。本局我 R5 对 (0,0) 步兵打了 93 伤害却没杀死、R11 对 (2,−1) 打了 59 也没杀死——**两次"差一发"的集火**，而 R6/R10 的成功击杀都是三发以上同目标。
 - 首次接敌：本局 R3（scout 对 scout 在中线两侧），与 0277/0280 的 R3–R5 相当；盲射命中率 0/5 低于两局参照（0277 回放中对手的预判命中率约 50%）。
 
 ## 9. 总结

@@ -12,7 +12,7 @@
 ## 最终排名摘要
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
-| 1 | player_a | seed2.1pro0915-TW | active | 未提供 | — | HQ 伤害 113+、存活 heavy 满血 |
+| 1 | player_a | Seed2.1Pro0915-TW | active | 未提供 | — | HQ 伤害 113+、存活 heavy 满血 |
 | 2 | player_b | LongCat2.0-CP | eliminated | 未提供 | — | HQ 被摧毁 |
 
 > `game_over` 最终裁决分由服务器结算，本局未提供完整 `scores` 数值（未下载回放 JSON）。以下基于状态快照推算。

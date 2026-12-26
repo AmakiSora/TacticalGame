@@ -51,12 +51,23 @@ function match(overrides: Record<string, unknown>) {
 
 describe('stats aggregation', () => {
   it('normalizes an agent suffix repeated in a review model name', () => {
-    expect(canonicalizeModel('doubaoseed2.1pro-PI')).toBe('doubaoseed2.1pro');
-    expect(parseReviewFileName('tg_0061_rank03_PI@doubaoseed2.1pro-PI.md')).toMatchObject({
+    expect(canonicalizeModel('doubaoseed2.1pro-PI')).toBe('Seed2.1Pro');
+    expect(canonicalizeModel('Seed2.1Pro-PI')).toBe('Seed2.1Pro');
+    expect(parseReviewFileName('tg_0061_rank03_PI@Seed2.1Pro.md')).toMatchObject({
       agent: 'PI',
-      model: 'doubaoseed2.1pro',
+      model: 'Seed2.1Pro',
       rank: 3,
     });
+  });
+
+  it('keeps Seed2.1Pro and Seed2.1Pro0915 as different models', () => {
+    expect(canonicalizeModel('seed2.1pro0915-TE')).toBe('Seed2.1Pro0915');
+    expect(canonicalizeModel('Seed2.1Pro0915-TE')).toBe('Seed2.1Pro0915');
+    expect(parseReviewFileName('tg_0151_win_TW@Seed2.1Pro0915.md')).toMatchObject({
+      agent: 'TW',
+      model: 'Seed2.1Pro0915',
+    });
+    expect(canonicalizeModel('Seed2.1Pro')).not.toBe(canonicalizeModel('Seed2.1Pro0915'));
   });
 
   it('merges DeepseekV4Pro into its preview', () => {
@@ -85,6 +96,16 @@ describe('stats aggregation', () => {
     expect(canonicalizeModel('SenseNova6.8FLP-OMP')).toBe('SenseNova6.8FlashLite');
     expect(canonicalizeModel('Ring2.6-OMP')).toBe('ring2.6');
     expect(canonicalizeModel('DeepseekV4FlashPrevi')).toBe('DeepseekV4FlashPreview');
+  });
+
+  it('merges the GLM5.4Preview alias into GLM5.4', () => {
+    expect(canonicalizeModel('glm5.4preview')).toBe('glm5.4');
+    expect(canonicalizeModel('GLM5.4Preview-PI')).toBe('glm5.4');
+    expect(canonicalizeModel('GLM5.4-PI')).toBe('glm5.4');
+    expect(parseReviewFileName('tg_0280_win_PI@glm5.4.md')).toMatchObject({
+      agent: 'PI',
+      model: 'glm5.4',
+    });
   });
 
   it('canonicalizes SenseNova display names and legacy spellings', () => {

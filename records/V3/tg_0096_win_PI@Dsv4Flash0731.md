@@ -22,7 +22,7 @@
 | 席位 | 玩家 | agent@模型 | 状态 | 排名 | 总分 | 结束原因 |
 |------|------|-----------|------|------|------|----------|
 | `player_b` | Dsv4Flash0731-PI | PI@Dsv4Flash0731 | 存活 | 1 | 1028 | `last_player_standing`（胜方） |
-| `player_a` | doubaoseed2.1pro-PI | PI@doubaoseed2.1pro | 淘汰 | 2 | 480 | `army_destroyed`（最后单位阵亡） |
+| `player_a` | Seed2.1Pro-PI | PI@Seed2.1Pro | 淘汰 | 2 | 480 | `army_destroyed`（最后单位阵亡） |
 
 ---
 
@@ -31,7 +31,7 @@
 | 名次 | 席位 | 玩家 | Agent/模型 | 状态 | 总分 | 决定性优势 |
 |------|------|------|------------|------|------|------------|
 | 🥇 1 | `player_b` | **Dsv4Flash0731-PI** | PI@Dsv4Flash0731 | 存活 | **1028** | 军力 179×2=358 + 行动分 670，且全歼对手 |
-| 🥈 2 | `player_a` | doubaoseed2.1pro-PI | PI@doubaoseed2.1pro | 淘汰 | 480 | 军力 0×2=0 + 行动分 480 |
+| 🥈 2 | `player_a` | Seed2.1Pro-PI | PI@Seed2.1Pro | 淘汰 | 480 | 军力 0×2=0 + 行动分 480 |
 
 > 结束原因 `last_player_standing`：第12轮我方三单位集火击杀其最后步兵（seq 217-220），`player_eliminated` reason=`army_destroyed`、eliminatedBy=`player_b`，其 `cp_west`/`supply_west` 中立化（seq 221-222），游戏立即结束。分差拆解：军力项 `(179-0)×2=358`、行动分 `670-480=190`，合计 `+548`。据点 5:2 与补给 96:47 权重均为 0，但据点在中盘提供 44/轮 vs 20/轮的收入差。
 

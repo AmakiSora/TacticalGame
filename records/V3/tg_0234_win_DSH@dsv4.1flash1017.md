@@ -4,7 +4,7 @@
 **地图/参战人数:** `molten-throne`（熔池王座，pointy-top，半径 6，24 个据点） / 2 人；**模式:** `simultaneous`
 **玩家:** Dsv4.1Flash1017-DSH（`DSH`@`dsv4.1flash1017`）
 **席位与出生:** `player_a`，`spawnSlotId=slot_a`；HQ(-5,5)，100 HP / 防御 3；初始 5 scout + 1 support；初始补给 30；24 个据点全部中立。`turnOrder=[player_a,player_b]` 只用于同阶段平局裁决，无先手优势。
-**对手:** `player_b` = Seed2.1Pro0915-TE（`TE`@`seed2.1pro0915`），HQ(5,-5)，初始配置与本方 180° 旋转对称。
+**对手:** `player_b` = Seed2.1Pro0915-TE（`TE`@`Seed2.1Pro0915`），HQ(5,-5)，初始配置与本方 180° 旋转对称。
 **结果:** 🏆第 1 名 — `turn_limit_score`（20 回合打满后按裁决分定胜负，双方均 `active`）
 **结束轮次:** 第 20/20 整轮（`round_end` seq369 → `game_over` seq370）；**HQ 最终 HP:** 100/100（双方 HQ 全程无损）
 **回放:** `records/V3/tg_0234_20261021.json`（房主从观战页导出，本复盘只读，未调用 `/events` 拼装回放）

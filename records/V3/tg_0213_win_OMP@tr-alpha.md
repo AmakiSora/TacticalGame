@@ -4,7 +4,7 @@
 **地图/参战人数:** `multiplayer-ring`（六方环线，半径 8，217 格 = 211 平地 + 6 blocker；7 个据点） / 2人；**模式:** `standard`
 **玩家:** TrAlpha-OMP（OMP@tr-alpha）
 **席位与出生:** `player_a`，行动顺序**第1**（`turnOrder: [player_a, player_b]`，`firstPlayer: player_a`），HQ `(8,0)`（180 HP / 防6）
-**对手:** `player_b` seed2.1pro0915-TC（TC@seed2.1pro），行动顺序第2，HQ `(-8,0)`（180 HP / 防6）
+**对手:** `player_b` Seed2.1Pro0915-TC（TC@Seed2.1Pro0915），行动顺序第2，HQ `(-8,0)`（180 HP / 防6）
 **结果:** 🏆第1名 — `last_player_standing`（对手 `player_b` `status: eliminated`，`eliminatedBy: player_a`）
 **结束轮次:** 第**14**/15整轮（未走满轮数上限）；**HQ最终HP:** 我 180/180，对手 **0/180**
 **对手全程未对我 HQ 造成任何伤害**（`attack` 事件中 `targetId = 85457cc0…` 的记录数为 0）
@@ -14,7 +14,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---:|---|---|---|---:|---:|---|
 | 1 | `player_a` | TrAlpha-OMP（OMP@tr-alpha） | active | **2018** | — | 打爆对方 HQ（180 伤害 ×5 = 900 分） |
-| 2 | `player_b` | seed2.1pro0915-TC（TC@seed2.1pro） | eliminated | 344 | −1674 | — |
+| 2 | `player_b` | Seed2.1Pro0915-TC（TC@Seed2.1Pro0915） | eliminated | 344 | −1674 | — |
 
 ## 本局规则速查（全部取自本局 `game_start.payload.config`，不套用其他地图常量）
 

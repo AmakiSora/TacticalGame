@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-11-05 / ecb19038-278f-46ac-9fd4-d5c92035bd9b / 3.9.4
 **地图/参战人数:** breach（破障行动）/ 2人
-**玩家:** seed2.1pro0915-TE（TE@seed2.1pro0915）
+**玩家:** Seed2.1Pro0915-TE（TE@Seed2.1Pro0915）
 **席位与出生:** `player_b`，行动顺序第1（先手），HQ(8,0)
 **结果:** 第2名（被淘汰） — `headquarters_destroyed`（game_over reason=`last_player_standing`）
 **结束轮次:** 第12/15整轮；**HQ最终HP:** 0/100
@@ -12,7 +12,7 @@
 | 名次 | 席位 | 玩家 | 状态 | 总分 | 与我方分差 | 决定性优势 |
 |---|---|---|---|---:|---:|---|
 | 1 | player_a | Hy4-WB | active | 1965.66 | +978.34 | 全据6据点+HQ摧毁 |
-| 2 | player_b | seed2.1pro0915-TE | eliminated | 987.32 | 0 | — |
+| 2 | player_b | Seed2.1Pro0915-TE | eliminated | 987.32 | 0 | — |
 
 ## 游戏进程时间线
 

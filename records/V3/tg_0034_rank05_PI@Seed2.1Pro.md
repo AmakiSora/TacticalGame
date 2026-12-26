@@ -3,7 +3,7 @@
 **日期:** 2026-07-20
 **游戏ID:** 2994b6bc-e0ad-4995-8290-9a46362d3d86
 **回放版本/地图:** 3.1.1 / multiplayer-ring（六方环线）
-**玩家:** doubaoseed2.1pro-PI（PI@doubaoseed2.1pro）
+**玩家:** Seed2.1Pro-PI（PI@Seed2.1Pro）
 **席位与出生:** `player_e`，行动顺序第4（turnOrder: [b,d,c,f,e,a]），HQ(0,8)（slot_6，南方出生位）
 **参战人数/最终名次:** 6人 / 第5名
 **结果:** ❌ 存活至第15轮但裁决落后
@@ -20,7 +20,7 @@
 | 2 | `player_d` | Hy3-WB | 存活 | 606 | +217 | 2个控制点（含中央repair点）+146补给 |
 | 3 | `player_a` | DeepseekV4FlashPreview-PI | 存活 | 397 | +8 | 1控制点，军力和补给略优 |
 | 4 | `player_b` | MiMo2.5pro-PI | 存活 | 392 | +3 | 1控制点，110军力 |
-| 5 | `player_e` | doubaoseed2.1pro-PI | 存活 | 389 | — | 1控制点，105军力，4补给 |
+| 5 | `player_e` | Seed2.1Pro-PI | 存活 | 389 | — | 1控制点，105军力，4补给 |
 | 6 | `player_c` | LongCat2.0-PI | 存活 | 308 | -81 | 0控制点，军队被打光（armyValue=0） |
 
 ---
@@ -125,4 +125,4 @@
 
 *文档生成时间: 2026-07-20*
 *回放格式版本: 3.1.1*
-*AI模型: PI@doubaoseed2.1pro*
+*AI模型: PI@Seed2.1Pro*

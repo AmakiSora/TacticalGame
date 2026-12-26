@@ -197,7 +197,7 @@ describe('first-party fog maps', () => {
         ['东翼补给站', 'supply', 2, 1],
       ]);
       expect(paths.balance.controlPointTypes.supply.income).toBe(3);
-      // 重装降价后仍与 fog-harbor 同档；arc 只能点相邻格，射程写 1（写 2 是死值）。
+      // 重装 110（fog-harbor 为 100，本图更贵）；arc 只能点相邻格，射程写 1（写 2 是死值）。
       expect(paths.units.heavy.cost).toBe(110);
       expect(paths.units.heavy.attackRange).toBe(1);
       for (const type of ['infantry', 'scout', 'heavy', 'ranger', 'support'] as const) {

@@ -6,6 +6,17 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.1.9（2026-12-26）— fog-scout 自对局图池加入 fog-paths（算法侧零行为变更）
+
+### 变更
+
+- `script/fog-selfplay.mjs` 的默认图池由两张扩为三张：新增 2 人 `fog-paths`（雾径寻庭，全程迷雾，20 轮，视野压到 1–2 格、低经济、四处不可部署的补给站），`--map fog-paths` 可单跑。fog-scout 实现、注册表（`algo_fog-scout@v1`）与评估口径均未改动；fog 仍不进竞技场 / RL。
+
+### 测试与验证
+
+- `node script/fog-selfplay.mjs --map fog-paths --games 12 --seed 20261226`（本机 2026-12-26）：12 局全部完赛、0 非法动作，均以 `turn_limit_score` 结束且双方总部存活，按出生槽 east / west 各 6 胜。12 局的决策数（218）、入队动作数（178）、击杀数（8）完全一致，只有总部伤害（130–207）与胜者随种子变化——只说明基线在该图上合法可完赛，不构成平衡结论。
+- `tests/algorithms/fog-scout-selfplay.test.ts` 仍只覆盖 `fog-harbor` 与 `fog-crossing` 各 1 局；全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.1.9。
+
 ## 4.1.5（2026-12-17）— 评估决策种子、runner 恢复与 API 客户端重试
 
 ### 修复

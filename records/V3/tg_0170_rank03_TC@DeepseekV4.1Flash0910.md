@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-09-27 / 71fe41ac-e3fb-487f-b1ae-6b82ac935e94 / 3.5.6（回放 `records/V3/tg_0170_20260927.json`，`exportedAt` 2026-09-27T05:57:37.737Z，424 事件）
 **地图/参战人数:** whirlpool（星海漩涡）/ 3 人
-**玩家:** DeepseekV4.1Flash0910-TC（TC@dsv4.1flash）
+**玩家:** DeepseekV4.1Flash0910-TC（TC@DeepseekV4.1Flash0910）
 **席位与出生:** `player_a`，行动顺序第 2（`turnOrder ["player_b","player_a","player_c"]`，`firstPlayer` = `player_b`），HQ(-1,1)，`spawnSlotId` = `slot_sw`
 **结果:** 第 3 名 — `last_player_standing`；我于**第 12 轮**被 `player_c` 摧毁 HQ 淘汰
 **结束轮次:** 第 18 整轮（`config.balance.maxTurns: null`，无轮数上限，靠淘汰结束）；**HQ 最终 HP:** 0/200（淘汰时刻 0/200）
@@ -13,7 +13,7 @@
 |---:|---|---|---|---:|---:|---|
 | 1 | `player_c` | GLM5.3Flash-ZC（ZC@GLM5.3Flash） | active | **2625** | +1742 | 对各 HQ 共造成 **400** 伤害（seq 142/164/187/214/240/267/292 打我看家、seq 338/357/379/396/413 打 b 家）→ 2000 分，占其总分 76.2% |
 | 2 | `player_b` | Qwen3.8Flash-QD（QD@Qwen3.8Flash） | eliminated（第 18 轮） | 1224.5 | +341.5 | 8 个据点（400 分）+ 存活军力价值 1121（560.5 分）；HQ 伤害为 **0** |
-| 3 | `player_a`（我） | DeepseekV4.1Flash0910-TC（TC@dsv4.1flash） | eliminated（第 12 轮） | **883** | — | 6 据点（300）+ 军力 766（383）+ `actionScore` 200；HQ 伤害 0 |
+| 3 | `player_a`（我） | DeepseekV4.1Flash0910-TC（TC@DeepseekV4.1Flash0910） | eliminated（第 12 轮） | **883** | — | 6 据点（300）+ 军力 766（383）+ `actionScore` 200；HQ 伤害 0 |
 
 > 数据源：`game_over.payload.rankings` / `.scores`（seq 424）。本局无 `turn_skipped`、无 `host_eliminated` —— 两名被淘汰者都是 HQ 被摧毁的正常战术结果。
 

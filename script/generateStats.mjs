@@ -49,7 +49,6 @@ export const MODEL_ALIASES = new Map([
   ['deepseekv4f', 'DeepseekV4FlashPreview'],
   ['deepseekv4flash', 'DeepseekV4FlashPreview'],
   ['deepseekv4flashpreview', 'DeepseekV4FlashPreview'],
-  ['Dsv4Flash0731', 'DeepseekV4Flash0731'],
   ['dsv4flash0731', 'DeepseekV4Flash0731'],
   ['deepseekv4flash0731', 'DeepseekV4Flash0731'],
   // Deepseek V4.1 三个快照与 V4Pro0813 的展示名；原 dsv4... 小写拼写保留为兼容别名。
@@ -147,7 +146,6 @@ export const MODEL_ALIASES = new Map([
   ['ring2.6', 'ring2.6'],
   ['deepseekv4pro', 'DeepseekV4ProPreview'],
   ['deepseekv4propreview', 'DeepseekV4ProPreview'],
-  ['DeepseekV4FlashPreview', 'DeepseekV4FlashPreview'],
 ]);
 
 export const REPLAY_JSON_RE = /^(tg_\d+)_(\d{8})\.json$/i;

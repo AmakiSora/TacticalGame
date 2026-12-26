@@ -12,6 +12,7 @@ import {
   isDrawMatch,
   isRankedMatch,
   KNOWN_AGENTS,
+  MODEL_ALIASES,
   parseDisplayName,
   parseReviewFileName,
   placementScore,
@@ -236,6 +237,20 @@ describe('stats aggregation', () => {
       agent: 'DSH',
       model: 'Hy4preview',
     });
+  });
+
+  it('keeps every alias key reachable by the lowercased lookup', () => {
+    // canonicalizeModel 先把输入转小写再查表：含大写字母的键永远命中不了，是死键。
+    for (const key of MODEL_ALIASES.keys()) expect(key, key).toBe(key.toLowerCase());
+    // 去掉 - / _ 后的同一形式出现多次时（如 spacebunny / space-bunny）必须指向同一展示名，
+    // 否则第二轮比较的结果取决于声明顺序。
+    const canonicalByNormalized = new Map<string, string>();
+    for (const [key, canon] of MODEL_ALIASES) {
+      const normalized = key.replace(/[-_]/g, '');
+      const previous = canonicalByNormalized.get(normalized);
+      if (previous !== undefined) expect(previous, key).toBe(canon);
+      canonicalByNormalized.set(normalized, canon);
+    }
   });
 
   it('splits a known CP agent suffix off the model name', () => {

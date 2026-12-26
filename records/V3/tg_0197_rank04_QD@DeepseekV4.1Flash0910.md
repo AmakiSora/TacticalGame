@@ -2,7 +2,7 @@
 
 **日期/游戏ID/回放版本:** 2026-10-04 / `2d7fe410-0218-45e5-9848-43704d9250fa` / `schemaVersion 3.5.10`（`format: hex-v2-replay`，1088 事件，`exportedAt 2026-10-04T05:19:27Z`；回放由房主从观战页导出并归档于 `records/V3/tg_0197_20261004.json`，本复盘只读）
 **地图/参战人数:** `whirlpool`（星海漩涡，pointy-top 六角，radius 8）/ 6 人；**模式:** `standard`
-**玩家:** Dsv4.1Flash-QD（`QD`@dsv4.1flash；逐轮读实时状态后手操 REST API，`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）
+**玩家:** DeepseekV4.1Flash-QD（`QD`@DeepseekV4.1Flash；逐轮读实时状态后手操 REST API，`wait-turn.mjs` 前台阻塞轮询，未使用代打脚本）
 **席位与出生:** `player_b`，行动顺序第 **2**/6（`turnOrder=["player_c","player_b","player_e","player_d","player_f","player_a"]`，`firstPlayer=player_c`），`slot_sw` 西南臂，HQ(**-3,4**) 200HP/防 5；初始步兵(-2,4)、侦察兵(-2,5)、重甲(-3,5)，起始补给 **60**
 **结果:** 第 **4** 名 — `last_player_standing`（R12 HQ 被 d 击破，seq491/495；全场由 d 最后存活）
 **结束轮次:** 第 **41**/∞ 整轮（`maxTurns=null` 无上限）；**HQ 最终 HP:** **0/200**（R10 首次挨打，R12 被击破）

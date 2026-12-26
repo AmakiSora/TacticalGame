@@ -2,7 +2,7 @@
 
 **版本:** 1.2（V3）  
 **模式:** `fog`（同时回合秘密计划 × 视野迷雾；有总部，无炮火、无贴目）  
-**最后更新:** 2026-12-18
+**最后更新:** 2026-12-26
 
 本文件只适用于 `game_start.payload.config.mode === "fog"`（内置地图 `fog-harbor` 雾港 2 人、
 `fog-paths` 雾径寻庭 2 人、`fog-crossing` 雾渡 3 人、`dual-lanes` 双线抉择 2 人；支持人数、布局、视野与揭雾轮次仍以本局 `game_start.payload.mapId` /

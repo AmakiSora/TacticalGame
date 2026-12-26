@@ -1554,6 +1554,9 @@ import './error-text.js';
     terrainMoveError,
     moveMapObject,
     moveMapTerrain,
+    setTerrainIn,
+    validationTarget,
+    validationPositionIn,
     artilleryTimeline,
     clampPreviewRound,
     artilleryPreviewAt,
@@ -1824,6 +1827,9 @@ import './error-text.js';
 
   function setTerrainIn(mapConfig, pos, terrain) {
     if (!isPlayableCell(mapConfig, pos)) return false;
+    // 该格已是目标地形时直接返回：重建数组会把这格挪到末尾，序列化结果随之变化，
+    // syncAll 就会把一次「什么都没改」的重刷当成修改压进撤销栈。
+    if (terrainIn(mapConfig, pos) === terrain) return true;
     // 同样用替换代替原地修改，保证 terrainCells 的索引缓存能察觉变化。
     const rest = (mapConfig.terrainCells || []).filter(cell => !(cell.q === pos.q && cell.r === pos.r));
     mapConfig.terrainCells = terrain !== 'plain'
@@ -2827,6 +2833,10 @@ import './error-text.js';
   function validationTarget(error) {
     let match = error.match(/\((-?\d+),(-?\d+)\)/);
     if (match) return { cell: { q: Number(match[1]), r: Number(match[2]) } };
+    // 出生槽单位要先于普通 startingUnits 匹配：标签 spawnSlots[1].startingUnits[0] 里的下标是槽内下标，
+    // 落到全局 startingUnits[0] 上会定位到别的槽的单位。
+    match = error.match(/\bspawnSlots\[(\d+)\]\.startingUnits\[(\d+)\]/);
+    if (match) return { collection: 'spawnUnits', slotIndex: Number(match[1]), index: Number(match[2]) };
     // 只认已知集合，避免把「balance.xxx must be ...」这类纯参数错误误判成可定位项。
     match = error.match(/\b(terrainCells|controlPoints|startingUnits)\[(\d+)\]/);
     if (match) return { collection: match[1], index: Number(match[2]) };
@@ -2838,7 +2848,7 @@ import './error-text.js';
     if (!error) return;
     const target = validationTarget(error);
     if (!target) return;
-    const cell = target.cell || collectionPosition(target.collection, target.index);
+    const cell = target.cell || validationPositionIn(config, target);
     if (!cell) return setStatus('该问题没有对应的棋盘位置', 'info');
     if (!isValidHex(cell, config.radius)) return setStatus('该位置已不在当前地图范围内', 'err');
     const hit = objectAt(cell);
@@ -2847,14 +2857,18 @@ import './error-text.js';
     syncAll();
   }
 
-  /** 按集合名与下标取坐标；集合名不在下表内时返回 null。 */
-  function collectionPosition(collection, index) {
-    const source = {
-      terrainCells: config.terrainCells,
-      controlPoints: config.controlPoints,
-      startingUnits: config.startingUnits,
-    }[collection];
-    return source?.[index] ? { q: source[index].q, r: source[index].r } : null;
+  /**
+   * 把校验错误的下标反查成坐标。下标来自对「序列化结果」的校验，所以这里也从序列化结果取，
+   * 而不是读内存里的数组：serializeMapConfig 会给 terrainCells 排序并过滤，
+   * 出生槽模式下也不写出全局 startingUnits，两边下标并不一致。
+   */
+  function validationPositionIn(mapConfig, target) {
+    if (target.collection === 'spawnUnits') {
+      const unit = mapConfig.spawnSlots?.[target.slotIndex]?.startingUnits?.[target.index];
+      return unit ? { q: Number(unit.q), r: Number(unit.r) } : null;
+    }
+    const entry = serializeMapConfig(mapConfig)?.[target.collection]?.[target.index];
+    return entry ? { q: Number(entry.q), r: Number(entry.r) } : null;
   }
 
   function syncAll() {
@@ -3013,6 +3027,10 @@ import './error-text.js';
 
   els.mapName.addEventListener('input', () => { config.name = els.mapName.value; renderValidation(); });
   els.mapDescription.addEventListener('input', () => { config.description = els.mapDescription.value; renderValidation(); });
+  // 失焦时补一次 syncAll：输入过程中只做实时校验（避免反复重渲染打断光标），
+  // 撤销栈的快照在 change 时记录，这样改名是一个独立的撤销步，不会并进下一个操作。
+  els.mapName.addEventListener('change', () => syncAll());
+  els.mapDescription.addEventListener('change', () => syncAll());
   els.mapMode.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => {
       const nextMode = button.dataset.mode;
@@ -3121,7 +3139,8 @@ import './error-text.js';
     const current = drag;
     drag = null;
     const origin = dragOriginCell;
-    dragOriginCell = null;
+    // dragOriginCell 不在这里清：随后的 click 靠它识别「这次按下已被指针流程接管」并由 click 处理器消费；
+    // 若 click 没来（触摸拖动等），下一次 pointerdown 会兜底清空。
     if (!current || !cell || (cell.q === current.from.q && cell.r === current.from.r)) {
       // 原地按下再松手不算拖拽：按普通点击处理（选中对象 / 打开地形面板）。
       if (current && origin && cell && cell.q === origin.q && cell.r === origin.r) {
@@ -3143,6 +3162,7 @@ import './error-text.js';
     selected = current.kind === 'object'
       ? { type: current.ref.type, player: current.ref.player, slotIndex: current.ref.slotIndex, unitIndex: current.ref.unitIndex, index: current.ref.index }
       : { type: 'cell', object: { q: cell.q, r: cell.r } };
+    activateInspectorTab('selection');
     syncAll();
   }
 
@@ -3155,6 +3175,8 @@ import './error-text.js';
 
   els.canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    // 上一次按下若没等到 click（如触摸拖动），在这里兜底清掉，避免吞掉后续的一次普通点击。
+    dragOriginCell = null;
     const cell = pointerCell(e);
     if (!cell || tool !== 'select') return;
     const hit = objectAt(cell);

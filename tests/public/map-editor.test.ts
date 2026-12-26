@@ -41,7 +41,10 @@ type EditorCore = {
   objectMoveError: (config: any, ref: any, target: { q: number; r: number }) => string | null;
   terrainMoveError: (config: any, from: { q: number; r: number }, to: { q: number; r: number }) => string | null;
   moveMapObject: (config: any, ref: any, target: { q: number; r: number }) => { ok: boolean; moved?: boolean; error?: string };
-  moveMapTerrain: (config: any, from: { q: number; r: number }, to: { q: number; r: number }) => { ok: boolean; moved?: boolean; error?: string };
+    moveMapTerrain: (config: any, from: { q: number; r: number }, to: { q: number; r: number }) => { ok: boolean; moved?: boolean; error?: string };
+    setTerrainIn: (config: any, pos: { q: number; r: number }, terrain: string) => boolean;
+    validationTarget: (error: string) => any;
+    validationPositionIn: (config: any, target: any) => { q: number; r: number } | null;
 };
 
 function read(path: string): string {
@@ -724,6 +727,33 @@ describe('map editor page', () => {
     expect(core.terrainMoveError(config, { q: 1, r: 1 }, { q: 3, r: 0 })).toBe('目标格存在对象，不能移动地形');
   });
 
+  it('does not treat repainting the same terrain as an edit', () => {
+    const core = loadCore();
+    const config = core.createDefaultMapConfig();
+    core.setTerrainIn(config, { q: 1, r: 0 }, 'water');
+    core.setTerrainIn(config, { q: 2, r: 0 }, 'water');
+    const before = JSON.stringify(config);
+    const cells = config.terrainCells;
+
+    // 重刷已是水域的格子：数组对象与序列化结果都不变，syncAll 因此不会多记一步撤销。
+    expect(core.setTerrainIn(config, { q: 1, r: 0 }, 'water')).toBe(true);
+    expect(config.terrainCells).toBe(cells);
+    expect(JSON.stringify(config)).toBe(before);
+
+    // 把平地恢复成平地同理。
+    const plainState = JSON.stringify(config);
+    core.setTerrainIn(config, { q: 5, r: 0 }, 'plain');
+    expect(JSON.stringify(config)).toBe(plainState);
+
+    // 真正改变地形仍然替换数组：地形索引按数组引用失效。
+    core.setTerrainIn(config, { q: 1, r: 0 }, 'blocker');
+    expect(config.terrainCells).not.toBe(cells);
+    expect(config.terrainCells).toContainEqual({ q: 1, r: 0, terrain: 'blocker' });
+
+    // 地图外的格子仍然拒绝。
+    expect(core.setTerrainIn(config, { q: 99, r: 0 }, 'water')).toBe(false);
+  });
+
   it('wires drag handlers on the editor canvas and never mutates config mid-drag', () => {
     const source = read('public/map-editor.js');
     const html = read('public/map-editor.html');
@@ -747,6 +777,17 @@ describe('map editor page', () => {
     // 工具入口提示与抓手光标。
     expect(html).toContain('拖动对象或地形');
     expect(css).toContain('#map-canvas.drag-hover { cursor: grab; }');
+
+    // 从对象 / 地形起手的按下只处理一次：finishDrag 不清 dragOriginCell（留给 click 消费）。
+    // click 总晚于 pointerup 触发，标志若提前清空，每次拖动 / 点击都会再跑一遍 placeAt。
+    const finishDrag = source.match(/function finishDrag\(cell\) \{[\s\S]*?\r?\n  \}/)?.[0] || '';
+    expect(finishDrag).not.toContain('dragOriginCell = null');
+    // 某次按下没等到 click（如触摸拖动）时，由下一次 pointerdown 兜底清空，不吞掉后续的普通点击。
+    const pointerDown = source.match(/els\.canvas\.addEventListener\('pointerdown', e => \{[\s\S]*?\r?\n  \}\);/)?.[0] || '';
+    expect(pointerDown).toContain('dragOriginCell = null;');
+    const canvasClick = source.match(/els\.canvas\.addEventListener\('click', e => \{[\s\S]*?\r?\n  \}\);/)?.[0] || '';
+    expect(canvasClick.indexOf('if (dragOriginCell) {')).toBeGreaterThanOrEqual(0);
+    expect(canvasClick.indexOf('if (dragOriginCell) {')).toBeLessThan(canvasClick.indexOf('placeAt(cell)'));
   });
 });
 
@@ -1185,6 +1226,11 @@ describe('artillery preview UI wiring', () => {
     expect(html).toContain('id="btn-redo"');
     expect(html).toContain('撤销（Ctrl+Z）');
     expect(html).toContain('重做（Ctrl+Shift+Z）');
+
+    // 名称 / 描述两个输入框在失焦（change）时补一次 syncAll：改名才能成为独立的撤销步，
+    // 而不是并进下一个棋盘操作的撤销步里。
+    expect(source).toContain("els.mapName.addEventListener('change', () => syncAll())");
+    expect(source).toContain("els.mapDescription.addEventListener('change', () => syncAll())");
   });
 
   it('makes validation errors with a position clickable to jump there', () => {
@@ -1196,7 +1242,10 @@ describe('artillery preview UI wiring', () => {
     expect(source).toContain("error.match(/\\((-?\\d+),(-?\\d+)\\)/)");
     expect(source).toContain("error.match(/\\b(terrainCells|controlPoints|startingUnits)\\[(\\d+)\\]/)");
     expect(source).toContain('function jumpToValidationError(error)');
-    expect(source).toContain('function collectionPosition(collection, index)');
+    expect(source).toContain('function validationPositionIn(mapConfig, target)');
+    // 出生槽单位先于普通 startingUnits 匹配，否则槽内下标会落到全局 startingUnits 上。
+    expect(source.indexOf('error.match(/\\bspawnSlots\\[(\\d+)\\]\\.startingUnits\\[(\\d+)\\]/)'))
+      .toBeLessThan(source.indexOf("error.match(/\\b(terrainCells|controlPoints|startingUnits)\\[(\\d+)\\]/)"));
 
     // 渲染：带位置的错误变成按钮，并绑定点击。
     expect(source).toContain('class="validation-jump"');
@@ -1204,10 +1253,36 @@ describe('artillery preview UI wiring', () => {
     expect(source).toContain('jumpToValidationError(errors[Number(button.dataset.errorIndex)])');
     expect(css).toContain('.validation-panel .validation-jump');
 
-    // 行为：坐标错误能反查到格子，未知集合返回 null。
+    // 行为：坐标类错误直接给出格子；出生槽单位拆成「槽 + 槽内下标」；纯参数错误不可定位。
+    const core = loadCore();
+    expect(core.validationTarget('spawnSlots[1].headquarters (9,0) is outside radius 3')).toEqual({ cell: { q: 9, r: 0 } });
+    expect(core.validationTarget('spawnSlots[1].startingUnits[0].type invalid')).toEqual({ collection: 'spawnUnits', slotIndex: 1, index: 0 });
+    expect(core.validationTarget('controlPoints[2] (3,-1) is outside playableCells')).toEqual({ cell: { q: 3, r: -1 } });
+    expect(core.validationTarget('controlPoints[2].kind must be supply, forward_base, or repair')).toEqual({ collection: 'controlPoints', index: 2 });
+    expect(core.validationTarget('startingUnits[2].owner invalid')).toEqual({ collection: 'startingUnits', index: 2 });
+    expect(core.validationTarget('balance.baseIncome must be a number')).toBeNull();
+  });
+
+  it('resolves validation targets against the serialized arrays and the right spawn slot', () => {
     const core = loadCore();
     const config = core.createDefaultMapConfig();
-    config.controlPoints.push({ id: 'cp_1', name: 'A', kind: 'supply', q: 2, r: -1 });
-    expect(config.controlPoints[0]).toMatchObject({ q: 2, r: -1 });
+    config.spawnMode = true;
+    config.spawnSlots = [
+      { id: 'slot_a', headquarters: { q: -2, r: 0 }, startingUnits: [{ type: 'infantry', q: -1, r: 0 }] },
+      { id: 'slot_b', headquarters: { q: 2, r: 0 }, startingUnits: [{ type: 'scout', q: 1, r: 0 }, { type: 'infantry', q: 2, r: 1 }] },
+    ];
+    config.layouts = { 2: ['slot_a', 'slot_b'] };
+    // 出生槽模式下 startingUnits 只是加载时从槽派生的旧镜像，编辑后不再同步，反查不能依赖它。
+    config.startingUnits = [{ owner: 'player_a', type: 'scout', q: 5, r: 5 }];
+    const target = core.validationTarget('spawnSlots[1].startingUnits[0].type invalid');
+    expect(core.validationPositionIn(config, target)).toEqual({ q: 1, r: 0 });
+    expect(core.validationPositionIn(config, { collection: 'spawnUnits', slotIndex: 9, index: 0 })).toBeNull();
+
+    // terrainCells 的下标来自「排序 + 只留水域 / 阻挡」后的序列化结果，不是内存数组下标。
+    config.spawnMode = false;
+    config.terrainCells = [{ q: 3, r: 0, terrain: 'water' }, { q: 1, r: 0, terrain: 'blocker' }, { q: 2, r: 0, terrain: 'plain' }];
+    expect(core.validationPositionIn(config, { collection: 'terrainCells', index: 0 })).toEqual({ q: 1, r: 0 });
+    expect(core.validationPositionIn(config, { collection: 'terrainCells', index: 1 })).toEqual({ q: 3, r: 0 });
+    expect(core.validationPositionIn(config, { collection: 'terrainCells', index: 2 })).toBeNull();
   });
 });

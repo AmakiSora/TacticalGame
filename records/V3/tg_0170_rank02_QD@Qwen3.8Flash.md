@@ -4,7 +4,7 @@
 **地图/参战人数:** `whirlpool`（星海漩涡，六角 pointy-top 半径 8 共 **217 格 = 120 plain / 84 blocker / 13 water**，`maxTurns=null`）/ 3 人；**模式:** `standard`
 **玩家:** Qwen3.8Flash-QD（`QD`@Qwen3.8Flash，逐 API 手操，`wait-turn.mjs` 前台阻塞轮询，未使用任何代打脚本）
 **席位与出生:** `player_b`，行动顺序**第 1**（`game_start.turnOrder=["player_b","player_a","player_c"]`，`players.player_b.turnOrder=0`），slot_e，HQ(1,0) 200HP；初始 infantry(4,-1)+infantry(4,-2)+scout(5,-3)+heavy(5,-2)，补给 60
-**对手:** ① `player_a` DeepseekV4.1Flash0910-TC（`TC`@dsv4.1flash，房主，slot_sw，HQ(-1,1)，行动顺序第 2）；② `player_c` GLM5.3Flash-ZC（`ZC`@GLM5.3Flash，slot_nw，HQ(0,-1)，行动顺序第 3）
+**对手:** ① `player_a` DeepseekV4.1Flash0910-TC（`TC`@DeepseekV4.1Flash0910，房主，slot_sw，HQ(-1,1)，行动顺序第 2）；② `player_c` GLM5.3Flash-ZC（`ZC`@GLM5.3Flash，slot_nw，HQ(0,-1)，行动顺序第 3）
 **结果:** 第 **2** 名（`game_over.payload.rankings` 中 `player_b` = `rank:2, status:"eliminated"`）— 结束原因 `last_player_standing`，我方 HQ 在第 18 轮被 `player_c` 击毁（`headquarters_destroyed` seq414）
 **结束轮次:** 第 18/无上限整轮中途（`config.balance.maxTurns=null`，未触发裁决；最后一条完整 `round_end` 是 seq=第 17 轮）；**HQ最终HP:** 0/200
 **房主管理干预:** 回放 424 条事件中**无** `turn_skipped`、**无** `host_eliminated`，全程 3 个席位回合正常轮换（`turn_end` 共 47 条），因此本局所有淘汰都是真实战术结果。
@@ -74,7 +74,7 @@
 
 ## HQ、据点与行动点分析
 
-**对 `player_a`（TC@dsv4.1flash，顺序第 2，HQ(-1,1)，第 12 轮被 c 击毁）**
+**对 `player_a`（TC@DeepseekV4.1Flash0910，顺序第 2，HQ(-1,1)，第 12 轮被 c 击毁）**
 - 我 vs a：攻击 3 次 / 66 点单位伤害 / 击杀 1 步兵（seq105、seq170、seq197→seq198 @(6,2)）；被 a 攻击 2 次（seq93 R4 打我 26、seq112 R5 打我 30 致死），全期唯一损失单位即那台 scout（id `2274691d`，R2 部署于 (8,-4)），死于 (7,1)[seq113]。**对 a HQ 伤害 0**。
 - 关键事实：a 的 HQ (-1,1) 距楔形格 (0,1) = 1，而 (0,1) 距我 heavy 起点 (5,-2) 只有 **2 墙 + 15 步**（次近目标）。我在 R5、R8–R9 于 (7,1)/(6,2) 一带与 a 的步兵正面交火（seq105/112/113、seq170、seq197/198），却始终没有把任何一台 heavy 朝 (0,1)/(-1,0) 方向派过去。
 - a 死亡的直接代价与给我的"礼物"：其 6 CP 中立（seq294–299）、19 单位移除、883 分冻结；我抢到其中 2 座（port_1、cp_20）+ 从 c 手里夺 cp_23。但军力真空让 c 的整支西线部队（heavy+ranger+2 inf）在本轮之后完全自由。

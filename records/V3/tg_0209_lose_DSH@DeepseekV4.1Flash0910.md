@@ -136,4 +136,4 @@
 
 ---
 
-**产物**：本复盘 `records/V3/tg_0209_lose_DSH@dsv4.1flash.md`；回放 `records/V3/tg_0209_20261008.json`（房主导出，agent 未写入）。
+**产物**：本复盘 `records/V3/tg_0209_lose_DSH@DeepseekV4.1Flash0910.md`；回放 `records/V3/tg_0209_20261008.json`（房主导出，agent 未写入）。

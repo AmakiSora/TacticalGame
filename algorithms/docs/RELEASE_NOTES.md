@@ -6,6 +6,17 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.1.10（2026-12-29）— 战壕 royale / fog 变体接入标定脚本（算法侧零行为变更）
+
+### 变更
+
+- `script/balance-royale.mjs` 新增 `--mode`：多模式图按指定变体取加载期校验过的配置（`getMapConfigForMode`），省略时仍用地图默认模式；汇总 JSON 新增 `mode` 字段，记录实际评估的模式（省略 `--mode` 时为地图默认模式，不会写成 `default`）。`script/fog-selfplay.mjs` 的默认图池由三张扩为四张：加入 `trench-run`（战壕）的 fog 变体，多模式图一律按 fog 变体取配置（无配置补丁时显式以 `mode: 'fog'` 建局），`--map trench-run` 可单跑。五个 royale 算法与 fog-scout 的实现、注册表与评估口径均未改动；战壕的两个变体按地图默认 `mode` 归池，不进竞技场 / RL。
+
+### 测试与验证
+
+- 真实引擎 headless（2026-12-29，4.1.10）：`trench-run` royale 变体 apex 镜像 2 组种子 × 40 局、ark 镜像 40 局，echelon / bastion / random-royale 各 8 局——全部 0 被拒动作；apex 80 局全部以淘汰收尾、终局中位第 17 轮（15–20）、炮火致死占比 34–40%；ark 40 局炮火致死 5.5%、出生槽 20:18。fog 变体 `node script/fog-selfplay.mjs --map trench-run --games 40 --detail` 两组种子（20261120 / 777001）各 40 局：0 非法动作、全部完赛，斩首 12 / 13 局、其余 `turn_limit_score`，出生槽 west / east 22:18 与 21:19，场均击杀 11。
+- 确定性同构 bot 的镜像局对开局轨迹高度敏感，出生槽胜率会随经济 / AP 等参数翻号（fog 变体起始补给 90→70 即由 12 局斩首变为 0 局；apex 镜像东槽 53:27 在地图旋转 180° 后逐局不变），只能说明变体合法可完赛，不构成平衡结论；全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.1.10。
+
 ## 4.1.9（2026-12-26）— fog-scout 自对局图池加入 fog-paths（算法侧零行为变更）
 
 ### 变更

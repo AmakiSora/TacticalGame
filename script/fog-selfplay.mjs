@@ -7,6 +7,7 @@
 // - 2 人 `fog-harbor`（雾港，全程迷雾，20 轮）
 // - 2 人 `fog-paths`（雾径寻庭，全程迷雾，20 轮）
 // - 3 人 `fog-crossing`（雾渡，最后 3 轮揭雾，24 轮）
+// - 2 人 `trench-run`（战壕的 fog 变体；多模式图按 fog 变体取配置，默认模式是歼灭）
 //
 // 每个决策都只拿到「服务端玩家投影」：units = unitsForViewer（己方 + 视野内敌军）、
 // fog = fogProjectionFor（visibleCells + lastSeen 残影）、plan.myQueue 只含自己的队列。
@@ -25,7 +26,7 @@
 // 参数：
 //   --games N       每张图的对局数（默认 1；每局固定换新种子）
 //   --seed N        起始种子（默认 20261120，同种子完全可复现）
-//   --map ID        只跑指定地图（fog-harbor / fog-paths / fog-crossing；默认三张都跑）
+//   --map ID        只跑指定地图（fog-harbor / fog-paths / fog-crossing / trench-run；默认全部）
 //   --trace         打印每个座位的入队动作（诊断合法性用）
 //   --json          结束时额外输出一行完整 JSON（CI / 存档用）
 //   --detail        额外采集逐轮时间线（据点归属/HQ 血量/残留兵力/攻击目标分类）
@@ -63,6 +64,7 @@ const MAP_POOL = [
   { mapId: 'fog-harbor', players: 2 },
   { mapId: 'fog-paths', players: 2 },
   { mapId: 'fog-crossing', players: 3 },
+  { mapId: 'trench-run', players: 2 },
 ];
 const DEFAULT_SEED = 20261120;
 const MAX_PASSES = 20000;
@@ -109,7 +111,7 @@ function printHelp() {
                               [--detail] [--out PATH] [--set PATH=JSON] [--config PATH]
                               [--algo PATH]
 
-默认：fog-harbor（2 人）、fog-paths（2 人）与 fog-crossing（3 人）各 1 局，种子 ${DEFAULT_SEED}。
+  默认：fog-harbor（2 人）、fog-paths（2 人）、fog-crossing（3 人）与 trench-run 的 fog 变体（2 人）各 1 局，种子 ${DEFAULT_SEED}。
 退出码：0 = 全部完赛且 0 非法动作；1 = 有非法动作 / 未完赛 / 参数错误。`);
 }
 
@@ -354,7 +356,8 @@ async function playOne(deps, algo, utils, mapId, players, seed, trace, options =
   const lobbyOptions = { maxPlayers: players, participate: true, playerName: 'A' };
   const game = config
     ? createLobbyWithConfig(`fog-selfplay-${mapId}-${seed}`, mapId, structuredClone(config), lobbyOptions)
-    : createLobby(`fog-selfplay-${mapId}-${seed}`, mapId, lobbyOptions);
+    // 多模式图（如 trench-run）必须显式选 fog 变体，否则会落到它的默认模式。
+    : createLobby(`fog-selfplay-${mapId}-${seed}`, mapId, lobbyOptions, 'fog');
   for (let index = 1; index < players; index++) {
     const added = addLobbyPlayer(game, `P${index}`);
     if (!added) throw new Error(`${mapId}: 加入第 ${index + 1} 名玩家失败`);
@@ -858,7 +861,7 @@ async function main() {
       patch = JSON.parse(readFileSync(configPath, 'utf-8'));
     }
     for (const entry of pool) {
-      let config = deps.getMapConfig(entry.mapId);
+      let config = deps.getMapConfigForMode(entry.mapId, 'fog');
       if (patch) config = deepMerge(structuredClone(config), patch);
       if (args.sets.length > 0) config = cloneMapWithOverrides(config, args.sets);
       configs.set(entry.mapId, config);

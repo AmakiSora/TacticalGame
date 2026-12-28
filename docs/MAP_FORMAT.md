@@ -39,7 +39,7 @@
 
 ## 多模式与逐模式平衡数值（4.1.1）
 
-地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择）显式声明 `["standard", "simultaneous", "fog"]`，其余内置图仍保持单模式，可选模式与旧版一致。
+地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择，`["standard", "simultaneous", "fog"]`）与 `trench-run`（战壕，`["annihilation", "royale", "fog"]`）显式声明多模式，其余内置图仍保持单模式，可选模式与旧版一致。
 
 `supportedModes` 自身的约束（加载时直接报错）：非空、不重复、每项都是五个合法模式之一，且必须包含默认 `mode`。声明顺序不影响语义，`GET /api/maps` 原样返回；玩家页的选择器始终把默认模式排在首位。
 
@@ -68,7 +68,7 @@
 }
 ```
 
-这段示例只展示了覆盖表，套到具体地图前还要满足各变体的**前置条件**（上例套到 17 张内置图没有一张能直接通过；即使 `mistpine` 也缺少可绑定出生槽的据点）：
+这段示例只展示了覆盖表，套到具体地图前还要满足各变体的**前置条件**（上例套到 16 张单模式内置图没有一张能直接通过；即使 `mistpine` 也缺少可绑定出生槽的据点）：
 
 - `simultaneous` 的 `attackShape: line / length 2` 要求基线步兵 `attackRange >= 2`（内置顺序图多为 1，会报 `length must not exceed attackRange`）；要么同时覆盖 `attackRange`，要么改用 `{ "type": "arc" }`。
 - 声明 `royale`（或 `annihilation`）要求基线已有显式 `spawnSlots`，且每个槽绑定唯一、真实存在的 `controlPointId`，地图至少有一个据点。旧格式（只写 `headquarters` / `startingUnits`）与没有出生据点的图不能直接开歼灭规则，先用地图编辑器转成出生槽布局并绑定据点。
@@ -108,6 +108,11 @@
 
 `dual-lanes` 的默认模式仍是顺序模式（保留 `komi.supplies = 2`）；同时模式与迷雾模式变体都通过 `balance.komi: null` 移除贴目，地形、据点、出生位与兵种经济沿用共享基线，所有兵种未配置 `attackShape` / `healShape` / `attackLock`，按同时回合默认的 `single` 形状攻击或治疗。`modeOverrides.fog.fog` 为该图 fog 变体提供默认视野 4/3/2/2/1 与 `revealFromRound: null`（全程迷雾）。
 
+`trench-run`（战壕）是首个**默认模式为顺序歼灭**的多模式图（4.1.10 起）：基线带顺序兵种、`komi.supplies = 12` 与 `annihilation.artillery`，`royale` / `fog` 两个变体各自从这份基线出发覆盖——
+
+- `royale`（歼灭+同时）：`balance.komi: null` 去掉贴目（同时回合没有先手位置）；兵种换成同时回合口径（步兵 `attackRange 2` + `line 2`、重装 `arc`、游侠 `attackLock`、支援 `arc` 治疗，HP / 攻击 / 造价随之一并标定）；经济为起始 90、`baseIncome 8`、前沿基地收入 4、5 AP，炮火圈沿用基线的 `3 / 2 / 20 / 0`，`maxTurns 22` 与裁决权重（`armyValue 2 + killValue 0.5`）不变。
+- `fog`（迷雾+同时）：必须显式写 `annihilation: null` 移除炮火，并把基线里只作出生元数据的 `headquartersSpec`（1 血 / 0 防）覆盖成真实总部（180 血 / 6 防）；兵种沿用迷雾图口径但保留本图的长廊机动（步兵 / 游侠 / 支援移动 3，侦察 4，重装 2）；经济为起始 90、`baseIncome 6`、补给站收入 6、前沿基地 8 点部署折扣，5 AP、`maxTurns 20`，第 18 轮（`maxTurns - 2`）揭雾，带第 6 轮起 40% 分差 +12 的追分补给与迷雾图统一的裁决权重。
+
 没写 `komi` 的图在地图编辑器里仍会预填「先手贴目（补给）」输入框，值就是这套历史折算（`baseIncome` + 出生据点收入）：各座出生据点同类型时该值等价于旧口径，**类型不一致时按最低额度预填并在标签里标出区间**，因为单个 `supplies` 无法同时等于多个座位的第一跳。预填只用于回显，不改动输入框就不会写入 `komi`，导出后依旧走历史结算。
 
 贴目只对顺序模式生效（同时回合没有先手位置，地图写了 `komi` 会被加载器拒绝，地图编辑器切到这些模式时也不再写出该字段）；**同一张图的所有人数共用同一个 `supplies`**，2 人与 6 人局不会分别标定。贴目记为一条带 `komi: true` 的 `income` 事件（`base = amount`、`control = 0`、`breakdown = []`），事件流显示「收入 +N（先手贴目）」，规则速查里以「先手贴目」chip 展示档位。见 [skill/annihilation.md](../skill/annihilation.md)。
@@ -144,9 +149,9 @@
 - `fog.revealFromRound` 为 `null`（全程迷雾）或 `>= 1` 的整数；地图有 `maxTurns` 时不得大于它。到达该轮时玩家自己的视野全开（public 状态仍按安全投影）；`phase === "game_over"` 后 public 也全量公开，与观战同权。
 - `fog` 字段只允许出现在 `mode === "fog"` 的图上；非 fog 图出现 `fog` → 加载错误（错误信息带 `Map "<id>".fog...` 前缀）。
 - fog 图**禁止** `annihilation` 与 `balance.komi`；必须有总部与出生槽（总部可随 `spawnSlots[].headquarters` 声明）；`controlPoints` 允许。动作点仍由 `balance.actionsPerTurn` 决定。
-- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-paths` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体为 `[2]`；未显式声明时由 `layouts` 推导。
+- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-paths` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体与 `trench-run` 的 fog / royale 变体为 `[2]`；未显式声明时由 `layouts` 推导。
 - 随机地图明确拒绝 `random.mode: "fog"`（本期不生成随机迷雾图，报错信息会提示改用内置 fog 图）。
-- fog 专用图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；多模式图沿用图级开关，`dual-lanes` 的 fog 变体同样不进入竞技场/RL 评估（该图默认模式仍是 `standard`）。字段本身仍按上节规则生效。
+- fog 专用图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；多模式图沿用图级开关，`dual-lanes` 的 fog 变体同样不进入竞技场/RL 评估（该图默认模式仍是 `standard`）。`trench-run` 的两个变体同样不进竞技场：竞技场与评估控制台按地图默认 `mode` 归池，`trench-run` 仍只出现在顺序歼灭池，它的 `royale` / `fog` 变体仅限大厅建房。字段本身仍按上节规则生效。
 
 首批内置地图（数值以 `maps/*.json` 为准）：
 
@@ -156,6 +161,7 @@
 | `fog-paths` | 雾径寻庭 | 2 | 6 | 20 | 全程（`revealFromRound: null`） | 5 |
 | `fog-crossing` | 雾渡 | 3 | 9 | 24 | 最后 3 轮（`revealFromRound: 22`，即 `maxTurns - 2`） | 6 |
 | `dual-lanes`（fog 变体） | 双线抉择 | 2 | 8 | 15 | 全程（`revealFromRound: null`） | 5 |
+| `trench-run`（fog 变体） | 战壕 | 2 | 8 | 20 | 最后 3 轮（`revealFromRound: 18`，即 `maxTurns - 2`） | 5 |
 
 地图编辑器提供迷雾+同时与 `fog` 配置区（五兵种视野、揭雾轮次），导出 JSON 必须先通过与服务端加载器相同的校验：非 fog 图不得带 `fog`，fog 图不得带 `komi` / `annihilation`，`revealFromRound` 不得超出 `maxTurns`。
 

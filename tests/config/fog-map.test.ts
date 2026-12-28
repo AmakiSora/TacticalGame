@@ -373,4 +373,77 @@ describe('first-party fog maps', () => {
       resetConfig();
     }
   });
+
+  it('loads the trench-run fog variant: no artillery/komi, real HQ, late reveal, mirrored board and vision', () => {
+    loadMaps();
+    try {
+      const annihilation = getMapConfig('trench-run');
+      const fog = getMapConfigForMode('trench-run', 'fog');
+      expect(annihilation.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+      expect(fog.mode).toBe('fog');
+      expect(fog.supportedPlayerCounts).toEqual([2]);
+      // 基线是顺序歼灭：变体必须显式移除炮火与贴目，并把 1 血的出生元数据换成真实总部。
+      expect(fog.annihilation).toBeUndefined();
+      expect(fog.balance.komi).toBeUndefined();
+      expect(fog.headquartersSpec).toEqual({ hp: 180, defense: 6 });
+      expect(fog.fog).toEqual({ vision: { ...FOG_VISION_DEFAULTS }, revealFromRound: 18 });
+      expect(fog.balance.maxTurns).toBe(20);
+      expect(fog.balance.actionsPerTurn).toBe(5);
+      expect(fog.balance.startingSupplies).toBe(90);
+      expect(fog.balance.baseIncome).toBe(6);
+      expect(fog.balance.controlPointTypes?.forward_base.deployDiscount).toBe(8);
+      expect(fog.balance.comebackSupply).toEqual({ startRound: 6, scoreGapPercent: 40, amountPerRound: 12 });
+      expect(fog.balance.adjudicationWeights).toMatchObject({ enemyHqDamage: 5, ownHqHp: 1, controlPoint: 60, armyValue: 0.35, killValue: 0.15 });
+      // 同时回合形状：步兵直线 2、重装扇形、游侠锁定、支援扇形治疗。
+      expect(fog.units.infantry.attackShape).toEqual({ type: 'line', length: 2 });
+      expect(fog.units.heavy.attackShape).toEqual({ type: 'arc' });
+      expect(fog.units.ranger.attackLock).toBe(true);
+      expect(fog.units.support.healShape).toEqual({ type: 'arc' });
+      expect(fog.units.support.healPower).toBe(20);
+      // 地形、据点、出生槽与默认模式共享，不得按模式改写。
+      expect(fog.terrainCells).toEqual(annihilation.terrainCells);
+      expect(fog.controlPoints).toEqual(annihilation.controlPoints);
+      expect(fog.spawnSlots).toEqual(annihilation.spawnSlots);
+      expect(fog.playableCells).toEqual(annihilation.playableCells);
+      // 默认歼灭模式不受变体影响。
+      expect(annihilation.annihilation?.artillery).toEqual({ startRound: 3, intervalRounds: 2, damage: 20, minimumSafeRadius: 0 });
+      expect(annihilation.balance.komi).toEqual({ supplies: 12 });
+
+      // 180° 旋转对称：地形、据点类型与开局视野都必须镜像。
+      const rotate = (position: { q: number; r: number }) => ({ q: -position.q, r: -position.r });
+      const terrainAt = (position: { q: number; r: number }) =>
+        fog.terrainCells.find(cell => cell.q === position.q && cell.r === position.r)?.terrain ?? 'plain';
+      for (const cell of fog.terrainCells) expect(terrainAt(rotate(cell))).toBe(cell.terrain);
+      for (const point of fog.controlPoints) {
+        expect(fog.controlPoints.find(candidate => candidate.q === -point.q && candidate.r === -point.r)?.kind).toBe(point.kind);
+      }
+      const game: GameState = createLobby('trench-run-fog-symmetry', 'trench-run', {
+        maxPlayers: 2, participate: true, playerName: 'A',
+      }, 'fog');
+      addLobbyPlayer(game, 'B');
+      expect(startGame(game, new EventBus(), () => 0.42).ok).toBe(true);
+      const [first, second] = game.turn.turnOrder as PlayerId[];
+      const firstVision = visibleCellsFor(game, first);
+      const secondVision = visibleCellsFor(game, second);
+      expect(firstVision.size).toBe(secondVision.size);
+      expect(firstVision.size).toBeGreaterThan(0);
+      for (const cell of firstVision) {
+        const [q, r] = cell.split(',').map(Number);
+        expect(secondVision.has(`${-q},${-r}`)).toBe(true);
+      }
+      // 开局互相看不见：长廊两端的初始单位都在对方视野之外。
+      for (const seat of [first, second]) {
+        const seen = unitsForViewer(game, seat);
+        expect(seen.every(unit => unit.owner === seat)).toBe(true);
+        expect(seen).toHaveLength(3);
+      }
+      expect(isFogRevealed(game)).toBe(false);
+      game.turn.roundNumber = 17;
+      expect(isFogRevealed(game)).toBe(false);
+      game.turn.roundNumber = 18;
+      expect(isFogRevealed(game)).toBe(true);
+    } finally {
+      resetConfig();
+    }
+  });
 });

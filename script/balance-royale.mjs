@@ -10,11 +10,13 @@
 //   npx tsx script/balance-royale.mjs --map mirror-lake --games 40 --a apex --b apex --label v1 \
 //       --patch '{"annihilation":{"artillery":{"startRound":8}}}' --out temp/balance/v1.json
 //   npx tsx script/balance-royale.mjs --map mirror-lake --games 40 --label v1 --patch @temp/balance/v1.patch.json
+//   npx tsx script/balance-royale.mjs --map trench-run --mode royale --games 40 --label trench-royale
 //
 // 参数：
 //   --a / --b      两个席位的算法（默认 apex / apex，同算法镜像局用于测地图偏差）
 //   --games N      局数（默认 20），奇数局交换两个算法所在席位
 //   --map ID       地图 ID（默认 mirror-lake）
+//   --mode MODE    多模式图要评测的变体（如 trench-run 的 royale）；省略 = 地图默认模式
 //   --seed-base N  起始种子（默认 1000；同种子 + 同配置完全复现）
 //   --patch JSON   深合并到地图配置的改动；`@path` 表示从文件读 JSON
 //   --label        本次运行标签，写进结果
@@ -29,7 +31,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 
-import { loadMaps, getMapConfig } from '../src/config/loader.js';
+import { loadMaps, getMapConfigForMode } from '../src/config/loader.js';
 import { createLobbyWithConfig, addLobbyPlayer } from '../src/state/store.js';
 import { startGame, buildAdjudicationScores } from '../src/engine/engine.js';
 import { sanitizeGameForResponse } from '../src/api/auth.js';
@@ -48,7 +50,7 @@ const ROOT = resolve(HERE, '..');
 
 function parseArgs(argv) {
   const args = {
-    a: 'apex', b: 'apex', games: 20, map: 'mirror-lake', seedBase: 1000,
+    a: 'apex', b: 'apex', games: 20, map: 'mirror-lake', mode: undefined, seedBase: 1000,
     patch: null, label: '', out: null, maxRounds: 60, quiet: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -58,6 +60,7 @@ function parseArgs(argv) {
     else if (k === '--b') args.b = v();
     else if (k === '--games') args.games = Number(v());
     else if (k === '--map') args.map = v();
+    else if (k === '--mode') args.mode = v();
     else if (k === '--seed-base') args.seedBase = Number(v());
     else if (k === '--patch') args.patch = v();
     else if (k === '--label') args.label = v();
@@ -255,7 +258,7 @@ async function playOneGame({ seed, config, mapId, algoBySeat, maxRounds }) {
   };
 }
 
-function summarize(games, args, patch) {
+function summarize(games, args, patch, resolvedMode) {
   const n = games.length;
   const count = fn => games.filter(fn).length;
   const bySeat = { player_a: 0, player_b: 0, draw: 0 };
@@ -289,7 +292,7 @@ function summarize(games, args, patch) {
   roundsArr.sort((a, b) => a - b);
   const mean = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
   return {
-    label: args.label || 'run', map: args.map, algorithms: [args.a, args.b], games: n,
+    label: args.label || 'run', map: args.map, mode: resolvedMode, algorithms: [args.a, args.b], games: n,
     seedBase: args.seedBase, patch,
     winBySeat: bySeat, winBySlot: bySlot, winByAlgorithm: byAlgo, winByFirstResolver: byFirst,
     reasonDistribution: byReason,
@@ -311,7 +314,8 @@ function summarize(games, args, patch) {
 
 const args = parseArgs(process.argv.slice(2));
 const patch = loadPatch(args.patch);
-const baseConfig = getMapConfig(args.map);
+// 多模式图按 --mode 取加载期校验过的变体；省略时沿用地图默认模式（单模式图行为不变）。
+const baseConfig = getMapConfigForMode(args.map, args.mode);
 const config = deepMerge(baseConfig, patch);
 const algoA = await loadAlgorithm(args.a);
 const algoB = await loadAlgorithm(args.b);
@@ -337,7 +341,7 @@ for (let i = 0; i < args.games; i++) {
   }
 }
 
-const summary = summarize(games, args, patch);
+const summary = summarize(games, args, patch, baseConfig.mode);
 console.log('\n===== 平衡评测汇总 =====');
 console.log(JSON.stringify(summary, null, 2));
 if (args.out) {

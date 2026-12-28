@@ -1,7 +1,8 @@
 # Fog mode (迷雾+同时，协议值 `fog`)
 
 Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2 players,
-`fog-paths` 雾径寻庭 2 players, `fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant).
+`fog-paths` 雾径寻庭 2 players, `fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant,
+`trench-run` 战壕 2 players in its fog variant — the same map's default mode is `annihilation`).
 If the game is `standard`, `annihilation`, `simultaneous` or `royale`, stop and read that mode
 file instead — do not apply this file.
 
@@ -29,7 +30,7 @@ reconstruct it from the API, and never assume the UI is hiding something the JSO
 - **No artillery, no `komi`, no army-wipe elimination.** Elimination is headquarters destruction
   (same HQ rules as simultaneous): HQ destroyed → eliminated; last living player wins; at
   `config.balance.maxTurns` the game closes on adjudication score.
-- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `fog-paths` / `dual-lanes` fog use 5).
+- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `fog-paths` / `dual-lanes` fog / `trench-run` fog use 5).
   Every queued action, including `wait`, costs 1 AP, and queue length ≤ that value.
 - **Never hardcode vision radii.** Read the map override below; maps may retune per unit type.
 
@@ -279,6 +280,23 @@ whole game (`revealFromRound: null`), default vision 4/3/2/2/1, 5 AP, no komi an
 supplies. No starting units and 208 starting supplies; the northern lane (supply points and a
 repair point) and southern lane (forward bases with 8-supply deploy discount and a repair point)
 meet behind a central blocker / water belt. All units use the default `single` attack/heal shape.
+
+### `trench-run` (战壕)
+
+Only when `game.mapId === "trench-run"` and `game.config.mode === "fog"`; 2 players. The same
+map's default mode is `annihilation` (sequential) and it also supports `royale`; the fog variant
+is selected at lobby creation. Radius 8: a three-cell-wide serpentine corridor (83 playable cells)
+with two diagonal side lanes, four `blocker` and four `water` cells; the corridor crosses the
+centre. `spawnSlots[].headquarters` are real headquarters here (west `(-7,3)`, east `(7,-3)`, 180 HP /
+defense 6) and each side starts with 2 infantry + 1 heavy. `maxTurns` 20, fog until the last 3
+rounds (`revealFromRound: 18`, i.e. `maxTurns - 2`), default vision 4/3/2/2/1, 5 AP, no komi and
+no artillery. `blocker` cells at the corridor bends cut sightlines; `water` never does.
+Economy: 90 starting supplies, base income 6; each side's half holds a forward base (income 4,
+8-supply deploy discount), a repair point (+10) and two supply points (income 6 each); comeback
+supplies from round 6 (40% gap → +12/round). Units: infantry 90 HP / 31 atk / line 2, scout 60 / 16
+/ move 4, heavy 140 / 40 / arc, ranger 68 / 38 / attackLock, support 76 / heal 20 / arc; movement
+3 (scout 4, heavy 2). Adjudication weights: enemyHqDamage 5, ownHqHp 1, controlPoint 60, armyValue
+0.35, killValue 0.15.
 
 ## Common mistakes
 

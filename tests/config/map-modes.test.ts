@@ -21,7 +21,7 @@ function install(map: Record<string, unknown> = multiModeMap()): void {
 }
 
 describe('map supportedModes and per-mode balance overrides', () => {
-  it('keeps built-in maps restricted to their original mode except dual-lanes', () => {
+  it('keeps built-in maps restricted to their original mode except dual-lanes and trench-run', () => {
     loadMaps();
     for (const map of listMaps()) {
       if (map.id === 'dual-lanes') {
@@ -30,6 +30,16 @@ describe('map supportedModes and per-mode balance overrides', () => {
         expect(map.previews?.standard).toEqual(map.preview);
         expect(map.previews?.simultaneous?.mode).toBe('simultaneous');
         expect(map.previews?.fog?.mode).toBe('fog');
+        continue;
+      }
+      if (map.id === 'trench-run') {
+        // 歼灭图开「歼灭+同时」与「迷雾+同时」：默认仍是顺序歼灭，变体各自带独立数值。
+        expect(map.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+        expect(map.preview.mode).toBe('annihilation');
+        expect(map.previews?.annihilation).toEqual(map.preview);
+        expect(map.previews?.royale?.mode).toBe('royale');
+        expect(map.previews?.fog?.mode).toBe('fog');
+        expect(map.previews?.simultaneous).toBeUndefined();
         continue;
       }
       expect(map.supportedModes, map.id).toEqual([map.preview.mode]);

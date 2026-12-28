@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { getMapConfig, loadMaps } from '../../src/config/loader.js';
+import { getMapConfig, getMapConfigForMode, loadMaps } from '../../src/config/loader.js';
 import { artilleryStateForRound } from '../../src/engine/artillery.js';
 import { globalStore } from '../../src/state/store.js';
 import type { PlayerId } from '../../src/types.js';
@@ -12,11 +12,11 @@ const hexDist = (aq: number, ar: number, bq: number, br: number) => {
 };
 const ringOf = (q: number, r: number) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
 
-async function createStartedLobby(app: FastifyInstance, maxPlayers: number) {
+async function createStartedLobby(app: FastifyInstance, maxPlayers: number, mode?: string) {
   const createRes = await app.inject({
     method: 'POST',
     url: '/api/games',
-    payload: { mapId: 'trench-run', maxPlayers, participate: true, playerName: 'P1' },
+    payload: { mapId: 'trench-run', maxPlayers, participate: true, playerName: 'P1', ...(mode ? { mode } : {}) },
   });
   expect(createRes.statusCode).toBe(200);
   const created = createRes.json() as { gameId: string; hostToken: string; player: { id: PlayerId; token: string } };
@@ -205,6 +205,162 @@ describe('歼灭地图「战壕」trench-run', () => {
     expect(wounded.length, '驻守第 8 环的开局单位应已被炮火削血').toBeGreaterThan(0);
     const danger = new Set(state.artillery.dangerCells.map((c: { q: number; r: number }) => `${c.q},${c.r}`));
     expect(danger.has('0,0')).toBe(false);
+  });
+});
+
+describe('战壕多模式：歼灭+同时（royale）与迷雾+同时（fog）变体', () => {
+  let app: FastifyInstance | undefined;
+
+  afterEach(async () => {
+    for (const id of globalStore.list()) await globalStore.delete(id);
+    if (app) await app.close();
+    app = undefined;
+  });
+
+  it('配置层：三个变体共享地形与出生槽，royale 去贴目换同时兵种，fog 去炮火换真实总部', () => {
+    loadMaps();
+    const annihilation = getMapConfig('trench-run')!;
+    const royale = getMapConfigForMode('trench-run', 'royale')!;
+    const fog = getMapConfigForMode('trench-run', 'fog')!;
+    expect(annihilation.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+
+    // 共享基线：地形、据点、出生槽、人数、回合上限不变。
+    for (const variant of [royale, fog]) {
+      expect(variant.playableCells).toEqual(annihilation.playableCells);
+      expect(variant.terrainCells).toEqual(annihilation.terrainCells);
+      expect(variant.controlPoints).toEqual(annihilation.controlPoints);
+      expect(variant.spawnSlots).toEqual(annihilation.spawnSlots);
+      expect(variant.supportedPlayerCounts).toEqual([2]);
+      expect(variant.balance.komi).toBeUndefined();
+    }
+
+    // royale：同时回合没有先手位置，贴目必须移除；炮火圈与默认模式同参数。
+    expect(royale.mode).toBe('royale');
+    expect(royale.annihilation?.artillery).toEqual(annihilation.annihilation?.artillery);
+    expect(royale.fog).toBeUndefined();
+    expect(royale.units.infantry).toMatchObject({ hp: 90, attack: 31, attackRange: 2, attackShape: { type: 'line', length: 2 } });
+    expect(royale.units.heavy.attackShape).toEqual({ type: 'arc' });
+    expect(royale.units.ranger.attackLock).toBe(true);
+    expect(royale.units.support).toMatchObject({ healPower: 20, healShape: { type: 'arc' } });
+    expect(royale.balance.actionsPerTurn).toBe(5);
+    expect(royale.balance.adjudicationWeights).toMatchObject({ armyValue: 2, killValue: 0.5 });
+
+    // fog：没有炮火，总部从 1 血出生元数据变成 180 血真实总部；第 18 轮（maxTurns - 2）揭雾。
+    expect(fog.mode).toBe('fog');
+    expect(fog.annihilation).toBeUndefined();
+    expect(fog.fog).toEqual({
+      vision: { scout: 4, ranger: 3, infantry: 2, support: 2, heavy: 1 },
+      revealFromRound: 18,
+    });
+    expect(fog.headquartersSpec).toEqual({ hp: 180, defense: 6 });
+    expect(fog.balance.maxTurns).toBe(20);
+
+    // 默认模式不受变体影响。
+    expect(annihilation.mode).toBe('annihilation');
+    expect(annihilation.balance.komi).toEqual({ supplies: 12 });
+    expect(annihilation.headquartersSpec).toEqual({ hp: 1, defense: 0 });
+    expect(annihilation.units.infantry.attackShape).toBeUndefined();
+  });
+
+  it('royale 变体：无总部、各占出生基地、无贴目、首轮炮火未收缩，双方提交后进入第 2 轮', async () => {
+    app = await startTestServer();
+    const { gameId, tokens } = await createStartedLobby(app, 2, 'royale');
+    const seatIds = Object.keys(tokens) as PlayerId[];
+    const state = await getState(app, gameId, tokens[seatIds[0]!]);
+    expect(state.config.mode).toBe('royale');
+    expect(state.config.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+    expect(state.rules).toEqual({ turn: 'simultaneous', elim: 'annihilation', fog: false });
+    expect(state.config.balance.komi).toBeUndefined();
+    expect(state.config.balance.actionsPerTurn).toBe(5);
+    expect(state.config.annihilation.artillery).toEqual({ startRound: 3, intervalRounds: 2, damage: 20, minimumSafeRadius: 0 });
+    expect(state.headquarters).toEqual({});
+    expect(state.units.filter((u: { alive: boolean }) => u.alive)).toHaveLength(6);
+    const owned = state.controlPoints.filter((p: { owner: string | null }) => p.owner);
+    expect(owned.map((p: { id: string }) => p.id).sort()).toEqual(['fb_e', 'fb_w']);
+    expect(state.artillery.safeRadius).toBe(8);
+    expect(state.artillery.dangerCells).toHaveLength(0);
+    expect(state.turn.currentPlayerId).toBeNull();
+    expect(state.turn.currentOwner).toBeNull();
+    expect(state.plan).toEqual({ queues: {}, committed: [], myQueue: [] });
+    // 同时模式第 1 轮没有收入，也没有贴目：双方都只有起始补给。
+    expect(Object.values(state.resources).map((r: { supplies: number }) => r.supplies)).toEqual([90, 90]);
+
+    const wait = await app.inject({
+      method: 'POST',
+      url: `/api/games/${gameId}/plan/wait`,
+      headers: { 'x-player-token': tokens[seatIds[0]!] },
+      payload: {},
+    });
+    expect(wait.statusCode, wait.body).toBe(200);
+    expect(wait.json().queue).toHaveLength(1);
+    const commitA = await endTurn(app, gameId, tokens[seatIds[0]!]);
+    expect(commitA.statusCode, commitA.body).toBe(200);
+    expect(commitA.json().resolved).toBe(false);
+    const commitB = await endTurn(app, gameId, tokens[seatIds[1]!]);
+    expect(commitB.statusCode, commitB.body).toBe(200);
+    expect(commitB.json()).toMatchObject({ committed: true, resolved: true });
+
+    const next = await getState(app, gameId, tokens[seatIds[0]!]);
+    expect(next.turn.roundNumber).toBe(2);
+    expect(next.config.mode).toBe('royale');
+    // 第 2 轮起同时结算收入（无先手贴目）。
+    expect(Object.values(next.resources).every((r: { supplies: number }) => (r as { supplies: number }).supplies >= 90)).toBe(true);
+  });
+
+  it('fog 变体：建房返回观战令牌，开局有总部、无炮火', async () => {
+    app = await startTestServer();
+    const createRes = await app.inject({
+      method: 'POST',
+      url: '/api/games',
+      payload: { mapId: 'trench-run', mode: 'fog', maxPlayers: 2, participate: true, playerName: 'P1' },
+    });
+    expect(createRes.statusCode).toBe(200);
+    const created = createRes.json() as { spectatorToken: string };
+    expect(created.spectatorToken).toMatch(/^[0-9a-f]{32}$/);
+    await globalStore.delete(createRes.json().gameId);
+
+    const { gameId, tokens } = await createStartedLobby(app, 2, 'fog');
+    const state = await getState(app, gameId, Object.values(tokens)[0]!);
+    expect(state.config.mode).toBe('fog');
+    expect(state.rules).toEqual({ turn: 'simultaneous', elim: 'headquarters', fog: true });
+    expect(state.config.annihilation).toBeUndefined();
+    expect(state.artillery).toBeNull();
+    expect(Object.values(state.headquarters).map((hq: { hp: number; q: number; r: number }) => [hq.hp, hq.q, hq.r]))
+      .toEqual([[180, -7, 3], [180, 7, -3]]);
+    expect(state.fog).toMatchObject({ enabled: true, revealed: false });
+  });
+
+  it('未声明的模式仍被拒：standard / simultaneous 返回 mode_not_supported 并列出可选模式', async () => {
+    app = await startTestServer();
+    for (const mode of ['standard', 'simultaneous']) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/games',
+        payload: { mapId: 'trench-run', mode, maxPlayers: 2, participate: true, playerName: 'X' },
+      });
+      expect(res.statusCode, mode).toBe(400);
+      expect(res.json().code).toBe('mode_not_supported');
+      expect(res.json().error).toContain('可选模式：歼灭、歼灭+同时、迷雾+同时');
+    }
+  });
+
+  it('GET /api/maps：三个模式各带预览，默认预览仍是顺序歼灭', async () => {
+    app = await startTestServer();
+    const res = await app.inject({ method: 'GET', url: '/api/maps' });
+    expect(res.statusCode).toBe(200);
+    const map = (res.json().maps as Array<{ id: string; supportedModes: string[]; previews: Record<string, any>; preview: any }>)
+      .find(item => item.id === 'trench-run')!;
+    expect(map.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+    expect(map.preview.mode).toBe('annihilation');
+    expect(map.previews.annihilation).toEqual(map.preview);
+    expect(map.previews.royale).toMatchObject({ mode: 'royale', actionsPerTurn: 5, maxTurns: 22, artillery: { startRound: 3 } });
+    expect(map.previews.royale.headquartersSpec).toEqual({ hp: 1, defense: 0 });
+    expect(map.previews.fog).toMatchObject({ mode: 'fog', actionsPerTurn: 5, maxTurns: 20 });
+    expect(map.previews.fog.artillery).toBeUndefined();
+    expect(map.previews.fog.headquartersSpec).toEqual({ hp: 180, defense: 6 });
+    for (const mode of ['royale', 'fog'] as const) {
+      expect(map.previews[mode].units.infantry.attackShape).toEqual({ type: 'line', length: 2 });
+    }
   });
 });
 

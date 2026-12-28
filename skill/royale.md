@@ -2,7 +2,8 @@
 
 Use only when `game.config.mode === "royale"` / `rules` = simultaneous × annihilation
 × no fog (maps: `snowflake` 雪花 2/3/6 players, `narrow-road` 狭路相逢 2 players,
-`mirror-lake` 镜湖 2 players).
+`mirror-lake` 镜湖 2 players, `trench-run` 战壕 2 players in its royale variant — the same
+map's default mode is sequential `annihilation`).
 
 **Fetch and follow [`simultaneous.md`](simultaneous.md)** for the shared plan/commit
 loop, AP steps, movement conflicts, shapes, attack lock, failure cascade and pre-commit
@@ -83,3 +84,29 @@ control-point repair are illegal in danger; combat and movement remain allowed. 
   are safe (`safeRadius 6`); from round 6 the ring loses one per round (6→5→…→1) and
   holds at 1 from round 10. The centre seven cells stay safe. `maxTurns 30`; adjudication
   uses armyValue 5 + killValue 1.5.
+
+## Trench-run map (战壕) specifics
+
+Only when `game.mapId === "trench-run"` and `game.config.mode === "royale"`. The map's default
+mode is sequential `annihilation`; its `royale` variant swaps in the simultaneous roster and
+economy below while keeping the corridor, the control points, the spawn slots and the artillery
+ring. `spawnSlots[].headquarters` (west `(-7,3)`, east `(7,-3)`) are spawn metadata only.
+
+- Radius 8: a three-cell-wide serpentine corridor (83 playable cells) with two diagonal side
+  lanes; four `blocker` and four `water` cells; the corridor crosses the centre, so every ring
+  from 0 to 8 has standable cells.
+- Spawn: owned `forward_base` CP (`fb_w` / `fb_e`, ring 7) + 2 infantry + 1 heavy. Each half also
+  holds a repair point (ring 6, +10) and two supply points (rings 3–4); all CPs are deploy
+  origins while owned and safe.
+- Always re-read `config.units`; the royale roster is infantry 90 HP / 31 atk / range 2 / line 2,
+  scout 70 / 16 / move 4, heavy 140 / 40 / arc, ranger 68 / 34 / attackLock, support 76 / heal 20 /
+  arc; movement 3 (scout 4, heavy 2).
+- Economy: startingSupplies 90, baseIncome 8, forward_base income 4, supply income 8, repair
+  income 0, actionsPerTurn 5, no komi, no comeback supplies.
+- Artillery: startRound 3, intervalRounds 2, damage 20, minimumSafeRadius 0. Rounds 1–2 are safe
+  (`safeRadius 8`); the ring loses one every two rounds from round 3 (8→7→…→0) and reaches the
+  centre cell at round 17. The spawn bases (ring 7) become danger at round 5, the repair points at
+  round 7, the outer supply points (ring 4) at round 11 and the inner ones (ring 3) at round 13 —
+  from round 13 on no control point is a legal deploy origin. `maxTurns 22`.
+- HQ/CP/supply weights are 0: armyValue 2 + killValue 0.5 decide adjudication; artillery kills
+  credit no one.

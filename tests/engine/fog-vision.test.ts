@@ -671,3 +671,113 @@ describe('dual-lanes fog variant', () => {
     }
   });
 });
+
+describe('trench-run fog variant', () => {
+  function startTrenchFog(): { game: GameState; west: PlayerId; east: PlayerId } {
+    loadMaps();
+    const game = createLobby(`fog-vision-trench-${unique++}`, 'trench-run', {
+      maxPlayers: 2, participate: true, playerName: 'A',
+    }, 'fog');
+    addLobbyPlayer(game, 'B');
+    const started = startGame(game, new EventBus(), () => 0.42);
+    expect(started.ok).toBe(true);
+    normalizeFogState(game);
+    const west = game.turn.turnOrder.find(id => game.headquarters[id]?.q === -7)!;
+    const east = game.turn.turnOrder.find(id => game.headquarters[id]?.q === 7)!;
+    expect(west).toBeTruthy();
+    expect(east).toBeTruthy();
+    return { game, west, east };
+  }
+
+  function sortedKeys(cells: Iterable<string>): string[] {
+    return [...cells].sort((a, b) => {
+      const [aq, ar] = a.split(',').map(Number);
+      const [bq, br] = b.split(',').map(Number);
+      return aq - bq || ar - br;
+    });
+  }
+
+  function mirror180(key: string): string {
+    const [q, r] = key.split(',').map(Number);
+    return `${-q},${-r}`;
+  }
+
+  /** 只留指定阵营的一名侦察兵在 (q,r)（其余单位阵亡、视野缓存失效），用于隔离单体视线断言。 */
+  function singleScoutAt(game: GameState, owner: PlayerId, q: number, r: number): void {
+    const own = game.units.filter(unit => unit.owner === owner);
+    const scout = own[0]!;
+    scout.type = 'scout';
+    scout.q = q;
+    scout.r = r;
+    scout.alive = true;
+    for (const unit of own.slice(1)) unit.alive = false;
+    bump(game);
+  }
+
+  it('runs without artillery and cuts sight at blockers while water never blocks', () => {
+    const { game, west, east } = startTrenchFog();
+    try {
+      expect(game.config.mode).toBe('fog');
+      expect(game.artillery).toBeNull();
+      expect(game.config.annihilation).toBeUndefined();
+      expect(game.config.fog).toEqual({
+        vision: { scout: 4, ranger: 3, infantry: 2, support: 2, heavy: 1 },
+        revealFromRound: 18,
+      });
+      expect(isFogRevealed(game)).toBe(false);
+
+      // 西侧长廊：(-8,3) → (-6,3) blocker → (-5,3)，blocker 本身可见、其后方格被切断。
+      singleScoutAt(game, west, -8, 3);
+      expect(isCellVisible(game, west, -7, 3)).toBe(true);
+      expect(isCellVisible(game, west, -6, 3)).toBe(true);
+      expect(isCellVisible(game, west, -5, 3)).toBe(false);
+      expect(isCellVisible(game, west, -4, 3)).toBe(false);
+
+      // 东侧 180° 镜像对称位置：(8,-3) → (6,-3) blocker → (5,-3)。
+      singleScoutAt(game, east, 8, -3);
+      expect(isCellVisible(game, east, 7, -3)).toBe(true);
+      expect(isCellVisible(game, east, 6, -3)).toBe(true);
+      expect(isCellVisible(game, east, 5, -3)).toBe(false);
+
+      // 水域不挡视线：(-7,4) 侦察兵越过 (-6,4) 与水域 (-5,4) 仍能看到 (-4,4) / (-3,4)。
+      singleScoutAt(game, west, -7, 4);
+      expect(isCellVisible(game, west, -6, 4)).toBe(true);
+      expect(isCellVisible(game, west, -5, 4)).toBe(true);
+      expect(isCellVisible(game, west, -4, 4)).toBe(true);
+      expect(isCellVisible(game, west, -3, 4)).toBe(true);
+    } finally {
+      resetConfig();
+    }
+  });
+
+  it('gives mirrored starting and mirrored scout positions identical (180°-mirrored) vision', () => {
+    const { game, west, east } = startTrenchFog();
+    try {
+      // 开局自带 2 步兵 + 1 重装，180° 镜像下两侧视野完全一致，且互不可见敌军。
+      const westStart = visibleCellsFor(game, west);
+      const eastStart = visibleCellsFor(game, east);
+      expect(westStart.size).toBe(16);
+      expect(sortedKeys([...westStart].map(mirror180))).toEqual(sortedKeys(eastStart));
+      expect(unitsForViewer(game, west).filter(unit => unit.owner === east)).toEqual([]);
+      expect(unitsForViewer(game, east).filter(unit => unit.owner === west)).toEqual([]);
+
+      // 两侧各留一名侦察兵，摆在严格 180° 镜像的 (-8,3) / (8,-3)，视野集合互为 180° 镜像。
+      const template = structuredClone(unitOf(game, west));
+      for (const unit of game.units) unit.alive = false;
+      const wScout = { ...template, id: 'w-scout', owner: west, type: 'scout' as UnitType, q: -8, r: 3, alive: true, hp: template.maxHp };
+      const eScout = { ...template, id: 'e-scout', owner: east, type: 'scout' as UnitType, q: 8, r: -3, alive: true, hp: template.maxHp };
+      game.units = [wScout, eScout];
+      bump(game);
+
+      const westVision = visibleCellsFor(game, west);
+      const eastVision = visibleCellsFor(game, east);
+      expect(westVision.size).toBeGreaterThan(0);
+      expect(sortedKeys([...westVision].map(mirror180))).toEqual(sortedKeys(eastVision));
+      expect(isCellVisible(game, west, 8, -3)).toBe(false);
+      expect(unitsForViewer(game, west).map(unit => unit.id)).toEqual(['w-scout']);
+      expect(unitsForViewer(game, east).map(unit => unit.id)).toEqual(['e-scout']);
+    } finally {
+      resetConfig();
+    }
+  });
+});

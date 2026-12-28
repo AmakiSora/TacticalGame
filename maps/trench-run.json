@@ -1,7 +1,12 @@
 {
   "mode": "annihilation",
+  "supportedModes": [
+    "annihilation",
+    "royale",
+    "fog"
+  ],
   "name": "战壕",
-  "description": "三格宽蛇形长廊，两端各一条对角侧路；炮火第3轮起每2轮收缩，第17轮只剩圆心一格。双人决斗图：先手第一回合无收入，后手第一回合行动前先拿 12 补给作贴目（= 旧口径的一次开局收入）。",
+  "description": "三格宽蛇形长廊，两端各一条对角侧路；双人决斗图。默认歼灭模式：炮火第3轮起每2轮收缩，第17轮只剩圆心一格，先手第一回合无收入，后手第一回合行动前先拿 12 补给作贴目。同图另开歼灭+同时（royale）与迷雾+同时（fog）两种玩法，各有独立标定的兵种与经济数值。",
   "grid": "hex",
   "orientation": "pointy",
   "radius": 8,
@@ -535,6 +540,159 @@
       "intervalRounds": 2,
       "damage": 20,
       "minimumSafeRadius": 0
+    }
+  },
+  "modeOverrides": {
+    "royale": {
+      "units": {
+        "infantry": {
+          "hp": 90,
+          "attack": 31,
+          "defense": 7,
+          "moveRange": 3,
+          "attackRange": 2,
+          "cost": 55,
+          "canCapture": true,
+          "attackShape": { "type": "line", "length": 2 }
+        },
+        "scout": {
+          "hp": 70,
+          "attack": 16,
+          "defense": 4,
+          "moveRange": 4,
+          "attackRange": 1,
+          "cost": 42,
+          "canCapture": true
+        },
+        "heavy": {
+          "hp": 140,
+          "attack": 40,
+          "defense": 9,
+          "moveRange": 2,
+          "attackRange": 1,
+          "cost": 100,
+          "canCapture": false,
+          "attackShape": { "type": "arc" }
+        },
+        "ranger": {
+          "hp": 68,
+          "attack": 34,
+          "defense": 3,
+          "moveRange": 3,
+          "attackRange": 3,
+          "cost": 80,
+          "canCapture": false,
+          "attackLock": true
+        },
+        "support": {
+          "hp": 76,
+          "attack": 10,
+          "defense": 5,
+          "moveRange": 3,
+          "attackRange": 2,
+          "cost": 68,
+          "canCapture": false,
+          "healPower": 20,
+          "healShape": { "type": "arc" }
+        }
+      },
+      "balance": {
+        "startingSupplies": 90,
+        "actionsPerTurn": 5,
+        "komi": null
+      }
+    },
+    "fog": {
+      "headquartersSpec": {
+        "hp": 180,
+        "defense": 6
+      },
+      "units": {
+        "infantry": {
+          "hp": 90,
+          "attack": 31,
+          "defense": 7,
+          "moveRange": 3,
+          "attackRange": 2,
+          "cost": 55,
+          "canCapture": true,
+          "attackShape": { "type": "line", "length": 2 }
+        },
+        "scout": {
+          "hp": 60,
+          "attack": 16,
+          "defense": 4,
+          "moveRange": 4,
+          "attackRange": 1,
+          "cost": 42,
+          "canCapture": true
+        },
+        "heavy": {
+          "hp": 140,
+          "attack": 40,
+          "defense": 9,
+          "moveRange": 2,
+          "attackRange": 1,
+          "cost": 100,
+          "canCapture": false,
+          "attackShape": { "type": "arc" }
+        },
+        "ranger": {
+          "hp": 68,
+          "attack": 38,
+          "defense": 3,
+          "moveRange": 3,
+          "attackRange": 3,
+          "cost": 80,
+          "canCapture": false,
+          "attackLock": true
+        },
+        "support": {
+          "hp": 76,
+          "attack": 10,
+          "defense": 5,
+          "moveRange": 3,
+          "attackRange": 2,
+          "cost": 68,
+          "canCapture": false,
+          "healPower": 20,
+          "healShape": { "type": "arc" }
+        }
+      },
+      "balance": {
+        "startingSupplies": 90,
+        "baseIncome": 6,
+        "actionsPerTurn": 5,
+        "maxTurns": 20,
+        "komi": null,
+        "adjudicationWeights": {
+          "enemyHqDamage": 5,
+          "ownHqHp": 1,
+          "controlPoint": 60,
+          "armyValue": 0.35,
+          "killValue": 0.15
+        },
+        "controlPointTypes": {
+          "supply": { "income": 6 },
+          "forward_base": { "deployDiscount": 8 }
+        },
+        "comebackSupply": {
+          "startRound": 6,
+          "scoreGapPercent": 40,
+          "amountPerRound": 12
+        }
+      },
+      "annihilation": null,
+      "fog": {
+        "vision": {
+          "scout": 4,
+          "ranger": 3,
+          "infantry": 2,
+          "support": 2,
+          "heavy": 1
+        },
+        "revealFromRound": 18
+      }
     }
   },
   "spawnSlots": [

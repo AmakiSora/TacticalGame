@@ -95,6 +95,28 @@ describe('map editor fog mode', () => {
     expect(core.validateMapConfig(serialized, 'dual-lanes')).toEqual([]);
   });
 
+  it('round-trips the trench-run fog and royale variants inside its multi-mode override table', () => {
+    const core = loadCore();
+    const source = JSON.parse(read('maps/trench-run.json'));
+    const normalized = core.normalizeImportedMap(source);
+    const serialized = core.serializeMapConfig(normalized);
+
+    // 默认仍是顺序歼灭：基线的炮火与贴目原样保留，fog 块只存在于变体覆盖表里。
+    expect(normalized.mode).toBe('annihilation');
+    expect(serialized.supportedModes).toEqual(['annihilation', 'royale', 'fog']);
+    expect(serialized.modeOverrides).toEqual(source.modeOverrides);
+    expect(serialized.modeOverrides.fog).toMatchObject({
+      annihilation: null,
+      fog: { vision: FOG_DEFAULTS, revealFromRound: 18 },
+    });
+    expect(serialized.modeOverrides.fog.balance.komi).toBeNull();
+    expect(serialized.modeOverrides.royale.balance.komi).toBeNull();
+    expect(serialized.annihilation).toEqual(source.annihilation);
+    expect(serialized.balance.komi).toEqual({ supplies: 12 });
+    expect(serialized.fog).toBeUndefined();
+    expect(core.validateMapConfig(serialized, 'trench-run')).toEqual([]);
+  });
+
   it('fills missing vision types from defaults and preserves broken values for validation', () => {
     const core = loadCore();
 

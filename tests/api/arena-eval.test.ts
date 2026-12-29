@@ -580,6 +580,26 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(args).not.toContain('--models');
   });
 
+  it('rejects a two-player fog batch containing a map without a two-player layout', async () => {
+    // fog-crossing 只有三人布局；2 人 fog 批不能把它当成可选地图放过去。
+    const explicit = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { mode: 'fog', maps: ['fog-crossing'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
+    });
+    expect(explicit.statusCode).toBe(400);
+    expect(explicit.json().code).toBe('invalid_maps');
+    expect(explicit.json().error).toContain('没有两人布局');
+    expect(spawner.calls).toHaveLength(0);
+
+    const implicit = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { maps: ['fog-crossing'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
+    });
+    expect(implicit.statusCode).toBe(400);
+    expect(implicit.json().code).toBe('invalid_maps');
+    expect(spawner.calls).toHaveLength(0);
+  });
+
   it('infers the default mode of a multi-mode map when no mode is given', async () => {
     // 不传 mode 时同一张图仍按默认模式归池：trench-run 是顺序歼灭，不会误入歼灭+同时榜。
     const res = await app.inject({

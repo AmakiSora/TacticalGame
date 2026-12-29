@@ -122,9 +122,9 @@ node algorithms/runner.mjs --algorithm random-fog \
   --url http://localhost:3100 --game <gameId> --token <playerToken> --side player_a
 ```
 
-竞技场：`rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --mode fog
---maps fog-harbor,fog-paths,fog-crossing,trench-run --games 24`（只跑声明 fog 的算法，
-RL 模型不参评）。
+竞技场（2 人）：`rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --mode fog
+--maps fog-harbor,fog-paths,trench-run --games 24`（只跑声明 fog 的算法，RL 模型不参评；
+`fog-crossing` 只有三人布局，须 `--player-count 3` 单独组批）。
 
 ## 一句话总结
 

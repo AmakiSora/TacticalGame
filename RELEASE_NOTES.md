@@ -8,7 +8,7 @@
 
 ### 新增
 
-- **AI 竞技场支持迷雾+同时**：评估控制台新增「迷雾+同时」页签，`fog-harbor` / `fog-paths` / `fog-crossing` 与 `trench-run` / `dual-lanes` 的 fog 变体可组批，对局以 `mode: "fog"` 写入 `arena/matches.jsonl` 并单独分榜；RL 模型仍不参评，fog 图保持 `modelEval: false`。见 [docs/STATS.md](docs/STATS.md)、[docs/API.md](docs/API.md)。
+- **AI 竞技场支持迷雾+同时**：评估控制台新增「迷雾+同时」页签，`fog-harbor` / `fog-paths` 与 `trench-run` / `dual-lanes` 的 fog 变体（2 人）可组批，`fog-crossing` 仅 3 人布局；对局以 `mode: "fog"` 写入 `arena/matches.jsonl` 并单独分榜；RL 模型仍不参评，fog 图保持 `modelEval: false`。见 [docs/STATS.md](docs/STATS.md)、[docs/API.md](docs/API.md)。
 - **迷雾随机算法 `random-fog`**：与 random-sim / random-royale 同源的计划随机入队，攻击瞄准点在可见敌军之外加入 `fog.lastSeen` 残影格（盲射），作为迷雾模式的随机基线与 fog-scout 配对组批。见 [algorithms/docs/algorithms/random-fog.md](algorithms/docs/algorithms/random-fog.md)。
 
 ### 变更
@@ -18,8 +18,8 @@
 
 ### 测试与验证
 
-- 新增 random-fog 单测（盲射瞄准、残影过期 / 己方 / 揭雾过滤、隐藏单位永不被瞄准、真实 fog-harbor 投影整轮）、local-worker 投影探针（视野外敌军不泄露、服务端私有状态剥离、按座位投影）、round_robin 的 fog 解析 / 变体 / 三人 manifest / 算法发现、控制台 fog 目录与启动、榜单 fog 分榜用例；`npm run build`、`npm run build:frontend`、`npm run lint`、`npm run check-version` 通过，全量 `npm test` **200 文件 / 2,455 例全过**。本机无 `rl/.venv`，`npm run test:rl` 未能全量运行，系统 Python 3.9 跑 torch-free 子集 **89 passed**。
-- 端到端冒烟：`round_robin.py --mode fog --dry-run` 发现 2 个 fog 算法 × 4 图（含 trench-run 变体）；`evaluate_cross.py` 在 fog-harbor 跑 fog-scout 对 random-fog 单局正常完赛（20 回合 / 274 动作），记录带 `mode: "fog"` / `rulesVersion: "fog-2p-v1"`。正式跑批与榜单数据待有源数据的机器执行。
+- 新增 random-fog 单测（盲射瞄准、残影过期 / 己方 / 揭雾过滤、隐藏单位永不被瞄准、真实 fog-harbor 投影整轮）、local-worker 投影探针（视野外敌军不泄露、服务端私有状态剥离、按座位投影）、round_robin 的 fog 解析 / 变体 / 三人 manifest / 算法发现、控制台 fog 目录与启动、榜单 fog 分榜用例，以及 2 人 fog 批次拒绝 `fog-crossing`（仅 3 人布局）的布局校验用例；`npm run build`、`npm run build:frontend`、`npm run lint`、`npm run check-version` 通过，全量 `npm test` **200 文件 / 2,456 例全过**。本机无 `rl/.venv`，`npm run test:rl` 未能全量运行，系统 Python 3.9 跑 torch-free 子集 **89 passed**。
+- 端到端冒烟：`round_robin.py --mode fog --dry-run` 发现 2 个 fog 算法 × 4 张 2 人图（含 trench-run / dual-lanes 的 fog 变体）；`evaluate_cross.py` 在 fog-harbor 跑 fog-scout 对 random-fog 单局正常完赛（20 回合 / 274 动作），记录带 `mode: "fog"` / `rulesVersion: "fog-2p-v1"`。正式跑批与榜单数据待有源数据的机器执行。
 
 ## 4.1.10
 

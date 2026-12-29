@@ -78,9 +78,25 @@ def test_resolve_mode_accepts_fog_maps_and_variants():
         round_robin.resolve_mode(ROOT, ["fog-harbor", "standoff"], "auto")
     with pytest.raises(ValueError, match="--mode simultaneous 与地图模式不一致：fog-harbor（支持 fog）"):
         round_robin.resolve_mode(ROOT, ["fog-harbor"], "simultaneous")
-    # 没有三人布局的迷雾图不能进三人批次。
+    # 布局按人数区分：fog-crossing 只有三人布局，fog-harbor 只有两人布局。
     assert round_robin.map_supports_player_count(ROOT, "fog-crossing", 3) is True
+    assert round_robin.map_supports_player_count(ROOT, "fog-crossing", 2) is False
     assert round_robin.map_supports_player_count(ROOT, "fog-harbor", 3) is False
+    assert round_robin.map_supports_player_count(ROOT, "fog-harbor", 2) is True
+    # 旧格式地图没有 layouts 字段，按 loader 归一化口径仍视为仅 2 人支持。
+    assert round_robin.map_supports_player_count(ROOT, "default", 2) is True
+    assert round_robin.map_supports_player_count(ROOT, "default", 3) is False
+
+
+def test_two_player_batch_rejects_maps_without_two_player_layout():
+    """2 人 fog 批不能收只有 3 人布局的 fog-crossing：CLI 要在开跑前拒绝，不能等 worker reset 崩。"""
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "rl" / "evaluation" / "round_robin.py"),
+         "--mode", "fog", "--maps", "fog-crossing", "--games", "2", "--dry-run"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert result.returncode == 1
+    assert "没有两人布局" in result.stderr
 
 
 def test_fog_mode_discovers_only_fog_algorithms():

@@ -1125,14 +1125,13 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
         error: '三人竞技场当前仅支持顺序模式、歼灭模式、同时模式、歼灭+同时与迷雾+同时', code: 'mode_not_supported',
       });
     }
-    if (playerCount === 3) {
-      const unsupportedMaps = mapInfos.filter(info => !info!.playerCounts.includes(3));
-      if (unsupportedMaps.length) {
-        return reply.code(400).send({
-          error: `以下地图没有三人布局：${unsupportedMaps.map(info => `「${info!.label}」`).join('、')}`,
-          code: 'invalid_maps',
-        });
-      }
+    const unsupportedMaps = mapInfos.filter(info => !info!.playerCounts.includes(playerCount));
+    if (unsupportedMaps.length) {
+      const countLabel = playerCount === 3 ? '三' : '两';
+      return reply.code(400).send({
+        error: `以下地图没有${countLabel}人布局：${unsupportedMaps.map(info => `「${info!.label}」`).join('、')}`,
+        code: 'invalid_maps',
+      });
     }
     const games = body.games ?? 24;
     if (!Number.isInteger(games) || games < 2 || games > 500) {

@@ -67,9 +67,13 @@
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
         --mode royale --maps trench-run,snowflake --games 24
 
-    # 迷雾+同时（仅内置算法，算法只拿本人座位的投影视角；三张迷雾图 + 战壕 fog 变体）
+    # 迷雾+同时（仅内置算法，算法只拿本人座位的投影视角；2 人图：fog-harbor / fog-paths 与 trench-run fog 变体）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
-        --mode fog --maps fog-harbor,fog-paths,fog-crossing,trench-run --games 24
+        --mode fog --maps fog-harbor,fog-paths,trench-run --games 24
+
+    # 迷雾+同时三人（只有 fog-crossing 有三人布局；需 ≥ 3 个 fog 算法，目前 2 个，启动会被拦下）
+    rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 \
+        --mode fog --maps fog-crossing --games 6
 
     # 冒烟测试
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps default \
@@ -527,7 +531,14 @@ def map_supports_player_count(root: Path, map_id: str, player_count: int) -> boo
         config = json.loads((root / "maps" / f"{map_id}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    return str(player_count) in (config.get("layouts") or {})
+    layouts = config.get("layouts")
+    if isinstance(layouts, dict) and layouts:
+        return str(player_count) in layouts
+    declared = config.get("supportedPlayerCounts")
+    if isinstance(declared, list) and declared:
+        return str(player_count) in {str(count) for count in declared}
+    # 旧格式地图没有 layouts：与 loader 的归一化同口径，缺省即 2 人布局。
+    return player_count == 2
 
 
 def _manifest_hash(document: dict) -> str:
@@ -899,6 +910,12 @@ def main():
 
     if args.player_count == 3:
         return run_three_player(args, root, maps, mode, stats_file)
+
+    # 2 人批同样要校验地图布局：fog-crossing 只有 3 人布局，不能混进 2 人 fog 池。
+    unsupported = [map_id for map_id in maps if not map_supports_player_count(root, map_id, 2)]
+    if unsupported:
+        print(f"错误：以下地图没有两人布局：{', '.join(unsupported)}", file=sys.stderr)
+        return 1
 
     if mode == "standard":
         included, excluded = discover_models(models_dir)

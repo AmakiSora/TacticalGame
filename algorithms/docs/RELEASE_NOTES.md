@@ -4,7 +4,21 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.0（2026-12-29）— 新增迷雾随机算法 random-fog，迷雾进入竞技场
+
+### 变更
+
+- **新增 `random-fog`（v1，`algo_random-fog@v1`）**：迷雾+同时模式的随机基线。枚举层与 `random-sim` / `random-royale` 共用 `algorithms/lib/random-plan.mjs`，唯一新增是 `collectAttackActions` 把服务端投影的 `game.fog.lastSeen` 残影格（敌方、`hp > 0`、一轮内）与可见敌军一起纳入随机瞄准点——`skill/fog.md` 规定残影不是目标、只有格子是合法盲射瞄准点，计划期引擎也只校验形状与射程。非 fog 对局没有 `lastSeen`，盲射候选恒为空，random-sim / random-royale 行为不变、版本号未升。注册表 `modes: ['fog']`、`playerCounts: [2, 3]`，详见 [档案](algorithms/random-fog.md)。
+- **迷雾进入竞技场（评估口径变化）**：`round_robin.py` 把 `fog` 从排除表移入 `SUPPORTED_EVAL_MODES`，`evaluate_cross.py --mode` 接受 fog，`THREE_PLAYER_RULES_VERSIONS` 登记 `fog-3p-v1`；控制台 `EVAL_MODES` / 榜单 `GAME_MODES` / 页面模式表加入「迷雾+同时」。fog 批次只收注册表声明 fog 的算法（现 2 个：`random-fog` / `fog-scout`），没有随机迷雾图，地图池为 `fog-harbor` / `fog-paths` / `fog-crossing` 与 `trench-run` / `dual-lanes` 的 fog 变体；RL 模型仍不参评，fog 图保持 `modelEval: false`（含模型的批次跳过、算法对算法照跑）。**保密在评估链路同样由服务端投影保证**：`rl/training/local-worker.ts` 的 decide 通道在 fog 局按座位复用 `sanitizeGameForResponse`，算法只拿本人视角（此前该通道不做迷雾投影，直接喂全量快照会让算法透视隐藏单位，这也是 fog 一直被挡在竞技场外的原因）。
+- `fog-harbor` / `fog-crossing` / `fog-paths` 的 `modelEvalNote` 与 `public/map-editor.js` 的 `FOG_MODEL_EVAL_NOTE` 改为只说明「不参与 RL 模型评估（竞技场只跑算法对算法）」；`modelEval: false` 本身不变。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/random-fog.test.ts`（9 例：无可见敌军时瞄准残影格、残影格受形状/射程约束、可见敌军与残影同次均匀抽取、过期 / 己方 / 揭雾残影不瞄准、隐藏单位不在投影里永不被瞄准、预算 / 提交 / 攻击次数门控、注册表声明、真实 fog-harbor 按座位投影整轮入队零拒绝）；`tests/rl/local-worker.test.ts` 新增 fog 计划局整轮、模式隔离、`trench-run` fog 变体与 decide 通道投影探针（`vi.mock` 捕获喂给算法的 view：视野外敌军一个都不在 `units`、服务端私有状态与对手计划队列被剥掉、按座位各自视野）；`tests/rl/test_round_robin_modes.py` 改为 fog 接受（静态图按默认 mode、变体显式 `--mode fog`、三人 manifest `fog-3p-v1`、算法发现只含 fog 算法）；`tests/api/arena-eval.test.ts` / `tests/public/arena-mode.test.ts` / `tests/public/fog-client.test.ts` / `tests/script/generateArenaLeaderboard.test.ts` 改为 fog 进目录、可启动、单独分榜。
+- 竞技场冒烟（本机 2026-12-29，系统 Python 3.9 + Node 24，无 torch）：`round_robin.py --mode fog --maps fog-harbor,fog-paths,fog-crossing,trench-run --games 24 --dry-run` 列出 4 批 96 局、参评 `random-fog@v1` / `fog-scout@v1`、`rulesVersion=fog-2p-v1`；`evaluate_cross.py --player-a algo:fog-scout@v1 --player-b algo:random-fog@v1 --map fog-harbor --games 1` 正常完赛（fog-scout 胜，20 回合 / 274 动作 / `turn_limit_score`，约 3 s），记录 `mode: "fog"`。这是接入冒烟，不构成强度结论；正式跑批待有 `rl/.venv` 的机器执行。
+- 全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.2.0。
 
 ## 4.1.10（2026-12-29）— 战壕 / 双线抉择变体接入竞技场（算法实现与注册表零变更）
 

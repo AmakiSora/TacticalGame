@@ -473,11 +473,14 @@ evaluate_cross 默认为每个批次在 `arena/details/<批次>.jsonl` 落盘一
 `rl/evaluation/round_robin.py` 自动发现 `rl/models/` 下全部可对战模型（排除 v1.0.0 的 512 动作格式）
 与 `algorithms/registry.mjs` 注册的内置算法，两两混合 × 全地图批量对战，
 结果累积写入 `arena/matches.jsonl`（算法参与者名字为 `algo_<注册名>@<版本>`）。地图模式缺省由
-`maps/*.json` 的 `mode` 字段推断；多模式图（声明了 `supportedModes`）用显式 `--mode` 选变体，
-迷雾变体不参评。顺序模式跑「模型 × 算法」；其余三种模式只跑注册表声明
+`maps/*.json` 的 `mode` 字段推断；多模式图（声明了 `supportedModes`）用显式 `--mode` 选变体
+（含 `trench-run` / `dual-lanes` 的 fog 变体）。顺序模式跑「模型 × 算法」；其余四种模式只跑注册表声明
 该模式的算法（现有 RL 模型仅覆盖顺序模式），同一批不允许混模式。其中 standard / annihilation
-逐动作执行（歼灭的炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与
-统一结算。榜单按地图的 `mode` 分成顺序/歼灭/同时/歼灭+同时独立评分池，不同模式不混榜；四种模式都支持三人跑批（`--player-count 3`），评分与双人榜完全分离，见下文要点：
+逐动作执行（歼灭的炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale / fog 走计划入队与
+统一结算。迷雾自 4.2.0 起接入：`--mode fog` 只收 `random-fog` / `fog-scout` 等声明 fog 的算法，地图池为
+fog-harbor / fog-paths / fog-crossing（无随机迷雾图），保密由 `rl/training/local-worker.ts` 的 decide 通道在
+fog 局按座位复用服务端 `sanitizeGameForResponse` 投影保证——算法只拿本人视角，编排器读的快照仍是全量。
+榜单按对局记录的 `mode` 分成顺序/歼灭/同时/歼灭+同时/迷雾+同时独立评分池，不同模式不混榜；五种模式都支持三人跑批（`--player-count 3`，迷雾只有 fog-crossing 有三人布局、且需 ≥ 3 个 fog 算法），评分与双人榜完全分离，见下文要点：
 
 ```powershell
 # 先小规模冒烟（只跑 default 图、3 个模型、2 个算法、每对 2 局）
@@ -555,16 +558,17 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
 - **三人跑批**：`--player-count 3` 把参评算法按每 3 个组成阵容（`C(n,3)` 个阵容 × 地图），
   每个阵容 × 地图冻结一个六局双向 superblock manifest（3 个座位轮换 × 正反方向，落在
   `arena/details/manifests/`），保证每人每个出生座位两次、先手两次。支持顺序、歼灭、
-  同时与歼灭+同时四种模式（同时须带 `--mode simultaneous`，歼灭+同时须带 `--mode royale`），
+  同时、歼灭+同时与迷雾五种模式（同时须带 `--mode simultaneous`，歼灭+同时须带 `--mode royale`，
+  迷雾须带 `--mode fog`），
   仅本模式 `playerCounts` 含 3 的算法可参评
   （RL 模型是单对手观测编码，须 `--models none`），参评算法至少 3 个，`--games` 必须是 6 的
   倍数，地图必须有三人布局（歼灭图池目前只有 `artillery-zone`、同时回合只有 `standoff` 与
-  `random-simultaneous`、歼灭+同时只有 `snowflake` 与 `random-royale`，须显式写进 `--maps`，
+  `random-simultaneous`、歼灭+同时只有 `snowflake` 与 `random-royale`、迷雾只有 `fog-crossing`，须显式写进 `--maps`，
   默认图池是顺序图）；续跑按 manifest 前缀补齐，
   未跑完的块在榜单只计为残块、不评分。
 - **三人评分**：`npm run arena-leaderboard` 对三人对局按每局 `rankGroups` 建并列感知
   Plackett-Luce（L2 先验），bootstrap 按 superblock 聚类（每模式 300 次、每图 100 次）；
-  双人榜仍是 Bradley-Terry，两池完全分离，页面在顺序、歼灭、同时、歼灭+同时模式下以「双人 / 三人」二级页签切换。
+  双人榜仍是 Bradley-Terry，两池完全分离，页面在顺序、歼灭、同时、歼灭+同时、迷雾+同时模式下以「双人 / 三人」二级页签切换。
 - **评分**：跑完执行 `npm run arena-leaderboard`（已并入 `stats-all`），
   从 JSONL 生成 `public/data/arena-leaderboard.json`，页面 `/arena.html` 展示。
   也可以直接在 `/arena.html` 的「评估控制台」页签（`#console` 直达）里网页启动/监控/停止跑批，
@@ -576,12 +580,14 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   Elo 映射 `1500 + 400/ln10 × ln p`；95% CI 为按（对,图）分层 bootstrap（固定种子可复现）；
   小样本另附 Wilson 下界参考列。先手/后手只做展示统计，不进评分。
 - **评估控制台模式视图**：先选玩法模式，再只显示该模式的地图与算法（`ALGORITHM_META.modes`）；
-  进程内评估链路四种模式全部接入（standard / annihilation 逐动作，simultaneous / royale
+  进程内评估链路五种模式全部接入（standard / annihilation 逐动作，simultaneous / royale / fog
   计划队列），RL 模型不参评非顺序模式。歼灭+同时可选择 random-royale、echelon、apex、ark 与 bastion，
   歼灭可选择 random-annihilation、shrinkroll、vortex、crucible 与 sovereign，同时回合可选择
-  random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon；
+  random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon，
+  迷雾+同时可选择 random-fog 与 fog-scout（地图池 fog-harbor / fog-paths / fog-crossing 与
+  trench-run / dual-lanes 的 fog 变体）；
   控制台在所选算法
-  不足 2 个时禁用启动并给出说明。参赛人数可切三人，四种模式都支持三人跑批（歼灭+同时三人图池只有 `snowflake`）。
+  不足 2 个时禁用启动并给出说明。参赛人数可切三人，五种模式都支持三人跑批（歼灭+同时三人图池只有 `snowflake`，迷雾只有 `fog-crossing`）。
 - **按模式随机图**：四种模式各有一个虚拟随机图地图 id——`random`（顺序，历史 `--map random`
   口径不变）、`random-annihilation`、`random-simultaneous`、`random-royale`。批次里给
   `--map random-annihilation` 即每局现生成一张该模式的对称随机图；歼灭+同时随机图自动带

@@ -35,7 +35,7 @@ import './error-text.js';
   const FOG_UNIT_ORDER = ['scout', 'ranger', 'infantry', 'support', 'heavy'];
   const FOG_VISION_DEFAULTS = { scout: 4, ranger: 3, infantry: 2, support: 2, heavy: 1 };
   const FOG_VISION_MAX = 8;
-  const FOG_MODEL_EVAL_NOTE = '迷雾+同时本期不参与 RL 模型评估与竞技场榜单';
+  const FOG_MODEL_EVAL_NOTE = '迷雾+同时不参与 RL 模型评估（竞技场只跑算法对算法，含模型的批次跳过）';
   const BALANCE_KEYS = [
     ['startingSupplies', '初始金币', 0],
     ['baseIncome', '每回合基础收入', 0],
@@ -590,7 +590,7 @@ import './error-text.js';
       },
       balance,
       ...(isAnnihilationMode(config.mode) && config.annihilation ? { annihilation: deepClone(config.annihilation) } : {}),
-      // 迷雾地图本期不进 RL 模型评估与竞技场榜单：固定落 modelEval:false，与服务端 loader 的开关同口径。
+      // 迷雾地图不进 RL 模型评估（竞技场自 4.2.0 起只跑算法对算法）：固定落 modelEval:false，与服务端 loader 的开关同口径。
       ...(isFogMode(config.mode)
         ? { fog: normalizeFog(config.fog), modelEval: false, modelEvalNote: FOG_MODEL_EVAL_NOTE }
         : {}),

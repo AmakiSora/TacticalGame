@@ -162,9 +162,9 @@ def parse_args():
                         help="地图 id（默认 default）。随机图为每局一张对称随机地图：random（标准）/ "
                              "random-annihilation / random-simultaneous / random-royale")
     parser.add_argument("--mode", dest="mode", default=None,
-                        choices=tuple(mode for mode in MODE_RULESETS if mode != "fog"),
-                        help="静态地图的对局模式：多模式图（如 trench-run 的 royale、dual-lanes 的 simultaneous）"
-                             "用它选择变体；省略 = 地图默认模式。随机图的模式由 id 决定，不能另指定")
+                        choices=tuple(MODE_RULESETS),
+                        help="静态地图的对局模式：多模式图（如 trench-run 的 royale / fog、dual-lanes 的 "
+                             "simultaneous）用它选择变体；省略 = 地图默认模式。随机图的模式由 id 决定，不能另指定")
     parser.add_argument("--max-rounds", type=int, default=100, help="单局回合数上限，超过记为 draw")
     parser.add_argument("--max-actions", type=int, default=5000, help="单局动作数上限，超过记为 draw")
     parser.add_argument("--stochastic", action="store_true", help="按策略采样而非确定性取最优动作")
@@ -857,8 +857,10 @@ class DetailWriter:
 
 
 def _is_plan_mode(state: dict[str, Any]) -> bool:
-    """按 turn=simultaneous 轴选择计划队列循环；fog 若接入也天然走同一路径。
+    """按 turn=simultaneous 轴选择计划队列循环；fog 与 simultaneous / royale 走同一路径。
 
+    迷雾的保密不在这里：算法座位经 local-worker 的 decide 通道拿本人座位的投影视角，
+    本脚本读的 apply/state 快照是服务端同权的全量视角（结算、终局判定与明细统计都用它）。
     优先读 ``state.rules``，缺失或格式非法时回退 ``config.mode``——不能把非法的 rules
     当成「非计划模式」静默走顺序循环，那会让同时局满盘非法动作。
     """

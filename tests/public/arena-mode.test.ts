@@ -141,13 +141,15 @@ describe('AI 竞技场按玩法模式分榜', () => {
     expect(source).toContain('modeCatalog');
     expect(source).toContain('currentEvalMaps');
     expect(source).toContain('evalAlgosForMode');
-    // 四种模式均可跑批；非顺序模式仅算法参评，算法不足 2 个时禁用启动并说明原因。
+    // 五种模式均可跑批；非顺序模式仅算法参评，算法不足 2 个时禁用启动并说明原因。
     expect(source).toContain('仅内置算法（RL 模型暂只支持顺序模式）');
     expect(source).toContain('该模式至少需要选择 2 个参评算法');
     expect(source).toContain('等第二个算法落地后才能组批');
-    // 三人局：顺序、歼灭、同时、歼灭+同时都可跑批。
-    expect(source).toContain("const EVAL_THREE_PLAYER_MODES = ['standard', 'annihilation', 'simultaneous', 'royale']");
-    expect(source).toContain('顺序/歼灭/同时/歼灭+同时');
+    // 三人局：顺序、歼灭、同时、歼灭+同时、迷雾+同时都可跑批（4.2.0 迷雾进入竞技场）。
+    expect(source).toContain("const EVAL_THREE_PLAYER_MODES = ['standard', 'annihilation', 'simultaneous', 'royale', 'fog']");
+    expect(source).toContain('顺序/歼灭/同时/歼灭+同时/迷雾+同时');
+    // 模式标签表与后端 EVAL_MODES 同表：迷雾页签用「迷雾+同时」。
+    expect(source).toContain("fog: '迷雾+同时'");
   });
 
   it('评估控制台启动跑批时带上当前模式页签：多模式图在非默认页签下跑的是变体', () => {

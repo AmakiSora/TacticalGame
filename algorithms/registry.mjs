@@ -23,6 +23,7 @@ export const ALGORITHMS = {
   field: './builtin/field.mjs',
   verdict: './builtin/verdict.mjs',
   'random-sim': './builtin/random-sim.mjs',
+  'random-fog': './builtin/random-fog.mjs',
   'fog-scout': './builtin/fog-scout.mjs',
   'dest-prob': './builtin/dest-prob.mjs',
   kriegspiel: './builtin/kriegspiel.mjs',
@@ -54,7 +55,8 @@ export const ALGORITHMS = {
  * 全链路强制隔离、不同规则组合不能混用：大厅 bot 接口（src/api/bots.ts）、REST runner
  * （algorithms/runner.mjs）、进程内评估 decide 通道（rl/training/local-worker.ts）
  * 与竞技场跑批发现（rl/evaluation/round_robin.py）都按它校验/过滤。缺省视为
- * ['standard']。fog 不进竞技场/统计/RL（round_robin 的 SUPPORTED_EVAL_MODES 显式排除）。
+ * ['standard']。fog 自 4.2.0 起进入竞技场跑批与分榜（仅内置算法对算法；decide 通道在
+ * fog 局按座位做服务端投影），RL 模型仍不参评，fog 图保持 modelEval: false。
  *
  * playerCounts 声明算法可参与的参赛人数（目前为 2 / 3），缺省视为 [2]；
  * 三人榜与三人跑批只纳入声明含 3 的算法。
@@ -76,6 +78,7 @@ export const ALGORITHM_META = {
   field: { displayName: '势场算法', description: '连续势场塑形：斥力井+引力井，风筝走位、分头抢点', version: 'v1', modes: ['standard'], playerCounts: [2, 3] },
   verdict: { displayName: '裁决线算法', description: '从终局倒推攻城排程与期限，全动作按裁决分计价', version: 'v2', modes: ['standard'], playerCounts: [2, 3] },
   'random-sim': { displayName: '同时随机算法', description: '同时回合：从所有合法计划动作中随机选择入队，随后提交', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
+  'random-fog': { displayName: '迷雾随机算法', description: '迷雾+同时：从所有合法计划动作中随机选择入队（含残影盲射），随后提交', version: 'v1', modes: ['fog'], playerCounts: [2, 3] },
   'fog-scout': { displayName: '迷雾侦察算法', description: '迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防', version: 'v1', modes: ['fog'], playerCounts: [2, 3] },
   'dest-prob': { displayName: '落点概率算法', description: '同时回合分步：建模敌军落点概率，预测射击并规避目的格冲突', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },
   kriegspiel: { displayName: '兵棋推演算法', description: '同时回合：分步结算 rollout + 整份计划联合搜索 + 风险规避', version: 'v2', modes: ['simultaneous'], playerCounts: [2, 3] },

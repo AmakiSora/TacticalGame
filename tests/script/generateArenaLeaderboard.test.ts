@@ -338,6 +338,47 @@ describe('按玩法模式归档对局', () => {
     expect(royale.maps.all.models.map((m: { id: string }) => m.id)).not.toContain('algo_vortex@v1');
   });
 
+  it('主脚本：迷雾对局进自己的「迷雾+同时」分榜，静态迷雾图按地图 mode 归池、变体按记录 mode', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-fog-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const outFile = join(tempDir, 'lb.json');
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    // 生成器带输入预检：模型目录至少要有一个可识别模型占位，否则拒绝出榜。
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    // fog-harbor 不带 mode：按地图默认 mode=fog 归池；trench-run 带 mode: fog 是它的迷雾变体。
+    writeFileSync(statsFile, [
+      {
+        map: 'fog-harbor', players: { player_a: 'algo_random-fog@v1', player_b: 'algo_fog-scout@v1' },
+        winner: 'algo_fog-scout@v1',
+      },
+      {
+        map: 'trench-run', mode: 'fog', rulesVersion: 'fog-2p-v1',
+        players: { player_a: 'algo_random-fog@v1', player_b: 'algo_fog-scout@v1' }, winner: null,
+      },
+    ].map(record => JSON.stringify(record)).join('\n') + '\n');
+
+    const result = spawnSync(
+      process.execPath,
+      ['script/generateArenaLeaderboard.mjs', '--stats-file', statsFile, '--out', outFile,
+        '--models-dir', modelsDir, '--bootstrap', '0', '--bootstrap-per-map', '0'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const payload = JSON.parse(readFileSync(outFile, 'utf8'));
+    expect(payload.modes.map((m: { id: string }) => m.id)).toEqual(['fog']);
+    const [fog] = payload.modes;
+    expect(fog.label).toBe('迷雾+同时');
+    expect(fog.games).toBe(2);
+    expect(Object.keys(fog.maps).sort()).toEqual(['all', 'fog-harbor', 'trench-run']);
+    expect(fog.maps.all.models.map((m: { id: string }) => m.id)).toEqual(
+      expect.arrayContaining(['algo_random-fog@v1', 'algo_fog-scout@v1']),
+    );
+    // 其他模式的算法不因为注册表声明了别的模式混进迷雾榜。
+    expect(fog.maps.all.models.map((m: { id: string }) => m.id)).not.toContain('algo_random-sim@v2');
+    expect(payload.source.modeDist).toMatchObject({ fog: 2, standard: 0, royale: 0 });
+  });
+
   it('主脚本：规则版本升版后旧规则对局退出该模式的榜单，其余模式不受影响', () => {
     tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-rules-'));
     const statsFile = join(tempDir, 'matches.jsonl');

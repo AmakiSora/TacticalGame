@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { handleCommand } from '../../rl/training/local-worker.js';
+
+// 迷雾投影探针：把 fog-scout 的 decide 换成记录器，拿到 worker 喂给算法的 view 本体。
+// 只影响本文件；worker 经 loadAlgorithm 的 file:// 动态 import 仍会命中同一个模块 id。
+const { fogDecide } = vi.hoisted(() => ({ fogDecide: vi.fn() }));
+vi.mock('../../algorithms/builtin/fog-scout.mjs', () => ({
+  default: {
+    name: 'fog-scout',
+    description: 'probe',
+    decide: (...args: unknown[]) => fogDecide(...args),
+  },
+}));
 
 interface WorkerState {
   phase: string;
@@ -320,6 +331,34 @@ describe('local engine worker simultaneous mode', () => {
     await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
       .rejects.toThrow('mode');
   });
+
+  it('accepts fog plan maps and resolves a round after both seats commit', async () => {
+    const initial = await handleCommand({ cmd: 'reset', mapId: 'fog-harbor' }) as PlanState;
+    expect(initial.config.mode).toBe('fog');
+    expect(initial.phase).toBe('active');
+
+    let state = await planAndCommit('player_a', 'random-fog');
+    expect(state.plan?.committed).toContain('player_a');
+
+    state = await planAndCommit('player_b', 'random-fog');
+    expect(state.phase === 'game_over' || state.turn.roundNumber > 1).toBe(true);
+  });
+
+  it('keeps fog algorithms and other plan-mode algorithms apart', async () => {
+    await handleCommand({ cmd: 'reset', mapId: 'fog-harbor' });
+    await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
+      .rejects.toThrow('mode');
+    await handleCommand({ cmd: 'reset', mapId: 'standoff' });
+    await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-fog' }))
+      .rejects.toThrow('mode');
+  });
+
+  it('serves the fog variant of a multi-mode map with an explicit mode', async () => {
+    const initial = await handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'fog' }) as PlanState;
+    expect(initial.config.mode).toBe('fog');
+    const result = await handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-fog' }) as DecideResult;
+    expect(result.action || result.endTurn).toBeTruthy();
+  });
 });
 
 describe('local engine worker multi-mode map variants', () => {
@@ -573,10 +612,86 @@ describe('local engine worker decision seed (audit #74)', () => {
       ['artillery-zone', 'random-annihilation'],
       ['standoff', 'random-sim'],
       ['snowflake', 'random-royale'],
+      ['fog-harbor', 'random-fog'],
     ] as const) {
       const first = await decideSeeded(mapId, algorithm, 'rr-salt|random|player_a|r1');
       const second = await decideSeeded(mapId, algorithm, 'rr-salt|random|player_a|r1');
       expect(shape(second), `${algorithm} same seed`).toBe(shape(first));
     }
+  });
+});
+
+// 4.2.0 迷雾进入竞技场：decide 通道在 fog 局只给算法本人座位的玩家投影，
+// 与线上 GET 状态同一个 sanitizeGameForResponse；编排器读的 apply/state 快照仍是全量。
+describe('local engine worker fog decide channel projects the player view', () => {
+  interface FogView {
+    units: Array<{ id: string; owner: string; q: number; r: number }>;
+    fog: { enabled: boolean; revealed: boolean; visibleCells: string[]; lastSeen: unknown[] };
+    plan: { myQueue: unknown[]; queues: Record<string, unknown>; committed: string[] };
+    events: Array<{ seq: number; type: string }>;
+    tokens?: unknown;
+    hostToken?: unknown;
+    rngState?: unknown;
+    idempotency?: unknown;
+  }
+
+  async function probeView(mapId: string, seat: string, mode?: string): Promise<FogView> {
+    await handleCommand({ cmd: 'reset', mapId, ...(mode ? { mode } : {}) });
+    fogDecide.mockReset();
+    fogDecide.mockResolvedValue(null);
+    const result = await handleCommand({ cmd: 'decide', owner: seat, algorithm: 'fog-scout' }) as DecideResult;
+    expect(result.endTurn).toBe(true);
+    expect(fogDecide).toHaveBeenCalledTimes(1);
+    const [view, , ctx] = fogDecide.mock.calls[0] as unknown as [FogView, unknown, { owner: string }];
+    expect(ctx.owner).toBe(seat);
+    return view;
+  }
+
+  it('hides enemy units outside the seat vision while the orchestrator snapshot keeps everything', async () => {
+    const view = await probeView('fog-harbor', 'player_a');
+    const full = await handleCommand({ cmd: 'state' }) as { units: Array<{ id: string; owner: string; q: number; r: number }> };
+
+    expect(full.units.some(unit => unit.owner === 'player_b')).toBe(true);
+    expect(view.fog.enabled).toBe(true);
+    expect(view.fog.revealed).toBe(false);
+    expect(Array.isArray(view.fog.lastSeen)).toBe(true);
+    const visible = new Set(view.fog.visibleCells);
+    const viewIds = new Set(view.units.map(unit => unit.id));
+    // 视野外的敌军一个都不在 view.units 里；视野内的敌军照常出现。
+    const hidden = full.units.filter(unit => unit.owner === 'player_b' && !visible.has(`${unit.q},${unit.r}`));
+    const seen = full.units.filter(unit => unit.owner === 'player_b' && visible.has(`${unit.q},${unit.r}`));
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const unit of hidden) expect(viewIds.has(unit.id), `隐藏单位 ${unit.id} 泄露给了算法`).toBe(false);
+    for (const unit of seen) expect(viewIds.has(unit.id)).toBe(true);
+    // 自己的单位全部可见。
+    for (const unit of full.units.filter(unit => unit.owner === 'player_a')) expect(viewIds.has(unit.id)).toBe(true);
+  });
+
+  it('strips server-only state and the other seats plan queues from the decide view', async () => {
+    const view = await probeView('fog-harbor', 'player_b');
+    expect(view.tokens).toBeUndefined();
+    expect(view.hostToken).toBeUndefined();
+    expect(view.rngState).toBeUndefined();
+    expect(view.idempotency).toBeUndefined();
+    expect(view.plan.myQueue).toEqual([]);
+    expect(Object.keys(view.plan.queues)).toEqual([]);
+    // 事件按观者投影后仍是数组（开局只有 game_start 等公开/本人事件）。
+    expect(Array.isArray(view.events)).toBe(true);
+  });
+
+  it('projects per seat: each seat sees all of its own units and only the enemies in its vision', async () => {
+    type Unit = { owner: string; type?: string; q: number; r: number };
+    const key = (unit: Unit) => `${unit.type ?? ''}:${unit.q},${unit.r}`;
+    const of = (units: Unit[], seat: string) => units.filter(unit => unit.owner === seat).map(key).sort();
+    const a = await probeView('fog-harbor', 'player_a');
+    const full = await handleCommand({ cmd: 'state' }) as { units: Unit[] };
+    const b = await probeView('fog-harbor', 'player_b');
+    // 自己的单位全部在；开局两座互不可见，对方单位一个都不出现。
+    expect(of(a.units, 'player_a')).toEqual(of(full.units, 'player_a'));
+    expect(of(b.units, 'player_b')).toEqual(of(full.units, 'player_b'));
+    expect(of(a.units, 'player_b')).toEqual([]);
+    expect(of(b.units, 'player_a')).toEqual([]);
+    // 各座的视野集合围绕自己的出生点，不会相同。
+    expect(a.fog.visibleCells).not.toEqual(b.fog.visibleCells);
   });
 });

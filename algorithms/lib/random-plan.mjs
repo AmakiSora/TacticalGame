@@ -1,17 +1,21 @@
 // algorithms/lib/random-plan.mjs
 //
-// 同时回合（simultaneous / royale）的随机计划枚举器：random-sim 与 random
-// 的歼灭+同时路径共用同一份实现。每轮从所有合法计划动作中均匀随机挑一个入队，
+// 同时回合（simultaneous / royale / fog）的随机计划枚举器：random-sim、random-royale
+// 与 random-fog 共用同一份实现。每轮从所有合法计划动作中均匀随机挑一个入队，
 // 返回 null 表示提交计划（end-turn），没有任何启发式或评估函数。
 //
-// 计划语义与逐人轮流模式不同（详见 skill/simultaneous.md / skill/royale.md）：
+// 计划语义与逐人轮流模式不同（详见 skill/simultaneous.md / skill/royale.md / skill/fog.md）：
 // - 动作入队而非立即执行：服务器返回 { ok, queued, queue }，结算在全员提交后统一发生；
 // - 攻/治瞄准格子（{ q, r }）而非目标 id，形状按 config.units.<type>.*Shape；
 // - 队列位置即行动点：同一单位可以跨行动点多次行动（例如先移动后攻击）；
 // - 攻击次数另受地图 balance.attacksPerUnit 限制（默认 1）；
 // - 座位不能从 turn.currentPlayerId 读（同时模式恒为 null），由调用方经 ctx.owner 传入；
-// - 炮火危险区内的部署/治疗不入队（歼灭轴模式的计划期校验；simultaneous 无炮火，
+// - 炮火危险区内的部署/治疗不入队（歼灭轴模式的计划期校验；simultaneous / fog 无炮火，
 //   该过滤恒通过）。
+// - 迷雾（fog）：只消费服务端投影后的玩家视角——game.units 只含视野内敌军，
+//   game.fog.lastSeen 是本阵营的残影；残影所在格作为盲射瞄准点与可见敌军一起参与
+//   随机抽取（skill/fog.md：残影不是目标，只有格子是合法盲射点），不据此反推隐藏单位。
+//   非 fog 对局没有 lastSeen，盲射候选恒为空，random-sim / random-royale 行为不变。
 
 const HEX_DIRS = [
   { q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 },
@@ -159,9 +163,37 @@ function healCoveredCells(game, support, target) {
 
 // ---------------------------------------------------------------- 动作枚举
 
+/** 迷雾残影（盲射瞄准点）：只认服务端投影给本阵营的 game.fog.lastSeen，不做任何反推。 */
+function blindFireTargets(game, owner) {
+  const fog = game.fog;
+  if (!fog || fog.revealed === true) return [];
+  // 服务端投影给的是数组；按观者分键的对象形式（lastSeen[owner]）也兼容。
+  const raw = Array.isArray(fog.lastSeen)
+    ? fog.lastSeen
+    : Object.values(fog.lastSeen?.[owner] ?? {});
+  const round = game.turn?.roundNumber ?? 1;
+  return raw.filter(sighting => sighting
+    && sighting.owner !== owner
+    && Number.isFinite(sighting.q) && Number.isFinite(sighting.r)
+    && (sighting.hp ?? 1) > 0
+    && (sighting.seenRound ?? 0) >= round - 1);
+}
+
+/** 可瞄准的格子载体：可见敌军（单位 + 总部）在前，残影格去重后追加。 */
+function attackAimPoints(game, owner, utils) {
+  const points = utils.enemyTargets(game, owner)
+    .map(target => target.entity)
+    .filter(entity => typeof entity?.q === 'number');
+  const seen = new Set(points.map(entity => cellKey(entity)));
+  for (const sighting of blindFireTargets(game, owner)) {
+    if (!seen.has(cellKey(sighting))) points.push(sighting);
+  }
+  return points;
+}
+
 function collectAttackActions(game, owner, queue, utils) {
   const actions = [];
-  const targets = utils.enemyTargets(game, owner);
+  const targets = attackAimPoints(game, owner, utils);
   const positions = projectedPositions(game, owner, queue);
   const limit = attackLimit(game);
   for (const unit of utils.livingUnits(game, owner)) {
@@ -170,9 +202,7 @@ function collectAttackActions(game, owner, queue, utils) {
     if (used >= limit) continue;
     const from = positionOf(positions, unit);
     const origin = { ...unit, q: from.q, r: from.r };
-    for (const target of targets) {
-      const entity = target.entity;
-      if (typeof entity?.q !== 'number') continue;
+    for (const entity of targets) {
       if (!canAimAttack(game, origin, entity, utils)) continue;
       actions.push({
         type: 'attack',

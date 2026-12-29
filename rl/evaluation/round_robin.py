@@ -19,22 +19,25 @@
 - 地图模式：缺省（``--mode auto``）从 maps/<id>.json 的 ``mode`` 字段推断，同一批只能跑
   同一默认模式；多模式图（声明了 ``supportedModes``）用显式 ``--mode`` 选择变体，如
   trench-run 的 royale、dual-lanes 的 simultaneous——显式指定时整批地图都必须支持该模式，
-  默认模式不同的图可以同批（迷雾变体不参评）。四种模式的虚拟随机图 id 固定为顺序
-  ``random``、歼灭 ``random-annihilation``、同时 ``random-simultaneous``、歼灭+同时
-  ``random-royale``（与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表），
-  模式由 id 决定。四种模式均已接入：standard / annihilation 逐动作执行（歼灭的
-  炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与统一结算。模式内
-  只纳入注册表 ``ALGORITHM_META.modes`` 声明该模式的算法；RL 模型仅支持顺序模式，
-  不参与其他模式跑批。歼灭已有 random-annihilation、shrinkroll、vortex、crucible、
-  sovereign 五个条目，同时回合已有 random-sim、dest-prob、kriegspiel、matrix-eq、
+  默认模式不同的图可以同批。四种模式的虚拟随机图 id 固定为顺序 ``random``、歼灭
+  ``random-annihilation``、同时 ``random-simultaneous``、歼灭+同时 ``random-royale``
+  （与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表），模式由 id 决定；
+  迷雾没有随机图，只有 fog-harbor / fog-paths / fog-crossing 与多模式图的 fog 变体。
+  五种模式均已接入：standard / annihilation 逐动作执行（歼灭的炮火缩圈与淘汰由引擎在
+  轮界结算），simultaneous / royale / fog 走计划入队与统一结算。模式内只纳入注册表
+  ``ALGORITHM_META.modes`` 声明该模式的算法；RL 模型仅支持顺序模式，不参与其他模式跑批
+  （fog 图另设 ``modelEval: false``）。迷雾自 4.2.0 起进入竞技场：local-worker 的 decide
+  通道在 fog 局按座位做服务端投影（与线上 GET 状态同一函数），算法只拿本人视角；
+  编排器读的 apply/state 快照仍是全量。歼灭已有 random-annihilation、shrinkroll、vortex、
+  crucible、sovereign 五个条目，同时回合已有 random-sim、dest-prob、kriegspiel、matrix-eq、
   prism、tempo、tempo-weave、horizon 八个条目，歼灭+同时已有 random-royale、apex 等条目，
-  均可组批。
+  迷雾+同时已有 random-fog、fog-scout 两个条目，均可组批。
 - 三人（``--player-count 3``）：每阵容 × 每图固定 3 座位轮换 × 2 先手 = 6 局一个
   superblock，按模式分规则版本（standard-3p-v1 / annihilation-3p-v1 /
-  simultaneous-3p-v1 / royale-3p-v1）各成独立分榜；不参评 RL 模型，只跑注册表声明
-  ``playerCounts`` 含 3 的算法。三人局需要每张图都有三人布局，缺省地图池是顺序模式
+  simultaneous-3p-v1 / royale-3p-v1 / fog-3p-v1）各成独立分榜；不参评 RL 模型，只跑注册表
+  声明 ``playerCounts`` 含 3 的算法。三人局需要每张图都有三人布局，缺省地图池是顺序模式
   双人图，须显式给图（如歼灭的 artillery-zone、同时的 standoff、歼灭+同时的
-  snowflake）。
+  snowflake、迷雾的 fog-crossing）。
 
 用法示例：
 
@@ -63,6 +66,10 @@
     # 多模式图的变体（trench-run 默认是顺序歼灭；显式 --mode 跑它的歼灭+同时变体）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
         --mode royale --maps trench-run,snowflake --games 24
+
+    # 迷雾+同时（仅内置算法，算法只拿本人座位的投影视角；三张迷雾图 + 战壕 fog 变体）
+    rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
+        --mode fog --maps fog-harbor,fog-paths,fog-crossing,trench-run --games 24
 
     # 冒烟测试
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps default \
@@ -103,14 +110,12 @@ EXCLUDED_VERSIONS = {"v1.0.0"}
 DEFAULT_MAPS = "random,default,breach,danger-close,dual-lanes"
 DEFAULT_STATS_FILE = Path("arena/matches.jsonl")
 # 评估链路已接入的模式：standard / annihilation 走逐动作执行（歼灭在轮界由引擎结算
-# 炮火伤害与淘汰），simultaneous / royale 走计划入队/提交；RL 模型只覆盖 standard。
-# 迷雾（fog）是同时回合骨架 × 视野迷雾，但响应/事件/裁决按观者投影，本批明确不进入
-# 竞技场：不注册模式、不发现算法、不生成三人 manifest。地图扫描仍会看到 maps/fog-*.json，
-# 保留登记只为让 resolve_mode 给出「迷雾不参评」的明确错误，而不是被当成 standard。
-SUPPORTED_EVAL_MODES = ("standard", "simultaneous", "annihilation", "royale")
-EXCLUDED_EVAL_MODES = ("fog",)
+# 炮火伤害与淘汰），simultaneous / royale / fog 走计划入队/提交；RL 模型只覆盖 standard。
+# 迷雾（fog）是同时回合骨架 × 视野迷雾：4.2.0 起进入竞技场，算法对算法照跑；
+# 保密由 local-worker 的 decide 通道保证（fog 局按座位做服务端投影），本脚本不做投影。
+SUPPORTED_EVAL_MODES = ("standard", "simultaneous", "annihilation", "royale", "fog")
 # 计划队列按 turn=simultaneous 轴判断；PLAN_MODES 与 PLAN_RULE_KEYS 由规则表同一轴推出，恒为同一组模式
-# （fog 也是计划回合，只是被 EXCLUDED_EVAL_MODES 排除在跑批之外）。
+# （fog 也是计划回合，与 simultaneous / royale 走同一条计划循环）。
 PLAN_MODES = tuple(mode for mode, rules in MODE_RULESETS.items() if rules["turn"] == "simultaneous")
 PLAN_RULE_KEYS = {rules_key(mode) for mode in PLAN_MODES}
 # 虚拟随机图 id → 模式。一张随机图只能属于一种规则，故四种模式各有一个 id；
@@ -142,6 +147,7 @@ THREE_PLAYER_RULES_VERSIONS = {
     "annihilation": "annihilation-3p-v1",
     "simultaneous": "simultaneous-3p-v1",
     "royale": "royale-3p-v1",
+    "fog": "fog-3p-v1",
 }
 # 真正参与分榜的是规则轴；值保留历史 id，已有 manifest 与 matches.jsonl 无需迁移。
 THREE_PLAYER_RULES_VERSIONS_BY_KEY = {
@@ -172,7 +178,7 @@ def parse_args():
     parser.add_argument("--games", type=int, default=24,
                         help="每对参与者 × 地图的目标总局数（含已跑局数，默认 24）")
     parser.add_argument("--player-count", type=int, choices=(2, 3), default=2,
-                        help="参赛人数；三人仅 standard / annihilation / simultaneous / royale "
+                        help="参赛人数；三人仅 standard / annihilation / simultaneous / royale / fog "
                              "内置算法，每阵容局数必须为 6 的倍数")
     parser.add_argument("--stats-file", default=None,
                         help=f"累积 JSONL 路径（默认 {DEFAULT_STATS_FILE}）")
@@ -219,7 +225,7 @@ def load_map_modes(root: Path) -> dict[str, str]:
 
     四种虚拟随机图固定映射到各自模式（``RANDOM_MAP_MODES``），这样
     ``--maps random-annihilation`` 能被解析成歼灭批次，而 ``--maps random``
-    仍只表示顺序模式。
+    仍只表示顺序模式。迷雾没有随机图，fog-harbor 等静态图按自身 mode 登记为 fog。
     """
     modes = {map_id: mode for mode, map_id in RANDOM_MAP_MODES.items()}
     for path in sorted((root / "maps").glob("*.json")):
@@ -228,7 +234,6 @@ def load_map_modes(root: Path) -> dict[str, str]:
         except (OSError, ValueError) as exc:
             raise ValueError(f"无法读取地图 {path.name}：{exc}") from exc
         mode = config.get("mode") if isinstance(config, dict) else None
-        # fog 图照实登记（不静默跳过）：resolve_mode 会明确拒绝，避免被当成默认 standard。
         modes[path.stem] = mode if isinstance(mode, str) and mode else "standard"
     return modes
 
@@ -255,7 +260,7 @@ def load_map_mode_matrix(root: Path) -> dict[str, set[str]]:
 
 
 def describe_modes(modes: set[str]) -> str:
-    """模式集合的可读列表：按评估接入顺序排列，未接入的（如 fog）排在最后。"""
+    """模式集合的可读列表：按评估接入顺序排列，未接入的排在最后。"""
     def rank(mode: str) -> tuple[int, str]:
         return (SUPPORTED_EVAL_MODES.index(mode) if mode in SUPPORTED_EVAL_MODES
                 else len(SUPPORTED_EVAL_MODES), mode)
@@ -276,11 +281,6 @@ def resolve_mode(root: Path, maps: list[str], requested: str) -> str:
     if unknown:
         raise ValueError(f"未知地图：{', '.join(unknown)}")
     if requested != "auto":
-        if requested in EXCLUDED_EVAL_MODES:
-            raise ValueError(
-                f"地图模式 {requested} 本期不进入评估跑批（迷雾局不进竞技场/统计/RL；"
-                f"自对局请用 script/fog-selfplay.mjs）"
-            )
         if requested not in SUPPORTED_EVAL_MODES:
             raise ValueError(f"地图模式 {requested} 尚未接入评估跑批（当前支持 {' / '.join(SUPPORTED_EVAL_MODES)}）")
         matrix = load_map_mode_matrix(root)
@@ -294,11 +294,6 @@ def resolve_mode(root: Path, maps: list[str], requested: str) -> str:
         detail = "、".join(f"{map_id}={map_modes[map_id]}" for map_id in maps)
         raise ValueError(f"同一批只能跑同一模式，不能混合：{detail}")
     mode = modes.pop()
-    if mode in EXCLUDED_EVAL_MODES:
-        raise ValueError(
-            f"地图模式 {mode} 本期不进入评估跑批（迷雾局不进竞技场/统计/RL；"
-            f"自对局请用 script/fog-selfplay.mjs）"
-        )
     if mode not in SUPPORTED_EVAL_MODES:
         raise ValueError(f"地图模式 {mode} 尚未接入评估跑批（当前支持 {' / '.join(SUPPORTED_EVAL_MODES)}）")
     return mode

@@ -837,15 +837,18 @@ describe('fog locked spectator page auto-unlocks when the game ends', () => {
 });
 
 describe('fog presentation', () => {
-  it('labels fog on home, stats and arena-stats without adding it to arena eval modes', () => {
+  it('labels fog on home, stats, arena-stats and — since 4.2.0 — the arena eval console', () => {
     expect(read('public/index.html')).toContain('mode-badge mode-fog');
     expect(read('public/index.html')).toContain('同时回合 × 视野迷雾');
     expect(read('public/index.css')).toContain('.mode-fog {');
     expect(read('public/stats.js')).toContain("fog: '迷雾+同时'");
     expect(read('public/arena-stats.js')).toContain("fog: '迷雾+同时'");
-    // 竞技场评估控制台不提供迷雾+同时（服务端本期不把 fog 局纳入榜单/RL）。
-    expect(read('public/arena.js')).not.toContain("'fog'");
-    expect(read('public/arena.js')).not.toContain('迷雾');
+    // 4.2.0 起迷雾进入竞技场：评估控制台的本地模式表、清空旧局筛选与三人模式表都带 fog，
+    // 标签与其他页面同口径「迷雾+同时」。
+    const arena = read('public/arena.js');
+    expect(arena).toContain("fog: '迷雾+同时'");
+    expect(arena).toContain("['fog', '迷雾+同时']");
+    expect(arena).toContain("'simultaneous', 'royale', 'fog']");
   });
 
   it('renders fog rules and event copy from the server config only', () => {

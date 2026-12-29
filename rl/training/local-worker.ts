@@ -24,6 +24,7 @@ import {
   addLobbyPlayer, createInitialGameWithConfig, createLobbyWithConfig,
   initializeLobbyGame, setSeatPlan,
 } from '../../src/state/store.js';
+import { isFogGame, sanitizeGameForResponse } from '../../src/api/auth.js';
 import { getMapConfig, getMapConfigForMode, loadMaps } from '../../src/config/loader.js';
 import { seedGameRandom } from '../../src/engine/random.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../../src/config/randomMap.js';
@@ -241,8 +242,10 @@ export async function handleCommand(command: Record<string, unknown>): Promise<u
       // 走 initializeLobbyGame 播种，不受此路径影响。
       seedGameRandom(game, seededRandom(`combat:${String(command.gameSeed)}`));
     }
-    // apply 通道覆盖四种模式：standard / annihilation 逐动作立即执行（轮界由引擎
-    // 结算炮火伤害与淘汰）；simultaneous / royale 动作入队、end_turn 提交并统一结算。
+    // apply 通道覆盖五种模式：standard / annihilation 逐动作立即执行（轮界由引擎
+    // 结算炮火伤害与淘汰）；simultaneous / royale / fog 动作入队、end_turn 提交并统一结算。
+    // 调用方（Python 编排器）与本快照都是服务端同权的全量视角；fog 的按座位投影只发生在
+    // decide 通道喂给算法的那一份（见 decideAlgorithmAction）。
     return snapshot();
   }
   if (command.cmd === 'state') return snapshot();
@@ -306,7 +309,13 @@ async function decideAlgorithmAction(command: Record<string, unknown>): Promise<
   const algorithm = await loadDecideAlgorithm(name);
   // 同时模式没有 currentPlayerId，算法只能从 ctx.owner 得知自己的座位；
   // 快照也按座位做计划保密（只暴露 myQueue）。
-  const view = snapshot(who);
+  // 迷雾局（4.2.0 起进入竞技场）：算法只能拿到本人座位的服务端玩家投影，与线上
+  // GET /api/games/:id 同一个 sanitizeGameForResponse——视野外敌军不在 units 里、事件与
+  // 裁决按观者过滤、残影只在 fog.lastSeen；不做投影就等于让算法透视隐藏单位。
+  // 非迷雾对局保持原快照路径，输出不变。
+  const view = isFogGame(game)
+    ? sanitizeGameForResponse(game, { kind: 'player', player: who })
+    : snapshot(who);
   // 决策种子（审计第 74 条）：调用方传 decisionSeed 时经 ctx 注入种子与播种
   // RNG，算法随机源自此可复现；不传保持旧行为。diagnostics 供墙钟截止算法
   // 自报截断，decisionMs 为 worker 实测 decide 耗时，两者随响应进评估记录。

@@ -43,25 +43,27 @@ describe('algorithm registry modes', () => {
     }
   });
 
-  it('declares three-player support for the standard, annihilation, simultaneous and royale algorithms', () => {
-    const threePlayerModes = ['standard', 'annihilation', 'simultaneous', 'royale'];
+  it('declares three-player support for the standard, annihilation, simultaneous, royale and fog algorithms', () => {
+    const threePlayerModes = ['standard', 'annihilation', 'simultaneous', 'royale', 'fog'];
     const threePlayer = Object.keys(ALGORITHMS)
       .filter(name => algorithmModes(name).some(mode => threePlayerModes.includes(mode)));
     expect(threePlayer.sort()).toEqual([
-      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'greedy', 'horizon',
-      'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation',
+      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'greedy', 'horizon',
+      'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'verdict', 'vortex',
     ]);
     for (const name of threePlayer) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
     }
-    for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name) && name !== 'fog-scout')) {
+    for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // fog-scout 声明三人支援，但模式独占 fog（不进竞技场跑批）。
-    expect(algorithmPlayerCounts('fog-scout')).toEqual([2, 3]);
-    expect(algorithmModes('fog-scout')).toEqual(['fog']);
+    // 两个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    for (const name of ['fog-scout', 'random-fog']) {
+      expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
+      expect(algorithmModes(name), name).toEqual(['fog']);
+    }
     // 四个歼灭+同时条目都在 3.9.3 接入三人：模式仍独占 royale。
     for (const name of ['random-royale', 'echelon', 'apex', 'ark']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);

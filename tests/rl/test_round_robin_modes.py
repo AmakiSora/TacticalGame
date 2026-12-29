@@ -57,13 +57,43 @@ def test_resolve_mode_accepts_mode_specific_random_maps():
         round_robin.resolve_mode(ROOT, ["random-annihilation", "random-royale"], "auto")
 
 
-def test_supported_modes_cover_all_four_and_split_plan_modes():
+def test_supported_modes_cover_all_five_and_split_plan_modes():
     assert set(round_robin.SUPPORTED_EVAL_MODES) == {
-        "standard", "simultaneous", "annihilation", "royale"}
+        "standard", "simultaneous", "annihilation", "royale", "fog"}
     # 计划队列模式（入队 + 全员提交后统一结算）由规则表的 turn 轴推出，与 PLAN_RULE_KEYS 同源；
-    # fog 同属计划回合，只是被 EXCLUDED_EVAL_MODES 排除在跑批之外。
+    # fog 自 4.2.0 起接入跑批，与 simultaneous / royale 同属计划回合，不再有排除表。
     assert set(round_robin.PLAN_MODES) == {"simultaneous", "royale", "fog"}
+    assert set(round_robin.PLAN_MODES) <= set(round_robin.SUPPORTED_EVAL_MODES)
     assert round_robin.PLAN_RULE_KEYS == {round_robin.rules_key(m) for m in round_robin.PLAN_MODES}
+
+
+def test_resolve_mode_accepts_fog_maps_and_variants():
+    """迷雾静态图按自身 mode 推断为 fog；多模式图的 fog 变体显式 --mode fog 取到。"""
+    assert round_robin.resolve_mode(ROOT, ["fog-harbor"], "auto") == "fog"
+    assert round_robin.resolve_mode(ROOT, ["fog-harbor", "fog-paths", "fog-crossing"], "auto") == "fog"
+    assert round_robin.resolve_mode(ROOT, ["fog-harbor", "trench-run"], "fog") == "fog"
+    assert round_robin.variant_maps(ROOT, ["fog-harbor", "trench-run"], "fog") == {"trench-run"}
+    # 迷雾图不能混进其他模式，也不能用别的模式显式指定。
+    with pytest.raises(ValueError, match="不能混合"):
+        round_robin.resolve_mode(ROOT, ["fog-harbor", "standoff"], "auto")
+    with pytest.raises(ValueError, match="--mode simultaneous 与地图模式不一致：fog-harbor（支持 fog）"):
+        round_robin.resolve_mode(ROOT, ["fog-harbor"], "simultaneous")
+    # 没有三人布局的迷雾图不能进三人批次。
+    assert round_robin.map_supports_player_count(ROOT, "fog-crossing", 3) is True
+    assert round_robin.map_supports_player_count(ROOT, "fog-harbor", 3) is False
+
+
+def test_fog_mode_discovers_only_fog_algorithms():
+    """fog 批次经 node 读注册表，只发现声明 fog 规则轴的算法；4.2.0 起已 ≥ 2 个可组批。"""
+    import shutil
+
+    if shutil.which("node") is None:
+        pytest.skip("node 不在 PATH，跳过注册表发现")
+    pairs = dict(round_robin.discover_algorithms(ROOT, "fog", 2))
+    assert {"random-fog", "fog-scout"} <= set(pairs)
+    assert "random-sim" not in pairs and "random-royale" not in pairs
+    three = dict(round_robin.discover_algorithms(ROOT, "fog", 3))
+    assert {"random-fog", "fog-scout"} <= set(three)
 
 
 def test_resolve_mode_infers_and_validates_requested_mode():
@@ -122,13 +152,13 @@ def test_variant_maps_marks_only_non_default_modes():
 
 
 def test_explicit_mode_rejects_maps_that_do_not_support_it():
-    # 单模式图不支持别的模式、迷雾变体不参评：都明确拒绝，不回落到默认模式。
+    # 单模式图不支持别的模式：明确拒绝，不回落到默认模式（迷雾变体自 4.2.0 起可参评，见下）。
     with pytest.raises(ValueError, match=r"--mode standard 与地图模式不一致：standoff（支持 simultaneous）"):
         round_robin.resolve_mode(ROOT, ["standoff"], "standard")
     with pytest.raises(ValueError, match="snowflake（支持 royale）"):
         round_robin.resolve_mode(ROOT, ["snowflake", "trench-run"], "annihilation")
-    with pytest.raises(ValueError, match="迷雾局不进竞技场"):
-        round_robin.resolve_mode(ROOT, ["trench-run"], "fog")
+    with pytest.raises(ValueError, match="mistpine（支持 simultaneous）"):
+        round_robin.resolve_mode(ROOT, ["mistpine"], "fog")
 
 
 def test_variant_batches_forward_the_mode_to_evaluate_cross(tmp_path):
@@ -210,12 +240,19 @@ def test_three_player_rules_versions_stay_by_axis():
         "sequential+annihilation": "annihilation-3p-v1",
         "simultaneous+headquarters": "simultaneous-3p-v1",
         "simultaneous+annihilation": "royale-3p-v1",
+        "simultaneous+headquarters+fog": "fog-3p-v1",
     }
-    # fog 有规则轴组合但没有三人分榜：manifest 必须继续明确拒绝。
+    # fog 自 4.2.0 起有三人的 fog-crossing，manifest 按自己的规则版本冻结；未登记的模式仍明确拒绝。
+    fog_manifest = round_robin.build_three_player_manifest(
+        [("algo:a", "a@v1"), ("algo:b", "b@v1"), ("algo:c", "c@v1")],
+        "fog-crossing", "seed", 6, mode="fog",
+    )
+    assert fog_manifest["mode"] == "fog"
+    assert fog_manifest["rulesVersion"] == "fog-3p-v1"
     with pytest.raises(ValueError, match="不支持"):
         round_robin.build_three_player_manifest(
             [("algo:a", "a@v1"), ("algo:b", "b@v1"), ("algo:c", "c@v1")],
-            "fog-harbor", "seed", 6, mode="fog",
+            "default", "seed", 6, mode="kriegspiel",
         )
 
 

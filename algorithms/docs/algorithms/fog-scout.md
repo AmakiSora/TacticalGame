@@ -9,7 +9,7 @@
 | 文件 | `algorithms/builtin/fog-scout.mjs`（单文件 ESM，零 `import`） |
 | 算法名 | `fog-scout` |
 | 注册键 | `fog-scout`（`ALGORITHMS['fog-scout']`） |
-| 参与者 id | `algo_fog-scout@v1`（大厅 bot type `algo_fog-scout`；fog 不进竞技场，该 id 只作命名口径） |
+| 参与者 id | `algo_fog-scout@v1`（大厅 bot type `algo_fog-scout`；4.2.0 起也是竞技场「迷雾+同时」分榜的参与者 id） |
 | 显示名称 | 迷雾侦察算法（Fog Scout） |
 | 当前版本 | **v1**（2026-11-20，随 4.0.0 迷雾模式首发） |
 | 定位 | 迷雾模式基线启发式：视野内交战 + 残影盲射 + 侦察前压 + 据点/总部攻防 |
@@ -143,7 +143,7 @@
 
 ## 已知限制
 
-- **只有自对局数据**：fog 不进竞技场、统计与 RL，没有跨算法 Elo、分图胜率或与模型的对局；强度结论暂无同口径对照。
+- **强度数据待跑批**：4.2.0 起 fog 进入竞技场「迷雾+同时」分榜（算法对算法，RL 模型仍不参评），但本文档的自对局数据采集时尚未接入，暂无跨算法 Elo 或分图胜率；跑批后以 `/arena.html` 为准。
 - **单步贪心**：候选按当前队列的下一拍估分，不做多拍联合推演；残影盲射的命中概率、治疗与占点的组合收益都是手工权重。
 - **敌方模型粗糙**：威胁场只按「移动 + 射程」近似，未建模对手目标选择、集火顺序与残影诱导；`exposure` 对 3 人局的第三方混战尤其保守。
 - **地图覆盖有限**：多种子座位胜率标定只在 `fog-harbor` / `fog-crossing` 两张首发图上做过；`fog-paths`（4.1.9）与 `trench-run` 的 fog 变体（4.1.10，2 人）已先后进入 `script/fog-selfplay.mjs` 默认图池（现默认四图：`fog-harbor` / `fog-paths` / `fog-crossing` / `trench-run` fog 变体），但这两张新图只有小样本合法性验证（见 `algorithms/docs/RELEASE_NOTES.md` 4.1.9 / 4.1.10），未做座位胜率标定。`dual-lanes` 的 fog 变体不在默认图池内；新 fog 图的地形、据点类型与视野覆盖未必落在现有权重区间。

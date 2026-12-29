@@ -151,7 +151,7 @@
 - fog 图**禁止** `annihilation` 与 `balance.komi`；必须有总部与出生槽（总部可随 `spawnSlots[].headquarters` 声明）；`controlPoints` 允许。动作点仍由 `balance.actionsPerTurn` 决定。
 - 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-paths` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体与 `trench-run` 的 fog / royale 变体为 `[2]`；未显式声明时由 `layouts` 推导。
 - 随机地图明确拒绝 `random.mode: "fog"`（本期不生成随机迷雾图，报错信息会提示改用内置 fog 图）。
-- fog 专用图设 `modelEval: false`，不参与竞技场模型评估（见 [STATS.md](STATS.md)）；多模式图沿用图级开关，各图的 fog 变体同样不进入竞技场/RL 评估。其余变体自 4.1.10 起进入竞技场：评估控制台把多模式图在每个可评估模式下各列一条（非默认变体带模式后缀），`dual-lanes` 同时出现在顺序池与同时池，`trench-run` 同时出现在顺序歼灭池与歼灭+同时池，命令行用 `--mode` 选变体；不指定模式时仍按地图默认 `mode` 归池。变体的大厅建房不受影响，字段本身仍按上节规则生效。
+- fog 专用图设 `modelEval: false`：RL 模型不参评迷雾（含模型的批次跳过、算法对算法照跑，见 [STATS.md](STATS.md)）；多模式图沿用图级开关。迷雾自 4.2.0 起进入竞技场的算法对算法跑批与分榜，其余变体自 4.1.10 起进入：评估控制台把多模式图在每个可评估模式下各列一条（非默认变体带模式后缀），`dual-lanes` 同时出现在顺序池、同时池与迷雾池，`trench-run` 同时出现在顺序歼灭池、歼灭+同时池与迷雾池，命令行用 `--mode` 选变体；不指定模式时仍按地图默认 `mode` 归池。变体的大厅建房不受影响，字段本身仍按上节规则生效。
 
 首批内置地图（数值以 `maps/*.json` 为准）：
 

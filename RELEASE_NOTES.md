@@ -4,6 +4,23 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.0
+
+### 新增
+
+- **AI 竞技场支持迷雾+同时**：评估控制台新增「迷雾+同时」页签，`fog-harbor` / `fog-paths` / `fog-crossing` 与 `trench-run` / `dual-lanes` 的 fog 变体可组批，对局以 `mode: "fog"` 写入 `arena/matches.jsonl` 并单独分榜；RL 模型仍不参评，fog 图保持 `modelEval: false`。见 [docs/STATS.md](docs/STATS.md)、[docs/API.md](docs/API.md)。
+- **迷雾随机算法 `random-fog`**：与 random-sim / random-royale 同源的计划随机入队，攻击瞄准点在可见敌军之外加入 `fog.lastSeen` 残影格（盲射），作为迷雾模式的随机基线与 fog-scout 配对组批。见 [algorithms/docs/algorithms/random-fog.md](algorithms/docs/algorithms/random-fog.md)。
+
+### 变更
+
+- **评估链路的迷雾保密由服务端投影保证**：`rl/training/local-worker.ts` 的 decide 通道在 fog 局按座位复用 `sanitizeGameForResponse`，算法只拿本人视角（视野外敌军不在 `units`、残影只在 `fog.lastSeen`），编排器读的快照仍是全量。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。
+- 三人跑批登记 `fog-3p-v1`（仅 `fog-crossing` 有三人布局，且需 ≥ 3 个 fog 算法，当前 2 个，启动会被拦下）；fog 图的 `modelEvalNote` 只说明「不参与 RL 模型评估」。
+
+### 测试与验证
+
+- 新增 random-fog 单测（盲射瞄准、残影过期 / 己方 / 揭雾过滤、隐藏单位永不被瞄准、真实 fog-harbor 投影整轮）、local-worker 投影探针（视野外敌军不泄露、服务端私有状态剥离、按座位投影）、round_robin 的 fog 解析 / 变体 / 三人 manifest / 算法发现、控制台 fog 目录与启动、榜单 fog 分榜用例；`npm run build`、`npm run build:frontend`、`npm run lint`、`npm run check-version` 通过，全量 `npm test` **200 文件 / 2,455 例全过**。本机无 `rl/.venv`，`npm run test:rl` 未能全量运行，系统 Python 3.9 跑 torch-free 子集 **89 passed**。
+- 端到端冒烟：`round_robin.py --mode fog --dry-run` 发现 2 个 fog 算法 × 4 图（含 trench-run 变体）；`evaluate_cross.py` 在 fog-harbor 跑 fog-scout 对 random-fog 单局正常完赛（20 回合 / 274 动作），记录带 `mode: "fog"` / `rulesVersion: "fog-2p-v1"`。正式跑批与榜单数据待有源数据的机器执行。
+
 ## 4.1.10
 
 ### 新增

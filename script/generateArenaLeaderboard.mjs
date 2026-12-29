@@ -10,9 +10,9 @@
  *   - 参评者两类：RL 模型（id = 模型 zip 文件名，版本内嵌）与内置算法 AI
  *     （id = algo_<注册名>@<版本>，注册表来自 algorithms/registry.mjs，与线上 bot /
  *     评估控制台同源，但带版本以便算法升版后历史战绩仍归属旧版本 id）；
- *   - **按玩法模式隔离评分**：地图的 `mode` 决定对局模式（standard / annihilation /
- *     simultaneous / royale），不同模式玩法不同，绝不进入同一个 BT 池。每个模式内
- *     再池化该模式全部地图，并另按每张图独立评分（局数少，CI 更宽）；
+ *   - **按玩法模式隔离评分**：对局记录的 `mode`（缺省回落地图的 `mode`）决定对局模式
+ *     （standard / annihilation / simultaneous / royale / fog），不同模式玩法不同，绝不进入
+ *     同一个 BT 池。每个模式内再池化该模式全部地图，并另按每张图独立评分（局数少，CI 更宽）；
  *   - 作废模型（MODEL_STATUS_BY_VERSION 中 status=retired 的版本）不参评：注册表跳过、
  *     历史对局不计分，跳过局数记入 source.retiredMatchesDropped；
  *   - Bradley-Terry MLE（MM 迭代），平局记 0.5 胜；每对交手过的参与者对附加 1 局虚拟
@@ -49,6 +49,7 @@ export const GAME_MODES = [
   { id: 'annihilation', label: '歼灭模式' },
   { id: 'simultaneous', label: '同时模式' },
   { id: 'royale', label: '歼灭+同时' },
+  { id: 'fog', label: '迷雾+同时' },
 ].map(mode => ({ ...mode, rulesKey: rulesKey(mode.id) }));
 
 export const MODE_LABELS = Object.fromEntries(GAME_MODES.map(mode => [mode.id, mode.label]));
@@ -299,10 +300,10 @@ function numericSeatMap(value, seats = ['player_a', 'player_b']) {
 const MULTIPLAYER_SEATS = ['player_a', 'player_b', 'player_c'];
 /**
  * 已接入三人分榜的玩法模式；与 `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES`
- * 同口径（四种模式均已有三人分榜）。分榜按 `${mode}|${rulesVersion}` 分区，
- * 顺序、歼灭、同时、歼灭+同时各成一份，从不合并评分。
+ * 同口径（五种模式均已有三人分榜）。分榜按 `${mode}|${rulesVersion}` 分区，
+ * 顺序、歼灭、同时、歼灭+同时、迷雾+同时各成一份，从不合并评分。
  */
-const THREE_PLAYER_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale']);
+const THREE_PLAYER_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale', 'fog']);
 /**
  * 三人 PL 每次 bootstrap 都要重拟合 7 人 + 全部 superblock，单次成本远高于双人 BT。
  * 默认 1000/300 次会让正式 2,520 局数据的重算超过维护任务时限；300/100 次的

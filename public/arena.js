@@ -58,7 +58,7 @@ import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
    * JSON 里的 label 只在本地表没有该 id 时兜底：榜单 JSON 由有模型的机器重算，
    * 不能因为没重算就让页面继续显示旧名。与 src/api/arenaEval.ts 的 EVAL_MODES 同表。
    */
-  const MODE_LABELS = { standard: '顺序模式', annihilation: '歼灭模式', simultaneous: '同时模式', royale: '歼灭+同时' };
+  const MODE_LABELS = { standard: '顺序模式', annihilation: '歼灭模式', simultaneous: '同时模式', royale: '歼灭+同时', fog: '迷雾+同时' };
   function modeLabelOf(item) {
     return MODE_LABELS[item?.id] || item?.label || item?.id || '';
   }
@@ -831,7 +831,7 @@ import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
   /* ===== 清空旧局：弹窗里按模式/地图/参与者筛选，试跑预览命中数后归档清空 ===== */
   const EVAL_FALLBACK_MODES = [
     ['standard', '顺序模式'], ['annihilation', '歼灭模式'],
-    ['simultaneous', '同时模式'], ['royale', '歼灭+同时'],
+    ['simultaneous', '同时模式'], ['royale', '歼灭+同时'], ['fog', '迷雾+同时'],
   ];
 
   function describeClearScope(filter) {
@@ -887,11 +887,11 @@ import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
 
   /** 已接入三人跑批的模式；与后端 `THREE_PLAYER_EVAL_MODES`、
    *  `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES` 同口径。 */
-  const EVAL_THREE_PLAYER_MODES = ['standard', 'annihilation', 'simultaneous', 'royale'];
+  const EVAL_THREE_PLAYER_MODES = ['standard', 'annihilation', 'simultaneous', 'royale', 'fog'];
 
   const EVAL_PLAYER_OPTIONS = [
     { value: 2, label: '双人（Bradley-Terry）', hint: '双人局 · Bradley-Terry 两两比较排名 · 模型与内置算法按当前模式参评' },
-    { value: 3, label: '三人（独立 PL 分榜）', hint: '三人局 · 独立 Plackett-Luce 榜与六局双向轮换 · 顺序/歼灭/同时/歼灭+同时模式的内置算法参评，至少 3 个' },
+    { value: 3, label: '三人（独立 PL 分榜）', hint: '三人局 · 独立 Plackett-Luce 榜与六局双向轮换 · 顺序/歼灭/同时/歼灭+同时/迷雾+同时模式的内置算法参评，至少 3 个' },
   ];
 
   function renderEvalPlayerBar() {

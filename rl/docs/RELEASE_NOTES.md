@@ -3,6 +3,16 @@
 本文档只记录 `rl/` 目录下训练环境、模型接口和训练工具的变化，不记录游戏引擎本身的版本变化。
 条目按时间倒序排列。每次修改强化学习代码时，必须在本文件顶部追加记录。
 
+## 4.2.0（2026-12-29）— 迷雾进入竞技场跑批，decide 通道按座位投影
+
+**一句话**：评估链路接入 fog 模式（`round_robin.py --mode fog`、`evaluate_cross.py --mode fog`、三人 `fog-3p-v1`），fog 局只跑注册表声明 fog 的内置算法；`local-worker.ts` 的 decide 通道在 fog 局改为复用服务端 `sanitizeGameForResponse` 给算法本人座位的玩家投影。训练环境、模型接口与观测编码未改，RL 模型仍不参评迷雾。
+
+**评估口径**：`SUPPORTED_EVAL_MODES` 加入 `"fog"`、删除 `EXCLUDED_EVAL_MODES`（迷雾此前被它显式排除），`resolve_mode` 对 fog 静态图按地图默认 mode 归池、对多模式图（`trench-run` / `dual-lanes`）的 fog 变体要求显式 `--mode fog` 并向 `evaluate_cross` 透传；`evaluate_cross.py` 的 `--mode` choices 不再剔除 fog，`_is_plan_mode` 让 fog 与 simultaneous / royale 走同一条计划循环。`THREE_PLAYER_RULES_VERSIONS` 登记 `"fog": "fog-3p-v1"`（三人 fog 只有 `fog-crossing` 有布局，且需 ≥ 3 个 fog 算法——当前 `random-fog` / `fog-scout` 两个，`run_three_player` 按「参评算法不足 3 个」拒绝）。`RANDOM_MAP_MODES` 不变：迷雾没有随机图。记录带 `mode: "fog"`、`rulesVersion: "fog-2p-v1"`，榜单 / 统计按既有规则轴归池，`modelEval: false` 仍让含模型的批次在组批阶段跳过。
+
+**保密投影**：此前 `local-worker.ts` 的 `snapshot(viewer)` 只做计划队列保密，不做迷雾投影——若直接拿来喂 decide，算法会透视隐藏单位。现在 `decideAlgorithmAction` 在 `isFogGame(game)` 时改用 `sanitizeGameForResponse(game, { kind: 'player', player: who })`（与线上 `GET /api/games/:id` 同一函数：视野外敌军不在 `units`、事件与裁决按观者过滤、残影只在 `fog.lastSeen`、对手计划队列剥掉、`tokens` / `rngState` / `idempotency` 剥离）；`reset` / `apply` / `state` 返回给 Python 编排器的快照保持全量不变（结算、终局判定与明细统计都依赖它），非 fog 对局的 decide 快照路径逐字节不变。
+
+**测试与验证**：`tests/rl/test_round_robin_modes.py` 改为 fog 接受（默认 mode 推断、变体显式 `--mode`、`variant_maps`、三人布局校验、三人 manifest、`discover_algorithms(ROOT, "fog")` 只含 `random-fog` / `fog-scout`）；`tests/rl/local-worker.test.ts`（vitest）新增 fog-harbor 计划局整轮、fog 与其他计划模式算法互斥、`trench-run` fog 变体，以及用 `vi.mock` 捕获 view 的投影探针（视野外敌军一个都不在 `units`、服务端私有状态剥离、按座位各自视野、编排器 `state` 仍全量）。本机无 `rl/.venv`，`npm run test:rl` 未能全量运行；系统 Python 3.9 跑 torch-free 子集（round_robin modes / model_eval / three_player / eval_profile / evaluate_cross simultaneous·random_maps·action_log / event_collector / append_jsonl_lock）**89 passed**，`test_map_config_compat.py` / `test_algorithm_opponent.py` / `test_eval_failures_and_trigger.py` 因缺 `gymnasium` 在收集期跳过失败，与本次改动无关。端到端冒烟：`round_robin.py --mode fog ... --dry-run` 4 批 96 局；`evaluate_cross.py` fog-harbor 单局 fog-scout 对 random-fog 正常完赛（20 回合 / 274 动作），记录 `mode: "fog"` / `rulesVersion: "fog-2p-v1"`。
+
 ## 4.1.10（2026-12-29）— 竞技场接入多模式图变体，榜单归池改看规则版本
 
 **一句话**：评估链路支持用 `--mode` 跑多模式图的非默认变体（`trench-run` 的 royale、`dual-lanes` 的 simultaneous），榜单与玩法统计归池从「最新 `evalProfile`」改为「规则版本」，断点续跑不再重放已入档的对局；训练环境、模型接口与观测编码未改。

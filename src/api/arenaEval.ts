@@ -32,13 +32,14 @@ const DEFAULT_STATE_FILE = join(PROJECT_ROOT, 'runtime', 'arena-eval-state.json'
  */
 const EVAL_TOOLCHAIN = [ROUND_ROBIN_SCRIPT, LEADERBOARD_SCRIPT, ARENA_STATS_SCRIPT];
 
-// 评估链路已接入全部四种模式：跑批脚本缺省地图池（STANDARD_EVAL_MAPS）与
-// round_robin.py 的 DEFAULT_MAPS 保持一致；四种模式各有自己的静态地图与虚拟随机图
+// 评估链路已接入全部五种模式：跑批脚本缺省地图池（STANDARD_EVAL_MAPS）与
+// round_robin.py 的 DEFAULT_MAPS 保持一致；前四种模式各有自己的静态地图与虚拟随机图
 // （`random` / `random-annihilation` / `random-simultaneous` / `random-royale`，见
-// `RANDOM_MAP_MODES`），且只纳入注册表声明该模式的算法（RL 模型目前只覆盖顺序模式）。
-// 四种模式的算法条目：歼灭 random-annihilation / shrinkroll / vortex / crucible / sovereign，
-// 歼灭+同时 random-royale / echelon / apex / ark，各模式均 ≥ 2 个可组批；「少于 2 个参评
-// 算法」的启动请求仍会被拦下。
+// `RANDOM_MAP_MODES`），迷雾没有随机图，只有 fog-harbor / fog-paths / fog-crossing 与多模式图
+// 的 fog 变体；各模式只纳入注册表声明该模式的算法（RL 模型目前只覆盖顺序模式）。
+// 各模式的算法条目：歼灭 random-annihilation / shrinkroll / vortex / crucible / sovereign，
+// 歼灭+同时 random-royale / echelon / apex / ark，迷雾+同时 random-fog / fog-scout，
+// 各模式均 ≥ 2 个可组批；「少于 2 个参评算法」的启动请求仍会被拦下。
 export const STANDARD_EVAL_MAPS = ['random', 'default', 'breach', 'danger-close', 'dual-lanes'] as const;
 export const SIMULTANEOUS_EVAL_MAPS = ['standoff', 'molten-throne', 'mistpine', 'longbow-gallery'] as const;
 
@@ -47,6 +48,7 @@ export const EVAL_MODES = [
   { id: 'annihilation', label: '歼灭模式', supported: true },
   { id: 'simultaneous', label: '同时模式', supported: true },
   { id: 'royale', label: '歼灭+同时', supported: true },
+  { id: 'fog', label: '迷雾+同时', supported: true },
 ].map(mode => ({ ...mode, rulesKey: rulesKey(mode.id)! }));
 
 /** 模式展示名；多模式图的变体条目用它做标签后缀（「战壕（歼灭+同时）」）。 */
@@ -56,9 +58,9 @@ function modeLabel(mode: string): string {
 
 /**
  * 已接入三人跑批的模式；与 `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES`
- * 同口径（四种模式均已有三人分榜）。三人局一律不参评 RL 模型。
+ * 同口径（五种模式均已有三人分榜）。三人局一律不参评 RL 模型。
  */
-export const THREE_PLAYER_EVAL_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale']);
+export const THREE_PLAYER_EVAL_MODES = new Set(['standard', 'annihilation', 'simultaneous', 'royale', 'fog']);
 
 export interface EvalMapInfo {
   id: string;
@@ -80,6 +82,7 @@ const MAP_DISPLAY_ORDER = [
   'artillery-zone', 'trench-run',
   'standoff', 'molten-throne', 'mistpine', 'longbow-gallery',
   'snowflake', 'narrow-road', 'mirror-lake',
+  'fog-harbor', 'fog-paths', 'fog-crossing',
   'multiplayer-ring', 'whirlpool',
 ];
 
@@ -115,7 +118,7 @@ function virtualRandomMaps(): EvalMapInfo[] {
  */
 export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[] {
   const maps: EvalMapInfo[] = virtualRandomMaps();
-  // 评估/竞技场只接受 EVAL_MODES 里的模式：迷雾等新玩法本期不参评，
+  // 评估/竞技场只接受 EVAL_MODES 里的模式：未接入评估链路的玩法，
   // 对应地图既不能出现在控制台地图池，也不能被当作可跑批目标。
   const evalModeIds = new Set<string>(EVAL_MODES.map(item => item.id));
   try {
@@ -172,10 +175,10 @@ export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[
     || a.id.localeCompare(b.id));
 }
 
-/** 控制台地图目录（四种模式各自成池），进程启动时按 maps/ 目录生成一次。 */
+/** 控制台地图目录（五种模式各自成池），进程启动时按 maps/ 目录生成一次。 */
 export const EVAL_MAPS = readEvalMaps();
 
-// 可跑批的地图（四种模式全部接入，故即完整目录）；保留导出名兼容既有调用方。
+// 可跑批的地图（五种模式全部接入，故即完整目录）；保留导出名兼容既有调用方。
 // 多模式图在目录里有多条，这里只留不重复的 id 清单。
 export const KNOWN_MAPS = [...new Set(EVAL_MAPS.map(map => map.id))];
 
@@ -194,7 +197,7 @@ function mapName(id: string): string {
   return EVAL_MAPS.find(map => map.id === id)?.label ?? id;
 }
 
-/** 地图可进竞技场评估的模式（迷雾等未接入模式不列）；目录里没有则为空串。 */
+/** 地图可进竞技场评估的模式（未接入评估链路的模式不列）；目录里没有则为空串。 */
 function evaluableModes(id: string): string {
   return [...new Set(EVAL_MAPS.filter(map => map.id === id).map(map => modeLabel(map.mode)))].join(' / ');
 }
@@ -1079,7 +1082,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     if (requestedMode) {
       const requested = EVAL_MODES.find(item => item.id === requestedMode);
       if (!requested?.supported) {
-        // 当前四种模式均已接入（迷雾不参评）；保留分支给未来新增但未接跑批的模式。
+        // 当前五种模式均已接入；保留分支给未来新增但未接跑批的模式。
         return reply.code(400).send({
           error: (requested?.label ?? `mode: ${requestedMode}`) + '尚不支持评估跑批。',
           code: 'mode_not_supported',
@@ -1119,7 +1122,7 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     }
     if (playerCount === 3 && !THREE_PLAYER_EVAL_MODES.has(mode)) {
       return reply.code(400).send({
-        error: '三人竞技场当前仅支持顺序模式、歼灭模式、同时模式与歼灭+同时', code: 'mode_not_supported',
+        error: '三人竞技场当前仅支持顺序模式、歼灭模式、同时模式、歼灭+同时与迷雾+同时', code: 'mode_not_supported',
       });
     }
     if (playerCount === 3) {
@@ -1215,7 +1218,8 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     // 非顺序模式没有 RL 模型可参评，至少需要两个该模式算法才能组成对阵批次；
     // 歼灭（random-annihilation + shrinkroll + vortex + crucible + sovereign）5 个、
     // 同时回合（random-sim + dest-prob + kriegspiel + matrix-eq + prism + tempo + tempo-weave + horizon）8 个、
-    // 歼灭+同时（random-royale + echelon + apex + ark）4 个。
+    // 歼灭+同时（random-royale + echelon + apex + ark）4 个、
+    // 迷雾+同时（random-fog + fog-scout）2 个。
     if (mode !== 'standard') {
       const modeAlgoCount = Object.values(ALGORITHM_BOTS)
         .filter(config => algorithmSupportsRules(config.algorithm, mode)).length;

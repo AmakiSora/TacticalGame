@@ -94,8 +94,18 @@ describe('AI 竞技场评估控制台 API', () => {
     // 维护任务（重算榜单/清空旧局）默认没有：前端据此隐藏任务进度面板。
     expect(data.auxTask).toBeNull();
     const modeIds = data.modeCatalog.map((mode: { id: string }) => mode.id);
-    expect(modeIds).toEqual(['standard', 'annihilation', 'simultaneous', 'royale']);
+    expect(modeIds).toEqual(['standard', 'annihilation', 'simultaneous', 'royale', 'fog']);
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'standard').supported).toBe(true);
+    // 迷雾没有随机图：fog 池以三张静态迷雾图开头（4.2.0 起接入跑批）。
+    expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'fog')).toMatchObject({
+      supported: true,
+      label: '迷雾+同时',
+      maps: expect.arrayContaining([
+        expect.objectContaining({ id: 'fog-harbor' }),
+        expect.objectContaining({ id: 'fog-crossing' }),
+        expect.objectContaining({ id: 'trench-run', variant: true, label: '战壕（迷雾+同时）' }),
+      ]),
+    });
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'simultaneous')).toMatchObject({
       supported: true,
       maps: expect.arrayContaining([
@@ -137,11 +147,7 @@ describe('AI 竞技场评估控制台 API', () => {
       const id = file.replace(/\.json$/i, '');
       const config = JSON.parse(readFileSync(join('maps', file), 'utf8'));
       const entry = catalog.find(map => map.id === id && !map.variant);
-      // 迷雾+同时本期不进竞技场/评估：对应地图必须被目录排除（契约 §6/§7）。
-      if (config.mode === 'fog') {
-        expect(entry, `${id} 是迷雾图，不应进入评估控制台`).toBeUndefined();
-        continue;
-      }
+      // 4.2.0 起迷雾图进入竞技场评估：单模式迷雾图以默认条目出现在 fog 池。
       expect(entry, `${id} 未进入控制台地图目录`).toBeDefined();
       expect(entry!.label).toBe(config.name ?? id);
       expect(entry!.mode).toBe(config.mode ?? 'standard');
@@ -149,18 +155,20 @@ describe('AI 竞技场评估控制台 API', () => {
   });
 
   // 多模式图按 supportedModes 展开成多条：默认模式条目沿用地图名，非默认变体带模式后缀、
-  // 排在所属模式地图池的末尾；迷雾变体不进评估目录。
+  // 排在所属模式地图池的末尾；迷雾变体自 4.2.0 起同样进入评估目录。
   it('expands multi-mode maps into one console entry per evaluable mode', async () => {
     const catalog = readEvalMaps();
     expect(catalog.filter(map => map.id === 'trench-run').map(map => [map.mode, map.label, map.variant]))
       .toEqual([
         ['annihilation', '战壕', undefined],
         ['royale', '战壕（歼灭+同时）', true],
+        ['fog', '战壕（迷雾+同时）', true],
       ]);
     expect(catalog.filter(map => map.id === 'dual-lanes').map(map => [map.mode, map.label, Boolean(map.variant)]))
       .toEqual([
         ['standard', '双线抉择', false],
         ['simultaneous', '双线抉择（同时模式）', true],
+        ['fog', '双线抉择（迷雾+同时）', true],
       ]);
     // 变体与默认条目共用地图的 layouts：两张图的变体都只有双人布局。
     expect(catalog.find(map => map.id === 'trench-run' && map.variant)?.playerCounts).toEqual([2]);
@@ -179,6 +187,11 @@ describe('AI 竞技场评估控制台 API', () => {
     ]);
     expect(pool('standard').map((map: { id: string }) => map.id))
       .toEqual(['random', 'default', 'breach', 'danger-close', 'dual-lanes', 'multiplayer-ring', 'whirlpool']);
+    // 迷雾没有随机图：三张静态迷雾图在前，多模式图的 fog 变体按展示顺序追加在末尾。
+    expect(pool('fog').map((map: { id: string }) => map.id))
+      .toEqual(['fog-harbor', 'fog-paths', 'fog-crossing', 'dual-lanes', 'trench-run']);
+    expect(pool('fog').map((map: { id: string; variant?: boolean }) => Boolean(map.variant)))
+      .toEqual([false, false, false, true, true]);
   });
 
   // 一张随机图只能属于一种规则：四种模式各一个虚拟条目，谁也不许只落在顺序模式。
@@ -549,6 +562,24 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(spawner.calls[0].args.join(' ')).toContain('--mode simultaneous');
   });
 
+  // 4.2.0 迷雾进入竞技场：静态迷雾图与多模式图的 fog 变体都能组批，只带声明 fog 的算法；
+  // 迷雾没有 RL 模型可参评，命令行与同时类模式一样不带 --models。
+  it('starts a fog batch on static fog maps and fog variants of multi-mode maps', async () => {
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: {
+        mode: 'fog', maps: ['fog-harbor', 'trench-run'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'fog', maps: ['fog-harbor', 'trench-run'] });
+    const args = spawner.calls[0].args.join(' ');
+    expect(args).toContain('--mode fog');
+    expect(args).toContain('--maps fog-harbor,trench-run');
+    expect(args).toContain('--algorithms random-fog,fog-scout');
+    expect(args).not.toContain('--models');
+  });
+
   it('infers the default mode of a multi-mode map when no mode is given', async () => {
     // 不传 mode 时同一张图仍按默认模式归池：trench-run 是顺序歼灭，不会误入歼灭+同时榜。
     const res = await app.inject({
@@ -571,14 +602,15 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(res.json().error).toContain('「对峙之地」（可评估：同时模式）');
     expect(spawner.calls).toHaveLength(0);
 
-    // 迷雾变体不参评：即使是地图声明的模式也拒绝。
+    // 迷雾自 4.2.0 起参评，但只有声明了 fog 的地图能进 fog 批次：别的图同样明确拒绝，不回落默认模式。
     const fog = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',
-      payload: { mode: 'fog', maps: ['dual-lanes'], participants: ['algo:random-sim', 'algo:prism'], games: 4 },
+      payload: { mode: 'fog', maps: ['standoff'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
     });
     expect(fog.statusCode).toBe(400);
     expect(fog.json().code).toBe('mode_not_supported');
-    expect(fog.json().error).toContain('mode: fog');
+    expect(fog.json().error).toContain('批次模式为迷雾+同时');
+    expect(fog.json().error).toContain('「对峙之地」（可评估：同时模式）');
 
     // 变体只有双人布局：三人批不能借显式 mode 绕过布局校验。
     const three = await app.inject({

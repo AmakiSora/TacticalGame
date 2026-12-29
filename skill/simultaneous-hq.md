@@ -1,7 +1,8 @@
 # Simultaneous mode (同时模式，协议值 `simultaneous`)
 
 Use only when `game.config.mode === "simultaneous"` / `rules` = simultaneous ×
-headquarters × no fog. Current built-in maps: `standoff` 对峙之地 (2/3/6 players),
+headquarters × no fog. Current built-in maps: `standoff` 对峙之地 (2/3/6 players; the same map
+also has a `fog` variant),
 `molten-throne` 熔池王座 (2 players), `mistpine` 雾杉疏林 (2 players),
 `longbow-gallery` 长弓回廊 (2 players) and `dual-lanes` 双线抉择 (2 players; also supports
 standard and fog).
@@ -25,7 +26,9 @@ snapshots — always re-read `config.units`, `config.balance`, and `config.contr
 
 ### `standoff` (对峙之地)
 
-Only when `game.mapId === "standoff"`; supports 2/3/6 players.
+Only when `game.mapId === "standoff"`; supports 2/3/6 players. (The same board also runs as the
+`fog` variant — see [`fog.md`](fog.md); that variant compresses vision, extends the game to 18 rounds
+and lowers base / supply income to 6. The numbers below are the simultaneous mode only.)
 
 - Radius-5 hexagon (~91 cells), six-fold symmetric. `layouts`: 2 players opposite corners,
   3 alternating, 6 all. Spawn: HQ + 2 infantry + 1 scout — **heavy, ranger and support are

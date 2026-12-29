@@ -39,7 +39,7 @@
 
 ## 多模式与逐模式平衡数值（4.1.1）
 
-地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择，`["standard", "simultaneous", "fog"]`）与 `trench-run`（战壕，`["annihilation", "royale", "fog"]`）显式声明多模式，其余内置图仍保持单模式，可选模式与旧版一致。
+地图默认仍是单一模式：不写 `supportedModes` 时等价于 `"supportedModes": [mode]`，缺省 `mode` 仍是 `"standard"`。**只有地图作者显式声明后**，该图才能用其他模式建房；目前内置图中仅 `dual-lanes`（双线抉择，`["standard", "simultaneous", "fog"]`）、`trench-run`（战壕，`["annihilation", "royale", "fog"]`）与 `standoff`（对峙之地，`["simultaneous", "fog"]`）显式声明多模式，其余内置图仍保持单模式，可选模式与旧版一致。
 
 `supportedModes` 自身的约束（加载时直接报错）：非空、不重复、每项都是五个合法模式之一，且必须包含默认 `mode`。声明顺序不影响语义，`GET /api/maps` 原样返回；玩家页的选择器始终把默认模式排在首位。
 
@@ -113,6 +113,14 @@
 - `royale`（歼灭+同时）：`balance.komi: null` 去掉贴目（同时回合没有先手位置）；兵种换成同时回合口径（步兵 `attackRange 2` + `line 2`、重装 `arc`、游侠 `attackLock`、支援 `arc` 治疗，HP / 攻击 / 造价随之一并标定）；经济为起始 90、`baseIncome 8`、前沿基地收入 4、5 AP，炮火圈沿用基线的 `3 / 2 / 20 / 0`，`maxTurns 22` 与裁决权重（`armyValue 2 + killValue 0.5`）不变。
 - `fog`（迷雾+同时）：必须显式写 `annihilation: null` 移除炮火，并把基线里只作出生元数据的 `headquartersSpec`（1 血 / 0 防）覆盖成真实总部（180 血 / 6 防）；兵种沿用迷雾图口径但保留本图的长廊机动（步兵 / 游侠 / 支援移动 3，侦察 4，重装 2）；经济为起始 90、`baseIncome 6`、补给站收入 6、前沿基地 8 点部署折扣，5 AP、`maxTurns 20`，第 18 轮（`maxTurns - 2`）揭雾，带第 6 轮起 40% 分差 +12 的追分补给与迷雾图统一的裁决权重。
 
+`standoff`（对峙之地）自 4.2.1 起开放迷雾+同时（`supportedModes: ["simultaneous", "fog"]`，默认仍是同时回合）。它的基线兵种与总部本来就是迷雾图口径（与 `fog-harbor` 同一张数值表），也没有贴目与炮火，所以 `fog` 变体**不改兵种、总部、地形、据点与出生槽**，只覆盖三类按图重标定的数值：
+
+- **视野按紧凑棋盘压缩**：半径 5 只有 91 格，默认视野下侦察开局就能望到中心（开局可见 33% 棋盘、含 4 个据点，侦察站中心可看 72%），迷雾形同虚设。变体改为侦察 3、游侠 2、步兵 2、支援 1、重装 1：每个座位开局只见 21 格、仅自己的近点，中心与敌军一概不可见；游侠射程 3 > 视野 2，需要侦察 / 步兵替它点亮最远一格，否则就是盲射。中心六条轴线通透，边缘 `blocker` 对挡住相邻角落之间的视线。
+- **回合**：`maxTurns 18`、第 16 轮（`maxTurns - 2`）揭雾留 3 轮明牌决战；AP 仍为 5（与紧凑迷雾图 fog-paths / dual-lanes / trench-run 的 fog 变体同口径）。
+- **经济降温**：六座补给站 × 8 收入在小图上雪球过强（fog-scout 自对弈沿用基线时平均裁决分差 314，雾港仅 24），`baseIncome` 与 `supply.income` 降到 6（与战壕迷雾变体同口径）后分差降到约 112、HQ 被破局从 0 升到约 5%；起始 120、第 4 轮起 40% 分差 +12 的追分补给与裁决权重沿用基线。
+
+变体沿用地图的三种布局（2 / 3 / 6 人），三种人数的开局视野都在旋转下对称；竞技场按 2 人组批（三人迷雾批仍受算法数量限制，见 [STATS.md](STATS.md)）。
+
 没写 `komi` 的图在地图编辑器里仍会预填「先手贴目（补给）」输入框，值就是这套历史折算（`baseIncome` + 出生据点收入）：各座出生据点同类型时该值等价于旧口径，**类型不一致时按最低额度预填并在标签里标出区间**，因为单个 `supplies` 无法同时等于多个座位的第一跳。预填只用于回显，不改动输入框就不会写入 `komi`，导出后依旧走历史结算。
 
 贴目只对顺序模式生效（同时回合没有先手位置，地图写了 `komi` 会被加载器拒绝，地图编辑器切到这些模式时也不再写出该字段）；**同一张图的所有人数共用同一个 `supplies`**，2 人与 6 人局不会分别标定。贴目记为一条带 `komi: true` 的 `income` 事件（`base = amount`、`control = 0`、`breakdown = []`），事件流显示「收入 +N（先手贴目）」，规则速查里以「先手贴目」chip 展示档位。见 [skill/annihilation.md](../skill/annihilation.md)。
@@ -149,9 +157,9 @@
 - `fog.revealFromRound` 为 `null`（全程迷雾）或 `>= 1` 的整数；地图有 `maxTurns` 时不得大于它。到达该轮时玩家自己的视野全开（public 状态仍按安全投影）；`phase === "game_over"` 后 public 也全量公开，与观战同权。
 - `fog` 字段只允许出现在 `mode === "fog"` 的图上；非 fog 图出现 `fog` → 加载错误（错误信息带 `Map "<id>".fog...` 前缀）。
 - fog 图**禁止** `annihilation` 与 `balance.komi`；必须有总部与出生槽（总部可随 `spawnSlots[].headquarters` 声明）；`controlPoints` 允许。动作点仍由 `balance.actionsPerTurn` 决定。
-- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-paths` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体与 `trench-run` 的 fog / royale 变体为 `[2]`；未显式声明时由 `layouts` 推导。
+- 支持人数（`supportedPlayerCounts`）按图生效：`fog-harbor` 与 `fog-paths` 为 `[2]`，`fog-crossing` 为 `[3]`，`dual-lanes` 的 fog 变体与 `trench-run` 的 fog / royale 变体为 `[2]`，`standoff` 的 fog 变体沿用地图的 `[2, 3, 6]`；未显式声明时由 `layouts` 推导。
 - 随机地图明确拒绝 `random.mode: "fog"`（本期不生成随机迷雾图，报错信息会提示改用内置 fog 图）。
-- fog 专用图设 `modelEval: false`：RL 模型不参评迷雾（含模型的批次跳过、算法对算法照跑，见 [STATS.md](STATS.md)）；多模式图沿用图级开关。迷雾自 4.2.0 起进入竞技场的算法对算法跑批与分榜，其余变体自 4.1.10 起进入：评估控制台把多模式图在每个可评估模式下各列一条（非默认变体带模式后缀），`dual-lanes` 同时出现在顺序池、同时池与迷雾池，`trench-run` 同时出现在顺序歼灭池、歼灭+同时池与迷雾池，命令行用 `--mode` 选变体；不指定模式时仍按地图默认 `mode` 归池。变体的大厅建房不受影响，字段本身仍按上节规则生效。
+- fog 专用图设 `modelEval: false`：RL 模型不参评迷雾（含模型的批次跳过、算法对算法照跑，见 [STATS.md](STATS.md)）；多模式图沿用图级开关。迷雾自 4.2.0 起进入竞技场的算法对算法跑批与分榜，其余变体自 4.1.10 起进入：评估控制台把多模式图在每个可评估模式下各列一条（非默认变体带模式后缀），`dual-lanes` 同时出现在顺序池、同时池与迷雾池，`trench-run` 同时出现在顺序歼灭池、歼灭+同时池与迷雾池，`standoff` 自 4.2.1 起同时出现在同时池与迷雾池，命令行用 `--mode` 选变体；不指定模式时仍按地图默认 `mode` 归池。变体的大厅建房不受影响，字段本身仍按上节规则生效。
 
 首批内置地图（数值以 `maps/*.json` 为准）：
 
@@ -162,6 +170,7 @@
 | `fog-crossing` | 雾渡 | 3 | 9 | 24 | 最后 3 轮（`revealFromRound: 22`，即 `maxTurns - 2`） | 6 |
 | `dual-lanes`（fog 变体） | 双线抉择 | 2 | 8 | 15 | 全程（`revealFromRound: null`） | 5 |
 | `trench-run`（fog 变体） | 战壕 | 2 | 8 | 20 | 最后 3 轮（`revealFromRound: 18`，即 `maxTurns - 2`） | 5 |
+| `standoff`（fog 变体） | 对峙之地 | 2 / 3 / 6 | 5 | 18 | 最后 3 轮（`revealFromRound: 16`，即 `maxTurns - 2`）；视野按图压缩为 3/2/2/1/1 | 5 |
 
 地图编辑器提供迷雾+同时与 `fog` 配置区（五兵种视野、揭雾轮次），导出 JSON 必须先通过与服务端加载器相同的校验：非 fog 图不得带 `fog`，fog 图不得带 `komi` / `annihilation`，`revealFromRound` 不得超出 `maxTurns`。
 

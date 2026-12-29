@@ -96,7 +96,7 @@ describe('AI 竞技场评估控制台 API', () => {
     const modeIds = data.modeCatalog.map((mode: { id: string }) => mode.id);
     expect(modeIds).toEqual(['standard', 'annihilation', 'simultaneous', 'royale', 'fog']);
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'standard').supported).toBe(true);
-    // 迷雾没有随机图：fog 池以三张静态迷雾图开头（4.2.0 起接入跑批）。
+    // 迷雾没有随机图：fog 池以三张静态迷雾图开头（4.2.0 起接入跑批），多模式图的 fog 变体紧随其后。
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'fog')).toMatchObject({
       supported: true,
       label: '迷雾+同时',
@@ -104,6 +104,7 @@ describe('AI 竞技场评估控制台 API', () => {
         expect.objectContaining({ id: 'fog-harbor' }),
         expect.objectContaining({ id: 'fog-crossing' }),
         expect.objectContaining({ id: 'trench-run', variant: true, label: '战壕（迷雾+同时）' }),
+        expect.objectContaining({ id: 'standoff', variant: true, label: '对峙之地（迷雾+同时）', playerCounts: [2, 3, 6] }),
       ]),
     });
     expect(data.modeCatalog.find((mode: { id: string }) => mode.id === 'simultaneous')).toMatchObject({
@@ -170,7 +171,14 @@ describe('AI 竞技场评估控制台 API', () => {
         ['simultaneous', '双线抉择（同时模式）', true],
         ['fog', '双线抉择（迷雾+同时）', true],
       ]);
-    // 变体与默认条目共用地图的 layouts：两张图的变体都只有双人布局。
+    // 4.2.1 起同时图 standoff 也开迷雾变体：默认条目仍在同时池，变体沿用地图的三种布局。
+    expect(catalog.filter(map => map.id === 'standoff').map(map => [map.mode, map.label, Boolean(map.variant)]))
+      .toEqual([
+        ['simultaneous', '对峙之地', false],
+        ['fog', '对峙之地（迷雾+同时）', true],
+      ]);
+    expect(catalog.find(map => map.id === 'standoff' && map.variant)?.playerCounts).toEqual([2, 3, 6]);
+    // 战壕 / 双线抉择的变体都只有双人布局。
     expect(catalog.find(map => map.id === 'trench-run' && map.variant)?.playerCounts).toEqual([2]);
     // 单模式图仍只有一条。
     expect(catalog.filter(map => map.id === 'snowflake')).toHaveLength(1);
@@ -189,9 +197,9 @@ describe('AI 竞技场评估控制台 API', () => {
       .toEqual(['random', 'default', 'breach', 'danger-close', 'dual-lanes', 'multiplayer-ring', 'whirlpool']);
     // 迷雾没有随机图：三张静态迷雾图在前，多模式图的 fog 变体按展示顺序追加在末尾。
     expect(pool('fog').map((map: { id: string }) => map.id))
-      .toEqual(['fog-harbor', 'fog-paths', 'fog-crossing', 'dual-lanes', 'trench-run']);
+      .toEqual(['fog-harbor', 'fog-paths', 'fog-crossing', 'dual-lanes', 'trench-run', 'standoff']);
     expect(pool('fog').map((map: { id: string; variant?: boolean }) => Boolean(map.variant)))
-      .toEqual([false, false, false, true, true]);
+      .toEqual([false, false, false, true, true, true]);
   });
 
   // 一张随机图只能属于一种规则：四种模式各一个虚拟条目，谁也不许只落在顺序模式。
@@ -580,6 +588,21 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(args).not.toContain('--models');
   });
 
+  // 4.2.1 起 standoff 的迷雾变体也能组批：显式 mode 取变体，不回落到它的默认同时模式。
+  it('starts a fog batch on the standoff variant with only fog algorithms', async () => {
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { mode: 'fog', maps: ['standoff'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'fog', maps: ['standoff'] });
+    const args = spawner.calls[0].args.join(' ');
+    expect(args).toContain('--mode fog');
+    expect(args).toContain('--maps standoff');
+    expect(args).toContain('--algorithms random-fog,fog-scout');
+    expect(args).not.toContain('--models');
+  });
+
   it('rejects a two-player fog batch containing a map without a two-player layout', async () => {
     // fog-crossing 只有三人布局；2 人 fog 批不能把它当成可选地图放过去。
     const explicit = await app.inject({
@@ -619,18 +642,21 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe('mode_not_supported');
     expect(res.json().error).toContain('批次模式为顺序模式');
-    expect(res.json().error).toContain('「对峙之地」（可评估：同时模式）');
+    // standoff 可评估的模式：默认同时模式 + 4.2.1 起的迷雾变体。
+    expect(res.json().error).toContain('「对峙之地」（可评估：同时模式 / 迷雾+同时）');
     expect(spawner.calls).toHaveLength(0);
 
-    // 迷雾自 4.2.0 起参评，但只有声明了 fog 的地图能进 fog 批次：别的图同样明确拒绝，不回落默认模式。
+    // 迷雾自 4.2.0 起参评，但只有声明了 fog 的地图能进 fog 批次：别的图同样明确拒绝，不回落默认模式
+    // （standoff 自 4.2.1 起声明了 fog 变体，这里改用仍是纯同时图的 mistpine 验证拒绝分支）。
     const fog = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',
-      payload: { mode: 'fog', maps: ['standoff'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
+      payload: { mode: 'fog', maps: ['mistpine'], participants: ['algo:random-fog', 'algo:fog-scout'], games: 4 },
     });
     expect(fog.statusCode).toBe(400);
     expect(fog.json().code).toBe('mode_not_supported');
     expect(fog.json().error).toContain('批次模式为迷雾+同时');
-    expect(fog.json().error).toContain('「对峙之地」（可评估：同时模式）');
+    expect(fog.json().error).toContain('「雾杉疏林」（可评估：同时模式）');
+    expect(spawner.calls).toHaveLength(0);
 
     // 变体只有双人布局：三人批不能借显式 mode 绕过布局校验。
     const three = await app.inject({
@@ -643,6 +669,18 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(three.statusCode).toBe(400);
     expect(three.json().code).toBe('invalid_maps');
     expect(three.json().error).toContain('没有三人布局');
+
+    // standoff 有三人布局，能过布局校验；但迷雾目前只有 2 个声明三人的算法，三人迷雾批仍组不起来。
+    const threeFog = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: {
+        mode: 'fog', playerCount: 3, maps: ['standoff'], games: 6,
+        participants: ['algo:random-fog', 'algo:fog-scout'],
+      },
+    });
+    expect(threeFog.statusCode).toBe(400);
+    expect(threeFog.json().code).toBe('invalid_participants');
+    expect(threeFog.json().error).toContain('至少需要 3 个不同算法');
 
     const agreeing = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',

@@ -1,7 +1,11 @@
 {
   "name": "对峙之地",
-  "description": "同时回合模式专用地图。全员秘密下达指令，服务器统一同时结算：移动撞车即全部失败，攻击指定格子或方向。兵种全面改造：步兵沿方向轰击前两格、重装横扫周围三格、游侠锁定目标（未逃出射程必命中）、支援兵区域治疗。支持2、3、6人对称开局，中央控制点为全员争夺焦点。",
+  "description": "同时回合地图，同图另开迷雾+同时（fog）玩法，视野按本图的紧凑棋盘压缩。全员秘密下达指令，服务器统一同时结算：移动撞车即全部失败，攻击指定格子或方向。兵种全面改造：步兵沿方向轰击前两格、重装横扫周围三格、游侠锁定目标（未逃出射程必命中）、支援兵区域治疗。支持2、3、6人对称开局，中央控制点为全员争夺焦点。",
   "mode": "simultaneous",
+  "supportedModes": [
+    "simultaneous",
+    "fog"
+  ],
   "grid": "hex",
   "orientation": "pointy",
   "radius": 5,
@@ -217,6 +221,29 @@
         "income": 6,
         "deployDiscount": 0,
         "repairAmount": 10
+      }
+    }
+  },
+  "modeOverrides": {
+    "fog": {
+      "fog": {
+        "vision": {
+          "scout": 3,
+          "ranger": 2,
+          "infantry": 2,
+          "support": 1,
+          "heavy": 1
+        },
+        "revealFromRound": 16
+      },
+      "balance": {
+        "baseIncome": 6,
+        "maxTurns": 18,
+        "controlPointTypes": {
+          "supply": {
+            "income": 6
+          }
+        }
       }
     }
   },

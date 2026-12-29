@@ -8,6 +8,7 @@
 // - 2 人 `fog-paths`（雾径寻庭，全程迷雾，20 轮）
 // - 3 人 `fog-crossing`（雾渡，最后 3 轮揭雾，24 轮）
 // - 2 人 `trench-run`（战壕的 fog 变体；多模式图按 fog 变体取配置，默认模式是歼灭）
+// - 2 人 `standoff`（对峙之地的 fog 变体；默认模式是同时回合，另可用 --players 跑它的 3 / 6 人布局）
 //
 // 每个决策都只拿到「服务端玩家投影」：units = unitsForViewer（己方 + 视野内敌军）、
 // fog = fogProjectionFor（visibleCells + lastSeen 残影）、plan.myQueue 只含自己的队列。
@@ -26,7 +27,8 @@
 // 参数：
 //   --games N       每张图的对局数（默认 1；每局固定换新种子）
 //   --seed N        起始种子（默认 20261120，同种子完全可复现）
-//   --map ID        只跑指定地图（fog-harbor / fog-paths / fog-crossing / trench-run；默认全部）
+//   --map ID        只跑指定地图（fog-harbor / fog-paths / fog-crossing / trench-run / standoff；默认全部）
+//   --players N     覆盖所跑地图的参赛人数（需配合 --map；用于验证同一张图的其他布局，如 standoff 的 3 / 6 人）
 //   --trace         打印每个座位的入队动作（诊断合法性用）
 //   --json          结束时额外输出一行完整 JSON（CI / 存档用）
 //   --detail        额外采集逐轮时间线（据点归属/HQ 血量/残留兵力/攻击目标分类）
@@ -65,13 +67,15 @@ const MAP_POOL = [
   { mapId: 'fog-paths', players: 2 },
   { mapId: 'fog-crossing', players: 3 },
   { mapId: 'trench-run', players: 2 },
+  // 同时回合图 standoff 的 fog 变体：紧凑棋盘，视野按图压缩（见 maps/standoff.json 的 modeOverrides.fog）。
+  { mapId: 'standoff', players: 2 },
 ];
 const DEFAULT_SEED = 20261120;
 const MAX_PASSES = 20000;
 
 function parseArgs(argv) {
   const args = {
-    games: 1, seed: DEFAULT_SEED, map: null, trace: false, json: false,
+    games: 1, seed: DEFAULT_SEED, map: null, players: null, trace: false, json: false,
     detail: false, out: null, sets: [], config: null, algo: null,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -80,6 +84,7 @@ function parseArgs(argv) {
     if (key === '--games') args.games = Number(value());
     else if (key === '--seed') args.seed = Number(value());
     else if (key === '--map') args.map = value();
+    else if (key === '--players') args.players = Number(value());
     else if (key === '--trace') args.trace = true;
     else if (key === '--json') args.json = true;
     else if (key === '--detail') args.detail = true;
@@ -100,6 +105,12 @@ function parseArgs(argv) {
     throw new Error(`--map 只能是 ${MAP_POOL.map(entry => entry.mapId).join(' / ')}`);
   }
   if (args.config && !args.map) throw new Error('--config 需要同时指定 --map');
+  if (args.players !== null) {
+    if (!args.map) throw new Error('--players 需要同时指定 --map');
+    if (!Number.isInteger(args.players) || args.players < 2 || args.players > 8) {
+      throw new Error('--players 必须是 2-8 的整数');
+    }
+  }
   return args;
 }
 
@@ -107,11 +118,12 @@ function printHelp() {
   console.log(`迷雾模式自对局跑批（fog-scout vs fog-scout）
 
 用法：
-  node script/fog-selfplay.mjs [--games N] [--seed N] [--map ID] [--trace] [--json]
+  node script/fog-selfplay.mjs [--games N] [--seed N] [--map ID] [--players N] [--trace] [--json]
                               [--detail] [--out PATH] [--set PATH=JSON] [--config PATH]
                               [--algo PATH]
 
-  默认：fog-harbor（2 人）、fog-paths（2 人）、fog-crossing（3 人）与 trench-run 的 fog 变体（2 人）各 1 局，种子 ${DEFAULT_SEED}。
+  默认：fog-harbor（2 人）、fog-paths（2 人）、fog-crossing（3 人）、trench-run 的 fog 变体（2 人）
+        与 standoff 的 fog 变体（2 人）各 1 局，种子 ${DEFAULT_SEED}。
 退出码：0 = 全部完赛且 0 非法动作；1 = 有非法动作 / 未完赛 / 参数错误。`);
 }
 
@@ -848,7 +860,9 @@ async function main() {
     }
   }
 
-  const pool = args.map ? MAP_POOL.filter(entry => entry.mapId === args.map) : MAP_POOL;
+  const pool = (args.map ? MAP_POOL.filter(entry => entry.mapId === args.map) : MAP_POOL)
+    // --players 覆盖人数：同一张图的其他布局也按 fog 变体跑（引擎按人数挑 layouts）。
+    .map(entry => (args.players !== null ? { ...entry, players: args.players } : entry));
   const groups = [];
   let totalIllegal = 0;
   let totalUnfinished = 0;

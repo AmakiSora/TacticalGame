@@ -21,7 +21,7 @@ function install(map: Record<string, unknown> = multiModeMap()): void {
 }
 
 describe('map supportedModes and per-mode balance overrides', () => {
-  it('keeps built-in maps restricted to their original mode except dual-lanes and trench-run', () => {
+  it('keeps built-in maps restricted to their original mode except dual-lanes, trench-run and standoff', () => {
     loadMaps();
     for (const map of listMaps()) {
       if (map.id === 'dual-lanes') {
@@ -40,6 +40,17 @@ describe('map supportedModes and per-mode balance overrides', () => {
         expect(map.previews?.royale?.mode).toBe('royale');
         expect(map.previews?.fog?.mode).toBe('fog');
         expect(map.previews?.simultaneous).toBeUndefined();
+        continue;
+      }
+      if (map.id === 'standoff') {
+        // 同时图开「迷雾+同时」：默认仍是同时回合，变体带压缩视野与独立经济数值。
+        expect(map.supportedModes).toEqual(['simultaneous', 'fog']);
+        expect(map.preview.mode).toBe('simultaneous');
+        expect(map.previews?.simultaneous).toEqual(map.preview);
+        expect(map.previews?.fog?.mode).toBe('fog');
+        expect(map.previews?.fog?.maxTurns).toBe(18);
+        expect(map.preview.maxTurns).toBe(15);
+        expect(map.previews?.royale).toBeUndefined();
         continue;
       }
       expect(map.supportedModes, map.id).toEqual([map.preview.mode]);

@@ -411,6 +411,40 @@ describe('local engine worker multi-mode map variants', () => {
     expect(resolved.phase === 'game_over' || resolved.turn.roundNumber > 1).toBe(true);
   });
 
+  it('builds the standoff fog variant with compressed vision and tempered economy, then runs it through the plan loop', async () => {
+    // 4.2.1 起同时图 standoff 开迷雾变体：显式 mode=fog 取到变体，视野 / 回合上限 / 经济按覆盖表解析。
+    const initial = await handleCommand({ cmd: 'reset', mapId: 'standoff', mode: 'fog' }) as VariantState & {
+      config: { fog: unknown; balance: Record<string, unknown>; supportedModes: string[] };
+      units: { owner: string }[];
+    };
+    expect(initial.mapId).toBe('standoff');
+    expect(initial.config.mode).toBe('fog');
+    expect(initial.config.supportedModes).toEqual(['simultaneous', 'fog']);
+    expect(initial.rules).toEqual({ turn: 'simultaneous', elim: 'headquarters', fog: true });
+    expect(initial.config.fog).toEqual({
+      vision: { scout: 3, ranger: 2, infantry: 2, support: 1, heavy: 1 },
+      revealFromRound: 16,
+    });
+    expect(initial.config.balance).toMatchObject({ actionsPerTurn: 5, maxTurns: 18, baseIncome: 6, startingSupplies: 120 });
+    expect(initial.config.balance).not.toHaveProperty('komi');
+    expect(Object.keys(initial.headquarters)).toEqual(['player_a', 'player_b']);
+    // 开局 6 个单位全量在快照里（worker 快照是服务端同权视角，投影只发生在 decide 通道）。
+    expect(initial.units).toHaveLength(6);
+
+    // 同时算法不能坐进迷雾变体；迷雾算法可以，全员提交后引擎结算下一轮。
+    await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
+      .rejects.toThrow('mode');
+    await planAndCommit('player_a', 'random-fog');
+    const resolved = await planAndCommit('player_b', 'random-fog');
+    expect(resolved.phase === 'game_over' || resolved.turn.roundNumber > 1).toBe(true);
+
+    // 不传 mode 仍是默认的同时模式，不受变体影响。
+    const defaults = await handleCommand({ cmd: 'reset', mapId: 'standoff' }) as VariantState;
+    expect(defaults.config.mode).toBe('simultaneous');
+    expect(defaults.rules.fog).toBe(false);
+    expect(defaults.config.balance).toMatchObject({ maxTurns: 15, baseIncome: 8 });
+  });
+
   it('lets the mode-matching algorithm play the variant and keeps other modes out', async () => {
     await handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'royale' });
     // 顺序歼灭与同时回合算法都不能坐进歼灭+同时的变体对局。

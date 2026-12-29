@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
-import { getMapConfigForMode, loadMaps, resetConfig } from '../../src/config/loader.js';
+import { getMapConfig, getMapConfigForMode, loadMaps, resetConfig } from '../../src/config/loader.js';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const PLAYER_PAGES = ['public/play.js', 'public/play-m.js'];
@@ -883,6 +883,31 @@ describe('fog presentation', () => {
       expect(html).toContain('侦察兵 4 · 远程兵 3 · 步兵 2 · 支援兵 2 · 重装 1');
       expect(html).toContain('本模式无炮火、无先手贴目');
       expect(html).not.toContain('炮火规则');
+    } finally {
+      resetConfig();
+    }
+  });
+
+  it('renders the standoff fog variant with its compressed vision, reveal round and tempered economy', () => {
+    loadMaps();
+    try {
+      const fog = getMapConfigForMode('standoff', 'fog');
+      const html = loadRulesSheet().buildHtml(fog);
+      expect(html).toContain('迷雾+同时（同时 × 视野迷雾）');
+      // 按图压缩的视野与第 16 轮揭雾；经济覆盖按变体显示（基础收入 / 补给站收入 6，18 轮）。
+      expect(html).toContain('第 16 轮起全图公开');
+      expect(html).toContain('侦察兵 3 · 远程兵 2 · 步兵 2 · 支援兵 1 · 重装 1');
+      expect(html).toContain('<b>第 16 轮</b>揭雾');
+      expect(html).toContain('<b>18</b>回合上限');
+      expect(html).toContain('<b>6</b>基础收入');
+      expect(html).toContain('<td>+6</td>');
+      expect(html).toContain('第 4 轮起落后领先者 40% 时每轮追赶补给 +12。');
+      expect(html).toContain('本模式无炮火、无先手贴目');
+      // 默认同时模式仍按基线渲染：15 轮、基础收入 8、没有迷雾说明。
+      const simultaneous = loadRulesSheet().buildHtml(getMapConfig('standoff'));
+      expect(simultaneous).toContain('<b>15</b>回合上限');
+      expect(simultaneous).toContain('<b>8</b>基础收入');
+      expect(simultaneous).not.toContain('视野半径');
     } finally {
       resetConfig();
     }

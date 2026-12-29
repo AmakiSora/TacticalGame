@@ -92,7 +92,7 @@ return allActions[Math.floor(rng() * allActions.length)];  // ctx.rng 优先，�
   零拒绝并推进轮次。
 - `tests/rl/local-worker.test.ts`：decide 通道在 fog 局喂给算法的是本人座位的玩家投影
   （视野外敌军一个都不在 `units` 里、服务端私有状态与对手计划队列被剥掉），编排器读的
-  `state` 快照仍是全量；`trench-run` 的 fog 变体同样可跑。
+  `state` 快照仍是全量；`trench-run` 与 `standoff` 的 fog 变体同样可跑。
 - `tests/rl/test_round_robin_modes.py`：`--mode fog` 只发现 `random-fog` / `fog-scout`，
   `fog-harbor` 按地图默认模式归为 fog，三人 manifest 登记为 `fog-3p-v1`。
 - 竞技场冒烟：`evaluate_cross.py --player-a algo:fog-scout@v1 --player-b algo:random-fog@v1
@@ -109,8 +109,8 @@ return allActions[Math.floor(rng() * allActions.length)];  // ctx.rng 优先，�
 
 - **支持模式**：仅迷雾+同时（fog）
 - **地图兼容性**：`fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），以及
-  多模式图 `dual-lanes`、`trench-run` 的 fog 变体（2 人）；视野半径、兵种与部署规则全部从
-  `config` 读取，实现不按 `mapId` 分支
+  多模式图 `dual-lanes`、`trench-run` 的 fog 变体（2 人）与 `standoff` 的 fog 变体（2 / 3 / 6 人）；
+  视野半径、兵种与部署规则全部从 `config` 读取，实现不按 `mapId` 分支
 - **运行环境**：Node.js ≥ 24，纯 JavaScript，无外部依赖
 
 ## 使用方式
@@ -123,8 +123,9 @@ node algorithms/runner.mjs --algorithm random-fog \
 ```
 
 竞技场（2 人）：`rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --mode fog
---maps fog-harbor,fog-paths,trench-run --games 24`（只跑声明 fog 的算法，RL 模型不参评；
-`fog-crossing` 只有三人布局，须 `--player-count 3` 单独组批）。
+--maps fog-harbor,fog-paths,trench-run,standoff --games 24`（只跑声明 fog 的算法，RL 模型不参评；
+`fog-crossing` 只有三人布局，须 `--player-count 3` 单独组批；`standoff` 的三人迷雾批仍受
+「至少 3 个 fog 算法」限制）。
 
 ## 一句话总结
 

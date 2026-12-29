@@ -117,6 +117,26 @@ describe('map editor fog mode', () => {
     expect(core.validateMapConfig(serialized, 'trench-run')).toEqual([]);
   });
 
+  it('round-trips the standoff fog variant inside its multi-mode override table', () => {
+    const core = loadCore();
+    const source = JSON.parse(read('maps/standoff.json'));
+    const normalized = core.normalizeImportedMap(source);
+    const serialized = core.serializeMapConfig(normalized);
+
+    // 默认仍是同时回合：基线没有炮火也没有贴目，fog 变体只覆盖视野与经济数值。
+    expect(normalized.mode).toBe('simultaneous');
+    expect(serialized.supportedModes).toEqual(['simultaneous', 'fog']);
+    expect(serialized.modeOverrides).toEqual(source.modeOverrides);
+    expect(serialized.modeOverrides.fog).toEqual({
+      fog: { vision: { scout: 3, ranger: 2, infantry: 2, support: 1, heavy: 1 }, revealFromRound: 16 },
+      balance: { baseIncome: 6, maxTurns: 18, controlPointTypes: { supply: { income: 6 } } },
+    });
+    expect(serialized.balance).toMatchObject({ baseIncome: 8, maxTurns: 15 });
+    expect(serialized.balance.komi).toBeUndefined();
+    expect(serialized.fog).toBeUndefined();
+    expect(core.validateMapConfig(serialized, 'standoff')).toEqual([]);
+  });
+
   it('fills missing vision types from defaults and preserves broken values for validation', () => {
     const core = loadCore();
 

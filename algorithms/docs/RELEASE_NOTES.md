@@ -6,6 +6,19 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.2.1（2026-12-29）— 对峙之地开放迷雾变体（算法实现与注册表零变更）
+
+### 变更
+
+- **`standoff` 的 fog 变体进入迷雾地图池**：地图声明 `supportedModes: ["simultaneous", "fog"]`，默认仍是同时回合；fog 变体不改兵种 / 总部 / 地形，只覆盖视野（按半径 5 的紧凑棋盘压缩为侦察 3、游侠 2、步兵 2、支援 1、重装 1）、回合（18 轮、第 16 轮揭雾）与经济（基础 / 补给站收入 6）。评估控制台的迷雾池自动多出「对峙之地（迷雾+同时）」条目并按 2 人组批，`random-fog` / `fog-scout` 照常参评，算法版本号未升；三人迷雾批仍受「至少 3 个 fog 算法」限制。数值依据见 [docs/MAP_FORMAT.md](../../docs/MAP_FORMAT.md)。
+- `script/fog-selfplay.mjs` 默认图池加入 `standoff` 的 fog 变体（2 人），并新增 `--players N` 以按同一张图的其他布局跑批（验证 3 / 6 人）。
+
+### 测试与验证
+
+- standoff fog 变体参数标定（本机 2026-12-29，fog-scout 镜像自对局，每档 100–120 局，种子 20000 / 40000）：三种布局均 0 非法、全部完赛。视野对比——默认 4/3/2/2/1 下侦察开局即可见中心（开局可见 33% 棋盘、侦察站中心可看 72%），压缩后开局每座位只见 21 格且不见中心；经济对比——沿用同时模式经济（基础 8 / 补给站 8）时平均裁决分差 314、HQ 被破 0 局，降到 6 / 6 后分差约 112–130、HQ 被破约 5–9%、领先易手约 1.1 次/局；回合对比——15 轮（分差 148、0 破 HQ）与 20 轮（分差 376）之间取 18 轮。
+- **fog-scout 在 standoff 上存在出生位偏斜**：slot_4 对 slot_1 的镜像胜率随参数在 23%–77% 与 48%–52% 之间摆动；服务端视野在两座位间严格镜像（`visibleCellsFor` 旋转对齐 0/40 不对称），`random-fog` 镜像为 54/46，故偏斜来自本算法的确定性候选排序与开局路线而非地图或引擎，同构 bot 的座位胜率不作为失衡依据（同 [ALGORITHMS_NOTES.md](ALGORITHMS_NOTES.md) 的既有口径）。
+- 全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.2.1。
+
 ## 4.2.0（2026-12-29）— 新增迷雾随机算法 random-fog，迷雾进入竞技场
 
 ### 变更

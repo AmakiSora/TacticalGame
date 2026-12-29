@@ -2,7 +2,8 @@
 
 Use only when `game.config.mode === "fog"` (built-in maps: `fog-harbor` 雾港 2 players,
 `fog-paths` 雾径寻庭 2 players, `fog-crossing` 雾渡 3 players, `dual-lanes` 双线抉择 2 players in its fog variant,
-`trench-run` 战壕 2 players in its fog variant — the same map's default mode is `annihilation`).
+`trench-run` 战壕 2 players in its fog variant, `standoff` 对峙之地 2/3/6 players in its fog variant —
+the last three maps default to another mode).
 If the game is `standard`, `annihilation`, `simultaneous` or `royale`, stop and read that mode
 file instead — do not apply this file.
 
@@ -30,7 +31,7 @@ reconstruct it from the API, and never assume the UI is hiding something the JSO
 - **No artillery, no `komi`, no army-wipe elimination.** Elimination is headquarters destruction
   (same HQ rules as simultaneous): HQ destroyed → eliminated; last living player wins; at
   `config.balance.maxTurns` the game closes on adjudication score.
-- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `fog-paths` / `dual-lanes` fog / `trench-run` fog use 5).
+- **Action points come from the map** (`config.balance.actionsPerTurn`; `fog-harbor` / `fog-crossing` use 6, `fog-paths` / `dual-lanes` fog / `trench-run` fog / `standoff` fog use 5).
   Every queued action, including `wait`, costs 1 AP, and queue length ≤ that value.
 - **Never hardcode vision radii.** Read the map override below; maps may retune per unit type.
 
@@ -297,6 +298,23 @@ supplies from round 6 (40% gap → +12/round). Units: infantry 90 HP / 31 atk / 
 / move 4, heavy 140 / 40 / arc, ranger 68 / 38 / attackLock, support 76 / heal 20 / arc; movement
 3 (scout 4, heavy 2). Adjudication weights: enemyHqDamage 5, ownHqHp 1, controlPoint 60, armyValue
 0.35, killValue 0.15.
+
+### `standoff` (对峙之地)
+
+Only when `game.mapId === "standoff"` and `game.config.mode === "fog"`; 2, 3 or 6 players. The same
+map's default mode is `simultaneous` (shared geometry, spawn slots and roster — see
+[`simultaneous-hq.md`](simultaneous-hq.md) for the board); the fog variant only overrides vision,
+turn limit and economy. Radius 5 with six-fold symmetry: six open axes run from the corners through
+the centre (clear sightlines), while the rim `blocker` pairs between adjacent corners cut sight
+along the edge. **Vision is deliberately compressed for this small board**: scout 3, ranger 2,
+infantry 2, support 1, heavy 1 (not the defaults) — the opening sees 21 cells per seat, only your own
+near supply point, never the centre; a ranger cannot spot its own range-3 target without a scout or
+infantry nearby, so pair spotters with guns or blind-fire. `maxTurns` 18, fog until the last 3 rounds
+(`revealFromRound: 16`, i.e. `maxTurns - 2`), 5 AP. Economy: 120 starting supplies, base income 6,
+each of the six `supply` points income 6, the centre `repair` point income 6 (+10 repair); comeback
+supplies from round 4 (40% gap → +12/round). Units and HQ are the simultaneous roster (HQ 200 HP /
+defense 6). Adjudication weights: enemyHqDamage 5, ownHqHp 1, controlPoint 60, armyValue 0.35,
+killValue 0.15.
 
 ## Common mistakes
 

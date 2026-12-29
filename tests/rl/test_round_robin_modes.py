@@ -73,6 +73,10 @@ def test_resolve_mode_accepts_fog_maps_and_variants():
     assert round_robin.resolve_mode(ROOT, ["fog-harbor", "fog-paths", "fog-crossing"], "auto") == "fog"
     assert round_robin.resolve_mode(ROOT, ["fog-harbor", "trench-run"], "fog") == "fog"
     assert round_robin.variant_maps(ROOT, ["fog-harbor", "trench-run"], "fog") == {"trench-run"}
+    # 4.2.1 起同时图 standoff 也开迷雾变体：显式 fog 取变体，auto 仍按默认的 simultaneous 归池。
+    assert round_robin.resolve_mode(ROOT, ["fog-harbor", "standoff"], "fog") == "fog"
+    assert round_robin.variant_maps(ROOT, ["fog-harbor", "standoff"], "fog") == {"standoff"}
+    assert round_robin.resolve_mode(ROOT, ["standoff"], "auto") == "simultaneous"
     # 迷雾图不能混进其他模式，也不能用别的模式显式指定。
     with pytest.raises(ValueError, match="不能混合"):
         round_robin.resolve_mode(ROOT, ["fog-harbor", "standoff"], "auto")
@@ -83,6 +87,10 @@ def test_resolve_mode_accepts_fog_maps_and_variants():
     assert round_robin.map_supports_player_count(ROOT, "fog-crossing", 2) is False
     assert round_robin.map_supports_player_count(ROOT, "fog-harbor", 3) is False
     assert round_robin.map_supports_player_count(ROOT, "fog-harbor", 2) is True
+    # standoff 的迷雾变体沿用地图的三种布局（2 / 3 / 6 人）。
+    assert round_robin.map_supports_player_count(ROOT, "standoff", 2) is True
+    assert round_robin.map_supports_player_count(ROOT, "standoff", 3) is True
+    assert round_robin.map_supports_player_count(ROOT, "standoff", 6) is True
     # 旧格式地图没有 layouts 字段，按 loader 归一化口径仍视为仅 2 人支持。
     assert round_robin.map_supports_player_count(ROOT, "default", 2) is True
     assert round_robin.map_supports_player_count(ROOT, "default", 3) is False
@@ -139,6 +147,8 @@ def test_map_mode_matrix_lists_declared_variants():
     matrix = round_robin.load_map_mode_matrix(ROOT)
     assert matrix["trench-run"] == {"annihilation", "royale", "fog"}
     assert matrix["dual-lanes"] == {"standard", "simultaneous", "fog"}
+    # 4.2.1 起 standoff 开迷雾变体：默认仍是同时回合。
+    assert matrix["standoff"] == {"simultaneous", "fog"}
     assert matrix["snowflake"] == {"royale"}
     assert matrix["artillery-zone"] == {"annihilation"}
     assert matrix["random-royale"] == {"royale"}
@@ -165,11 +175,15 @@ def test_variant_maps_marks_only_non_default_modes():
     assert round_robin.variant_maps(
         ROOT, ["trench-run", "artillery-zone", "random-annihilation"], "annihilation") == set()
     assert round_robin.variant_maps(ROOT, ["dual-lanes"], "standard") == set()
+    # standoff 的迷雾变体：显式 fog 时要给 evaluate_cross 带 --mode，默认的 simultaneous 则不用。
+    assert round_robin.variant_maps(ROOT, ["fog-harbor", "standoff"], "fog") == {"standoff"}
+    assert round_robin.variant_maps(ROOT, ["standoff"], "simultaneous") == set()
 
 
 def test_explicit_mode_rejects_maps_that_do_not_support_it():
     # 单模式图不支持别的模式：明确拒绝，不回落到默认模式（迷雾变体自 4.2.0 起可参评，见下）。
-    with pytest.raises(ValueError, match=r"--mode standard 与地图模式不一致：standoff（支持 simultaneous）"):
+    # standoff 自 4.2.1 起声明 simultaneous / fog 两个模式，顺序模式仍不在其中。
+    with pytest.raises(ValueError, match=r"--mode standard 与地图模式不一致：standoff（支持 simultaneous / fog）"):
         round_robin.resolve_mode(ROOT, ["standoff"], "standard")
     with pytest.raises(ValueError, match="snowflake（支持 royale）"):
         round_robin.resolve_mode(ROOT, ["snowflake", "trench-run"], "annihilation")

@@ -781,3 +781,91 @@ describe('trench-run fog variant', () => {
     }
   });
 });
+
+describe('standoff fog variant', () => {
+  function startStandoffFog(): { game: GameState; east: PlayerId; west: PlayerId } {
+    loadMaps();
+    const game = createLobby(`fog-vision-standoff-${unique++}`, 'standoff', {
+      maxPlayers: 2, participate: true, playerName: 'A',
+    }, 'fog');
+    addLobbyPlayer(game, 'B');
+    const started = startGame(game, new EventBus(), () => 0.42);
+    expect(started.ok).toBe(true);
+    normalizeFogState(game);
+    const east = game.turn.turnOrder.find(id => game.headquarters[id]?.q === 5)!;
+    const west = game.turn.turnOrder.find(id => game.headquarters[id]?.q === -5)!;
+    expect(east).toBeTruthy();
+    expect(west).toBeTruthy();
+    return { game, east, west };
+  }
+
+  it('compresses vision for the radius-5 board so the opening is blind and the centre stays dark', () => {
+    const { game, east, west } = startStandoffFog();
+    try {
+      expect(game.config.mode).toBe('fog');
+      expect(game.artillery).toBeNull();
+      expect(game.config.annihilation).toBeUndefined();
+      expect(game.config.balance.komi).toBeUndefined();
+      expect(game.config.fog).toEqual({
+        vision: { scout: 3, ranger: 2, infantry: 2, support: 1, heavy: 1 },
+        revealFromRound: 16,
+      });
+      expect(game.config.balance.maxTurns).toBe(18);
+      // 按兵种读图覆盖值：侦察 3、游侠 2、步兵 2、支援 1、重装 1，总部仍只照亮 1 格。
+      expect(visionRadius(game, { kind: 'unit', type: 'scout' })).toBe(3);
+      expect(visionRadius(game, { kind: 'unit', type: 'ranger' })).toBe(2);
+      expect(visionRadius(game, { kind: 'unit', type: 'infantry' })).toBe(2);
+      expect(visionRadius(game, { kind: 'unit', type: 'support' })).toBe(1);
+      expect(visionRadius(game, { kind: 'unit', type: 'heavy' })).toBe(1);
+      expect(visionRadius(game, { kind: 'headquarters' })).toBe(1);
+
+      // 开局（HQ + 2 步兵 + 1 侦察）两侧各看 21 格、互为 180° 镜像，中心 (0,0) 不在任一侧视野内，
+      // 敌军一个都看不见——默认视野（侦察 4）下侦察开局就能望到中心，这里不会。
+      const eastStart = visibleCellsFor(game, east);
+      const westStart = visibleCellsFor(game, west);
+      expect(eastStart.size).toBe(21);
+      const mirror = (key: string) => {
+        const [q, r] = key.split(',').map(Number);
+        return `${-q},${-r}`;
+      };
+      expect([...eastStart].map(mirror).sort()).toEqual([...westStart].sort());
+      expect(eastStart.has('0,0')).toBe(false);
+      expect(westStart.has('0,0')).toBe(false);
+      expect(unitsForViewer(game, east).filter(unit => unit.owner === west)).toEqual([]);
+      expect(unitsForViewer(game, west).filter(unit => unit.owner === east)).toEqual([]);
+      expect(game.fog!.lastSeen[east]).toEqual({});
+
+      // 揭雾边界：第 15 轮仍有迷雾，第 16 轮起玩家投影 revealed 并返回全量单位。
+      game.turn.roundNumber = 15;
+      expect(isFogRevealed(game)).toBe(false);
+      expect(fogProjectionFor(game, east).revealed).toBe(false);
+      game.turn.roundNumber = 16;
+      expect(isFogRevealed(game)).toBe(true);
+      expect(fogProjectionFor(game, east).revealed).toBe(true);
+      expect(unitsForViewer(game, east).filter(unit => unit.owner === west)).toHaveLength(3);
+      game.turn.roundNumber = 1;
+
+      // 中央轴线通透：侦察兵在 (4,0) 沿轴能看到 3 格外的 (1,0) 与侧翼 2 格的 (2,1)，
+      // 但看不到第 4 格的中心 (0,0) 与侧翼 4 格的 (0,1)。
+      const template = structuredClone(unitOf(game, east));
+      for (const unit of game.units) unit.alive = false;
+      const scout = { ...template, id: 'axis-scout', owner: east, type: 'scout' as UnitType, q: 4, r: 0, alive: true, hp: template.maxHp };
+      game.units = [scout];
+      bump(game);
+      expect(isCellVisible(game, east, 1, 0)).toBe(true);
+      expect(isCellVisible(game, east, 2, 1)).toBe(true);
+      expect(isCellVisible(game, east, 0, 0)).toBe(false);
+      expect(isCellVisible(game, east, 0, 1)).toBe(false);
+
+      // 边缘阻挡切断相邻角落之间的视线：(5,0) → (5,-1) → blocker (5,-2) → (5,-3) 被挡；
+      // 阻挡格本身可见，其后方格不可见。
+      scout.q = 5;
+      bump(game);
+      expect(isCellVisible(game, east, 5, -1)).toBe(true);
+      expect(isCellVisible(game, east, 5, -2)).toBe(true);
+      expect(isCellVisible(game, east, 5, -3)).toBe(false);
+    } finally {
+      resetConfig();
+    }
+  });
+});

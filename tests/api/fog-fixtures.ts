@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { getMapConfig, loadMaps } from '../../src/config/loader.js';
+import { getMapConfig, loadMaps, type MapConfig } from '../../src/config/loader.js';
 import { FOG_VISION_DEFAULTS } from '../../src/engine/fog.js';
 
 export const FOG_TEST_MAP = 'fog-api-test';
@@ -26,7 +26,9 @@ export function installFogMap(): void {
   for (const file of readdirSync(MAPS_DIR)) {
     if (file.endsWith('.json')) copyFileSync(join(MAPS_DIR, file), join(dir, file));
   }
-  const base = getMapConfig('standoff');
+  // standoff 自 4.2.1 起是多模式图（默认同时回合 + fog 变体）：夹具只要它的几何与兵种基线，
+  // 丢掉覆盖表，免得把变体的压缩视野 / 经济数值带进这张「默认视野 + 全程迷雾」的测试图。
+  const { modeOverrides: _overrides, ...base } = getMapConfig('standoff') as MapConfig & { modeOverrides?: unknown };
   const fogMap = {
     ...base,
     mode: 'fog',

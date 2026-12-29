@@ -4,6 +4,22 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.1
+
+### 新增
+
+- **「对峙之地」开放迷雾+同时玩法**：`standoff` 声明 `supportedModes: ["simultaneous", "fog"]`，默认仍是同时回合，大厅可另选 `fog`（沿用 2 / 3 / 6 人布局）。变体视野按半径 5 的紧凑棋盘压缩为侦察 3 / 游侠 2 / 步兵 2 / 支援 1 / 重装 1（默认视野下侦察开局即可望到中心），18 轮、第 16 轮揭雾；见 [docs/MAP_FORMAT.md](docs/MAP_FORMAT.md)、[skill/fog.md](skill/fog.md)。
+- **AI 竞技场迷雾池加入 `standoff` 变体**：评估控制台自动列出「对峙之地（迷雾+同时）」，`random-fog` / `fog-scout` 按 2 人组批（三人迷雾批仍受算法数量限制）；`script/fog-selfplay.mjs` 图池加入该变体并新增 `--players N` 跑其他布局。见 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
+
+### 变更
+
+- **standoff 迷雾变体经济降温**：六座补给站 × 8 收入在小图上雪球过强，`baseIncome` 与补给站收入降到 6（起始 120、AP 5、第 4 轮起追分与裁决权重沿用基线）；fog-scout 镜像自对局的平均裁决分差由 314 降到约 112–130、HQ 被破局从 0 升到约 5–9%。
+
+### 测试与验证
+
+- 新增 standoff 迷雾变体用例：加载契约、六重旋转对称与 2 / 3 人布局的开局盲区（config、engine），player / spectator / public 三观者的状态 / 事件 / SSE 投影与终局公开（api），竞技场目录 / 组批 / 三人拦截、地图编辑器往返、规则速查渲染与 local-worker 变体；`npm run build`、`npm run build:frontend`、`npm run lint`、`npm run check-readme`、`npm run check-version` 通过，全量 `npm test` **201 文件 / 2,465 例全过**。本机无 `rl/.venv`，系统 Python 3.9 跑 torch-free 子集 **92 passed**（其余用例依赖 gymnasium，与本次改动无关）。
+- 端到端冒烟：`round_robin.py --mode fog --maps standoff --games 24 --dry-run` 列出 `random-fog@v1` × `fog-scout@v1` 24 局；`evaluate_cross.py` 在 standoff 的 fog 变体跑单局正常完赛（17 回合，HQ 被破），记录带 `mode: "fog"` / `rulesVersion: "fog-2p-v1"`。正式跑批与榜单数据待有源数据的机器执行。
+
 ## 4.2.0
 
 ### 新增

@@ -14,6 +14,7 @@ import { createLobby, addLobbyPlayer } from '../../src/state/store.js';
 import { startGame } from '../../src/engine/engine.js';
 import { EventBus } from '../../src/events/bus.js';
 import { FOG_VISION_DEFAULTS, hexLineBetween, isFogRevealed, unitsForViewer, visibleCellsFor } from '../../src/engine/fog.js';
+import { hexDistance } from '../../src/engine/hex.js';
 import type { GameState, PlayerId } from '../../src/types.js';
 
 function unitSpecs() {
@@ -442,6 +443,114 @@ describe('first-party fog maps', () => {
       expect(isFogRevealed(game)).toBe(false);
       game.turn.roundNumber = 18;
       expect(isFogRevealed(game)).toBe(true);
+    } finally {
+      resetConfig();
+    }
+  });
+
+  it('loads the standoff fog variant: compressed vision, late reveal, tempered economy and a blind mirrored opening', () => {
+    loadMaps();
+    try {
+      const simultaneous = getMapConfig('standoff');
+      const fog = getMapConfigForMode('standoff', 'fog');
+      expect(simultaneous.supportedModes).toEqual(['simultaneous', 'fog']);
+      expect(fog.mode).toBe('fog');
+      // 三种布局（2 / 3 / 6 人）与默认模式共享。
+      expect(fog.supportedPlayerCounts).toEqual([2, 3, 6]);
+      expect(fog.annihilation).toBeUndefined();
+      expect(fog.balance.komi).toBeUndefined();
+      // 紧凑棋盘（半径 5）：默认视野下侦察开局就能看到中心，故按图压缩——侦察 3、游侠/步兵 2、支援/重装 1；
+      // 第 16 轮（maxTurns - 2）揭雾，留 3 轮明牌决战。
+      expect(fog.fog).toEqual({
+        vision: { scout: 3, ranger: 2, infantry: 2, support: 1, heavy: 1 },
+        revealFromRound: 16,
+      });
+      expect(fog.balance.maxTurns).toBe(18);
+      expect(fog.balance.actionsPerTurn).toBe(5);
+      // 六个补给站 × 8 收入在小图上雪球过强：基础收入与补给站收入降到 6（与战壕迷雾变体同口径）；
+      // 起始补给、追分与裁决权重沿用基线。
+      expect(fog.balance.baseIncome).toBe(6);
+      expect(fog.balance.controlPointTypes?.supply.income).toBe(6);
+      expect(fog.balance.controlPointTypes?.repair.income).toBe(6);
+      expect(fog.balance.startingSupplies).toBe(120);
+      expect(fog.balance.comebackSupply).toEqual({ startRound: 4, scoreGapPercent: 40, amountPerRound: 12 });
+      expect(fog.balance.adjudicationWeights).toMatchObject({ enemyHqDamage: 5, ownHqHp: 1, controlPoint: 60, armyValue: 0.35, killValue: 0.15 });
+      // 兵种、总部、地形、据点、出生槽与默认模式共享，不得按模式改写。
+      expect(fog.units).toEqual(simultaneous.units);
+      expect(fog.units.infantry.attackShape).toEqual({ type: 'line', length: 2 });
+      expect(fog.units.ranger.attackLock).toBe(true);
+      expect(fog.headquartersSpec).toEqual({ hp: 200, defense: 6 });
+      expect(fog.terrainCells).toEqual(simultaneous.terrainCells);
+      expect(fog.controlPoints).toEqual(simultaneous.controlPoints);
+      expect(fog.spawnSlots).toEqual(simultaneous.spawnSlots);
+      expect(fog.layouts).toEqual(simultaneous.layouts);
+      // 默认同时模式不受变体影响。
+      expect(simultaneous.fog).toBeUndefined();
+      expect(simultaneous.balance.maxTurns).toBe(15);
+      expect(simultaneous.balance.baseIncome).toBe(8);
+      expect(simultaneous.balance.controlPointTypes?.supply.income).toBe(8);
+
+      // 棋盘六重旋转对称：地形与据点类型在 60° 旋转下不变。
+      const rotate = (position: { q: number; r: number }) => ({ q: -position.r, r: position.q + position.r });
+      const keyOf = (position: { q: number; r: number }) => `${position.q},${position.r}`;
+      const terrainAt = (position: { q: number; r: number }) =>
+        fog.terrainCells.find(cell => cell.q === position.q && cell.r === position.r)?.terrain ?? 'plain';
+      for (const cell of fog.terrainCells) expect(terrainAt(rotate(cell))).toBe(cell.terrain);
+      for (const point of fog.controlPoints) {
+        expect(fog.controlPoints.find(candidate => candidate.q === rotate(point).q && candidate.r === rotate(point).r)?.kind)
+          .toBe(point.kind);
+      }
+      // 中心六条轴线通透（HQ ↔ HQ 直线无阻挡），角落之间由边缘阻挡切断视线。
+      expect(hexLineBetween({ q: 5, r: 0 }, { q: -5, r: 0 }).some(cell => terrainAt(cell) === 'blocker')).toBe(false);
+      expect(hexLineBetween({ q: 5, r: 0 }, { q: 5, r: -5 }).some(cell => terrainAt(cell) === 'blocker')).toBe(true);
+
+      // 2 人（对面角落）与 3 人（隔角）布局：任一座位的开局视野旋转若干次后必与另一座位重合，
+      // 且谁也看不到中心与敌军——开局是盲的，侦察才有价值。
+      const rotationSteps = (from: { q: number; r: number }, to: { q: number; r: number }) => {
+        let current = from;
+        for (let step = 0; step < 6; step++) {
+          if (current.q === to.q && current.r === to.r) return step;
+          current = rotate(current);
+        }
+        throw new Error('headquarters are not rotationally aligned');
+      };
+      for (const count of [2, 3]) {
+        const game: GameState = createLobby(`standoff-fog-symmetry-${count}`, 'standoff', {
+          maxPlayers: count, participate: true, playerName: 'A',
+        }, 'fog');
+        for (let index = 1; index < count; index++) addLobbyPlayer(game, `P${index}`);
+        expect(startGame(game, new EventBus(), () => 0.42).ok).toBe(true);
+        expect(game.config.mode).toBe('fog');
+        expect(isFogRevealed(game)).toBe(false);
+        const seats = game.turn.turnOrder as PlayerId[];
+        const visions = seats.map(seat => visibleCellsFor(game, seat));
+        for (const [index, seat] of seats.entries()) {
+          const vision = visions[index]!;
+          expect(vision.has('0,0'), `${count}p seat ${seat} must not see the centre`).toBe(false);
+          // 开局只看得见自己的近点（距总部 2 格的那座补给站）。
+          const seenPoints = game.controlPoints.filter(point => vision.has(keyOf(point)));
+          expect(seenPoints.map(point => point.kind)).toEqual(['supply']);
+          expect(hexDistance(seenPoints[0]!, game.headquarters[seat]!)).toBe(2);
+          const seen = unitsForViewer(game, seat);
+          expect(seen.every(unit => unit.owner === seat)).toBe(true);
+          expect(seen).toHaveLength(3);
+          for (const [otherIndex, other] of seats.entries()) {
+            if (otherIndex === index) continue;
+            const steps = rotationSteps(game.headquarters[seat]!, game.headquarters[other]!);
+            const rotated = new Set([...vision].map(key => {
+              const [q, r] = key.split(',').map(Number);
+              let cell = { q, r };
+              for (let step = 0; step < steps; step++) cell = rotate(cell);
+              return keyOf(cell);
+            }));
+            expect(rotated).toEqual(visions[otherIndex]);
+          }
+        }
+        game.turn.roundNumber = 15;
+        expect(isFogRevealed(game)).toBe(false);
+        game.turn.roundNumber = 16;
+        expect(isFogRevealed(game)).toBe(true);
+      }
     } finally {
       resetConfig();
     }

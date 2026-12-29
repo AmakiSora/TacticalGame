@@ -6,20 +6,18 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
-## 4.1.10（2026-12-29）— 战壕 / 双线抉择变体接入竞技场，榜单归池改看规则版本（算法实现与注册表零变更）
+## 4.1.10（2026-12-29）— 战壕 / 双线抉择变体接入竞技场（算法实现与注册表零变更）
 
 ### 变更
 
-- `script/balance-royale.mjs` 新增 `--mode`：多模式图按指定变体取加载期校验过的配置（`getMapConfigForMode`），省略时仍用地图默认模式；汇总 JSON 新增 `mode` 字段，记录实际评估的模式（省略 `--mode` 时为地图默认模式，不会写成 `default`）。`script/fog-selfplay.mjs` 的默认图池由三张扩为四张：加入 `trench-run`（战壕）的 fog 变体，多模式图一律按 fog 变体取配置（无配置补丁时显式以 `mode: 'fog'` 建局），`--map trench-run` 可单跑。五个 royale 算法与 fog-scout 的实现、注册表均未改动；fog 变体不进竞技场 / RL。
-- **评估口径：竞技场榜单改按规则版本归池**：`script/generateArenaLeaderboard.mjs` 与 `generateArenaStats.mjs` 不再按「同模式最新 `evalProfile`」过滤，同一规则轴只保留版本号最高的 `rulesVersion`（无该字段的旧记录按 `<mode>-2p-v1` 并入）。4.1.5 的档案归池会让任意一次代码 / 地图改动或换盐之后的历史对局整榜退出评分池，算法的累计战绩随之消失；续跑名额仍按完整 `evalProfile` 计数，算法版本号不变——`algo_<name>@<version>` 仍是历史对局的归属键。
-- **多模式图的非默认变体进入竞技场**：`trench-run` 的 royale 变体进歼灭+同时池，`dual-lanes` 的 simultaneous 变体进同时池（评估控制台逐模式列出带后缀的地图条目，CLI 用 `--mode` 选变体）。`random-royale` / `echelon` / `apex` / `ark` / `bastion` 可在 `--mode royale --maps trench-run` 下参评，同时模式的 8 个算法同理；变体与默认模式同图不同榜，续跑名额各归各的。
-- **断点续跑不再重放已入档的对局**：未跑完的批次从已入档的局之后接着编号（`evaluate_cross --skip-games`），双人换座按局号奇偶决定。此前同盐续跑会从第 1 局重放并逐局复现已入档的对局，算法战绩被重复计入。
+- **多模式图变体进入竞技场**：`trench-run` 的 royale 变体进歼灭+同时池，`dual-lanes` 的 simultaneous 变体进同时池（控制台逐模式列出带后缀条目，CLI 用 `--mode`）；`random-royale` / `echelon` / `apex` / `ark` / `bastion` 与同时模式 8 个算法照常参评，变体与默认模式同图不同榜。
+- **榜单按规则版本归池**：`generateArenaLeaderboard` / `generateArenaStats` 不再按最新 `evalProfile` 过滤，同规则轴只留最高 `rulesVersion`（旧行补 `<mode>-2p-v1`），续跑名额仍按 `evalProfile` 计数，算法版本号未变。`script/balance-royale.mjs` 新增 `--mode`，`script/fog-selfplay.mjs` 图池加入 `trench-run` fog 变体。
+- **断点续跑不再重放**：`evaluate_cross --skip-games` 从已入档局之后编号，双人换座按局号奇偶。
 
 ### 测试与验证
 
-- 真实引擎 headless（2026-12-29，4.1.10）：`trench-run` royale 变体 apex 镜像 2 组种子 × 40 局、ark 镜像 40 局，echelon / bastion / random-royale 各 8 局——全部 0 被拒动作；apex 80 局全部以淘汰收尾、终局中位第 17 轮（15–20）、炮火致死占比 34–40%；ark 40 局炮火致死 5.5%、出生槽 20:18。fog 变体 `node script/fog-selfplay.mjs --map trench-run --games 40 --detail` 两组种子（20261120 / 777001）各 40 局：0 非法动作、全部完赛，斩首 12 / 13 局、其余 `turn_limit_score`，出生槽 west / east 22:18 与 21:19，场均击杀 11。
-- 竞技场跑批（2026-12-29，4.1.10，本机，`round_robin.py --jobs 4`，每对 × 每图 24 局、换座配对，38 个批次全部成功）：`trench-run` royale 变体 240 局——apex 88 胜 6 负 2 平（评分 2061 ± 88）、ark 78 / 16 / 2（1931 ± 49）、echelon 42 / 53 / 1（1442 ± 50）、bastion 29 / 66 / 1（1279 ± 66）、random-royale 0 / 96；237 局淘汰、3 局同归于尽，回合 9–22（中位 14），0 次墙钟截断。`dual-lanes` simultaneous 变体 672 局——horizon 156 / 12 / 0（2125 ± 85）、tempo-weave 143 / 25 / 0（2007 ± 79）、prism 131 / 37 / 0（1907 ± 61）、kriegspiel 91 / 77 / 0（1566 ± 56）、dest-prob 70 / 98 / 0（1396 ± 54）、tempo 41 / 127 / 0（1165 ± 70）、matrix-eq 40 / 128 / 0（1156 ± 62）、random-sim 0 / 168；341 局淘汰、331 局回合上限裁决，回合 6–15，1,344 个座位局中 38 次墙钟截断。
-- 确定性同构 bot 的镜像局对开局轨迹高度敏感，出生槽胜率会随经济 / AP 等参数翻号（fog 变体起始补给 90→70 即由 12 局斩首变为 0 局；apex 镜像东槽 53:27 在地图旋转 180° 后逐局不变），只能说明变体合法可完赛，不构成平衡结论；全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.1.10。
+- 竞技场跑批（2026-12-29，4.1.10，`round_robin.py --jobs 4`，每对 × 每图 24 局，38 批全成功）：`trench-run` royale 240 局——apex 88–6–2（2061 ± 88）、ark 78–16–2、echelon 42–53–1、bastion 29–66–1、random-royale 0–96；`dual-lanes` simultaneous 672 局——horizon 156–12–0（2125 ± 85）、tempo-weave 143–25–0、prism 131–37–0、kriegspiel 91–77–0、dest-prob 70–98–0、tempo 41–127–0、matrix-eq 40–128–0、random-sim 0–168。
+- 战壕变体 headless 标定（apex 镜像 80 局、ark 40 局，echelon / bastion / random-royale 各 8 局；fog 变体 fog-scout 2 组种子 × 40 局）：0 被拒动作、全部完赛；同构 bot 出生槽偏斜不作为失衡依据，详见 [ALGORITHMS_NOTES.md](ALGORITHMS_NOTES.md)。全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.1.10。
 
 ## 4.1.9（2026-12-26）— fog-scout 自对局图池加入 fog-paths（算法侧零行为变更）
 

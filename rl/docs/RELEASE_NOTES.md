@@ -5,15 +5,11 @@
 
 ## 4.1.10（2026-12-29）— 竞技场接入多模式图变体，榜单归池改看规则版本
 
-**一句话**：评估链路支持用 `--mode` 跑多模式图的非默认变体（`trench-run` 的 royale、`dual-lanes` 的 simultaneous），榜单与玩法统计的归池口径从「最新 `evalProfile`」改为「规则版本」，断点续跑不再重放已入档的对局；训练环境、模型接口与观测编码未改。
+**一句话**：评估链路支持用 `--mode` 跑多模式图的非默认变体（`trench-run` 的 royale、`dual-lanes` 的 simultaneous），榜单与玩法统计归池从「最新 `evalProfile`」改为「规则版本」，断点续跑不再重放已入档的对局；训练环境、模型接口与观测编码未改。
 
-**评估口径**：
+**评估口径**：`round_robin.py` 显式 `--mode` 时整批地图须支持该模式（读 `supportedModes`），只给非默认模式的地图向 `evaluate_cross` 带 `--mode`，worker 用 `getMapConfigForMode` 取变体配置，未声明组合直接报错；记录仍是 `map` + `mode`，各归各的池。榜单 / 统计改 `filterLatestRuleVersions`（同规则轴取最高 `rulesVersion`，旧行补 `<mode>-2p-v1`），`evalProfile` 只用于续跑计数。续跑带 `--skip-games`，局号接在已入档之后、换座按局号奇偶；`SUPPORTED_EVAL_MODES` / `THREE_PLAYER_RULES_VERSIONS` / `RANDOM_MAP_MODES` 不变，迷雾变体不参评。
 
-- **变体**：`round_robin.py` 显式 `--mode` 时整批地图都必须支持该模式（`load_map_mode_matrix` 读 `supportedModes`），只有「批次模式 ≠ 地图默认模式」的图给 `evaluate_cross` 带 `--mode`；`evaluate_cross.reset_command` 把它写进 worker 的 reset 命令，`rl/training/local-worker.ts` 用 `getMapConfigForMode` 取加载期校验过的变体配置开局，未声明的组合与写错的模式名直接报错，不回落默认模式。记录仍是 `map` + `mode`（变体各归各的模式池与续跑名额），`SUPPORTED_EVAL_MODES` / `THREE_PLAYER_RULES_VERSIONS` / `RANDOM_MAP_MODES` 不变，迷雾变体不参评。
-- **归池**：`script/generateArenaLeaderboard.mjs` 与 `generateArenaStats.mjs` 不再按 `evalProfile` 过滤，改为 `filterLatestRuleVersions`——同一规则轴只保留版本号最高的 `rulesVersion`（`rulesVersionOf` 给旧行补 `<mode>-2p-v1`）。4.1.5 的「同模式最新档案」会让历史对局整榜退出：档案键含缺省每次运行都不同的种子盐，以及覆盖全部源码 / 地图的内容指纹。`evalProfile` 的字段与续跑计数口径不变。
-- **续跑**：`plan_tasks` 给每个批次带上已入档局数，`build_command` 透传 `--skip-games`；`evaluate_cross` 的局号从已入档之后接着编号（`planned_game_indexes`），双人换座改按局号奇偶（偶数局交换），续跑结果与不中断的整批逐局一致。此前同盐续跑从第 1 局重放，而同盐下同一局号逐局复现，已入档的对局会被原样再写一遍。
-
-**测试与验证**：`npm run test:rl` **480 passed / 18 skipped**，新增变体模式解析与命令透传、worker 变体开局与拒绝未声明组合、`play_one_game` 跑变体整局、续跑局号与换座奇偶、榜单 / 玩法统计按规则版本归池等用例；全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.1.10。真实 CLI 冒烟（本机）：`--map trench-run --mode royale`（echelon vs apex）与 `--map dual-lanes --mode simultaneous`（random-sim vs prism）各 2 局均以淘汰收尾、记录 `mode` 正确。随后正式跑批（`--jobs 4`，盐 `arena-4.1.10-royale` / `arena-4.1.10-simultaneous`，每对 × 每图 24 局）：royale 10 批 240 局用时 1m01s，同时 28 批 672 局用时 18m30s，全部批次成功、无重复局。重算后双人池 53,275 局（顺序 47,323 / 歼灭 720 / 同时 4,032 / 歼灭+同时 1,200），`ruleVersionFilteredDropped: 0`，历史对局全部在池；强度数字见 [algorithms/docs/RELEASE_NOTES.md](../algorithms/docs/RELEASE_NOTES.md) 4.1.10。
+**测试与验证**：`npm run test:rl` **480 passed / 18 skipped**（新增变体解析、worker 变体开局、`play_one_game` 变体、续跑局号与归池用例）；正式跑批 912 局（`trench-run` 240、`dual-lanes` 672，38 批全成功），重算后双人池 53,275 局、`ruleVersionFilteredDropped: 0`；完整结果见根 `RELEASE_NOTES.md` 4.1.10。
 
 ## 4.1.5（2026-12-17）— 评估/训练可复现与评估口径审计修复
 

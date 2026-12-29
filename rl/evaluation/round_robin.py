@@ -5,6 +5,7 @@
 供 script/generateArenaLeaderboard.mjs 评分与竞技场页面使用。
 
 - 断点续跑：按（参与者对, 地图, evalProfile）统计 JSONL 已有局数，只补差额；
+  未跑完的批次从已入档的局之后接着编号（--skip-games），不重放已有对局；
   evalProfile（mode/rulesVersion/engineVersion/playerCount，见 eval_profile.py）
   与当前口径不一致的旧记录不占新名额（审计第 72 条），规则/引擎升版后自动重跑；
 - 每局完成即写入累积 JSONL（中断只丢进行中的一局），逐局进度行经 ``进度|`` 前缀
@@ -15,10 +16,13 @@
 - 算法参与者的名字以 ``algo_`` 前缀 + 版本写入 matches.jsonl（如 algo_threat@v1），
   传参规格为 ``algo:<name>@<version>``（版本取 registry.mjs 的当前标注，保证
   算法升版后历史对局仍归属旧版本 id）；--algorithms none 可退回纯模型循环赛；
-- 地图模式从 maps/<id>.json 的 ``mode`` 字段推断；四种模式的虚拟随机图 id 固定为顺序
+- 地图模式：缺省（``--mode auto``）从 maps/<id>.json 的 ``mode`` 字段推断，同一批只能跑
+  同一默认模式；多模式图（声明了 ``supportedModes``）用显式 ``--mode`` 选择变体，如
+  trench-run 的 royale、dual-lanes 的 simultaneous——显式指定时整批地图都必须支持该模式，
+  默认模式不同的图可以同批（迷雾变体不参评）。四种模式的虚拟随机图 id 固定为顺序
   ``random``、歼灭 ``random-annihilation``、同时 ``random-simultaneous``、歼灭+同时
-  ``random-royale``（与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表）。
-  同一批只能跑同一模式，四种模式均已接入：standard / annihilation 逐动作执行（歼灭的
+  ``random-royale``（与 ``src/config/randomMap.ts`` 的 ``RANDOM_MAP_MODES`` 同表），
+  模式由 id 决定。四种模式均已接入：standard / annihilation 逐动作执行（歼灭的
   炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与统一结算。模式内
   只纳入注册表 ``ALGORITHM_META.modes`` 声明该模式的算法；RL 模型仅支持顺序模式，
   不参与其他模式跑批。歼灭已有 random-annihilation、shrinkroll、vortex、crucible、
@@ -55,6 +59,10 @@
     # 三人歼灭+同时（仅 snowflake 与随机歼灭+同时图有三人布局）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 \
         --mode royale --maps snowflake,random-royale --games 36
+
+    # 多模式图的变体（trench-run 默认是顺序歼灭；显式 --mode 跑它的歼灭+同时变体）
+    rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
+        --mode royale --maps trench-run,snowflake --games 24
 
     # 冒烟测试
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps default \
@@ -159,7 +167,8 @@ def parse_args():
     parser.add_argument("--maps", default=DEFAULT_MAPS,
                         help=f"逗号分隔地图池（默认 {DEFAULT_MAPS}）")
     parser.add_argument("--mode", choices=("auto",) + SUPPORTED_EVAL_MODES, default="auto",
-                        help="对局模式（默认 auto：按所选地图的 mode 字段推断；同一批不能混模式）")
+                        help="对局模式（默认 auto：按所选地图的默认 mode 字段推断，同一批不能混模式；"
+                             "显式指定时整批地图都按该模式跑，多模式图取对应变体，如 trench-run 的 royale）")
     parser.add_argument("--games", type=int, default=24,
                         help="每对参与者 × 地图的目标总局数（含已跑局数，默认 24）")
     parser.add_argument("--player-count", type=int, choices=(2, 3), default=2,
@@ -224,14 +233,62 @@ def load_map_modes(root: Path) -> dict[str, str]:
     return modes
 
 
+def load_map_mode_matrix(root: Path) -> dict[str, set[str]]:
+    """每张地图可评估的模式集合：虚拟随机图只有自身模式；静态图取 ``supportedModes``。
+
+    没写 ``supportedModes`` 的单模式图等价于 ``[mode]``；声明表总会包含默认模式
+    （loader 的硬约束），这里仍补上，坏文件不至于让默认模式凭空消失。
+    """
+    matrix: dict[str, set[str]] = {map_id: {mode} for mode, map_id in RANDOM_MAP_MODES.items()}
+    for path in sorted((root / "maps").glob("*.json")):
+        try:
+            config = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"无法读取地图 {path.name}：{exc}") from exc
+        default = config.get("mode") if isinstance(config, dict) else None
+        default = default if isinstance(default, str) and default else "standard"
+        declared = config.get("supportedModes") if isinstance(config, dict) else None
+        modes = {mode for mode in declared if isinstance(mode, str) and mode} \
+            if isinstance(declared, list) else set()
+        matrix[path.stem] = modes | {default}
+    return matrix
+
+
+def describe_modes(modes: set[str]) -> str:
+    """模式集合的可读列表：按评估接入顺序排列，未接入的（如 fog）排在最后。"""
+    def rank(mode: str) -> tuple[int, str]:
+        return (SUPPORTED_EVAL_MODES.index(mode) if mode in SUPPORTED_EVAL_MODES
+                else len(SUPPORTED_EVAL_MODES), mode)
+    return " / ".join(sorted(modes, key=rank))
+
+
 def resolve_mode(root: Path, maps: list[str], requested: str) -> str:
-    """把地图池解析成唯一对局模式；混模式/未知地图/未接入模式一律拒绝。"""
+    """把地图池解析成唯一对局模式；混模式/未知地图/未接入模式一律拒绝。
+
+    ``requested == "auto"``：整批按各图默认模式推断，默认模式必须一致。
+    显式 ``requested``：整批都按该模式跑——单模式图必须就是它，多模式图取对应变体
+    （如 ``trench-run`` 的 royale），默认模式不同的图因此可以同批。
+    """
     if not maps:
         raise ValueError("地图池不能为空")
     map_modes = load_map_modes(root)
     unknown = [map_id for map_id in maps if map_id not in map_modes]
     if unknown:
         raise ValueError(f"未知地图：{', '.join(unknown)}")
+    if requested != "auto":
+        if requested in EXCLUDED_EVAL_MODES:
+            raise ValueError(
+                f"地图模式 {requested} 本期不进入评估跑批（迷雾局不进竞技场/统计/RL；"
+                f"自对局请用 script/fog-selfplay.mjs）"
+            )
+        if requested not in SUPPORTED_EVAL_MODES:
+            raise ValueError(f"地图模式 {requested} 尚未接入评估跑批（当前支持 {' / '.join(SUPPORTED_EVAL_MODES)}）")
+        matrix = load_map_mode_matrix(root)
+        mismatched = [map_id for map_id in maps if requested not in matrix[map_id]]
+        if mismatched:
+            detail = "、".join(f"{map_id}（支持 {describe_modes(matrix[map_id])}）" for map_id in mismatched)
+            raise ValueError(f"--mode {requested} 与地图模式不一致：{detail}")
+        return requested
     modes = {map_modes[map_id] for map_id in maps}
     if len(modes) != 1:
         detail = "、".join(f"{map_id}={map_modes[map_id]}" for map_id in maps)
@@ -244,9 +301,16 @@ def resolve_mode(root: Path, maps: list[str], requested: str) -> str:
         )
     if mode not in SUPPORTED_EVAL_MODES:
         raise ValueError(f"地图模式 {mode} 尚未接入评估跑批（当前支持 {' / '.join(SUPPORTED_EVAL_MODES)}）")
-    if requested != "auto" and requested != mode:
-        raise ValueError(f"--mode {requested} 与地图模式 {mode} 不一致")
     return mode
+
+
+def variant_maps(root: Path, maps: list[str], mode: str) -> set[str]:
+    """批次里「按非默认模式跑」的地图：它们需要把 ``--mode`` 传给 evaluate_cross。
+
+    随机图与默认模式就是本批模式的静态图都不在其中，命令行与历史逐字一致。
+    """
+    map_modes = load_map_modes(root)
+    return {map_id for map_id in maps if map_modes[map_id] != mode}
 
 
 def discover_algorithms(root: Path, mode: str = "standard", player_count: int = 2) -> list[tuple[str, str]]:
@@ -379,6 +443,9 @@ def plan_tasks(ordered: list[tuple[str, str]], maps: list[str], salt: str,
                 "spec_a": spec_a, "spec_b": spec_b,
                 "name_a": name_a, "name_b": name_b,
                 "map": map_id, "games": need,
+                # 已入档的局数：同盐续跑时 evaluate_cross 从第 have+1 局接着编号，
+                # 否则已入档的对局会按原局号逐局复现、再写一遍。
+                "skip": have,
                 "seed_prefix": f"rr-{salt}-{map_idx}-{i}-{j}",
             })
     return tasks, skipped_games, model_skipped
@@ -429,7 +496,8 @@ def count_existing(stats_file: Path) -> tuple[dict[tuple, int], dict[tuple, floa
 def build_command(python: str, script: Path, spec_a: str, spec_b: str,
                   map_id: str, games: int, stats_file: Path, seed_prefix: str,
                   device: str, policy_stats: bool = False, jobs: int = 1,
-                  eval_salt: str | None = None) -> list[str]:
+                  eval_salt: str | None = None, mode: str | None = None,
+                  skip_games: int = 0) -> list[str]:
     command = [
         python, str(script),
         "--player-a", spec_a,
@@ -448,6 +516,12 @@ def build_command(python: str, script: Path, spec_a: str, spec_b: str,
         command.append("--policy-stats")
     if eval_salt:
         command += ["--eval-salt", eval_salt]
+    if mode:
+        # 多模式图的变体才带 --mode（见 variant_maps）；默认模式不传，命令行保持历史原样。
+        command += ["--mode", mode]
+    if skip_games:
+        # 续跑：前 skip_games 局已入档，本批从下一局号接着跑，不重放已有对局。
+        command += ["--skip-games", str(skip_games)]
     return command
 
 
@@ -593,7 +667,7 @@ def plan_three_player_tasks(ordered: list[tuple[str, str]], maps: list[str], sal
 
 def build_three_player_command(python: str, script: Path, task: dict, stats_file: Path,
                                device: str, jobs: int = 1,
-                               eval_salt: str | None = None) -> list[str]:
+                               eval_salt: str | None = None, mode: str | None = None) -> list[str]:
     command = [python, str(script)]
     for seat, spec, name in zip(("a", "b", "c"), task["specs"], task["names"]):
         command += [f"--player-{seat}", spec, f"--name-{seat}", name]
@@ -605,8 +679,22 @@ def build_three_player_command(python: str, script: Path, task: dict, stats_file
     ]
     if eval_salt:
         command += ["--eval-salt", eval_salt]
+    if mode:
+        # 多模式图的变体才带 --mode；三人图池目前都是单模式图，缺省不传。
+        command += ["--mode", mode]
     return command
 
+
+
+def profile_mode(profile: str | None) -> str | None:
+    """档案键（规范 JSON）里的 mode；无档案的旧记录返回 None。"""
+    if not profile:
+        return None
+    try:
+        mode = json.loads(profile).get("mode")
+    except (TypeError, ValueError, AttributeError):
+        return None
+    return mode if isinstance(mode, str) else None
 
 
 def estimate_batch_seconds(task: dict, counts: dict, durations: dict,
@@ -773,9 +861,10 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
     python = resolve_python(root)
     script = root / "rl" / "evaluation" / "evaluate_cross.py"
     progress = Progress(len(tasks), estimates, args.jobs)
+    variants = variant_maps(root, maps, mode)
     commands = [
         (build_three_player_command(python, script, task, stats_file, args.device, args.jobs,
-                                    eval_salt=salt),
+                                    eval_salt=salt, mode=mode if task["map"] in variants else None),
          f"{' vs '.join(task['names'])} @ {task['map']}", task["games"])
         for task in tasks
     ]
@@ -865,7 +954,10 @@ def main():
         print("参评算法：无（--algorithms none）")
     if algo_warning:
         print(f"警告：{algo_warning}")
-    print(f"地图池：{', '.join(maps)}")
+    # 多模式图的变体：批次模式与地图默认模式不同，跑批时给 evaluate_cross 带 --mode。
+    variants = variant_maps(root, maps, mode)
+    print("地图池：" + "、".join(
+        f"{map_id}（{mode} 变体）" if map_id in variants else map_id for map_id in maps))
     print(f"目标：每对 × 每图 {args.games} 局；累积文件：{stats_file}")
     print(f"seed 盐：{salt}（断点续跑时请固定 --salt 以跳过已有局数）")
 
@@ -877,9 +969,12 @@ def main():
           f"engineVersion={profile['engineVersion']}（旧口径记录不占名额）")
     counts, durations = count_existing(stats_file)
     # 同图均速兜底样本：该图全部带计时历史合并平均，覆盖「新对子尚无历史」的场景。
+    # 只取与本批同模式的档案：多模式图的各变体单局耗时不同（如 trench-run 的歼灭与歼灭+同时）。
     map_games: dict[str, int] = {}
     map_seconds: dict[str, float] = {}
     for (map_key, _name_a, _name_b, _profile), total_sec in durations.items():
+        if profile_mode(_profile) not in (None, mode):
+            continue
         map_games[map_key] = map_games.get(map_key, 0) + counts.get(
             (map_key, _name_a, _name_b, _profile), 0)
         map_seconds[map_key] = map_seconds.get(map_key, 0.0) + total_sec
@@ -922,7 +1017,8 @@ def main():
         (build_command(python, evaluate_script, task["spec_a"], task["spec_b"],
                        task["map"], task["games"], stats_file,
                        task["seed_prefix"], args.device, args.policy_stats, args.jobs,
-                       eval_salt=salt),
+                       eval_salt=salt, mode=mode if task["map"] in variants else None,
+                       skip_games=task["skip"]),
          f"{task['name_a']} vs {task['name_b']} @ {task['map']}",
          task["games"])
         for task in tasks

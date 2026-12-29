@@ -235,8 +235,8 @@
 
 | 字段 | 约束 |
 |---|---|
-| `maps` | 已知地图的非空子集；同一批只能属于同一模式。随机图按模式拆成四个虚拟 id：`random`（标准）、`random-annihilation`、`random-simultaneous`、`random-royale` |
-| `mode` | 可选；批次模式由 `maps` 推导，只接受与该批地图模式相同的值，不一致返回 400 `mode_not_supported` |
+| `maps` | 已知地图的非空子集；同一批只能属于同一模式。随机图按模式拆成四个虚拟 id：`random`（标准）、`random-annihilation`、`random-simultaneous`、`random-royale`；多模式图（声明 `supportedModes`）在控制台目录里按 `(id, mode)` 各有一条 |
+| `mode` | 可选。给出时整批按该模式跑，每张地图都必须支持它（多模式图取对应变体，如 `trench-run` 的 `royale`），否则 400 `mode_not_supported`；省略时由各图默认模式推导，默认模式不一致返回 400 `mixed_modes`。迷雾不参评 |
 | `playerCount` | 参赛人数，`2`（默认）或 `3`。竞技场三人批支持顺序、歼灭、同时与歼灭+同时（**不含 fog**），只收注册表同时声明该模式且 `playerCounts` 含 3 的算法（现有 RL 模型是单对手观测编码，不参评），至少 3 个不同算法且不能重复占座，`games` 必须是 6 的倍数 |
 | `games` | 2–500，默认 24 |
 | `jobs` | 1–16，默认 1 |
@@ -245,6 +245,7 @@
 | `dryRun` | 试运行，不写入战报 |
 
 - 竞技场的四种模式均已接入跑批：`standard` / `annihilation` 逐动作执行，`simultaneous` / `royale` 计划入队后统一结算。**fog 本期不接入竞技场**：没有 fog 分榜，fog 图设 `modelEval: false`，评估入口不把 fog 列入可选模式。
+- **多模式图的变体**：`GET /api/arena/eval/status` 的 `modeCatalog[].maps` 把声明了 `supportedModes` 的地图按模式展开成多条——默认模式条目沿用地图名，非默认变体带 `variant: true` 与模式后缀（「战壕（歼灭+同时）」）并排在该模式地图池末尾，`knownMaps` 只列不重复的 id。控制台启动时始终带上当前页签的 `mode`，所以同一张图在「歼灭模式」页签跑默认歼灭、在「歼灭+同时」页签跑 royale 变体：记录里 `map` 相同、`mode` 不同，各归各的分榜。目前进池的是 `trench-run` 的 `royale` 与 `dual-lanes` 的 `simultaneous`（均只有双人布局）；fog 变体不参评。
 - **三人跑批（`playerCount: 3`）**：对局带 `playerCount: 3` 与按模式取的 `rulesVersion`（`standard-3p-v1` / `annihilation-3p-v1` / `simultaneous-3p-v1` / `royale-3p-v1`）写入同一份 `arena/matches.jsonl`（模式仍由地图的 `mode` 解析，与双人记录一致），榜单按 `mode × rulesVersion` 另建并列感知 Plackett-Luce 池，与双人 Bradley-Terry 完全分离。计分单元是「六局双向 superblock」（三人阵容 × 地图 × 3 个座位轮换 × 正反方向），只有跑满六局的块进入评分，未跑完的块只计为残块、不进 bootstrap。
 - **三人校验**：`playerCount` 非 2/3 → 400 `invalid_player_count`；三人搭配顺序/歼灭/同时/歼灭+同时以外的模式 → 400 `mode_not_supported`；地图没有三人布局 → 400 `invalid_maps`；`games` 不是 6 的倍数 → 400 `invalid_games`；`participants` 含 RL 模型 → 400 `mode_not_supported`，含未声明该模式三人支持的算法 → 400 `invalid_participants`；该模式可选算法不足 3 个或同一算法重复占座 → 400 `invalid_participants`。歼灭+同时只有 `snowflake` 与虚拟图 `random-royale` 提供三人布局。
 - `GET /api/arena/eval/status` 快照的 `defaults.playerCounts` 为 `[2, 3]`，每个地图条目带自己的 `playerCounts`（缺省 `[2]`，没有 `layouts` 且没有 `supportedPlayerCounts` 的地图即双人图；随机图报 `2–8`）。

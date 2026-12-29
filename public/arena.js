@@ -1,7 +1,7 @@
 import './version.js';
 import './ui-dialog.js';
 import './error-text.js';
-import { loadMapLabels, mapLabel } from './map-labels.js';
+import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
 
 /* AI 竞技场排行榜 — reads /data/arena-leaderboard.json only. */
 (() => {
@@ -89,6 +89,21 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
   function currentMode() {
     const scopes = playerScopes();
     return scopes.find(scope => scope.playerCount === playerCount) || scopes[0] || null;
+  }
+
+  /** 当前评分池的规则模式 id（三人池的 id 形如 three:royale-3p-…，规则模式记在 mode 字段）。 */
+  function currentModeId(scope = currentMode()) {
+    if (!scope) return null;
+    return scope.playerCount === 3 ? scope.mode : scope.id;
+  }
+
+  /**
+   * 分榜里的地图名：多模式图在非默认模式的分榜里补上模式后缀（「战壕（歼灭+同时）」），
+   * 与评估控制台的地图条目同一写法——同一张图的两种玩法不在页面上看着像同一种规则。
+   */
+  function boardMapLabel(mapId, modeId = currentModeId()) {
+    const base = mapLabel(mapId);
+    return modeId && isMapVariant(mapId, modeId) ? `${base}（${modeLabelOf({ id: modeId })}）` : base;
   }
 
   function setStatus(text, kind) {
@@ -225,7 +240,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       },
       {
         label: '当前地图池',
-        value: league === 'all' ? '全部' : mapLabel(league),
+        value: league === 'all' ? '全部' : boardMapLabel(league),
         sub: league === 'all' ? `${mapCount} 张图池化` : `${ld.overview.games} 局`,
       },
     ];
@@ -412,7 +427,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
       </tr>`).join('');
       const mapRows = Object.entries(row.perMap || {}).sort((a, b) => b[1].games - a[1].games)
         .map(([map, value]) => `<tr>
-          <td data-label="地图">${escapeHtml(mapLabel(map))}</td>
+          <td data-label="地图">${escapeHtml(boardMapLabel(map))}</td>
           <td class="num" data-label="局数">${value.games}</td>
           <td class="num" data-label="独胜">${value.uniqueWins}</td>
           <td class="num" data-label="头名">${value.topGroupCount}</td>
@@ -466,7 +481,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     }).join('');
     const mapEntries = Object.entries(row.perMap).sort((a, b) => b[1].games - a[1].games);
     const mapRows = mapEntries.map(([map, v]) => `<tr>
-        <td data-label="地图">${escapeHtml(mapLabel(map))}</td>
+        <td data-label="地图">${escapeHtml(boardMapLabel(map))}</td>
         <td class="num" data-label="局数">${v.games}</td>
         <td class="num win" data-label="胜">${v.wins}</td>
         <td class="num" data-label="平">${v.draws}</td>
@@ -597,7 +612,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     const maps = Object.keys(current?.maps || {}).filter(key => key !== 'all');
     if (league !== 'all' && !maps.includes(league)) league = 'all';
     el.filterLeague.innerHTML = ['all', ...maps]
-      .map(map => `<option value="${escapeAttr(map)}"${map === league ? ' selected' : ''}>${map === 'all' ? '全部地图' : escapeHtml(mapLabel(map))}</option>`)
+      .map(map => `<option value="${escapeAttr(map)}"${map === league ? ' selected' : ''}>${map === 'all' ? '全部地图' : escapeHtml(boardMapLabel(map))}</option>`)
       .join('');
   }
 
@@ -822,7 +837,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
   function describeClearScope(filter) {
     const parts = [];
     if (filter.mode) parts.push(`模式=${evalModeCatalog.find(item => item.id === filter.mode)?.label || filter.mode}`);
-    if (filter.map) parts.push(`地图=${mapLabel(filter.map)}`);
+    if (filter.map) parts.push(`地图=${boardMapLabel(filter.map, filter.mode || null)}`);
     if (filter.participant) parts.push(`参与者=${filter.participant}`);
     return parts.length ? parts.join(' 且 ') : '全部对局';
   }
@@ -924,13 +939,15 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
   }
 
   // 服务端地图池或当前模式变化时才重建 chips，保留用户已勾选项，避免 3s 轮询反复重绘。
-  function syncMapChips(maps) {
+  // 切换模式页签时整池重新全选：多模式图（如 dual-lanes）会同时出现在两个页签里，
+  // 沿用上一页签的勾选会让新页签里只剩它一张被勾上。
+  function syncMapChips(maps, checkAll = false) {
     if (!Array.isArray(maps) || !maps.length) return;
     const ids = maps.map(item => (typeof item === 'string' ? item : item.id));
     const sig = `${evalMode}\u0001${evalPlayerCount}\u0001${ids.join('\u0001')}`;
     if (sig === renderedMapSig) return;
     renderedMapSig = sig;
-    const checked = checkedMaps().filter(map => ids.includes(map));
+    const checked = checkAll ? [] : checkedMaps().filter(map => ids.includes(map));
     renderMapChips(maps, checked.length ? checked : ids);
   }
 
@@ -1223,7 +1240,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     evalMode = button.dataset.evalMode;
     renderedMapSig = '';
     renderEvalModeBar();
-    syncMapChips(currentEvalMaps());
+    syncMapChips(currentEvalMaps(), true);
     renderEvalParticipants();
     const current = currentEvalMode();
     evalMsg(current && !current.supported ? (current.reason || '该模式暂不支持跑批') : '', current && !current.supported ? 'err' : undefined);
@@ -1256,6 +1273,9 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
     }
     const payload = {
       maps,
+      // 批次模式跟随当前模式页签：多模式图（如 trench-run）在「歼灭+同时」页签下要跑的是变体，
+      // 只传地图 id 会被当成默认模式。首屏兜底目录没有页签信息时不传，由服务端按默认模式推断。
+      ...(current ? { mode: current.id } : {}),
       playerCount: evalPlayerCount,
       participants: algos.length || models.length ? [...models, ...algos] : null,
       games: Number(evalEl['eval-games'].value) || 24,
@@ -1287,7 +1307,7 @@ import { loadMapLabels, mapLabel } from './map-labels.js';
   evalEl['eval-stop'].addEventListener('click', async () => {
     const ok = await window.UIDialog.confirm({
       title: '停止当前跑批？',
-      message: '已完成的局数已写入 JSONL，同参数重跑可断点续跑。',
+      message: '已完成的局数已写入 JSONL；把种子盐填成本次的值后重跑，只补未完成的批次与局数。',
       confirmText: '停止跑批',
       tone: 'warning',
     });

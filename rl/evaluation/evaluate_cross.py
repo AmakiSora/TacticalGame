@@ -130,7 +130,7 @@ for _sub in ("envs", "runners", "training", "evaluation"):
         sys.path.insert(0, _p)
 
 from eval_profile import build_eval_profile, profile_key, record_profile_key
-from mode_rules import is_plan_mode, normalize_mode_rules
+from mode_rules import MODE_RULESETS, is_plan_mode, normalize_mode_rules
 
 # 明细数据默认目录：arena/details/<批次>.jsonl，一局一行。
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -155,9 +155,16 @@ def parse_args():
     parser.add_argument("--name-b", default=None, help="player_b 参与者的显示名（默认同上）")
     parser.add_argument("--name-c", default=None, help="player_c 参与者的显示名（默认同上）")
     parser.add_argument("--games", type=int, default=2, help="总对局数（--swap-sides 时按相同种子成对换座）")
+    parser.add_argument("--skip-games", dest="skip_games", type=int, default=0,
+                        help="断点续跑：前 N 局已入档，本批从第 N+1 局开始编号（默认 0）。"
+                             "对局种子按局号派生，同盐下从 1 号重放会逐局复现已入档的对局")
     parser.add_argument("--map", dest="map_id", default="default",
                         help="地图 id（默认 default）。随机图为每局一张对称随机地图：random（标准）/ "
                              "random-annihilation / random-simultaneous / random-royale")
+    parser.add_argument("--mode", dest="mode", default=None,
+                        choices=tuple(mode for mode in MODE_RULESETS if mode != "fog"),
+                        help="静态地图的对局模式：多模式图（如 trench-run 的 royale、dual-lanes 的 simultaneous）"
+                             "用它选择变体；省略 = 地图默认模式。随机图的模式由 id 决定，不能另指定")
     parser.add_argument("--max-rounds", type=int, default=100, help="单局回合数上限，超过记为 draw")
     parser.add_argument("--max-actions", type=int, default=5000, help="单局动作数上限，超过记为 draw")
     parser.add_argument("--stochastic", action="store_true", help="按策略采样而非确定性取最优动作")
@@ -467,6 +474,17 @@ def decision_seed_base(seed_prefix: str, labels: list[str], game_index: int, sea
     return f"{seed_prefix}|{pair}|g{game_index}|{seat}"
 
 
+def planned_game_indexes(games: int, skip: int = 0) -> list[int]:
+    """本批要跑的局号：缺省 ``1..games``；断点续跑（``--skip-games N``）时从 ``N+1`` 接着编号。
+
+    随机图布局、战斗掷骰与算法决策的种子都按局号派生，同盐下同一局号逐局复现。
+    续跑若仍从 1 号重放，已入档的局会被原样再写一遍——断点续跑就变成了重复计数。
+    """
+    if games < 0 or skip < 0:
+        raise ValueError("games 与 skip-games 必须是非负整数")
+    return list(range(skip + 1, skip + games + 1))
+
+
 def reset_command(args, game_index: int) -> dict[str, Any]:
     command: dict[str, Any] = {"cmd": "reset", "mapId": args.map_id}
     schedule = getattr(args, "schedule_by_index", {}).get(game_index)
@@ -501,6 +519,12 @@ def reset_command(args, game_index: int) -> dict[str, Any]:
         if random_mode == "royale":
             options["noTurnLimit"] = True
         command["random"] = options
+    else:
+        # 多模式图的变体（4.1.10 起）：静态图按 --mode 取该模式配置（worker 侧校验 supportedModes）。
+        # 不传时 worker 用地图默认模式，单模式图与历史评估的 reset 命令逐字不变。
+        mode = getattr(args, "mode", None)
+        if mode:
+            command["mode"] = mode
     return command
 
 
@@ -1221,6 +1245,14 @@ def main():
     if len(set(participant_names)) != len(participant_names):
         print("错误：同一阵容不能由同一参与者重复占座。", file=sys.stderr)
         return 2
+    if args.mode and random_mode_for_map(args.map_id) not in (None, args.mode):
+        # 随机图的模式由虚拟 id 决定：另传 --mode 只会让批次「看起来」在别的规则下跑。
+        print(f"错误：随机图 {args.map_id} 的模式由 id 决定，不能用 --mode {args.mode} 改写。",
+              file=sys.stderr)
+        return 2
+    if args.skip_games < 0:
+        print("错误：--skip-games 必须是非负整数。", file=sys.stderr)
+        return 2
     names = {"player_a": name_a, "player_b": name_b}
     specs = {"player_a": spec_a, "player_b": spec_b}
     if len(_SEATS) == 3:
@@ -1239,6 +1271,9 @@ def main():
     try:
         controllers = {side: make_controller(names[side], specs[side], side, args, workers[0])
                        for side in _SEATS}
+        # 双人换座的基准座次（显示名, 规格）：偶数局交换，见循环内。
+        opening = {"player_a": (names["player_a"], specs["player_a"]),
+                   "player_b": (names["player_b"], specs["player_b"])}
         tally: dict[str, int] = {name: 0 for name in participant_names}
         tally["draw"] = 0
         records: list[dict[str, Any]] = []
@@ -1250,8 +1285,9 @@ def main():
         run_started = time.monotonic()
         last_profile: tuple | None = None
         spec_by_name = {names[seat]: specs[seat] for seat in _SEATS}
+        # 三人批按 manifest 的待跑片段编号；双人批缺省 1..games，续跑时接在已入档的局之后。
         game_indexes = (list(args.schedule_by_index) if args.schedule_file
-                        else list(range(1, args.games + 1)))
+                        else planned_game_indexes(args.games, args.skip_games))
         if args.schedule_file:
             args.games = len(game_indexes)
 
@@ -1268,15 +1304,16 @@ def main():
                 }
             elif args.swap_sides and game_index > 1:
                 # 交换座位：重建控制器以匹配新的 owner 视角。
-                # 注意：必须按当前座位映射取显示名/参与者规格——上一次重建后控制器
-                # 的 label 已与初始 names 字典相反，直接取 names[side] 会导致
-                # 第 3 局起座位反复失效（v2.5.0 验收时踩到）。
-                current = {seat: (controller.label, controller.spec) for seat, controller in controllers.items()}
+                # 规格取自开局座次、换座与否只看局号奇偶（偶数局交换），不从「上一局」翻转：
+                # 上一次重建后控制器的 label 已与初始 names 相反，按 names[side] 取会让第 3 局
+                # 起座位反复失效（v2.5.0 验收时踩到）；而按局号决定后，续跑（--skip-games）
+                # 接上的对局与不中断的整批逐局一致。
+                swapped = game_index % 2 == 0
                 controllers = {
-                    "player_a": make_controller(current["player_b"][0], current["player_b"][1], "player_a", args, workers[0]),
-                    "player_b": make_controller(current["player_a"][0], current["player_a"][1], "player_b", args, workers[0]),
+                    "player_a": make_controller(*opening["player_b" if swapped else "player_a"], "player_a", args, workers[0]),
+                    "player_b": make_controller(*opening["player_a" if swapped else "player_b"], "player_b", args, workers[0]),
                 }
-                names = {"player_a": current["player_b"][0], "player_b": current["player_a"][0]}
+                names = {"player_a": controllers["player_a"].label, "player_b": controllers["player_b"].label}
             for controller in controllers.values():
                 controller.reset_for_game()
 

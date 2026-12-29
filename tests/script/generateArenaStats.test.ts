@@ -120,6 +120,13 @@ describe('loadMatchDetails 过滤与字段保留', () => {
     expect(matches[1].seatA.decisionSec).toBeNull();
     expect(matches[1].seatA.decisionCount).toBeNull();
   });
+
+  it('对局对象带规则版本（记录自带优先、旧行按 mode 推导），evalProfile 不再进入对象', () => {
+    const { matches } = loadFixture();
+    expect(matches.map((m: { rulesVersion: string }) => m.rulesVersion))
+      .toEqual(['standard-2p-v1', 'standard-2p-v1']);
+    expect(matches[0]).not.toHaveProperty('evalProfileKey');
+  });
 });
 
 describe('aggregateGameplay 聚合', () => {
@@ -486,6 +493,42 @@ describe('端到端冒烟：spawn 真脚本覆盖 main() 独有路径', () => {
     expect(payload.source.modeDist.simultaneous).toBe(1);
     const krieg = payload.models.find((m: { id: string }) => m.id === 'algo_kriegspiel@v2');
     expect(krieg.modes).toEqual(['simultaneous']);
+  });
+
+  // 玩法统计与榜单同一归池口径：种子盐 / 并发 / 引擎指纹不同的对局留在同一池，
+  // 无档案的旧局也继续计入（4.1.10 前只认最新档案，旧局会被整段排除）。
+  it('main()：不同种子盐 / 并发 / 引擎指纹的对局与无档案旧局留在同一玩法统计池', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-stats-pool-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const outFile = join(tempDir, 'stats.json');
+    const legacy = JSON.stringify({
+      map: 'default', players: { player_a: A, player_b: 'algo_threat@v1' }, winner: A,
+    }) + '\n';
+    const profiled = (seedSalt: string, jobs: number, engineFingerprint: string) => JSON.stringify({
+      map: 'default', mode: 'standard', rulesVersion: 'standard-2p-v1',
+      players: { player_a: A, player_b: 'algo_threat@v1' }, winner: A,
+      evalProfile: {
+        mode: 'standard', rulesVersion: 'standard-2p-v1', engineVersion: '4.1.10', engineFingerprint,
+        playerCount: 2, seedSalt, policyStats: false, maxRounds: 100, maxActions: 5000, stochastic: false, jobs,
+      },
+    }) + '\n';
+    writeFileSync(statsFile, legacy + profiled('salt-a', 1, 'fp-1') + profiled('salt-b', 4, 'fp-2'));
+
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, A), 'zip');
+    const result = spawnSync(
+      process.execPath,
+      ['script/generateArenaStats.mjs', '--stats-file', statsFile, '--out', outFile,
+        '--leaderboard', join(tempDir, 'no-leaderboard.json'), '--models-dir', modelsDir,
+        '--allow-incomplete'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const payload = JSON.parse(readFileSync(outFile, 'utf8'));
+    expect(payload.source.matchCount).toBe(3);
+    expect(payload.modes.find((m: { id: string }) => m.id === 'standard').games).toBe(3);
+    expect(payload.warnings.some((w: unknown) => String(w).includes('规则版本过滤'))).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 import './version.js';
 import './error-text.js';
-import { loadMapLabels, mapLabel } from './map-labels.js';
+import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
 import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART_COLORS } from './arena-charts.js';
 
 /* 竞技场玩法统计 + 参与者档案 — reads /data/arena-stats.json + arena-leaderboard.json + arena-map-fingerprint.json. */
@@ -76,6 +76,15 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
 
   function currentMode() {
     return modes().find(item => item.id === mode) || modes()[0] || null;
+  }
+
+  /**
+   * 当前模式下的地图名：多模式图在非默认模式的玩法统计里补上模式后缀（「战壕（歼灭+同时）」），
+   * 与评分榜、评估控制台同一写法。
+   */
+  function statsMapLabel(mapId, modeId = currentMode()?.id) {
+    const base = mapLabel(mapId);
+    return modeId && isMapVariant(mapId, modeId) ? `${base}（${modeLabelById(modeId)}）` : base;
   }
 
   function currentGameplay() {
@@ -237,7 +246,7 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
   function renderMapTable(gp) {
     const body = el['rls-map-table'].querySelector('tbody');
     body.innerHTML = gp.perMap.map(m => `<tr>
-      <td data-label="地图">${escapeHtml(mapLabel(m.map))}</td>
+      <td data-label="地图">${escapeHtml(statsMapLabel(m.map))}</td>
       <td class="num" data-label="局数">${fmtNum(m.games)}</td>
       <td class="num" data-label="平均回合">${m.avgRounds ?? '—'}</td>
       <td class="num" data-label="平均耗时">${m.avgDurationSec != null ? `${m.avgDurationSec}s` : '—'}</td>
@@ -332,7 +341,7 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
   }
 
   function renderFirstSeat() {
-    const rows = currentGameplay().perMap.map(m => ({ label: mapLabel(m.map), value: m.firstSeatWinRate }))
+    const rows = currentGameplay().perMap.map(m => ({ label: statsMapLabel(m.map), value: m.firstSeatWinRate }))
       .filter(r => r.value != null);
     if (!rows.length) {
       el['rls-firstseat'].className = 'chart-block empty-block';
@@ -396,7 +405,7 @@ import { barChart, hbarMidline, stackedHBar, radarChart, heatmap, scatter, CHART
       return;
     }
     const rows = models.map(m => ({ id: m.id, label: shortOf(m.id) }));
-    const cols = maps.map(mp => ({ id: mp, label: mapLabel(mp) }));
+    const cols = maps.map(mp => ({ id: mp, label: statsMapLabel(mp) }));
     const get = (row, col) => {
       const cell = models.find(x => x.id === row.id)?.perMap?.[col.id];
       return cell?.winRate != null ? cell.winRate : null;

@@ -118,6 +118,8 @@ def test_plan_tasks_only_counts_compatible_profile(tmp_path):
         eval_profile.profile_key(current))
     assert skipped == 0
     assert len(tasks) == 1 and tasks[0]["games"] == 22  # 只认当前口径 2 局
+    # 续跑接着已入档的 2 局往后编号，不从第 1 局重放。
+    assert tasks[0]["skip"] == 2
 
     # 换 mode 口径：当前 standard 的 2 局同样不占 annihilation 名额。
     tasks, _, _ = round_robin.plan_tasks(
@@ -128,6 +130,26 @@ def test_plan_tasks_only_counts_compatible_profile(tmp_path):
     # profile=None（未指定口径）fail-closed：不认任何已有记录。
     tasks, _, _ = round_robin.plan_tasks(PAIR, ["default"], "salt", counts, 24, {})
     assert tasks[0]["games"] == 24
+
+
+def test_variant_games_count_toward_their_own_mode_quota(tmp_path):
+    """同一张图的变体与默认模式对局各占各的名额：档案里的 mode 不同，互不相认。"""
+    royale = eval_profile.build_eval_profile("royale", 2)
+    annihilation = eval_profile.build_eval_profile("annihilation", 2)
+    path = _write(tmp_path, [
+        *[{**_record(royale, mode="royale"), "map": "trench-run"} for _ in range(2)],
+        *[{**_record(annihilation, mode="annihilation"), "map": "trench-run"} for _ in range(2)],
+    ])
+    counts, _ = round_robin.count_existing(path)
+    key = ("trench-run", "algo_greedy@v1", "algo_threat@v1")
+    assert counts[key + (eval_profile.profile_key(royale),)] == 2
+    assert counts[key + (eval_profile.profile_key(annihilation),)] == 2
+
+    # 歼灭+同时变体只补自己的差额，默认歼灭对局不占它的名额（反之亦然）；各自接着已入档的局编号。
+    for profile in (royale, annihilation):
+        tasks, _, _ = round_robin.plan_tasks(
+            PAIR, ["trench-run"], "salt", counts, 24, {}, eval_profile.profile_key(profile))
+        assert [(task["games"], task["skip"]) for task in tasks] == [(22, 2)]
 
 
 def test_count_three_player_existing_filters_profile(tmp_path):

@@ -122,6 +122,8 @@ describe('AI 竞技场评估控制台 API', () => {
         expect.objectContaining({ id: 'narrow-road' }),
       ]),
     });
+    // 多模式图在目录里有多条：id 清单不能跟着重复。
+    expect(new Set(data.knownMaps).size).toBe(data.knownMaps.length);
   });
 
   // 回归护栏：控制台地图目录必须覆盖 maps/ 下每张图（含新加的图），显示名与模式取自地图文件。
@@ -134,7 +136,7 @@ describe('AI 竞技场评估控制台 API', () => {
     for (const file of files) {
       const id = file.replace(/\.json$/i, '');
       const config = JSON.parse(readFileSync(join('maps', file), 'utf8'));
-      const entry = catalog.find(map => map.id === id);
+      const entry = catalog.find(map => map.id === id && !map.variant);
       // 迷雾+同时本期不进竞技场/评估：对应地图必须被目录排除（契约 §6/§7）。
       if (config.mode === 'fog') {
         expect(entry, `${id} 是迷雾图，不应进入评估控制台`).toBeUndefined();
@@ -144,6 +146,39 @@ describe('AI 竞技场评估控制台 API', () => {
       expect(entry!.label).toBe(config.name ?? id);
       expect(entry!.mode).toBe(config.mode ?? 'standard');
     }
+  });
+
+  // 多模式图按 supportedModes 展开成多条：默认模式条目沿用地图名，非默认变体带模式后缀、
+  // 排在所属模式地图池的末尾；迷雾变体不进评估目录。
+  it('expands multi-mode maps into one console entry per evaluable mode', async () => {
+    const catalog = readEvalMaps();
+    expect(catalog.filter(map => map.id === 'trench-run').map(map => [map.mode, map.label, map.variant]))
+      .toEqual([
+        ['annihilation', '战壕', undefined],
+        ['royale', '战壕（歼灭+同时）', true],
+      ]);
+    expect(catalog.filter(map => map.id === 'dual-lanes').map(map => [map.mode, map.label, Boolean(map.variant)]))
+      .toEqual([
+        ['standard', '双线抉择', false],
+        ['simultaneous', '双线抉择（同时模式）', true],
+      ]);
+    // 变体与默认条目共用地图的 layouts：两张图的变体都只有双人布局。
+    expect(catalog.find(map => map.id === 'trench-run' && map.variant)?.playerCounts).toEqual([2]);
+    // 单模式图仍只有一条。
+    expect(catalog.filter(map => map.id === 'snowflake')).toHaveLength(1);
+
+    const status = (await app.inject({ method: 'GET', url: 'http://localhost/api/arena/eval/status' })).json();
+    const pool = (modeId: string) => status.modeCatalog.find((mode: { id: string }) => mode.id === modeId).maps;
+    expect(pool('annihilation').map((map: { id: string }) => map.id))
+      .toEqual(['random-annihilation', 'artillery-zone', 'trench-run']);
+    expect(pool('royale').map((map: { id: string }) => map.id)).toEqual([
+      'random-royale', 'snowflake', 'narrow-road', 'mirror-lake', 'trench-run',
+    ]);
+    expect(pool('simultaneous').map((map: { id: string }) => map.id)).toEqual([
+      'random-simultaneous', 'standoff', 'molten-throne', 'mistpine', 'longbow-gallery', 'dual-lanes',
+    ]);
+    expect(pool('standard').map((map: { id: string }) => map.id))
+      .toEqual(['random', 'default', 'breach', 'danger-close', 'dual-lanes', 'multiplayer-ring', 'whirlpool']);
   });
 
   // 一张随机图只能属于一种规则：四种模式各一个虚拟条目，谁也不许只落在顺序模式。
@@ -486,16 +521,76 @@ describe('AI 竞技场评估控制台 API', () => {
     expect(spawner.calls[0].args.join(' ')).toContain('--maps mistpine');
   });
 
-  it('rejects an explicit mode that disagrees with the pool instead of ignoring it', async () => {
-    // 批次模式由地图池决定；多模式图出现后「收了不用」会把非默认模式对局静默归进默认分榜。
+  // 显式 mode 时整批都按该模式跑：多模式图取对应变体，默认模式不同的图可以同批。
+  // 此前「收了不用」会把非默认模式对局静默归进默认分榜，现在改由变体配置真正开局。
+  it('starts a run on the trench-run royale variant when the mode is given explicitly', async () => {
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { mode: 'royale', maps: ['trench-run', 'snowflake'], participants: ['algo:ark', 'algo:bastion'], games: 4 },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'royale', maps: ['trench-run', 'snowflake'] });
+    const args = spawner.calls[0].args.join(' ');
+    expect(args).toContain('--mode royale');
+    expect(args).toContain('--maps trench-run,snowflake');
+    expect(args).toContain('--algorithms ark,bastion');
+    expect(args).not.toContain('--models');
+  });
+
+  it('starts a run on the dual-lanes simultaneous variant when the mode is given explicitly', async () => {
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: {
+        mode: 'simultaneous', maps: ['dual-lanes'], participants: ['algo:random-sim', 'algo:prism'], games: 4,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'simultaneous', maps: ['dual-lanes'] });
+    expect(spawner.calls[0].args.join(' ')).toContain('--mode simultaneous');
+  });
+
+  it('infers the default mode of a multi-mode map when no mode is given', async () => {
+    // 不传 mode 时同一张图仍按默认模式归池：trench-run 是顺序歼灭，不会误入歼灭+同时榜。
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { maps: ['trench-run'], participants: ['algo:random-annihilation', 'algo:vortex'], games: 4 },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'annihilation', maps: ['trench-run'] });
+    expect(spawner.calls[0].args.join(' ')).toContain('--mode annihilation');
+  });
+
+  it('rejects an explicit mode that a selected map does not support instead of falling back to its default', async () => {
     const res = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',
       payload: { mode: 'standard', maps: ['standoff'], participants: ['algo:random-sim', 'algo:dest-prob'], games: 4 },
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe('mode_not_supported');
-    expect(res.json().error).toContain('本批为 simultaneous');
+    expect(res.json().error).toContain('批次模式为顺序模式');
+    expect(res.json().error).toContain('「对峙之地」（可评估：同时模式）');
     expect(spawner.calls).toHaveLength(0);
+
+    // 迷雾变体不参评：即使是地图声明的模式也拒绝。
+    const fog = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: { mode: 'fog', maps: ['dual-lanes'], participants: ['algo:random-sim', 'algo:prism'], games: 4 },
+    });
+    expect(fog.statusCode).toBe(400);
+    expect(fog.json().code).toBe('mode_not_supported');
+    expect(fog.json().error).toContain('mode: fog');
+
+    // 变体只有双人布局：三人批不能借显式 mode 绕过布局校验。
+    const three = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: {
+        mode: 'royale', playerCount: 3, maps: ['trench-run'], games: 6,
+        participants: ['algo:apex', 'algo:ark', 'algo:random-royale'],
+      },
+    });
+    expect(three.statusCode).toBe(400);
+    expect(three.json().code).toBe('invalid_maps');
+    expect(three.json().error).toContain('没有三人布局');
 
     const agreeing = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',

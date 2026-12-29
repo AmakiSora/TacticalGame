@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T12:25:15.257Z",
+  "generatedAt": "2026-12-29T05:31:33.465Z",
   "ratingMethod": {
     "model": "Bradley-Terry MLE (MM iteration), draw = 0.5 win",
     "scope": "per game mode; modes are never pooled together",
@@ -10,19 +10,25 @@
   },
   "source": {
     "file": "C:\\cosmos\\github\\game\\arena\\matches.jsonl",
-    "matchCount": 52363,
+    "matchCount": 53275,
     "multiplayerMatchCount": 6264,
     "retiredMatchesDropped": 0,
-    "totalLines": 58627,
+    "totalLines": 59539,
     "unknownParticipantDropped": 0,
     "invalidWinnerDropped": 0,
-    "evalProfileFilteredDropped": 0,
+    "ruleVersionFilteredDropped": 0,
+    "rulesVersions": {
+      "simultaneous+annihilation": "royale-2p-v1",
+      "simultaneous+headquarters": "simultaneous-2p-v1",
+      "sequential+annihilation": "annihilation-2p-v1",
+      "sequential+headquarters": "standard-2p-v1"
+    },
     "mapDist": {
       "artillery-zone": 240,
       "breach": 7803,
       "danger-close": 7806,
       "default": 7806,
-      "dual-lanes": 7801,
+      "dual-lanes": 8473,
       "longbow-gallery": 672,
       "mirror-lake": 240,
       "mistpine": 672,
@@ -35,18 +41,18 @@
       "random-simultaneous": 672,
       "snowflake": 240,
       "standoff": 672,
-      "trench-run": 240,
+      "trench-run": 480,
       "whirlpool": 504
     },
     "modeDist": {
       "standard": 47323,
       "annihilation": 720,
-      "simultaneous": 3360,
-      "royale": 960
+      "simultaneous": 4032,
+      "royale": 1200
     },
     "targetGamesPerPair": 24,
     "dateMin": "2026-10-30 14:58:27",
-    "dateMax": "2026-11-14 05:23:54"
+    "dateMax": "2026-12-29 13:30:01"
   },
   "registry": {
     "hex_ppo_v2.0.0_20260824_500K.zip": {
@@ -62751,81 +62757,81 @@
       "id": "simultaneous",
       "label": "同时模式",
       "rulesKey": "simultaneous+headquarters",
-      "games": 3360,
+      "games": 4032,
       "maps": {
         "all": {
           "overview": {
-            "games": 3360,
+            "games": 4032,
             "pairCount": 28,
             "draws": 10,
-            "drawRate": 0.003,
-            "avgRounds": 15.66,
-            "firstSeatWinRate": 0.4955
+            "drawRate": 0.0025,
+            "avgRounds": 15.23,
+            "firstSeatWinRate": 0.499
           },
           "models": [
             {
               "id": "algo_dest-prob@v2",
-              "rating": 1463,
-              "ratingLo": 1429,
-              "ratingHi": 1470,
-              "wilson": 0.3744,
-              "games": 840,
-              "wins": 341,
-              "losses": 497,
+              "rating": 1466,
+              "ratingLo": 1431,
+              "ratingHi": 1468,
+              "wilson": 0.3788,
+              "games": 1008,
+              "wins": 411,
+              "losses": 595,
               "draws": 2,
-              "winRate": 0.406,
+              "winRate": 0.4077,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.3524
+                "games": 504,
+                "winRate": 0.3591
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.4595
+                "games": 504,
+                "winRate": 0.4563
               },
-              "avgRounds": 16.9,
-              "avgDecisionMs": 28.33,
+              "avgRounds": 16.35,
+              "avgDecisionMs": 25.9,
               "vs": {
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 56,
+                  "games": 144,
+                  "wins": 78,
                   "draws": 0,
-                  "winRate": 0.4667
+                  "winRate": 0.5417
                 },
                 "algo_prism@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 7,
                   "draws": 0,
-                  "winRate": 0.0583
+                  "winRate": 0.0486
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 12,
                   "draws": 1,
-                  "winRate": 0.1042
+                  "winRate": 0.0868
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 37,
                   "draws": 0,
-                  "winRate": 0.3083
+                  "winRate": 0.2569
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
-                  "wins": 61,
+                  "games": 144,
+                  "wins": 66,
                   "draws": 1,
-                  "winRate": 0.5125
+                  "winRate": 0.4618
                 },
                 "algo_tempo@v1": {
-                  "games": 120,
-                  "wins": 48,
+                  "games": 144,
+                  "wins": 67,
                   "draws": 0,
-                  "winRate": 0.4
+                  "winRate": 0.4653
                 }
               },
               "perMap": {
@@ -62858,72 +62864,78 @@
                   "wins": 56,
                   "draws": 0,
                   "winRate": 0.3333
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 70,
+                  "draws": 0,
+                  "winRate": 0.4167
                 }
               }
             },
             {
               "id": "algo_horizon@v1",
-              "rating": 1665,
-              "ratingLo": 1622,
-              "ratingHi": 1656,
-              "wilson": 0.6123,
-              "games": 840,
-              "wins": 540,
-              "losses": 296,
+              "rating": 1717,
+              "ratingLo": 1667,
+              "ratingHi": 1699,
+              "wilson": 0.6633,
+              "games": 1008,
+              "wins": 696,
+              "losses": 308,
               "draws": 4,
-              "winRate": 0.6429,
+              "winRate": 0.6905,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.6548
+                "games": 504,
+                "winRate": 0.7024
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.631
+                "games": 504,
+                "winRate": 0.6786
               },
-              "avgRounds": 16.04,
-              "avgDecisionMs": 92.01,
+              "avgRounds": 15.71,
+              "avgDecisionMs": 79.44,
               "vs": {
                 "algo_tempo@v1": {
-                  "games": 120,
-                  "wins": 83,
+                  "games": 144,
+                  "wins": 107,
                   "draws": 0,
-                  "winRate": 0.6917
+                  "winRate": 0.7431
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
-                  "wins": 79,
+                  "games": 144,
+                  "wins": 103,
                   "draws": 0,
-                  "winRate": 0.6583
+                  "winRate": 0.7153
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 91,
+                  "games": 144,
+                  "wins": 115,
                   "draws": 0,
-                  "winRate": 0.7583
+                  "winRate": 0.7986
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
-                  "wins": 29,
+                  "games": 144,
+                  "wins": 45,
                   "draws": 0,
-                  "winRate": 0.2417
+                  "winRate": 0.3125
                 },
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 83,
+                  "games": 144,
+                  "wins": 107,
                   "draws": 0,
-                  "winRate": 0.6917
+                  "winRate": 0.7431
                 },
                 "algo_prism@v1": {
-                  "games": 120,
-                  "wins": 55,
+                  "games": 144,
+                  "wins": 75,
                   "draws": 4,
-                  "winRate": 0.475
+                  "winRate": 0.5347
                 }
               },
               "perMap": {
@@ -62956,72 +62968,78 @@
                   "wins": 144,
                   "draws": 0,
                   "winRate": 0.8571
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 156,
+                  "draws": 0,
+                  "winRate": 0.9286
                 }
               }
             },
             {
               "id": "algo_kriegspiel@v2",
-              "rating": 1540,
-              "ratingLo": 1502,
-              "ratingHi": 1540,
-              "wilson": 0.4627,
-              "games": 840,
-              "wins": 415,
-              "losses": 421,
+              "rating": 1551,
+              "ratingLo": 1512,
+              "ratingHi": 1545,
+              "wilson": 0.4731,
+              "games": 1008,
+              "wins": 506,
+              "losses": 498,
               "draws": 4,
-              "winRate": 0.494,
+              "winRate": 0.502,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.4905
+                "games": 504,
+                "winRate": 0.502
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.4976
+                "games": 504,
+                "winRate": 0.502
               },
-              "avgRounds": 16.6,
-              "avgDecisionMs": 376.15,
+              "avgRounds": 16.08,
+              "avgDecisionMs": 341.33,
               "vs": {
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 82,
+                  "games": 144,
+                  "wins": 106,
                   "draws": 0,
-                  "winRate": 0.6833
+                  "winRate": 0.7361
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 41,
                   "draws": 0,
-                  "winRate": 0.3417
+                  "winRate": 0.2847
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_prism@v1": {
-                  "games": 120,
-                  "wins": 13,
+                  "games": 144,
+                  "wins": 15,
                   "draws": 2,
-                  "winRate": 0.1167
+                  "winRate": 0.1111
                 },
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 58,
-                  "draws": 1,
-                  "winRate": 0.4875
-                },
-                "algo_tempo-weave@v1": {
-                  "games": 120,
-                  "wins": 24,
-                  "draws": 0,
-                  "winRate": 0.2
-                },
-                "algo_tempo@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 77,
                   "draws": 1,
-                  "winRate": 0.6458
+                  "winRate": 0.5382
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 144,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 0.1667
+                },
+                "algo_tempo@v1": {
+                  "games": 144,
+                  "wins": 99,
+                  "draws": 1,
+                  "winRate": 0.691
                 }
               },
               "perMap": {
@@ -63054,72 +63072,78 @@
                   "wins": 105,
                   "draws": 0,
                   "winRate": 0.625
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 91,
+                  "draws": 0,
+                  "winRate": 0.5417
                 }
               }
             },
             {
               "id": "algo_matrix-eq@v2",
-              "rating": 1465,
-              "ratingLo": 1433,
-              "ratingHi": 1467,
-              "wilson": 0.3762,
-              "games": 840,
-              "wins": 343,
-              "losses": 496,
+              "rating": 1440,
+              "ratingLo": 1408,
+              "ratingHi": 1443,
+              "wilson": 0.351,
+              "games": 1008,
+              "wins": 383,
+              "losses": 624,
               "draws": 1,
-              "winRate": 0.4083,
+              "winRate": 0.38,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.4095
+                "games": 504,
+                "winRate": 0.3849
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.4071
+                "games": 504,
+                "winRate": 0.375
               },
-              "avgRounds": 16.25,
-              "avgDecisionMs": 13.66,
+              "avgRounds": 15.76,
+              "avgDecisionMs": 12.79,
               "vs": {
                 "algo_kriegspiel@v2": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 38,
                   "draws": 0,
-                  "winRate": 0.3167
+                  "winRate": 0.2639
                 },
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 64,
+                  "games": 144,
+                  "wins": 66,
                   "draws": 0,
-                  "winRate": 0.5333
+                  "winRate": 0.4583
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 29,
                   "draws": 0,
-                  "winRate": 0.2417
+                  "winRate": 0.2014
                 },
                 "algo_prism@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 15,
                   "draws": 0,
-                  "winRate": 0.125
+                  "winRate": 0.1042
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 7,
                   "draws": 0,
-                  "winRate": 0.0583
+                  "winRate": 0.0486
                 },
                 "algo_tempo@v1": {
-                  "games": 120,
-                  "wins": 70,
+                  "games": 144,
+                  "wins": 84,
                   "draws": 1,
-                  "winRate": 0.5875
+                  "winRate": 0.5868
                 }
               },
               "perMap": {
@@ -63152,72 +63176,78 @@
                   "wins": 70,
                   "draws": 0,
                   "winRate": 0.4167
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 40,
+                  "draws": 0,
+                  "winRate": 0.2381
                 }
               }
             },
             {
               "id": "algo_prism@v1",
-              "rating": 1774,
-              "ratingLo": 1723,
-              "ratingHi": 1758,
-              "wilson": 0.7332,
-              "games": 840,
-              "wins": 638,
-              "losses": 196,
+              "rating": 1789,
+              "ratingLo": 1733,
+              "ratingHi": 1767,
+              "wilson": 0.7388,
+              "games": 1008,
+              "wins": 769,
+              "losses": 233,
               "draws": 6,
-              "winRate": 0.7595,
+              "winRate": 0.7629,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.7619
+                "games": 504,
+                "winRate": 0.7698
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.7571
+                "games": 504,
+                "winRate": 0.756
               },
-              "avgRounds": 14.9,
-              "avgDecisionMs": 1143.11,
+              "avgRounds": 14.49,
+              "avgDecisionMs": 1038.56,
               "vs": {
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 113,
+                  "games": 144,
+                  "wins": 137,
                   "draws": 0,
-                  "winRate": 0.9417
+                  "winRate": 0.9514
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
-                  "wins": 105,
+                  "games": 144,
+                  "wins": 127,
                   "draws": 2,
-                  "winRate": 0.8833
+                  "winRate": 0.8889
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
-                  "wins": 61,
+                  "games": 144,
+                  "wins": 65,
                   "draws": 4,
-                  "winRate": 0.525
+                  "winRate": 0.4653
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 105,
+                  "games": 144,
+                  "wins": 129,
                   "draws": 0,
-                  "winRate": 0.875
+                  "winRate": 0.8958
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_tempo@v1": {
-                  "games": 120,
-                  "wins": 118,
+                  "games": 144,
+                  "wins": 142,
                   "draws": 0,
-                  "winRate": 0.9833
+                  "winRate": 0.9861
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
-                  "wins": 16,
+                  "games": 144,
+                  "wins": 25,
                   "draws": 0,
-                  "winRate": 0.1333
+                  "winRate": 0.1736
                 }
               },
               "perMap": {
@@ -63250,72 +63280,78 @@
                   "wins": 119,
                   "draws": 0,
                   "winRate": 0.7083
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 131,
+                  "draws": 0,
+                  "winRate": 0.7798
                 }
               }
             },
             {
               "id": "algo_random-sim@v2",
-              "rating": 728,
-              "ratingLo": 867,
-              "ratingHi": 918,
-              "wilson": 0.0019,
-              "games": 840,
+              "rating": 691,
+              "ratingLo": 857,
+              "ratingHi": 903,
+              "wilson": 0.0015,
+              "games": 1008,
               "wins": 4,
-              "losses": 836,
+              "losses": 1004,
               "draws": 0,
-              "winRate": 0.0048,
+              "winRate": 0.004,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.0048
+                "games": 504,
+                "winRate": 0.004
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.0048
+                "games": 504,
+                "winRate": 0.004
               },
-              "avgRounds": 15.77,
-              "avgDecisionMs": 3.06,
+              "avgRounds": 15.3,
+              "avgDecisionMs": 2.82,
               "vs": {
                 "algo_dest-prob@v2": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_prism@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_tempo@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 4,
                   "draws": 0,
-                  "winRate": 0.0333
+                  "winRate": 0.0278
                 }
               },
               "perMap": {
@@ -63348,72 +63384,78 @@
                   "wins": 4,
                   "draws": 0,
                   "winRate": 0.0238
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
                 }
               }
             },
             {
               "id": "algo_tempo-weave@v1",
-              "rating": 1923,
-              "ratingLo": 1850,
-              "ratingHi": 1903,
-              "wilson": 0.8695,
-              "games": 840,
-              "wins": 749,
-              "losses": 90,
+              "rating": 1927,
+              "ratingLo": 1854,
+              "ratingHi": 1898,
+              "wilson": 0.8643,
+              "games": 1008,
+              "wins": 892,
+              "losses": 115,
               "draws": 1,
-              "winRate": 0.8917,
+              "winRate": 0.8849,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.9095
+                "games": 504,
+                "winRate": 0.9087
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.8738
+                "games": 504,
+                "winRate": 0.8611
               },
-              "avgRounds": 12.17,
-              "avgDecisionMs": 91.38,
+              "avgRounds": 11.95,
+              "avgDecisionMs": 84.36,
               "vs": {
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 107,
+                  "games": 144,
+                  "wins": 131,
                   "draws": 1,
-                  "winRate": 0.8958
+                  "winRate": 0.9132
                 },
                 "algo_horizon@v1": {
-                  "games": 120,
-                  "wins": 91,
+                  "games": 144,
+                  "wins": 99,
                   "draws": 0,
-                  "winRate": 0.7583
+                  "winRate": 0.6875
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
-                  "wins": 96,
+                  "games": 144,
+                  "wins": 120,
                   "draws": 0,
-                  "winRate": 0.8
+                  "winRate": 0.8333
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 113,
+                  "games": 144,
+                  "wins": 137,
                   "draws": 0,
-                  "winRate": 0.9417
+                  "winRate": 0.9514
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 120,
+                  "games": 144,
+                  "wins": 144,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_prism@v1": {
-                  "games": 120,
-                  "wins": 104,
+                  "games": 144,
+                  "wins": 119,
                   "draws": 0,
-                  "winRate": 0.8667
+                  "winRate": 0.8264
                 },
                 "algo_tempo@v1": {
-                  "games": 120,
-                  "wins": 118,
+                  "games": 144,
+                  "wins": 142,
                   "draws": 0,
-                  "winRate": 0.9833
+                  "winRate": 0.9861
                 }
               },
               "perMap": {
@@ -63446,72 +63488,78 @@
                   "wins": 132,
                   "draws": 0,
                   "winRate": 0.7857
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 143,
+                  "draws": 0,
+                  "winRate": 0.8512
                 }
               }
             },
             {
               "id": "algo_tempo@v1",
-              "rating": 1441,
-              "ratingLo": 1408,
-              "ratingHi": 1449,
-              "wilson": 0.3499,
-              "games": 840,
-              "wins": 320,
-              "losses": 518,
+              "rating": 1420,
+              "ratingLo": 1388,
+              "ratingHi": 1427,
+              "wilson": 0.3301,
+              "games": 1008,
+              "wins": 361,
+              "losses": 645,
               "draws": 2,
-              "winRate": 0.381,
+              "winRate": 0.3581,
               "firstSeat": {
-                "games": 420,
-                "winRate": 0.381
+                "games": 504,
+                "winRate": 0.3611
               },
               "secondSeat": {
-                "games": 420,
-                "winRate": 0.381
+                "games": 504,
+                "winRate": 0.3552
               },
-              "avgRounds": 16.67,
-              "avgDecisionMs": 6.91,
+              "avgRounds": 16.18,
+              "avgDecisionMs": 6.31,
               "vs": {
                 "algo_horizon@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 37,
                   "draws": 0,
-                  "winRate": 0.3083
+                  "winRate": 0.2569
                 },
                 "algo_dest-prob@v2": {
-                  "games": 120,
-                  "wins": 72,
+                  "games": 144,
+                  "wins": 77,
                   "draws": 0,
-                  "winRate": 0.6
+                  "winRate": 0.5347
                 },
                 "algo_kriegspiel@v2": {
-                  "games": 120,
-                  "wins": 42,
+                  "games": 144,
+                  "wins": 44,
                   "draws": 1,
-                  "winRate": 0.3542
+                  "winRate": 0.309
                 },
                 "algo_matrix-eq@v2": {
-                  "games": 120,
-                  "wins": 49,
+                  "games": 144,
+                  "wins": 59,
                   "draws": 1,
-                  "winRate": 0.4125
+                  "winRate": 0.4132
                 },
                 "algo_prism@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 2,
                   "draws": 0,
-                  "winRate": 0.0167
+                  "winRate": 0.0139
                 },
                 "algo_random-sim@v2": {
-                  "games": 120,
-                  "wins": 116,
+                  "games": 144,
+                  "wins": 140,
                   "draws": 0,
-                  "winRate": 0.9667
+                  "winRate": 0.9722
                 },
                 "algo_tempo-weave@v1": {
-                  "games": 120,
+                  "games": 144,
                   "wins": 2,
                   "draws": 0,
-                  "winRate": 0.0167
+                  "winRate": 0.0139
                 }
               },
               "perMap": {
@@ -63544,6 +63592,12 @@
                   "wins": 42,
                   "draws": 0,
                   "winRate": 0.25
+                },
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 41,
+                  "draws": 0,
+                  "winRate": 0.244
                 }
               }
             }
@@ -63552,8 +63606,8 @@
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_random-sim@v2",
-              "games": 120,
-              "aWins": 120,
+              "games": 144,
+              "aWins": 144,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -63563,96 +63617,96 @@
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_matrix-eq@v2",
-              "games": 120,
-              "aWins": 56,
-              "bWins": 64,
+              "games": 144,
+              "aWins": 78,
+              "bWins": 66,
               "draws": 0,
-              "aFirstWinRate": 0.4,
-              "aSecondWinRate": 0.5333,
-              "aSeatSwing": -0.1333
+              "aFirstWinRate": 0.4861,
+              "aSecondWinRate": 0.5972,
+              "aSeatSwing": -0.1111
             },
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_prism@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 7,
-              "bWins": 113,
+              "bWins": 137,
               "draws": 0,
-              "aFirstWinRate": 0.0833,
-              "aSecondWinRate": 0.0333,
-              "aSeatSwing": 0.05
+              "aFirstWinRate": 0.0694,
+              "aSecondWinRate": 0.0278,
+              "aSeatSwing": 0.0417
             },
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_tempo-weave@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 12,
-              "bWins": 107,
+              "bWins": 131,
               "draws": 1,
-              "aFirstWinRate": 0.0667,
-              "aSecondWinRate": 0.1333,
-              "aSeatSwing": -0.0667
+              "aFirstWinRate": 0.0556,
+              "aSecondWinRate": 0.1111,
+              "aSeatSwing": -0.0556
             },
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_horizon@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 37,
-              "bWins": 83,
+              "bWins": 107,
               "draws": 0,
-              "aFirstWinRate": 0.2833,
-              "aSecondWinRate": 0.3333,
-              "aSeatSwing": -0.05
+              "aFirstWinRate": 0.2361,
+              "aSecondWinRate": 0.2778,
+              "aSeatSwing": -0.0417
             },
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_kriegspiel@v2",
-              "games": 120,
-              "aWins": 61,
-              "bWins": 58,
+              "games": 144,
+              "aWins": 66,
+              "bWins": 77,
               "draws": 1,
-              "aFirstWinRate": 0.3333,
-              "aSecondWinRate": 0.6833,
-              "aSeatSwing": -0.35
+              "aFirstWinRate": 0.3056,
+              "aSecondWinRate": 0.6111,
+              "aSeatSwing": -0.3056
             },
             {
               "a": "algo_dest-prob@v2",
               "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 48,
-              "bWins": 72,
+              "games": 144,
+              "aWins": 67,
+              "bWins": 77,
               "draws": 0,
-              "aFirstWinRate": 0.3,
-              "aSecondWinRate": 0.5,
-              "aSeatSwing": -0.2
+              "aFirstWinRate": 0.3611,
+              "aSecondWinRate": 0.5694,
+              "aSeatSwing": -0.2083
             },
             {
               "a": "algo_horizon@v1",
               "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 83,
+              "games": 144,
+              "aWins": 107,
               "bWins": 37,
               "draws": 0,
-              "aFirstWinRate": 0.7167,
-              "aSecondWinRate": 0.6667,
-              "aSeatSwing": 0.05
+              "aFirstWinRate": 0.7639,
+              "aSecondWinRate": 0.7222,
+              "aSeatSwing": 0.0417
             },
             {
               "a": "algo_horizon@v1",
               "b": "algo_kriegspiel@v2",
-              "games": 120,
-              "aWins": 79,
+              "games": 144,
+              "aWins": 103,
               "bWins": 41,
               "draws": 0,
-              "aFirstWinRate": 0.6833,
-              "aSecondWinRate": 0.6333,
-              "aSeatSwing": 0.05
+              "aFirstWinRate": 0.7361,
+              "aSecondWinRate": 0.6944,
+              "aSeatSwing": 0.0417
             },
             {
               "a": "algo_horizon@v1",
               "b": "algo_random-sim@v2",
-              "games": 120,
-              "aWins": 120,
+              "games": 144,
+              "aWins": 144,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -63662,52 +63716,52 @@
             {
               "a": "algo_horizon@v1",
               "b": "algo_matrix-eq@v2",
-              "games": 120,
-              "aWins": 91,
+              "games": 144,
+              "aWins": 115,
               "bWins": 29,
               "draws": 0,
-              "aFirstWinRate": 0.7333,
-              "aSecondWinRate": 0.7833,
-              "aSeatSwing": -0.05
+              "aFirstWinRate": 0.7778,
+              "aSecondWinRate": 0.8194,
+              "aSeatSwing": -0.0417
             },
             {
               "a": "algo_horizon@v1",
               "b": "algo_tempo-weave@v1",
-              "games": 120,
-              "aWins": 29,
-              "bWins": 91,
+              "games": 144,
+              "aWins": 45,
+              "bWins": 99,
               "draws": 0,
-              "aFirstWinRate": 0.3333,
-              "aSecondWinRate": 0.15,
-              "aSeatSwing": 0.1833
+              "aFirstWinRate": 0.4167,
+              "aSecondWinRate": 0.2083,
+              "aSeatSwing": 0.2083
             },
             {
               "a": "algo_horizon@v1",
               "b": "algo_prism@v1",
-              "games": 120,
-              "aWins": 55,
-              "bWins": 61,
+              "games": 144,
+              "aWins": 75,
+              "bWins": 65,
               "draws": 4,
-              "aFirstWinRate": 0.45,
-              "aSecondWinRate": 0.4667,
-              "aSeatSwing": -0.0167
+              "aFirstWinRate": 0.5,
+              "aSecondWinRate": 0.5417,
+              "aSeatSwing": -0.0417
             },
             {
               "a": "algo_kriegspiel@v2",
               "b": "algo_matrix-eq@v2",
-              "games": 120,
-              "aWins": 82,
+              "games": 144,
+              "aWins": 106,
               "bWins": 38,
               "draws": 0,
-              "aFirstWinRate": 0.7167,
-              "aSecondWinRate": 0.65,
-              "aSeatSwing": 0.0667
+              "aFirstWinRate": 0.7639,
+              "aSecondWinRate": 0.7083,
+              "aSeatSwing": 0.0556
             },
             {
               "a": "algo_kriegspiel@v2",
               "b": "algo_random-sim@v2",
-              "games": 120,
-              "aWins": 120,
+              "games": 144,
+              "aWins": 144,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -63717,85 +63771,85 @@
             {
               "a": "algo_kriegspiel@v2",
               "b": "algo_prism@v1",
-              "games": 120,
-              "aWins": 13,
-              "bWins": 105,
+              "games": 144,
+              "aWins": 15,
+              "bWins": 127,
               "draws": 2,
-              "aFirstWinRate": 0.1167,
-              "aSecondWinRate": 0.1,
-              "aSeatSwing": 0.0167
+              "aFirstWinRate": 0.125,
+              "aSecondWinRate": 0.0833,
+              "aSeatSwing": 0.0417
             },
             {
               "a": "algo_kriegspiel@v2",
               "b": "algo_tempo-weave@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 24,
-              "bWins": 96,
+              "bWins": 120,
               "draws": 0,
-              "aFirstWinRate": 0.2833,
-              "aSecondWinRate": 0.1167,
+              "aFirstWinRate": 0.2361,
+              "aSecondWinRate": 0.0972,
+              "aSeatSwing": 0.1389
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_tempo@v1",
+              "games": 144,
+              "aWins": 99,
+              "bWins": 44,
+              "draws": 1,
+              "aFirstWinRate": 0.6944,
+              "aSecondWinRate": 0.6806,
+              "aSeatSwing": 0.0139
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_prism@v1",
+              "games": 144,
+              "aWins": 15,
+              "bWins": 129,
+              "draws": 0,
+              "aFirstWinRate": 0.0972,
+              "aSecondWinRate": 0.1111,
+              "aSeatSwing": -0.0139
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_random-sim@v2",
+              "games": 144,
+              "aWins": 144,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_tempo-weave@v1",
+              "games": 144,
+              "aWins": 7,
+              "bWins": 137,
+              "draws": 0,
+              "aFirstWinRate": 0.0556,
+              "aSecondWinRate": 0.0417,
+              "aSeatSwing": 0.0139
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_tempo@v1",
+              "games": 144,
+              "aWins": 84,
+              "bWins": 59,
+              "draws": 1,
+              "aFirstWinRate": 0.6667,
+              "aSecondWinRate": 0.5,
               "aSeatSwing": 0.1667
             },
             {
-              "a": "algo_kriegspiel@v2",
-              "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 77,
-              "bWins": 42,
-              "draws": 1,
-              "aFirstWinRate": 0.6333,
-              "aSecondWinRate": 0.65,
-              "aSeatSwing": -0.0167
-            },
-            {
-              "a": "algo_matrix-eq@v2",
-              "b": "algo_prism@v1",
-              "games": 120,
-              "aWins": 15,
-              "bWins": 105,
-              "draws": 0,
-              "aFirstWinRate": 0.1167,
-              "aSecondWinRate": 0.1333,
-              "aSeatSwing": -0.0167
-            },
-            {
-              "a": "algo_matrix-eq@v2",
-              "b": "algo_random-sim@v2",
-              "games": 120,
-              "aWins": 120,
-              "bWins": 0,
-              "draws": 0,
-              "aFirstWinRate": 1,
-              "aSecondWinRate": 1,
-              "aSeatSwing": 0
-            },
-            {
-              "a": "algo_matrix-eq@v2",
-              "b": "algo_tempo-weave@v1",
-              "games": 120,
-              "aWins": 7,
-              "bWins": 113,
-              "draws": 0,
-              "aFirstWinRate": 0.0667,
-              "aSecondWinRate": 0.05,
-              "aSeatSwing": 0.0167
-            },
-            {
-              "a": "algo_matrix-eq@v2",
-              "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 70,
-              "bWins": 49,
-              "draws": 1,
-              "aFirstWinRate": 0.65,
-              "aSecondWinRate": 0.5167,
-              "aSeatSwing": 0.1333
-            },
-            {
               "a": "algo_prism@v1",
               "b": "algo_random-sim@v2",
-              "games": 120,
-              "aWins": 120,
+              "games": 144,
+              "aWins": 144,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -63805,31 +63859,31 @@
             {
               "a": "algo_prism@v1",
               "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 118,
+              "games": 144,
+              "aWins": 142,
               "bWins": 2,
               "draws": 0,
               "aFirstWinRate": 1,
-              "aSecondWinRate": 0.9667,
-              "aSeatSwing": 0.0333
+              "aSecondWinRate": 0.9722,
+              "aSeatSwing": 0.0278
             },
             {
               "a": "algo_prism@v1",
               "b": "algo_tempo-weave@v1",
-              "games": 120,
-              "aWins": 16,
-              "bWins": 104,
+              "games": 144,
+              "aWins": 25,
+              "bWins": 119,
               "draws": 0,
-              "aFirstWinRate": 0.1167,
-              "aSecondWinRate": 0.15,
-              "aSeatSwing": -0.0333
+              "aFirstWinRate": 0.1944,
+              "aSecondWinRate": 0.1528,
+              "aSeatSwing": 0.0417
             },
             {
               "a": "algo_random-sim@v2",
               "b": "algo_tempo-weave@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 0,
-              "bWins": 120,
+              "bWins": 144,
               "draws": 0,
               "aFirstWinRate": 0,
               "aSecondWinRate": 0,
@@ -63838,23 +63892,937 @@
             {
               "a": "algo_random-sim@v2",
               "b": "algo_tempo@v1",
-              "games": 120,
+              "games": 144,
               "aWins": 4,
-              "bWins": 116,
+              "bWins": 140,
               "draws": 0,
-              "aFirstWinRate": 0.0333,
-              "aSecondWinRate": 0.0333,
+              "aFirstWinRate": 0.0278,
+              "aSecondWinRate": 0.0278,
               "aSeatSwing": 0
             },
             {
               "a": "algo_tempo-weave@v1",
               "b": "algo_tempo@v1",
-              "games": 120,
-              "aWins": 118,
+              "games": 144,
+              "aWins": 142,
               "bWins": 2,
               "draws": 0,
-              "aFirstWinRate": 0.9833,
-              "aSecondWinRate": 0.9833,
+              "aFirstWinRate": 0.9861,
+              "aSecondWinRate": 0.9861,
+              "aSeatSwing": 0
+            }
+          ]
+        },
+        "dual-lanes": {
+          "overview": {
+            "games": 672,
+            "pairCount": 28,
+            "draws": 0,
+            "drawRate": 0,
+            "avgRounds": 13.06,
+            "firstSeatWinRate": 0.5164
+          },
+          "models": [
+            {
+              "id": "algo_dest-prob@v2",
+              "rating": 1396,
+              "ratingLo": 1342,
+              "ratingHi": 1446,
+              "wilson": 0.3448,
+              "games": 168,
+              "wins": 70,
+              "losses": 98,
+              "draws": 0,
+              "winRate": 0.4167,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.3929
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.4405
+              },
+              "avgRounds": 13.61,
+              "avgDecisionMs": 5.29,
+              "vs": {
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 22,
+                  "draws": 0,
+                  "winRate": 0.9167
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 5,
+                  "draws": 0,
+                  "winRate": 0.2083
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 19,
+                  "draws": 0,
+                  "winRate": 0.7917
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 70,
+                  "draws": 0,
+                  "winRate": 0.4167
+                }
+              }
+            },
+            {
+              "id": "algo_horizon@v1",
+              "rating": 2125,
+              "ratingLo": 2063,
+              "ratingHi": 2210,
+              "wilson": 0.8793,
+              "games": 168,
+              "wins": 156,
+              "losses": 12,
+              "draws": 0,
+              "winRate": 0.9286,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.9405
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.9167
+              },
+              "avgRounds": 14.09,
+              "avgDecisionMs": 22.61,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 20,
+                  "draws": 0,
+                  "winRate": 0.8333
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 16,
+                  "draws": 0,
+                  "winRate": 0.6667
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 156,
+                  "draws": 0,
+                  "winRate": 0.9286
+                }
+              }
+            },
+            {
+              "id": "algo_kriegspiel@v2",
+              "rating": 1566,
+              "ratingLo": 1510,
+              "ratingHi": 1622,
+              "wilson": 0.4662,
+              "games": 168,
+              "wins": 91,
+              "losses": 77,
+              "draws": 0,
+              "winRate": 0.5417,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.5595
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.5238
+              },
+              "avgRounds": 13.52,
+              "avgDecisionMs": 55.48,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 19,
+                  "draws": 0,
+                  "winRate": 0.7917
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 0,
+                  "winRate": 0.0833
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 22,
+                  "draws": 0,
+                  "winRate": 0.9167
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 91,
+                  "draws": 0,
+                  "winRate": 0.5417
+                }
+              }
+            },
+            {
+              "id": "algo_matrix-eq@v2",
+              "rating": 1156,
+              "ratingLo": 1094,
+              "ratingHi": 1205,
+              "wilson": 0.18,
+              "games": 168,
+              "wins": 40,
+              "losses": 128,
+              "draws": 0,
+              "winRate": 0.2381,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.2619
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.2143
+              },
+              "avgRounds": 13.28,
+              "avgDecisionMs": 5.03,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 0,
+                  "winRate": 0.0833
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 14,
+                  "draws": 0,
+                  "winRate": 0.5833
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 40,
+                  "draws": 0,
+                  "winRate": 0.2381
+                }
+              }
+            },
+            {
+              "id": "algo_prism@v1",
+              "rating": 1907,
+              "ratingLo": 1848,
+              "ratingHi": 1968,
+              "wilson": 0.7112,
+              "games": 168,
+              "wins": 131,
+              "losses": 37,
+              "draws": 0,
+              "winRate": 0.7798,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.8095
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.75
+              },
+              "avgRounds": 12.4,
+              "avgDecisionMs": 164.34,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 4,
+                  "draws": 0,
+                  "winRate": 0.1667
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 22,
+                  "draws": 0,
+                  "winRate": 0.9167
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 9,
+                  "draws": 0,
+                  "winRate": 0.375
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 131,
+                  "draws": 0,
+                  "winRate": 0.7798
+                }
+              }
+            },
+            {
+              "id": "algo_random-sim@v2",
+              "rating": 677,
+              "ratingLo": 637,
+              "ratingHi": 701,
+              "wilson": 0,
+              "games": 168,
+              "wins": 0,
+              "losses": 168,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0
+              },
+              "avgRounds": 12.97,
+              "avgDecisionMs": 0.79,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_tempo-weave@v1",
+              "rating": 2007,
+              "ratingLo": 1940,
+              "ratingHi": 2086,
+              "wilson": 0.7896,
+              "games": 168,
+              "wins": 143,
+              "losses": 25,
+              "draws": 0,
+              "winRate": 0.8512,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.9048
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.7976
+              },
+              "avgRounds": 10.84,
+              "avgDecisionMs": 49.07,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 8,
+                  "draws": 0,
+                  "winRate": 0.3333
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 15,
+                  "draws": 0,
+                  "winRate": 0.625
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 143,
+                  "draws": 0,
+                  "winRate": 0.8512
+                }
+              }
+            },
+            {
+              "id": "algo_tempo@v1",
+              "rating": 1165,
+              "ratingLo": 1095,
+              "ratingHi": 1223,
+              "wilson": 0.1853,
+              "games": 168,
+              "wins": 41,
+              "losses": 127,
+              "draws": 0,
+              "winRate": 0.244,
+              "firstSeat": {
+                "games": 84,
+                "winRate": 0.2619
+              },
+              "secondSeat": {
+                "games": 84,
+                "winRate": 0.2262
+              },
+              "avgRounds": 13.73,
+              "avgDecisionMs": 1.04,
+              "vs": {
+                "algo_dest-prob@v2": {
+                  "games": 24,
+                  "wins": 5,
+                  "draws": 0,
+                  "winRate": 0.2083
+                },
+                "algo_horizon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_kriegspiel@v2": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 0,
+                  "winRate": 0.0833
+                },
+                "algo_matrix-eq@v2": {
+                  "games": 24,
+                  "wins": 10,
+                  "draws": 0,
+                  "winRate": 0.4167
+                },
+                "algo_prism@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-sim@v2": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_tempo-weave@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 168,
+                  "wins": 41,
+                  "draws": 0,
+                  "winRate": 0.244
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_matrix-eq@v2",
+              "games": 24,
+              "aWins": 22,
+              "bWins": 2,
+              "draws": 0,
+              "aFirstWinRate": 0.9167,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_horizon@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_kriegspiel@v2",
+              "games": 24,
+              "aWins": 5,
+              "bWins": 19,
+              "draws": 0,
+              "aFirstWinRate": 0.1667,
+              "aSecondWinRate": 0.25,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_prism@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_random-sim@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_dest-prob@v2",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 19,
+              "bWins": 5,
+              "draws": 0,
+              "aFirstWinRate": 0.6667,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": -0.25
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_kriegspiel@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_matrix-eq@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_prism@v1",
+              "games": 24,
+              "aWins": 20,
+              "bWins": 4,
+              "draws": 0,
+              "aFirstWinRate": 0.75,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": -0.1667
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_random-sim@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 16,
+              "bWins": 8,
+              "draws": 0,
+              "aFirstWinRate": 0.8333,
+              "aSecondWinRate": 0.5,
+              "aSeatSwing": 0.3333
+            },
+            {
+              "a": "algo_horizon@v1",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_matrix-eq@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_prism@v1",
+              "games": 24,
+              "aWins": 2,
+              "bWins": 22,
+              "draws": 0,
+              "aFirstWinRate": 0.1667,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0.1667
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_random-sim@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_kriegspiel@v2",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 22,
+              "bWins": 2,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 0.8333,
+              "aSeatSwing": 0.1667
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_random-sim@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_prism@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_matrix-eq@v2",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 14,
+              "bWins": 10,
+              "draws": 0,
+              "aFirstWinRate": 0.75,
+              "aSecondWinRate": 0.4167,
+              "aSeatSwing": 0.3333
+            },
+            {
+              "a": "algo_prism@v1",
+              "b": "algo_random-sim@v2",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_prism@v1",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 9,
+              "bWins": 15,
+              "draws": 0,
+              "aFirstWinRate": 0.5833,
+              "aSecondWinRate": 0.1667,
+              "aSeatSwing": 0.4167
+            },
+            {
+              "a": "algo_prism@v1",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-sim@v2",
+              "b": "algo_tempo-weave@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-sim@v2",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_tempo-weave@v1",
+              "b": "algo_tempo@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
               "aSeatSwing": 0
             }
           ]
@@ -68435,63 +69403,63 @@
       "id": "royale",
       "label": "歼灭+同时",
       "rulesKey": "simultaneous+annihilation",
-      "games": 960,
+      "games": 1200,
       "maps": {
         "all": {
           "overview": {
-            "games": 960,
+            "games": 1200,
             "pairCount": 10,
-            "draws": 28,
-            "drawRate": 0.0292,
-            "avgRounds": 15.55,
-            "firstSeatWinRate": 0.4979
+            "draws": 31,
+            "drawRate": 0.0258,
+            "avgRounds": 15.34,
+            "firstSeatWinRate": 0.4967
           },
           "models": [
             {
               "id": "algo_apex@v1",
-              "rating": 2009,
-              "ratingLo": 1900,
-              "ratingHi": 1973,
-              "wilson": 0.8773,
-              "games": 384,
-              "wins": 339,
-              "losses": 24,
-              "draws": 21,
-              "winRate": 0.8828,
+              "rating": 2034,
+              "ratingLo": 1912,
+              "ratingHi": 1979,
+              "wilson": 0.885,
+              "games": 480,
+              "wins": 427,
+              "losses": 30,
+              "draws": 23,
+              "winRate": 0.8896,
               "firstSeat": {
-                "games": 192,
-                "winRate": 0.9063
+                "games": 240,
+                "winRate": 0.9083
               },
               "secondSeat": {
-                "games": 192,
-                "winRate": 0.8594
+                "games": 240,
+                "winRate": 0.8708
               },
-              "avgRounds": 16.08,
-              "avgDecisionMs": 32.28,
+              "avgRounds": 15.65,
+              "avgDecisionMs": 28.34,
               "vs": {
                 "algo_ark@v1": {
-                  "games": 96,
-                  "wins": 66,
-                  "draws": 15,
-                  "winRate": 0.7656
+                  "games": 120,
+                  "wins": 82,
+                  "draws": 17,
+                  "winRate": 0.7542
                 },
                 "algo_echelon@v1": {
-                  "games": 96,
-                  "wins": 89,
+                  "games": 120,
+                  "wins": 113,
                   "draws": 5,
-                  "winRate": 0.9531
+                  "winRate": 0.9625
                 },
                 "algo_random-royale@v1": {
-                  "games": 96,
-                  "wins": 96,
+                  "games": 120,
+                  "wins": 120,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_bastion@v1": {
-                  "games": 96,
-                  "wins": 88,
+                  "games": 120,
+                  "wins": 112,
                   "draws": 1,
-                  "winRate": 0.9219
+                  "winRate": 0.9375
                 }
               },
               "perMap": {
@@ -68518,54 +69486,60 @@
                   "wins": 96,
                   "draws": 0,
                   "winRate": 1
+                },
+                "trench-run": {
+                  "games": 96,
+                  "wins": 88,
+                  "draws": 2,
+                  "winRate": 0.9271
                 }
               }
             },
             {
               "id": "algo_ark@v1",
-              "rating": 1850,
-              "ratingLo": 1765,
-              "ratingHi": 1816,
-              "wilson": 0.7276,
-              "games": 384,
-              "wins": 288,
-              "losses": 79,
-              "draws": 17,
-              "winRate": 0.75,
+              "rating": 1876,
+              "ratingLo": 1782,
+              "ratingHi": 1826,
+              "wilson": 0.7432,
+              "games": 480,
+              "wins": 366,
+              "losses": 95,
+              "draws": 19,
+              "winRate": 0.7625,
               "firstSeat": {
-                "games": 192,
+                "games": 240,
                 "winRate": 0.8125
               },
               "secondSeat": {
-                "games": 192,
-                "winRate": 0.6875
+                "games": 240,
+                "winRate": 0.7125
               },
-              "avgRounds": 14.92,
-              "avgDecisionMs": 6.58,
+              "avgRounds": 14.87,
+              "avgDecisionMs": 5.75,
               "vs": {
                 "algo_echelon@v1": {
-                  "games": 96,
-                  "wins": 93,
+                  "games": 120,
+                  "wins": 117,
                   "draws": 2,
-                  "winRate": 0.9792
+                  "winRate": 0.9833
                 },
                 "algo_apex@v1": {
-                  "games": 96,
-                  "wins": 15,
-                  "draws": 15,
-                  "winRate": 0.2344
+                  "games": 120,
+                  "wins": 21,
+                  "draws": 17,
+                  "winRate": 0.2458
                 },
                 "algo_random-royale@v1": {
-                  "games": 96,
-                  "wins": 96,
+                  "games": 120,
+                  "wins": 120,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_bastion@v1": {
-                  "games": 96,
-                  "wins": 84,
+                  "games": 120,
+                  "wins": 108,
                   "draws": 0,
-                  "winRate": 0.875
+                  "winRate": 0.9
                 }
               },
               "perMap": {
@@ -68592,54 +69566,60 @@
                   "wins": 72,
                   "draws": 0,
                   "winRate": 0.75
+                },
+                "trench-run": {
+                  "games": 96,
+                  "wins": 78,
+                  "draws": 2,
+                  "winRate": 0.8229
                 }
               }
             },
             {
               "id": "algo_bastion@v1",
-              "rating": 1537,
-              "ratingLo": 1483,
-              "ratingHi": 1539,
-              "wilson": 0.4245,
-              "games": 384,
-              "wins": 179,
-              "losses": 199,
-              "draws": 6,
-              "winRate": 0.4661,
+              "rating": 1500,
+              "ratingLo": 1451,
+              "ratingHi": 1502,
+              "wilson": 0.3969,
+              "games": 480,
+              "wins": 208,
+              "losses": 265,
+              "draws": 7,
+              "winRate": 0.4333,
               "firstSeat": {
-                "games": 192,
-                "winRate": 0.4792
+                "games": 240,
+                "winRate": 0.4417
               },
               "secondSeat": {
-                "games": 192,
-                "winRate": 0.4531
+                "games": 240,
+                "winRate": 0.425
               },
-              "avgRounds": 15.5,
-              "avgDecisionMs": 13.54,
+              "avgRounds": 15.51,
+              "avgDecisionMs": 11.73,
               "vs": {
                 "algo_echelon@v1": {
-                  "games": 96,
-                  "wins": 65,
-                  "draws": 5,
-                  "winRate": 0.7031
+                  "games": 120,
+                  "wins": 70,
+                  "draws": 6,
+                  "winRate": 0.6083
                 },
                 "algo_ark@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 12,
                   "draws": 0,
-                  "winRate": 0.125
+                  "winRate": 0.1
                 },
                 "algo_random-royale@v1": {
-                  "games": 96,
-                  "wins": 95,
+                  "games": 120,
+                  "wins": 119,
                   "draws": 0,
-                  "winRate": 0.9896
+                  "winRate": 0.9917
                 },
                 "algo_apex@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 7,
                   "draws": 1,
-                  "winRate": 0.0781
+                  "winRate": 0.0625
                 }
               },
               "perMap": {
@@ -68666,54 +69646,60 @@
                   "wins": 48,
                   "draws": 0,
                   "winRate": 0.5
+                },
+                "trench-run": {
+                  "games": 96,
+                  "wins": 29,
+                  "draws": 1,
+                  "winRate": 0.3073
                 }
               }
             },
             {
               "id": "algo_echelon@v1",
-              "rating": 1389,
-              "ratingLo": 1351,
-              "ratingHi": 1405,
-              "wilson": 0.2955,
-              "games": 384,
-              "wins": 125,
-              "losses": 247,
-              "draws": 12,
-              "winRate": 0.3255,
+              "rating": 1411,
+              "ratingLo": 1374,
+              "ratingHi": 1417,
+              "wilson": 0.3197,
+              "games": 480,
+              "wins": 167,
+              "losses": 300,
+              "draws": 13,
+              "winRate": 0.3479,
               "firstSeat": {
-                "games": 192,
-                "winRate": 0.2917
+                "games": 240,
+                "winRate": 0.3208
               },
               "secondSeat": {
-                "games": 192,
-                "winRate": 0.3594
+                "games": 240,
+                "winRate": 0.375
               },
-              "avgRounds": 18.17,
-              "avgDecisionMs": 5.23,
+              "avgRounds": 17.67,
+              "avgDecisionMs": 4.51,
               "vs": {
                 "algo_ark@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 1,
                   "draws": 2,
-                  "winRate": 0.0208
+                  "winRate": 0.0167
                 },
                 "algo_apex@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 2,
                   "draws": 5,
-                  "winRate": 0.0469
+                  "winRate": 0.0375
                 },
                 "algo_random-royale@v1": {
-                  "games": 96,
-                  "wins": 96,
+                  "games": 120,
+                  "wins": 120,
                   "draws": 0,
                   "winRate": 1
                 },
                 "algo_bastion@v1": {
-                  "games": 96,
-                  "wins": 26,
-                  "draws": 5,
-                  "winRate": 0.2969
+                  "games": 120,
+                  "wins": 44,
+                  "draws": 6,
+                  "winRate": 0.3917
                 }
               },
               "perMap": {
@@ -68740,54 +69726,60 @@
                   "wins": 24,
                   "draws": 0,
                   "winRate": 0.25
+                },
+                "trench-run": {
+                  "games": 96,
+                  "wins": 42,
+                  "draws": 1,
+                  "winRate": 0.4427
                 }
               }
             },
             {
               "id": "algo_random-royale@v1",
-              "rating": 715,
-              "ratingLo": 857,
-              "ratingHi": 924,
-              "wilson": 0.0005,
-              "games": 384,
+              "rating": 679,
+              "ratingLo": 858,
+              "ratingHi": 910,
+              "wilson": 0.0004,
+              "games": 480,
               "wins": 1,
-              "losses": 383,
+              "losses": 479,
               "draws": 0,
-              "winRate": 0.0026,
+              "winRate": 0.0021,
               "firstSeat": {
-                "games": 192,
+                "games": 240,
                 "winRate": 0
               },
               "secondSeat": {
-                "games": 192,
-                "winRate": 0.0052
+                "games": 240,
+                "winRate": 0.0042
               },
-              "avgRounds": 13.09,
-              "avgDecisionMs": 2.32,
+              "avgRounds": 13.03,
+              "avgDecisionMs": 2.03,
               "vs": {
                 "algo_echelon@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_apex@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_ark@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
                 },
                 "algo_bastion@v1": {
-                  "games": 96,
+                  "games": 120,
                   "wins": 1,
                   "draws": 0,
-                  "winRate": 0.0104
+                  "winRate": 0.0083
                 }
               },
               "perMap": {
@@ -68814,6 +69806,12 @@
                   "wins": 0,
                   "draws": 0,
                   "winRate": 0
+                },
+                "trench-run": {
+                  "games": 96,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
                 }
               }
             }
@@ -68822,30 +69820,30 @@
             {
               "a": "algo_apex@v1",
               "b": "algo_ark@v1",
-              "games": 96,
-              "aWins": 66,
-              "bWins": 15,
-              "draws": 15,
-              "aFirstWinRate": 0.7083,
+              "games": 120,
+              "aWins": 82,
+              "bWins": 21,
+              "draws": 17,
+              "aFirstWinRate": 0.7,
               "aSecondWinRate": 0.6667,
-              "aSeatSwing": 0.0417
+              "aSeatSwing": 0.0333
             },
             {
               "a": "algo_apex@v1",
               "b": "algo_echelon@v1",
-              "games": 96,
-              "aWins": 89,
+              "games": 120,
+              "aWins": 113,
               "bWins": 2,
               "draws": 5,
-              "aFirstWinRate": 0.9375,
-              "aSecondWinRate": 0.9167,
-              "aSeatSwing": 0.0208
+              "aFirstWinRate": 0.95,
+              "aSecondWinRate": 0.9333,
+              "aSeatSwing": 0.0167
             },
             {
               "a": "algo_apex@v1",
               "b": "algo_random-royale@v1",
-              "games": 96,
-              "aWins": 96,
+              "games": 120,
+              "aWins": 120,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -68855,30 +69853,30 @@
             {
               "a": "algo_apex@v1",
               "b": "algo_bastion@v1",
-              "games": 96,
-              "aWins": 88,
+              "games": 120,
+              "aWins": 112,
               "bWins": 7,
               "draws": 1,
-              "aFirstWinRate": 0.9792,
-              "aSecondWinRate": 0.8542,
-              "aSeatSwing": 0.125
+              "aFirstWinRate": 0.9833,
+              "aSecondWinRate": 0.8833,
+              "aSeatSwing": 0.1
             },
             {
               "a": "algo_ark@v1",
               "b": "algo_echelon@v1",
-              "games": 96,
-              "aWins": 93,
+              "games": 120,
+              "aWins": 117,
               "bWins": 1,
               "draws": 2,
-              "aFirstWinRate": 0.9583,
-              "aSecondWinRate": 0.9792,
-              "aSeatSwing": -0.0208
+              "aFirstWinRate": 0.9667,
+              "aSecondWinRate": 0.9833,
+              "aSeatSwing": -0.0167
             },
             {
               "a": "algo_ark@v1",
               "b": "algo_random-royale@v1",
-              "games": 96,
-              "aWins": 96,
+              "games": 120,
+              "aWins": 120,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -68888,41 +69886,41 @@
             {
               "a": "algo_ark@v1",
               "b": "algo_bastion@v1",
-              "games": 96,
-              "aWins": 84,
+              "games": 120,
+              "aWins": 108,
               "bWins": 12,
               "draws": 0,
               "aFirstWinRate": 1,
-              "aSecondWinRate": 0.75,
-              "aSeatSwing": 0.25
+              "aSecondWinRate": 0.8,
+              "aSeatSwing": 0.2
             },
             {
               "a": "algo_bastion@v1",
               "b": "algo_echelon@v1",
-              "games": 96,
-              "aWins": 65,
-              "bWins": 26,
-              "draws": 5,
-              "aFirstWinRate": 0.5417,
-              "aSecondWinRate": 0.8125,
-              "aSeatSwing": -0.2708
+              "games": 120,
+              "aWins": 70,
+              "bWins": 44,
+              "draws": 6,
+              "aFirstWinRate": 0.4667,
+              "aSecondWinRate": 0.7,
+              "aSeatSwing": -0.2333
             },
             {
               "a": "algo_bastion@v1",
               "b": "algo_random-royale@v1",
-              "games": 96,
-              "aWins": 95,
+              "games": 120,
+              "aWins": 119,
               "bWins": 1,
               "draws": 0,
-              "aFirstWinRate": 0.9792,
+              "aFirstWinRate": 0.9833,
               "aSecondWinRate": 1,
-              "aSeatSwing": -0.0208
+              "aSeatSwing": -0.0167
             },
             {
               "a": "algo_echelon@v1",
               "b": "algo_random-royale@v1",
-              "games": 96,
-              "aWins": 96,
+              "games": 120,
+              "aWins": 120,
               "bWins": 0,
               "draws": 0,
               "aFirstWinRate": 1,
@@ -70526,6 +71524,410 @@
             {
               "a": "algo_bastion@v1",
               "b": "algo_echelon@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_echelon@v1",
+              "b": "algo_random-royale@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            }
+          ]
+        },
+        "trench-run": {
+          "overview": {
+            "games": 240,
+            "pairCount": 10,
+            "draws": 3,
+            "drawRate": 0.0125,
+            "avgRounds": 14.52,
+            "firstSeatWinRate": 0.4917
+          },
+          "models": [
+            {
+              "id": "algo_apex@v1",
+              "rating": 2061,
+              "ratingLo": 1991,
+              "ratingHi": 2149,
+              "wilson": 0.8571,
+              "games": 96,
+              "wins": 88,
+              "losses": 6,
+              "draws": 2,
+              "winRate": 0.9167,
+              "firstSeat": {
+                "games": 48,
+                "winRate": 0.9167
+              },
+              "secondSeat": {
+                "games": 48,
+                "winRate": 0.9167
+              },
+              "avgRounds": 13.95,
+              "avgDecisionMs": 9.93,
+              "vs": {
+                "algo_random-royale@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_echelon@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_bastion@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_ark@v1": {
+                  "games": 24,
+                  "wins": 16,
+                  "draws": 2,
+                  "winRate": 0.7083
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 96,
+                  "wins": 88,
+                  "draws": 2,
+                  "winRate": 0.9271
+                }
+              }
+            },
+            {
+              "id": "algo_ark@v1",
+              "rating": 1931,
+              "ratingLo": 1884,
+              "ratingHi": 1980,
+              "wilson": 0.7346,
+              "games": 96,
+              "wins": 78,
+              "losses": 16,
+              "draws": 2,
+              "winRate": 0.8125,
+              "firstSeat": {
+                "games": 48,
+                "winRate": 0.8125
+              },
+              "secondSeat": {
+                "games": 48,
+                "winRate": 0.8125
+              },
+              "avgRounds": 14.66,
+              "avgDecisionMs": 2.37,
+              "vs": {
+                "algo_apex@v1": {
+                  "games": 24,
+                  "wins": 6,
+                  "draws": 2,
+                  "winRate": 0.2917
+                },
+                "algo_bastion@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_echelon@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-royale@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 96,
+                  "wins": 78,
+                  "draws": 2,
+                  "winRate": 0.8229
+                }
+              }
+            },
+            {
+              "id": "algo_bastion@v1",
+              "rating": 1279,
+              "ratingLo": 1213,
+              "ratingHi": 1335,
+              "wilson": 0.2239,
+              "games": 96,
+              "wins": 29,
+              "losses": 66,
+              "draws": 1,
+              "winRate": 0.3021,
+              "firstSeat": {
+                "games": 48,
+                "winRate": 0.2917
+              },
+              "secondSeat": {
+                "games": 48,
+                "winRate": 0.3125
+              },
+              "avgRounds": 15.54,
+              "avgDecisionMs": 3.8,
+              "vs": {
+                "algo_apex@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_ark@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_echelon@v1": {
+                  "games": 24,
+                  "wins": 5,
+                  "draws": 1,
+                  "winRate": 0.2292
+                },
+                "algo_random-royale@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 96,
+                  "wins": 29,
+                  "draws": 1,
+                  "winRate": 0.3073
+                }
+              }
+            },
+            {
+              "id": "algo_echelon@v1",
+              "rating": 1442,
+              "ratingLo": 1394,
+              "ratingHi": 1492,
+              "wilson": 0.3475,
+              "games": 96,
+              "wins": 42,
+              "losses": 53,
+              "draws": 1,
+              "winRate": 0.4375,
+              "firstSeat": {
+                "games": 48,
+                "winRate": 0.4375
+              },
+              "secondSeat": {
+                "games": 48,
+                "winRate": 0.4375
+              },
+              "avgRounds": 15.67,
+              "avgDecisionMs": 1.5,
+              "vs": {
+                "algo_apex@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_ark@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_bastion@v1": {
+                  "games": 24,
+                  "wins": 18,
+                  "draws": 1,
+                  "winRate": 0.7708
+                },
+                "algo_random-royale@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 96,
+                  "wins": 42,
+                  "draws": 1,
+                  "winRate": 0.4427
+                }
+              }
+            },
+            {
+              "id": "algo_random-royale@v1",
+              "rating": 787,
+              "ratingLo": 750,
+              "ratingHi": 806,
+              "wilson": 0,
+              "games": 96,
+              "wins": 0,
+              "losses": 96,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 48,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 48,
+                "winRate": 0
+              },
+              "avgRounds": 12.77,
+              "avgDecisionMs": 0.65,
+              "vs": {
+                "algo_apex@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_ark@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_bastion@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_echelon@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 96,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_apex@v1",
+              "b": "algo_random-royale@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_apex@v1",
+              "b": "algo_echelon@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_apex@v1",
+              "b": "algo_bastion@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_apex@v1",
+              "b": "algo_ark@v1",
+              "games": 24,
+              "aWins": 16,
+              "bWins": 6,
+              "draws": 2,
+              "aFirstWinRate": 0.6667,
+              "aSecondWinRate": 0.6667,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_ark@v1",
+              "b": "algo_bastion@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_ark@v1",
+              "b": "algo_echelon@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_ark@v1",
+              "b": "algo_random-royale@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_bastion@v1",
+              "b": "algo_echelon@v1",
+              "games": 24,
+              "aWins": 5,
+              "bWins": 18,
+              "draws": 1,
+              "aFirstWinRate": 0.1667,
+              "aSecondWinRate": 0.25,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_bastion@v1",
+              "b": "algo_random-royale@v1",
               "games": 24,
               "aWins": 24,
               "bWins": 0,

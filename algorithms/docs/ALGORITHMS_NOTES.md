@@ -12,8 +12,8 @@
 |---|---|
 | 代码版本 | 4.0.1 |
 | 标准图池 | `default` / `breach` / `danger-close` / `dual-lanes` / `multiplayer-ring` / `whirlpool` |
-| 同时回合图 | `standoff` / `molten-throne` / `mistpine` / `longbow-gallery` |
-| 大逃杀图 | `snowflake` / `narrow-road` / `mirror-lake`（内置基线：`random-royale`；强度算法：`echelon` / `apex` / `ark` / `bastion`） |
+| 同时回合图 | `standoff` / `molten-throne` / `mistpine` / `longbow-gallery`，另有多模式图 `dual-lanes` 的 simultaneous 变体（4.1.10 起进竞技场同时池） |
+| 大逃杀图 | `snowflake` / `narrow-road` / `mirror-lake`，另有多模式图 `trench-run` 的 royale 变体（4.1.10 起进竞技场歼灭+同时池；内置基线：`random-royale`；强度算法：`echelon` / `apex` / `ark` / `bastion`） |
 | 歼灭图 | `artillery-zone` / `trench-run`（内置基线：`random-annihilation`；强度算法：`shrinkroll` / `vortex` / `crucible` / `sovereign`） |
 | 迷雾图 | `fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），另有多模式图 `dual-lanes` 与 `trench-run` 的 fog 变体（各 2 人；`trench-run` fog 自 4.1.10 起进入 `script/fog-selfplay.mjs` 默认图池）（基线：`fog-scout`；fog 不进竞技场/统计/RL，无强度榜） |
 | 同时回合规则 | 3.8.0 起按行动点**分步结算**，不是“一单位一轮一动作” |

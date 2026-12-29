@@ -246,29 +246,30 @@ describe('local engine worker three-player standard games', () => {
   });
 });
 
-describe('local engine worker simultaneous mode', () => {
-  interface PlanState {
-    config: { mode: string };
-    phase: string;
-    turn: { roundNumber: number };
-    plan: { committed: string[]; queues: Record<string, unknown[]>; myQueue?: unknown[] } | null;
-  }
+interface PlanState {
+  config: { mode: string };
+  phase: string;
+  turn: { roundNumber: number };
+  plan: { committed: string[]; queues: Record<string, unknown[]>; myQueue?: unknown[] } | null;
+}
 
-  async function planAndCommit(seat: string, algorithm = 'random-sim'): Promise<PlanState> {
-    for (let step = 0; step < 40; step++) {
-      const result = await handleCommand({ cmd: 'decide', owner: seat, algorithm }) as DecideResult;
-      if (result.endTurn) {
-        return await handleCommand({ cmd: 'apply', owner: seat, action: { type: 'end_turn' } }) as PlanState;
-      }
-      if (!result.action) throw new Error('decide returned neither action nor endTurn');
-      // 中间状态无人读取，只为推进 worker；最终状态由 end_turn 分支返回。
-      await handleCommand({
-        cmd: 'apply', owner: seat, action: { type: result.action.type, ...result.action.payload },
-      });
+/** 让一个座位用指定算法排满一轮计划并提交，返回提交后的状态。 */
+async function planAndCommit(seat: string, algorithm = 'random-sim'): Promise<PlanState> {
+  for (let step = 0; step < 40; step++) {
+    const result = await handleCommand({ cmd: 'decide', owner: seat, algorithm }) as DecideResult;
+    if (result.endTurn) {
+      return await handleCommand({ cmd: 'apply', owner: seat, action: { type: 'end_turn' } }) as PlanState;
     }
-    throw new Error(`${seat} did not commit within 40 actions`);
+    if (!result.action) throw new Error('decide returned neither action nor endTurn');
+    // 中间状态无人读取，只为推进 worker；最终状态由 end_turn 分支返回。
+    await handleCommand({
+      cmd: 'apply', owner: seat, action: { type: result.action.type, ...result.action.payload },
+    });
   }
+  throw new Error(`${seat} did not commit within 40 actions`);
+}
 
+describe('local engine worker simultaneous mode', () => {
   it('accepts simultaneous maps and resolves a round after both seats commit', async () => {
     const initial = await handleCommand({ cmd: 'reset', mapId: 'standoff' }) as PlanState;
     expect(initial.config.mode).toBe('simultaneous');
@@ -318,6 +319,89 @@ describe('local engine worker simultaneous mode', () => {
     // 同时算法同样不能跨到歼灭+同时。
     await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
       .rejects.toThrow('mode');
+  });
+});
+
+describe('local engine worker multi-mode map variants', () => {
+  // 多模式图（supportedModes）进竞技场时按变体评估：round_robin 给 evaluate_cross 带 --mode，
+  // 最终落到 reset 的 mode 字段。不传时仍是地图默认模式，历史评估的 reset 命令逐字不变。
+  interface VariantState extends WorkerState {
+    rules: { turn: string; elim: string; fog: boolean };
+    turn: { roundNumber: number; currentPlayerId: string | null };
+    plan: PlanState['plan'];
+  }
+
+  it('builds the trench-run royale variant with its own unit and economy overrides', async () => {
+    const royale = await handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'royale' }) as VariantState;
+    expect(royale.mapId).toBe('trench-run');
+    expect(royale.config.mode).toBe('royale');
+    expect(royale.rules).toEqual({ turn: 'simultaneous', elim: 'annihilation', fog: false });
+    expect(royale.phase).toBe('active');
+    // 歼灭系规则不建总部；同时回合没有先手位置，贴目随变体移除。
+    expect(royale.headquarters).toEqual({});
+    expect(royale.config.balance).not.toHaveProperty('komi');
+    expect(royale.config.balance).toMatchObject({ actionsPerTurn: 5, maxTurns: 22 });
+    expect(royale.config.units.infantry).toMatchObject({
+      attackRange: 2, attackShape: { type: 'line', length: 2 },
+    });
+    expect(royale.plan).toMatchObject({ queues: {}, committed: [] });
+    expect(royale.turn.currentPlayerId).toBeNull();
+  });
+
+  it('keeps the default mode when no mode is requested, byte-identical to an explicit default', async () => {
+    const implicit = await handleCommand({ cmd: 'reset', mapId: 'trench-run' }) as VariantState;
+    const explicit = await handleCommand({
+      cmd: 'reset', mapId: 'trench-run', mode: 'annihilation',
+    }) as VariantState;
+    expect(implicit.config.mode).toBe('annihilation');
+    expect(implicit.rules).toEqual({ turn: 'sequential', elim: 'annihilation', fog: false });
+    expect(implicit.config.balance.komi).toEqual({ supplies: 12 });
+    expect(implicit.plan).toBeNull();
+    expect(mapFingerprint(explicit)).toBe(mapFingerprint(implicit));
+  });
+
+  it('runs the dual-lanes simultaneous variant through the plan loop', async () => {
+    const initial = await handleCommand({ cmd: 'reset', mapId: 'dual-lanes', mode: 'simultaneous' }) as VariantState;
+    expect(initial.config.mode).toBe('simultaneous');
+    expect(Object.keys(initial.headquarters)).toEqual(['player_a', 'player_b']);
+    expect(initial.config.balance).not.toHaveProperty('komi');
+
+    // 同时算法按变体规则入队，全员提交后引擎结算下一轮。
+    await planAndCommit('player_a');
+    const resolved = await planAndCommit('player_b');
+    expect(resolved.phase === 'game_over' || resolved.turn.roundNumber > 1).toBe(true);
+  });
+
+  it('lets the mode-matching algorithm play the variant and keeps other modes out', async () => {
+    await handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'royale' });
+    // 顺序歼灭与同时回合算法都不能坐进歼灭+同时的变体对局。
+    await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-annihilation' }))
+      .rejects.toThrow('mode');
+    await expect(handleCommand({ cmd: 'decide', owner: 'player_a', algorithm: 'random-sim' }))
+      .rejects.toThrow('mode');
+    await planAndCommit('player_a', 'random-royale');
+  });
+
+  it('rejects undeclared modes, malformed values and modes that contradict a random map id', async () => {
+    // 未在 supportedModes 声明的组合直接报错，而不是静默回落到默认模式。
+    await expect(handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'simultaneous' }))
+      .rejects.toThrow('does not support mode "simultaneous"');
+    await expect(handleCommand({ cmd: 'reset', mapId: 'snowflake', mode: 'royale' }))
+      .resolves.toBeTruthy();
+    await expect(handleCommand({ cmd: 'reset', mapId: 'snowflake', mode: 'annihilation' }))
+      .rejects.toThrow('does not support mode');
+    // 写错的模式名不能被当成默认模式跑。
+    for (const mode of ['bogus', 3, '']) {
+      await expect(handleCommand({ cmd: 'reset', mapId: 'trench-run', mode })).rejects.toThrow('mode must be');
+    }
+    // 随机图的模式由虚拟 id 决定。
+    await expect(handleCommand({ cmd: 'reset', mapId: 'random-royale', random: { seed: 'x' }, mode: 'royale' }))
+      .resolves.toBeTruthy();
+    await expect(handleCommand({ cmd: 'reset', mapId: 'random-royale', random: { seed: 'x' }, mode: 'standard' }))
+      .rejects.toThrow('不一致');
+    // 三人路径同样走变体配置：没有三人布局的变体照旧被拒。
+    await expect(handleCommand({ cmd: 'reset', mapId: 'trench-run', mode: 'royale', playerCount: 3 }))
+      .rejects.toThrow('不支持');
   });
 });
 

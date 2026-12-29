@@ -150,6 +150,25 @@ describe('AI 竞技场按玩法模式分榜', () => {
     expect(source).toContain('顺序/歼灭/同时/歼灭+同时');
   });
 
+  it('评估控制台启动跑批时带上当前模式页签：多模式图在非默认页签下跑的是变体', () => {
+    // 只传地图 id 会被服务端当成默认模式（trench-run 是顺序歼灭），变体对局就跑不出来。
+    expect(source).toContain('...(current ? { mode: current.id } : {})');
+    // 切换模式页签时整池重新全选：多模式图同时出现在两个页签里，沿用上一页签的勾选会让新页签只剩它一张。
+    expect(source).toContain('syncMapChips(currentEvalMaps(), true)');
+    expect(html).toContain('带模式后缀的是多模式图的变体');
+  });
+
+  it('分榜与玩法统计给多模式图的变体补模式后缀，与评估控制台的地图条目同一写法', () => {
+    expect(source).toContain('function boardMapLabel');
+    expect(source).toContain('isMapVariant(mapId, modeId)');
+    expect(statsSource).toContain('function statsMapLabel');
+    expect(statsSource).toContain('isMapVariant(mapId, modeId)');
+    // 地图池下拉、「当前地图池」指标卡与分地图表现都走变体感知的标签。
+    expect(source).toContain('escapeHtml(boardMapLabel(map))');
+    expect(source).toContain("league === 'all' ? '全部' : boardMapLabel(league)");
+    expect(statsSource).toContain('label: statsMapLabel(m.map)');
+  });
+
   it('双人/三人是顺序模式下的二级分类，不占一级模式页签', () => {
     expect(html).toContain('id="board-player-bar"');
     expect(source).toContain('function playerScopes');

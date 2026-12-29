@@ -21,14 +21,14 @@ import {
   queueMoveAction, queueWaitAction,
 } from '../../src/engine/planning.js';
 import {
-  addLobbyPlayer, createInitialGame, createInitialGameWithConfig, createLobbyWithConfig,
+  addLobbyPlayer, createInitialGameWithConfig, createLobbyWithConfig,
   initializeLobbyGame, setSeatPlan,
 } from '../../src/state/store.js';
-import { getMapConfig, loadMaps } from '../../src/config/loader.js';
+import { getMapConfig, getMapConfigForMode, loadMaps } from '../../src/config/loader.js';
 import { seedGameRandom } from '../../src/engine/random.js';
 import { generateRandomMapConfig, randomMapModeForId, sanitizeRandomOptions } from '../../src/config/randomMap.js';
-import { isSimultaneousTurn, PLAYER_IDS } from '../../src/types.js';
-import type { GameState, PlayerId, UnitType } from '../../src/types.js';
+import { isGameMode, isSimultaneousTurn, PLAYER_IDS } from '../../src/types.js';
+import type { GameMode, GameState, PlayerId, UnitType } from '../../src/types.js';
 
 let game: GameState | null = null;
 loadMaps();
@@ -79,6 +79,15 @@ function owner(value: unknown): PlayerId {
 function parsePlayerCount(value: unknown): number {
   if (value === undefined) return 2;
   if (value !== 2 && value !== 3) throw new Error('playerCount must be 2 or 3');
+  return value;
+}
+
+/** reset 的可选 mode：缺省 undefined（地图默认模式），否则必须是五个合法模式名之一。 */
+function parseRequestedMode(value: unknown): GameMode | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string' || !isGameMode(value)) {
+    throw new Error('mode must be one of standard, annihilation, simultaneous, royale, fog');
+  }
   return value;
 }
 
@@ -200,20 +209,28 @@ export async function handleCommand(command: Record<string, unknown>): Promise<u
     const mapId = typeof command.mapId === 'string' ? command.mapId : 'default';
     const randomMode = randomMapModeForId(mapId);
     const playerCount = parsePlayerCount(command.playerCount);
+    // 多模式图的变体（4.1.10 起）：静态图显式传 mode 取该模式的配置；缺省仍是地图默认模式。
+    // 传了就必须是合法模式名，不能把写错的值静默当成默认模式跑。
+    const requestedMode = parseRequestedMode(command.mode);
     if (randomMode) {
       // 玩法模式由虚拟 id 决定，调用方若另传 random.mode 必须一致。
       const options = sanitizeRandomOptions(command.random);
       if (options.mode && options.mode !== randomMode) {
         throw new Error(`随机图 ${mapId} 对应模式 ${randomMode}，与 random.mode=${options.mode} 不一致`);
       }
+      if (requestedMode && requestedMode !== randomMode) {
+        throw new Error(`随机图 ${mapId} 对应模式 ${randomMode}，与 mode=${requestedMode} 不一致`);
+      }
       const config = generateRandomMapConfig({ ...options, mode: randomMode }, playerCount);
       game = playerCount === 2
         ? createInitialGameWithConfig(randomUUID(), config, mapId)
         : createMultiplayerGame(mapId, config, command);
     } else {
+      // 取加载期已套用 modeOverrides 并逐变体校验过的配置；未在 supportedModes 声明的组合由 loader 拒绝。
+      const config = requestedMode ? getMapConfigForMode(mapId, requestedMode) : getMapConfig(mapId);
       game = playerCount === 2
-        ? createInitialGame(randomUUID(), mapId)
-        : createMultiplayerGame(mapId, getMapConfig(mapId), command);
+        ? createInitialGameWithConfig(randomUUID(), config, mapId)
+        : createMultiplayerGame(mapId, config, command);
     }
     if (playerCount === 2 && command.gameSeed !== undefined) {
       // 审计第 73 条：双人构造器（createInitialGame/WithConfig）不播种战斗 RNG，

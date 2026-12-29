@@ -9,6 +9,8 @@
  *
  * 口径与排行榜一致：
  *   - 玩法统计按地图 mode 分模式聚合，页面切换模式后才读取对应 gameplay；
+ *   - 归池只看规则版本（同一模式只留版本号最高的 rulesVersion，见 filterLatestRuleVersions），
+ *     evalProfile 的种子盐 / 并发 / 引擎指纹不影响统计池，换盐或提交代码不会清空历史对局；
  *   - 作废模型（RETIRED_VERSIONS）不参与：对局整局丢弃并计数；
  *   - EXCLUDED_VERSIONS（v1.0.0，512 动作旧格式）不进玩法统计，对局按 formatDropped 计数；
  *   - 参与者档案（RL 模型 + 内置算法）的评分/胜率合并自 public/data/arena-leaderboard.json
@@ -24,8 +26,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectRegistry,
-  evalProfileKeyOf,
-  filterLatestProfiles,
+  filterLatestRuleVersions,
   registryHasModels,
   parseModelFile,
   shortName,
@@ -34,6 +35,7 @@ import {
   GAME_MODES,
   DEFAULT_MAPS_DIR,
   loadMapModes,
+  rulesVersionOf,
   UNKNOWN_PARTICIPANT_RATIO_LIMIT,
 } from './generateArenaLeaderboard.mjs';
 import { rulesKey } from '../algorithms/lib/mode-rules.mjs';
@@ -172,7 +174,8 @@ export function loadMatchDetails(statsFile, registry, mapModes = new Map()) {
       // 4.1.1 起记录自带 mode 优先；4.1.2 起内部按规则轴归组。
       mode,
       rulesKey: rulesKey(mode),
-      evalProfileKey: evalProfileKeyOf(record.evalProfile),
+      // 规则版本是归池口径（与榜单同一 filterLatestRuleVersions）；evalProfile 只用于续跑计数。
+      rulesVersion: rulesVersionOf(record, mode),
       playerA: a,
       playerB: b,
       winner: record.winner === 'draw' || registry.has(record.winner) ? record.winner : null,
@@ -916,10 +919,11 @@ function main() {
     );
   }
   warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
-  const profileSelection = filterLatestProfiles(matches);
-  matches = profileSelection.matches;
-  if (profileSelection.dropped > 0) {
-    warnings.push(`evalProfile 口径过滤：排除了 ${profileSelection.dropped} 局旧口径/无档案对局`);
+  // 与榜单同一归池口径：同一模式只认版本号最高的 rulesVersion；种子盐 / 并发 / 引擎指纹不参与。
+  const ruleSelection = filterLatestRuleVersions(matches);
+  matches = ruleSelection.matches;
+  if (ruleSelection.dropped > 0) {
+    warnings.push(`规则版本过滤：排除了 ${ruleSelection.dropped} 局旧规则版本对局`);
   }
 
   // 玩法明细（裁决分项 / 动作分布 / 控制点易手）不在 matches.jsonl 里，从本地 detail 补。

@@ -88,6 +88,87 @@ def test_resolve_mode_rejects_mixed_and_mismatched_pools():
         round_robin.resolve_mode(ROOT, [], "auto")
 
 
+def test_map_mode_matrix_lists_declared_variants():
+    """多模式图的可评估模式取 supportedModes；单模式图与虚拟随机图只有自身模式。"""
+    matrix = round_robin.load_map_mode_matrix(ROOT)
+    assert matrix["trench-run"] == {"annihilation", "royale", "fog"}
+    assert matrix["dual-lanes"] == {"standard", "simultaneous", "fog"}
+    assert matrix["snowflake"] == {"royale"}
+    assert matrix["artillery-zone"] == {"annihilation"}
+    assert matrix["random-royale"] == {"royale"}
+
+
+def test_explicit_mode_selects_map_variants():
+    """显式 --mode 时整批按该模式跑：多模式图取对应变体，默认模式不同的图可以同批。"""
+    assert round_robin.resolve_mode(ROOT, ["trench-run"], "royale") == "royale"
+    assert round_robin.resolve_mode(ROOT, ["dual-lanes"], "simultaneous") == "simultaneous"
+    # 显式模式等于默认模式时与 auto 等价。
+    auto = round_robin.resolve_mode(ROOT, ["trench-run"], "auto")
+    assert round_robin.resolve_mode(ROOT, ["trench-run"], "annihilation") == auto == "annihilation"
+    assert round_robin.resolve_mode(ROOT, ["trench-run", "snowflake", "random-royale"], "royale") == "royale"
+    assert round_robin.resolve_mode(ROOT, ["dual-lanes", "standoff"], "simultaneous") == "simultaneous"
+    # 不带 --mode 时 auto 仍只认默认模式：变体与原生同模式的图会被判成混模式。
+    with pytest.raises(ValueError, match="不能混合"):
+        round_robin.resolve_mode(ROOT, ["trench-run", "snowflake"], "auto")
+
+
+def test_variant_maps_marks_only_non_default_modes():
+    """只有「批次模式 ≠ 地图默认模式」的图需要给 evaluate_cross 带 --mode。"""
+    assert round_robin.variant_maps(ROOT, ["trench-run", "snowflake", "random-royale"], "royale") == {"trench-run"}
+    assert round_robin.variant_maps(ROOT, ["dual-lanes", "standoff"], "simultaneous") == {"dual-lanes"}
+    assert round_robin.variant_maps(
+        ROOT, ["trench-run", "artillery-zone", "random-annihilation"], "annihilation") == set()
+    assert round_robin.variant_maps(ROOT, ["dual-lanes"], "standard") == set()
+
+
+def test_explicit_mode_rejects_maps_that_do_not_support_it():
+    # 单模式图不支持别的模式、迷雾变体不参评：都明确拒绝，不回落到默认模式。
+    with pytest.raises(ValueError, match=r"--mode standard 与地图模式不一致：standoff（支持 simultaneous）"):
+        round_robin.resolve_mode(ROOT, ["standoff"], "standard")
+    with pytest.raises(ValueError, match="snowflake（支持 royale）"):
+        round_robin.resolve_mode(ROOT, ["snowflake", "trench-run"], "annihilation")
+    with pytest.raises(ValueError, match="迷雾局不进竞技场"):
+        round_robin.resolve_mode(ROOT, ["trench-run"], "fog")
+
+
+def test_variant_batches_forward_the_mode_to_evaluate_cross(tmp_path):
+    script = tmp_path / "evaluate_cross.py"
+    stats = tmp_path / "matches.jsonl"
+    variant = round_robin.build_command(
+        "python", script, "algo:echelon@v1", "algo:apex@v1", "trench-run", 4, stats, "rr-s-0-1", "cpu",
+        eval_salt="salt", mode="royale", skip_games=2,
+    )
+    assert variant[variant.index("--map") + 1] == "trench-run"
+    assert variant[variant.index("--mode") + 1] == "royale"
+    # 续跑：前 2 局已入档，evaluate_cross 从第 3 局接着编号。
+    assert variant[variant.index("--skip-games") + 1] == "2"
+    # 默认模式不传 --mode：单模式图与默认模式的命令行保持历史原样；全新批次也不传 --skip-games。
+    default = round_robin.build_command(
+        "python", script, "algo:vortex@v1", "algo:sovereign@v1", "trench-run", 4, stats, "rr-s-0-1", "cpu",
+        eval_salt="salt",
+    )
+    assert "--mode" not in default
+    assert "--skip-games" not in default
+    task = {
+        "specs": ["algo:a@v1", "algo:b@v1", "algo:c@v1"], "names": ["a@v1", "b@v1", "c@v1"],
+        "map": "trench-run", "games": 6, "schedule_file": str(tmp_path / "s.json"),
+        "manifestHash": "h", "seed_prefix": "rr-s-0-1",
+    }
+    three = round_robin.build_three_player_command("python", script, task, stats, "cpu", mode="royale")
+    assert three[three.index("--mode") + 1] == "royale"
+    assert "--mode" not in round_robin.build_three_player_command("python", script, task, stats, "cpu")
+
+
+def test_profile_mode_reads_the_batch_mode_out_of_a_profile_key():
+    """同图均速按批次模式取样：档案键是规范 JSON；旧记录无档案或键损坏时返回 None。"""
+    import eval_profile
+
+    royale = eval_profile.build_eval_profile("royale", 2)
+    assert round_robin.profile_mode(eval_profile.profile_key(royale)) == "royale"
+    assert round_robin.profile_mode(None) is None
+    assert round_robin.profile_mode("not-json") is None
+
+
 def test_mode_rules_table_matches_typescript_registry():
     """4.1.2 起跑批按规则轴判断计划模式与三人规则版本；表必须与 TS 侧同源。"""
     import json

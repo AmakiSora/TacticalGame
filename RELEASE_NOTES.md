@@ -11,14 +11,21 @@
 - **「战壕」开放歼灭+同时与迷雾+同时两种玩法**：`trench-run` 声明 `supportedModes: ["annihilation", "royale", "fog"]`，默认仍是顺序歼灭，大厅建房可另选 `royale` / `fog`（仍为双人）；地形、据点与出生槽三模式共享；炮火时间线由默认歼灭与 `royale` 共享（迷雾变体移除炮火），两个变体各带独立标定的兵种与经济数值。见 [docs/MAP_FORMAT.md](docs/MAP_FORMAT.md)、[skill/royale.md](skill/royale.md)、[skill/fog.md](skill/fog.md)。
 - **royale 变体**：无总部、全灭淘汰、仅从据点部署；兵种换成同时回合口径（步兵射程 2 直线、重装扇形、游侠锁定、支援扇形治疗），起始 90 补给 / 基础收入 8 / 5 AP、无贴目，炮火沿用第 3 轮起每 2 轮收缩、第 17 轮只剩圆心一格，22 回合。
 - **fog 变体**：总部 180 血 / 6 防、无炮火；起始 90 / 基础收入 6 / 补给站收入 6 / 前沿基地 8 点部署折扣，5 AP、20 回合，第 18 轮（最后 3 轮）揭雾，第 6 轮起 40% 分差追分补给；视野沿用默认 4/3/2/2/1，弯道处的阻挡格切断长廊视线。
+- **AI 竞技场支持多模式图的变体**：评估控制台为多模式图在每个可评估模式下各列一条地图（变体带模式后缀，如「战壕（歼灭+同时）」「双线抉择（同时模式）」），`trench-run` 的歼灭+同时变体与 `dual-lanes` 的同时变体按对应模式的算法组批、各成分榜；迷雾变体仍不参评。见 [docs/STATS.md](docs/STATS.md)、[docs/API.md](docs/API.md)。
 
 ### 变更
 
 - `script/balance-royale.mjs` 新增 `--mode`，可对多模式图的指定变体跑平衡评测；`script/fog-selfplay.mjs` 默认图池由三张扩为四张，加入 `trench-run` 的 fog 变体（多模式图一律按 fog 变体取配置）。算法实现与注册表均未改动，见 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
 
+### 修复
+
+- **竞技场榜单不再被新跑批清空**：榜单与玩法统计改按规则版本归池（同一模式只保留版本号最高的 `rulesVersion`，无该字段的旧记录并入现行版本），种子盐、并发数与引擎内容指纹不再影响归池。此前第一批带 `evalProfile` 的对局入库后历史对局会整榜退出，之后每换一次盐或提交一次代码，榜单都只剩最后一批；`evalProfile` 仍只用于断点续跑计数。见 [docs/STATS.md](docs/STATS.md)。
+- **断点续跑不再重放已入档的对局**：未跑完的批次从已入档的局之后接着编号，换座按局号奇偶决定，续跑结果与不中断的整批逐局一致；此前同盐续跑会从第 1 局重放并逐局复现已入档的对局。见 [rl/docs/RELEASE_NOTES.md](rl/docs/RELEASE_NOTES.md)。
+
 ### 测试与验证
 
-- 新增战壕变体的引擎视线（阻挡格遮挡、水域不挡、镜像视野）与配置 / 180° 对称与开局视野镜像、迷雾三观者（player / spectator / public）状态 + 非 SSE 事件 + SSE 投影与终局公开、royale 建局与计划轮、地图编辑器覆盖表往返等用例；`npm run build`、`npm run lint`、`npm run check-version` 通过，全量 `npm test` **198 文件 / 2,416 例全过**。
+- 新增战壕变体的引擎视线（阻挡格遮挡、水域不挡、镜像视野）与配置 / 180° 对称与开局视野镜像、迷雾三观者（player / spectator / public）状态 + 非 SSE 事件 + SSE 投影与终局公开、royale 建局与计划轮、地图编辑器覆盖表往返等用例，以及竞技场多模式图变体（worker 变体开局、CLI `--mode`、控制台目录与启动校验）、榜单 / 玩法统计按规则版本归池、断点续跑局号与换座奇偶用例；`npm run build`、`npm run build:frontend`、`npm run lint`、`npm run check-version` 通过，全量 `npm test` **199 文件 / 2,438 例全过**，`npm run test:rl` **480 passed / 18 skipped**。
+- 竞技场为两张变体图跑批并刷新榜单数据：`trench-run`（歼灭+同时）240 局、`dual-lanes`（同时模式）672 局，38 个批次全部成功；重算后历史对局全部在池，强度数字见 [algorithms/docs/RELEASE_NOTES.md](algorithms/docs/RELEASE_NOTES.md)。
 - headless 标定（真实引擎 + 玩家投影，非竞技场强度）：royale 变体 apex 镜像 2 组种子 × 40 局、ark 镜像 40 局，另 echelon / bastion / random-royale 各 8 局——全部 0 被拒动作、全部以淘汰收尾（79/80 apex 局为唯一幸存者），终局中位第 17 轮（15–20），炮火致死占 34–40%（ark 5.5%）；fog 变体 fog-scout 镜像 2 组种子 × 40 局——0 非法动作、全部完赛，31% 的局斩首、其余按裁决分分胜负且 0 平局，场均击杀 11、每局总部都有承伤（场均 208–214）。确定性 bot 镜像局存在随配置翻号的出生槽偏斜（apex 东槽 53:27，地图旋转 180° 后结果逐局不变），属平局裁决伪影，不作为地图失衡依据。
 
 ## 4.1.9

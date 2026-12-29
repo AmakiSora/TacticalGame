@@ -472,8 +472,9 @@ evaluate_cross 默认为每个批次在 `arena/details/<批次>.jsonl` 落盘一
 
 `rl/evaluation/round_robin.py` 自动发现 `rl/models/` 下全部可对战模型（排除 v1.0.0 的 512 动作格式）
 与 `algorithms/registry.mjs` 注册的内置算法，两两混合 × 全地图批量对战，
-结果累积写入 `arena/matches.jsonl`（算法参与者名字为 `algo_<注册名>@<版本>`）。地图模式由
-`maps/*.json` 的 `mode` 字段推断：顺序模式跑「模型 × 算法」；其余三种模式只跑注册表声明
+结果累积写入 `arena/matches.jsonl`（算法参与者名字为 `algo_<注册名>@<版本>`）。地图模式缺省由
+`maps/*.json` 的 `mode` 字段推断；多模式图（声明了 `supportedModes`）用显式 `--mode` 选变体，
+迷雾变体不参评。顺序模式跑「模型 × 算法」；其余三种模式只跑注册表声明
 该模式的算法（现有 RL 模型仅覆盖顺序模式），同一批不允许混模式。其中 standard / annihilation
 逐动作执行（歼灭的炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale 走计划入队与
 统一结算。榜单按地图的 `mode` 分成顺序/歼灭/同时/歼灭+同时独立评分池，不同模式不混榜；四种模式都支持三人跑批（`--player-count 3`），评分与双人榜完全分离，见下文要点：
@@ -519,6 +520,10 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps artillery-zone -
 # 歼灭+同时（仅同模式算法）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps snowflake,narrow-road,mirror-lake --algorithms random-royale,echelon,apex,ark,bastion --games 24
 
+# 多模式图的变体（显式 --mode；不带时 trench-run 按默认的顺序歼灭、dual-lanes 按顺序模式跑）
+rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --mode royale --maps trench-run --algorithms random-royale,echelon,apex --games 24
+rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --mode simultaneous --maps dual-lanes --algorithms random-sim,prism,tempo --games 24
+
 # 各模式的随机图（mapId 自带模式，不能与静态图或其他模式的随机图混批）
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-annihilation --algorithms random-annihilation,shrinkroll --games 24
 rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-simultaneous --algorithms random-sim,dest-prob --games 24
@@ -527,8 +532,21 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
 
 要点：
 
-- **断点续跑**：启动时统计 JSONL 里已有局数，`need = 目标 − 已有`（取偶保证换座对称），
-  已跑对局不重复浪费；同命令重跑全部 skip。随机图重跑会通过新 `--salt` 生成全新地图。
+- **断点续跑**：启动时按（参与者对, 地图, `evalProfile`）统计 JSONL 里已有局数，
+  `need = 目标 − 已有`（取偶保证换座对称）。`evalProfile` 必须与当前完全一致才占名额：
+  同 `--salt`、同 `--jobs`，且 `src/`、`algorithms/`、`maps/`、`rl/evaluation/` 自上次运行后
+  没有改动。已跑满的批次直接跳过，未跑完的批次从已入档的局之后接着编号
+  （`evaluate_cross --skip-games`），不重放已有对局。所以中断后重跑要带上原来的 `--salt`
+  （启动日志「seed 盐」一行）；缺省盐每次运行都不同，等于另开一轮抽样，已跑对局不计入名额。
+- **归池口径**：榜单与玩法统计**不**按 `evalProfile` 归池，只看规则版本——同一模式只保留
+  版本号最高的 `rulesVersion`（现行 `<mode>-2p-v1`），无该字段的旧记录按此并入。换盐、
+  改并发或提交代码都不会让已有对局退出榜单；规则不可比时提升
+  `rl/evaluation/eval_profile.py` 的 `rules_version_for` 版本号即可让旧对局自动让位。
+- **多模式图变体**：`trench-run`（默认顺序歼灭）的 `royale` 变体进歼灭+同时池，
+  `dual-lanes`（默认顺序模式）的 `simultaneous` 变体进同时池。显式 `--mode` 时整批地图
+  都必须支持该模式，默认模式不同的图可以同批（如 `--mode royale --maps trench-run,snowflake`）；
+  记录里 `map` 相同、`mode` 不同，续跑名额与分榜各归各的。评估控制台为变体单独列出
+  带模式后缀的地图条目。
 - **明细数据**：每个 evaluate_cross 批次在 `arena/details/` 落一个 JSONL
   （事件流回放/战略曲线/动作日志/终局摘要），摘要行经 `detailFile` 关联；
   `--policy-stats` 可透传开启策略内部量记录（详见上节）。
@@ -570,7 +588,8 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   `noTurnLimit`（与 `snowflake`、`narrow-road` 两张静态图一样只靠淘汰/缩圈收场，`mirror-lake` 另有
   30 轮上限）。地图 id 与同名算法（如
   `random-annihilation` 算法）属不同命名空间，`--maps` 与 `--algorithms` 分别取值。
-- **模式隔离**：先按地图 `mode` 分池，再在每个模式内池化该模式全部地图并给出分图榜单
+- **模式隔离**：先按对局 `mode` 分池（记录自带，历史行回退到地图默认模式；多模式图的
+  变体按变体模式入池），再在每个模式内池化该模式全部地图并给出分图榜单
   （局数少，CI 更宽）；顺序、歼灭、同时、歼灭+同时之间不共享评分，也不能跨模式比较。
 - **同池语义**：同一模式内 RL 模型与规则算法共用一个评分池，可直接跨类型比较强弱；
   榜单/统计/档案同时按 `mode` 与 `kind`（model/algorithm）区分展示。

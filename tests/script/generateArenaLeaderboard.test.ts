@@ -8,12 +8,12 @@ import {
   buildLeague,
   buildStrata,
   collectRegistry,
-  evalProfileKeyOf,
-  filterLatestProfiles,
+  filterLatestRuleVersions,
   loadMatches,
   loadMapModes,
   mulberry32,
   RANDOM_MAP_MODES as LEADERBOARD_RANDOM_MAP_MODES,
+  rulesVersionOf,
 } from '../../script/generateArenaLeaderboard.mjs';
 import { RETIRED_VERSIONS } from '../../script/modelStatus.mjs';
 import { RANDOM_MAP_MODES } from '../../src/config/randomMap.js';
@@ -45,28 +45,61 @@ describe('RETIRED_VERSIONS', () => {
   });
 });
 
-describe('evalProfile 最新档案过滤', () => {
-  it('每个模式只保留最新出现的档案，旧口径对局不再混池；无档案模式兼容旧数据', () => {
-    const rows = [
-      { rulesKey: 'sequential+headquarters', evalProfileKey: 'old' },
-      { rulesKey: 'sequential+headquarters', evalProfileKey: 'new' },
-      { rulesKey: 'sequential+headquarters', evalProfileKey: null },
-      { rulesKey: 'sequential+headquarters', evalProfileKey: 'old-2' },
-      { rulesKey: 'sequential+headquarters', evalProfileKey: 'new' },
-      { rulesKey: 'simultaneous+headquarters', evalProfileKey: null },
-      { rulesKey: 'simultaneous+headquarters', evalProfileKey: null },
-    ];
-    const result = filterLatestProfiles(rows);
-    expect(result.dropped).toBe(3);
-    expect(result.matches.map(row => row.evalProfileKey)).toEqual(['new', 'new', null, null]);
-    expect(result.profiles.get('sequential+headquarters')).toBe('new');
-    expect(result.profiles.has('simultaneous+headquarters')).toBe(false);
+describe('榜单按规则版本归池（evalProfile 不参与）', () => {
+  const match = (rulesKey: string, rulesVersion?: string, extra: Record<string, unknown> = {}) => ({
+    rulesKey, rulesVersion, ...extra,
   });
 
-  it('档案键以键序无关的规范 JSON 表示，无档案/非法档案返回 null', () => {
-    expect(evalProfileKeyOf({ b: 2, a: 1 })).toBe(evalProfileKeyOf({ a: 1, b: 2 }));
-    expect(evalProfileKeyOf(null)).toBeNull();
-    expect(evalProfileKeyOf([])).toBeNull();
+  it('同一规则轴只保留版本号最高的 rulesVersion，旧规则版本的对局退出榜单', () => {
+    // 旧版本的对局即使排在文件末尾（如升版后又补跑了旧口径）也不会把榜单翻回旧版本。
+    const rows = [
+      match('sequential+headquarters', 'standard-2p-v1'),
+      match('sequential+headquarters', 'standard-2p-v2'),
+      match('sequential+headquarters', 'standard-2p-v1'),
+      match('simultaneous+annihilation', 'royale-2p-v1'),
+    ];
+    const result = filterLatestRuleVersions(rows);
+    expect(result.dropped).toBe(2);
+    expect(result.matches.map(row => row.rulesVersion)).toEqual(['standard-2p-v2', 'royale-2p-v1']);
+    expect(result.ruleVersions.get('sequential+headquarters')).toBe('standard-2p-v2');
+    expect(result.ruleVersions.get('simultaneous+annihilation')).toBe('royale-2p-v1');
+  });
+
+  it('版本号按数字比较：v10 高于 v2', () => {
+    const rows = [
+      match('simultaneous+annihilation', 'royale-2p-v10'),
+      match('simultaneous+annihilation', 'royale-2p-v2'),
+    ];
+    const result = filterLatestRuleVersions(rows);
+    expect(result.dropped).toBe(1);
+    expect(result.matches.map(row => row.rulesVersion)).toEqual(['royale-2p-v10']);
+  });
+
+  it('现行规则版本下历史对局全部累计：种子盐 / 并发 / 引擎指纹不同的档案不再拆池', () => {
+    // 4.1.10 前榜单只认「最新 evalProfile」：换一次盐、换 jobs 或改一次代码，此前所有对局都会被排除。
+    const v1 = 'standard-2p-v1';
+    const rows = [
+      match('sequential+headquarters', v1), // 无档案的旧局
+      match('sequential+headquarters', v1, { evalProfile: { seedSalt: 'a', jobs: 1, engineFingerprint: 'fp-1' } }),
+      match('sequential+headquarters', v1, { evalProfile: { seedSalt: 'b', jobs: 4, engineFingerprint: 'fp-2' } }),
+    ];
+    const result = filterLatestRuleVersions(rows);
+    expect(result.dropped).toBe(0);
+    expect(result.matches).toHaveLength(3);
+  });
+
+  it('没有 rulesVersion 的旧记录按 <mode>-2p-v1 并入现行规则版本', () => {
+    expect(rulesVersionOf({}, 'royale')).toBe('royale-2p-v1');
+    expect(rulesVersionOf({ rulesVersion: '' }, 'royale')).toBe('royale-2p-v1');
+    expect(rulesVersionOf({ rulesVersion: 'royale-2p-v2' }, 'royale')).toBe('royale-2p-v2');
+  });
+
+  it('多模式图的变体对局与默认模式对局分属两个规则轴，互不影响', () => {
+    const rows = [
+      match('sequential+annihilation', 'annihilation-2p-v1', { map: 'trench-run' }),
+      match('simultaneous+annihilation', 'royale-2p-v1', { map: 'trench-run' }),
+    ];
+    expect(filterLatestRuleVersions(rows).matches).toHaveLength(2);
   });
 });
 
@@ -200,6 +233,144 @@ describe('按玩法模式归档对局', () => {
     expect(simultaneous.maps.all.models.map((m: { id: string }) => m.id)).not.toContain(VALID);
     expect(simultaneous.games).toBe(1);
     expect(simultaneous.maps.all.models.find((m: { id: string }) => m.id === 'algo_dest-prob@v2').games).toBe(1);
+  });
+
+  it('loadMatches 给每条对局补规则版本：记录自带优先，旧行按 mode 推导，evalProfile 不再进入对局对象', () => {
+    const dir = makeModelsDir([VALID]);
+    const stats = join(dir, 'matches.jsonl');
+    writeFileSync(stats, [
+      { map: 'default', players: { player_a: VALID, player_b: 'algo_threat@v1' }, winner: VALID },
+      {
+        map: 'trench-run', mode: 'royale', rulesVersion: 'royale-2p-v1',
+        players: { player_a: 'algo_apex@v1', player_b: 'algo_ark@v1' }, winner: 'algo_apex@v1',
+        evalProfile: { mode: 'royale', seedSalt: 'salt-a', jobs: 1 },
+      },
+    ].map(record => JSON.stringify(record)).join('\n') + '\n');
+    const { registry } = collectRegistry(dir);
+    const { matches } = loadMatches(stats, registry, loadMapModes());
+    expect(matches.map(m => [m.mode, m.rulesKey, m.rulesVersion])).toEqual([
+      ['standard', 'sequential+headquarters', 'standard-2p-v1'],
+      ['royale', 'simultaneous+annihilation', 'royale-2p-v1'],
+    ]);
+    expect(matches[1]).not.toHaveProperty('evalProfileKey');
+  });
+
+  // 4.1.10 前榜单只认每个模式「最新出现的 evalProfile」，而档案键含种子盐（缺省每次运行都不同）、
+  // 并发数与全部源码/地图的内容指纹：第一批带档案的对局入库后，此前的历史对局整榜消失，
+  // 之后每换一次盐或提交一次代码，榜单又只剩最后一批。归池口径改为规则版本后这些都不再拆池。
+  it('主脚本：无档案旧局与不同盐 / 并发 / 引擎指纹的新局同池累计', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-pool-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const outFile = join(tempDir, 'lb.json');
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    const legacy = (winner: string) =>
+      JSON.stringify({ map: 'default', players: { player_a: VALID, player_b: 'algo_threat@v1' }, winner });
+    const profiled = (seedSalt: string, jobs: number, engineFingerprint: string, winner: string) =>
+      JSON.stringify({
+        map: 'default', mode: 'standard', rulesVersion: 'standard-2p-v1',
+        players: { player_a: VALID, player_b: 'algo_threat@v1' }, winner,
+        evalProfile: {
+          mode: 'standard', rulesVersion: 'standard-2p-v1', engineVersion: '4.1.10', engineFingerprint,
+          playerCount: 2, seedSalt, policyStats: false, maxRounds: 100, maxActions: 5000, stochastic: false, jobs,
+        },
+      });
+    writeFileSync(statsFile,
+      legacy(VALID) + '\n' + legacy('algo_threat@v1') + '\n'
+      + profiled('salt-a', 1, 'fp-1', VALID) + '\n' + profiled('salt-b', 4, 'fp-2', 'algo_threat@v1') + '\n');
+
+    const result = spawnSync(
+      process.execPath,
+      ['script/generateArenaLeaderboard.mjs', '--stats-file', statsFile, '--out', outFile,
+        '--models-dir', modelsDir, '--bootstrap', '0', '--bootstrap-per-map', '0'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const payload = JSON.parse(readFileSync(outFile, 'utf8'));
+    const standard = payload.modes.find((m: { id: string }) => m.id === 'standard');
+    expect(standard.games).toBe(4);
+    expect(standard.maps.all.models.find((m: { id: string }) => m.id === VALID).games).toBe(4);
+    expect(payload.source.matchCount).toBe(4);
+    expect(payload.source.ruleVersionFilteredDropped).toBe(0);
+    expect(payload.source.rulesVersions).toEqual({ 'sequential+headquarters': 'standard-2p-v1' });
+    expect(payload.warnings.some((w: unknown) => String(w).includes('规则版本过滤'))).toBe(false);
+    expect(payload.source).not.toHaveProperty('evalProfileFilteredDropped');
+  });
+
+  it('主脚本：同一张多模式图的两种模式对局分属两个分榜', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-variant-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const outFile = join(tempDir, 'lb.json');
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    // trench-run 默认是顺序歼灭；带 mode: royale 的记录是它的歼灭+同时变体。
+    writeFileSync(statsFile, [
+      {
+        map: 'trench-run', players: { player_a: 'algo_vortex@v1', player_b: 'algo_shrinkroll@v1' },
+        winner: 'algo_vortex@v1',
+      },
+      {
+        map: 'trench-run', mode: 'royale', rulesVersion: 'royale-2p-v1',
+        players: { player_a: 'algo_apex@v1', player_b: 'algo_ark@v1' }, winner: 'algo_apex@v1',
+      },
+    ].map(record => JSON.stringify(record)).join('\n') + '\n');
+
+    const result = spawnSync(
+      process.execPath,
+      ['script/generateArenaLeaderboard.mjs', '--stats-file', statsFile, '--out', outFile,
+        '--models-dir', modelsDir, '--bootstrap', '0', '--bootstrap-per-map', '0'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const payload = JSON.parse(readFileSync(outFile, 'utf8'));
+    expect(payload.modes.map((m: { id: string }) => m.id)).toEqual(['annihilation', 'royale']);
+    const [annihilation, royale] = payload.modes;
+    expect(annihilation.games).toBe(1);
+    expect(annihilation.maps).toHaveProperty('trench-run');
+    expect(annihilation.maps.all.models.map((m: { id: string }) => m.id)).not.toContain('algo_apex@v1');
+    expect(royale.games).toBe(1);
+    expect(royale.maps).toHaveProperty('trench-run');
+    expect(royale.maps.all.models.map((m: { id: string }) => m.id)).toEqual(
+      expect.arrayContaining(['algo_apex@v1', 'algo_ark@v1']),
+    );
+    expect(royale.maps.all.models.map((m: { id: string }) => m.id)).not.toContain('algo_vortex@v1');
+  });
+
+  it('主脚本：规则版本升版后旧规则对局退出该模式的榜单，其余模式不受影响', () => {
+    tempDir = mkdtempSync(join(tmpdir(), 'rl-lb-rules-'));
+    const statsFile = join(tempDir, 'matches.jsonl');
+    const outFile = join(tempDir, 'lb.json');
+    const modelsDir = join(tempDir, 'models');
+    mkdirSync(modelsDir, { recursive: true });
+    writeFileSync(join(modelsDir, VALID), 'zip');
+    const royaleGame = (rulesVersion: string) =>
+      JSON.stringify({
+        map: 'snowflake', mode: 'royale', rulesVersion,
+        players: { player_a: 'algo_apex@v1', player_b: 'algo_ark@v1' }, winner: 'algo_apex@v1',
+      });
+    writeFileSync(statsFile,
+      JSON.stringify({ map: 'default', players: { player_a: VALID, player_b: 'algo_threat@v1' }, winner: VALID }) + '\n'
+      + royaleGame('royale-2p-v1') + '\n' + royaleGame('royale-2p-v1') + '\n' + royaleGame('royale-2p-v2') + '\n');
+
+    const result = spawnSync(
+      process.execPath,
+      ['script/generateArenaLeaderboard.mjs', '--stats-file', statsFile, '--out', outFile,
+        '--models-dir', modelsDir, '--bootstrap', '0', '--bootstrap-per-map', '0'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const payload = JSON.parse(readFileSync(outFile, 'utf8'));
+    const royale = payload.modes.find((m: { id: string }) => m.id === 'royale');
+    expect(royale.games).toBe(1);
+    expect(payload.modes.find((m: { id: string }) => m.id === 'standard').games).toBe(1);
+    expect(payload.source.ruleVersionFilteredDropped).toBe(2);
+    expect(payload.source.rulesVersions).toEqual({
+      'sequential+headquarters': 'standard-2p-v1',
+      'simultaneous+annihilation': 'royale-2p-v2',
+    });
+    expect(payload.warnings.some((w: unknown) => String(w).includes('规则版本过滤：排除了 2 局'))).toBe(true);
   });
 });
 

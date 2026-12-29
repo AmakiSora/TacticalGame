@@ -195,6 +195,62 @@ def test_random_royale_plans_royale_rounds(worker):
         assert len(commits) == 2
 
 
+def test_trench_run_royale_variant_plans_royale_rounds(worker):
+    """多模式图的变体：trench-run 默认是顺序歼灭，带 --mode royale 时走计划循环。"""
+    seat_map = {
+        side: evaluate_cross.AlgorithmController(
+            "random-royale", "random-royale", "v1", side, worker)
+        for side in ("player_a", "player_b")
+    }
+    detail = play(worker, seat_map, make_args(map_id="trench-run", mode="royale", max_rounds=2))
+
+    assert detail["meta"]["map"] == "trench-run"
+    # 明细记录对局实际模式与规则版本：同一 mapId 的两种玩法在榜单里各归各的模式池。
+    assert detail["meta"]["mode"] == "royale"
+    assert detail["meta"]["rulesVersion"] == "royale-2p-v1"
+    assert detail["meta"]["evalProfile"]["mode"] == "royale"
+    resolved = [event["payload"]["roundNumber"]
+                for event in detail["events"] if event["type"] == "round_resolved"]
+    assert resolved == [1, 2]
+    failed = [entry for entry in detail["actions"] if entry.get("failed")]
+    assert failed == [], f"歼灭+同时基线在变体上不应产出被拒动作：{failed[:3]}"
+
+
+def test_dual_lanes_simultaneous_variant_uses_plan_loop(worker):
+    """dual-lanes 默认是顺序模式，带 --mode simultaneous 时按同时变体走计划循环。"""
+    seat_map = {
+        side: evaluate_cross.AlgorithmController("random-sim", "random-sim", "v2", side, worker)
+        for side in ("player_a", "player_b")
+    }
+    detail = play(worker, seat_map, make_args(map_id="dual-lanes", mode="simultaneous", max_rounds=2))
+
+    assert detail["meta"]["map"] == "dual-lanes"
+    assert detail["meta"]["mode"] == "simultaneous"
+    assert detail["meta"]["rulesVersion"] == "simultaneous-2p-v1"
+    resolved = [event["payload"]["roundNumber"]
+                for event in detail["events"] if event["type"] == "round_resolved"]
+    assert resolved == [1, 2]
+    failed = [entry for entry in detail["actions"] if entry.get("failed")]
+    assert failed == [], f"同时基线在变体上不应产出被拒动作：{failed[:3]}"
+
+
+def test_map_without_mode_keeps_its_default_rules(worker):
+    """不带 --mode 时同一张图仍是默认模式：trench-run 走逐动作歼灭，不会误入歼灭+同时榜。"""
+    seat_map = {
+        side: evaluate_cross.AlgorithmController(
+            "random-annihilation", "random-annihilation", "v1", side, worker)
+        for side in ("player_a", "player_b")
+    }
+    detail = play(worker, seat_map, make_args(map_id="trench-run", max_rounds=2))
+
+    assert detail["meta"]["mode"] == "annihilation"
+    assert detail["meta"]["evalProfile"]["mode"] == "annihilation"
+    # round_resolved 只由计划队列模式产出：没有它才证明这一局不是变体。
+    assert not [event for event in detail["events"] if event["type"] == "round_resolved"]
+    failed = [entry for entry in detail["actions"] if entry.get("failed")]
+    assert failed == [], f"歼灭基线在 trench-run 上不应产出被拒动作：{failed[:3]}"
+
+
 def test_random_annihilation_plays_sequential_annihilation(worker):
     """歼灭走逐动作执行（轮界炮火由引擎结算），基线不应产出被引擎拒绝的动作。"""
     seat_map = {

@@ -49,6 +49,11 @@ export const EVAL_MODES = [
   { id: 'royale', label: '歼灭+同时', supported: true },
 ].map(mode => ({ ...mode, rulesKey: rulesKey(mode.id)! }));
 
+/** 模式展示名；多模式图的变体条目用它做标签后缀（「战壕（歼灭+同时）」）。 */
+function modeLabel(mode: string): string {
+  return EVAL_MODES.find(item => item.id === mode)?.label ?? mode;
+}
+
 /**
  * 已接入三人跑批的模式；与 `rl/evaluation/round_robin.py` 的 `THREE_PLAYER_MODES`
  * 同口径（四种模式均已有三人分榜）。三人局一律不参评 RL 模型。
@@ -61,6 +66,11 @@ export interface EvalMapInfo {
   mode: string;
   /** 该地图可玩人数；随机图支持 2–8 人。 */
   playerCounts: number[];
+  /**
+   * 多模式图按非默认模式展开出的变体条目（如 `trench-run` 的歼灭+同时）。
+   * 默认模式条目与虚拟随机图不带该字段；目录里同一地图按 (id, mode) 唯一。
+   */
+  variant?: boolean;
 }
 
 /** 同一模式内的展示顺序：虚拟随机图排在最前，其余既有顺序在前，未列出的新地图按 id 追加在后。 */
@@ -95,9 +105,13 @@ function virtualRandomMaps(): EvalMapInfo[] {
 }
 
 /**
- * 控制台展示用地图目录：直接读 maps/*.json，显示名取地图自身的 name、模式取
- * mode 字段（缺省 standard），另加四种模式的虚拟「随机图」。地图文件是唯一事实源——
- * 新增或下线地图时控制台自动跟随，不再靠手改清单（歼灭图 trench-run 就曾因此漏列）。
+ * 控制台展示用地图目录：直接读 maps/*.json，显示名取地图自身的 name，另加四种模式的
+ * 虚拟「随机图」。地图文件是唯一事实源——新增或下线地图时控制台自动跟随，不再靠手改
+ * 清单（歼灭图 trench-run 就曾因此漏列）。
+ *
+ * 多模式图（声明 `supportedModes`）按模式展开成多条：默认模式条目沿用地图名，非默认
+ * 变体带模式后缀（「战壕（歼灭+同时）」）并排在所属模式地图池的末尾。单模式图与不写
+ * `supportedModes` 的旧图仍只有一条。
  */
 export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[] {
   const maps: EvalMapInfo[] = virtualRandomMaps();
@@ -115,17 +129,29 @@ export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[
         config = null;
       }
       const name = typeof config?.name === 'string' ? config.name.trim() : '';
-      const mode = typeof config?.mode === 'string' && config.mode ? config.mode : 'standard';
-      if (!evalModeIds.has(mode)) continue;
+      const defaultMode = typeof config?.mode === 'string' && config.mode ? config.mode : 'standard';
       const layouts = (config?.layouts ?? {}) as Record<string, unknown>;
       const declaredCounts = Array.isArray(config?.supportedPlayerCounts)
         ? (config!.supportedPlayerCounts as unknown[]).map(Number).filter(Number.isInteger)
         : [];
       const playerCounts = Object.keys(layouts).map(Number).filter(count => Number.isInteger(count)).sort((a, b) => a - b);
-      maps.push({
-        id, label: name || id, mode,
-        playerCounts: playerCounts.length ? playerCounts : (declaredCounts.length ? declaredCounts : [2]),
-      });
+      // 声明表总会含默认模式（加载器硬约束），这里仍兜底并集，坏文件不至于丢掉默认条目。
+      const declaredModes = Array.isArray(config?.supportedModes) ? config.supportedModes : [];
+      const supported = [...new Set([
+        ...declaredModes.filter((mode): mode is string => typeof mode === 'string' && Boolean(mode)),
+        defaultMode,
+      ])];
+      for (const mode of supported) {
+        if (!evalModeIds.has(mode)) continue;
+        const variant = mode !== defaultMode;
+        maps.push({
+          id,
+          label: variant ? `${name || id}（${modeLabel(mode)}）` : name || id,
+          mode,
+          playerCounts: playerCounts.length ? playerCounts : (declaredCounts.length ? declaredCounts : [2]),
+          ...(variant ? { variant: true } : {}),
+        });
+      }
     }
   } catch {
     // 地图目录不可读时只剩四种虚拟随机图兜底；与 readMapModes 同向（少列，不误判）。
@@ -140,6 +166,8 @@ export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[
   };
   return maps.sort((a, b) =>
     modeRank(a.mode) - modeRank(b.mode)
+    // 同一模式内原生地图（含默认模式条目）保持既有顺序，变体追加在最后。
+    || Number(Boolean(a.variant)) - Number(Boolean(b.variant))
     || orderRank(a.id) - orderRank(b.id)
     || a.id.localeCompare(b.id));
 }
@@ -148,7 +176,8 @@ export function readEvalMaps(mapsDir = join(PROJECT_ROOT, 'maps')): EvalMapInfo[
 export const EVAL_MAPS = readEvalMaps();
 
 // 可跑批的地图（四种模式全部接入，故即完整目录）；保留导出名兼容既有调用方。
-export const KNOWN_MAPS = EVAL_MAPS.map(map => map.id);
+// 多模式图在目录里有多条，这里只留不重复的 id 清单。
+export const KNOWN_MAPS = [...new Set(EVAL_MAPS.map(map => map.id))];
 
 /** 控制台的模式目录：每个模式只带自己的地图，供前端切换与地图/算法联动过滤。 */
 export function buildEvalModeCatalog() {
@@ -158,6 +187,16 @@ export function buildEvalModeCatalog() {
     // supported 恒为 true；字段保留给前端"暂不支持"分支的未来扩展。
     reason: mode.supported ? null : '该模式暂不支持跑批',
   }));
+}
+
+/** 地图在控制台目录里的显示名（不带变体后缀）；不在目录时回退 id。 */
+function mapName(id: string): string {
+  return EVAL_MAPS.find(map => map.id === id)?.label ?? id;
+}
+
+/** 地图可进竞技场评估的模式（迷雾等未接入模式不列）；目录里没有则为空串。 */
+function evaluableModes(id: string): string {
+  return [...new Set(EVAL_MAPS.filter(map => map.id === id).map(map => modeLabel(map.mode)))].join(' / ');
 }
 
 /**
@@ -269,7 +308,10 @@ const AUX_OUTPUT_LIMIT = 200;
 const yieldTick = () => new Promise<void>(resolve => setImmediate(resolve));
 
 export interface EvalRunParams {
-  /** 本批对局模式（由地图池推断，同一批不允许混模式）；缺省按 standard 兼容旧调用。 */
+  /**
+   * 本批对局模式：显式给出时地图池每张图都必须支持（多模式图取对应变体）；
+   * 缺省由地图池的默认模式推断，同一批不允许混模式。
+   */
   mode?: string;
   /** 参赛人数；缺省 2。三人走独立 PL 分榜（顺序/歼灭/同时/歼灭+同时各一份），只收注册表声明 3 人的内置算法。 */
   playerCount?: 2 | 3;
@@ -712,7 +754,7 @@ export class EvalRunner {
         : this.stopping ? 'stopped'
         : code === 0 ? 'finished' : 'failed';
       if (!this.disposing && !this.stopping) {
-        this.pushNote(finalStatus === 'finished' ? '跑批正常结束。' : '跑批异常退出，详见输出；可原样重跑断点续跑。');
+        this.pushNote(finalStatus === 'finished' ? '跑批正常结束。' : '跑批异常退出，详见输出；把种子盐填成本次的值后重跑可断点续跑（只补差额）。');
       }
       this.finishRun(finalStatus, code);
       if (this.disposing || this.stopping) return;
@@ -967,7 +1009,7 @@ export class EvalRunner {
     // 必须先杀进程再改状态：stop() 以 status==='running' 为前提。
     this.stop();
     this.state.status = 'interrupted';
-    this.pushNote('服务器关闭，跑批已终止；同参数重跑可断点续跑。');
+    this.pushNote('服务器关闭，跑批已终止；把种子盐填成本次的值后重跑可断点续跑。');
     this.persist();
   }
 }
@@ -1021,37 +1063,56 @@ export async function arenaEvalRoutes(app: FastifyInstance, deps: ArenaEvalDeps 
     }
     const body = req.body ?? {};
     const maps = Array.isArray(body.maps) ? body.maps.map(m => String(m).trim()).filter(Boolean) : [];
-    const mapInfos = maps.map(id => EVAL_MAPS.find(map => map.id === id));
-    if (!maps.length || mapInfos.some(info => !info)) {
+    if (!maps.length || maps.some(id => !KNOWN_MAPS.includes(id))) {
       return reply.code(400).send({
-        error: `maps 必须是已知地图的非空子集（${EVAL_MAPS.map(map => map.id).join(', ')}）`,
+        error: `maps 必须是已知地图的非空子集（${KNOWN_MAPS.join(', ')}）`,
         code: 'invalid_maps',
       });
     }
-    const selectedModes = new Set(mapInfos.map(info => info!.mode));
-    if (selectedModes.size > 1) {
-      return reply.code(400).send({
-        error: '同一批只能跑同一模式的地图，不能混合：'
-          + mapInfos.map(info => `「${info!.label}」`).join('、'),
-        code: 'mixed_modes',
-      });
+    /**
+     * 批次模式：显式传 mode 时整批都按该模式跑，多模式图取对应变体（trench-run 的
+     * 歼灭+同时）；不传时按各图默认模式推断，默认模式必须一致。目录按 (id, mode) 取条目。
+     */
+    const requestedMode = typeof body.mode === 'string' && body.mode ? body.mode : null;
+    let mapInfos: EvalMapInfo[];
+    let mode: string;
+    if (requestedMode) {
+      const requested = EVAL_MODES.find(item => item.id === requestedMode);
+      if (!requested?.supported) {
+        // 当前四种模式均已接入（迷雾不参评）；保留分支给未来新增但未接跑批的模式。
+        return reply.code(400).send({
+          error: (requested?.label ?? `mode: ${requestedMode}`) + '尚不支持评估跑批。',
+          code: 'mode_not_supported',
+        });
+      }
+      const entries = maps.map(id => ({
+        id,
+        info: EVAL_MAPS.find(map => map.id === id && map.mode === requestedMode) ?? null,
+      }));
+      const unsupported = entries.filter(entry => !entry.info);
+      if (unsupported.length) {
+        return reply.code(400).send({
+          error: `批次模式为${requested.label}，以下地图不支持该模式：`
+            + unsupported.map(({ id }) => `「${mapName(id)}」（可评估：${evaluableModes(id)}）`).join('、'),
+          code: 'mode_not_supported',
+        });
+      }
+      mapInfos = entries.map(entry => entry.info!);
+      mode = requestedMode;
+    } else {
+      const defaults = maps.map(id => EVAL_MAPS.find(map => map.id === id && !map.variant) ?? null);
+      const selectedModes = new Set(defaults.map(info => info!.mode));
+      if (selectedModes.size > 1) {
+        return reply.code(400).send({
+          error: '同一批只能跑同一模式的地图，不能混合：'
+            + defaults.map(info => `「${info!.label}」`).join('、'),
+          code: 'mixed_modes',
+        });
+      }
+      mapInfos = defaults.map(info => info!);
+      mode = [...selectedModes][0]!;
     }
-    const mode = [...selectedModes][0]!;
-    // 批次模式由地图池决定（多模式图也按其默认模式归榜）；调用方显式传了不一致的 mode 时明确拒绝，不静默忽略。
-    if (typeof body.mode === 'string' && body.mode !== mode) {
-      return reply.code(400).send({
-        error: `批次模式由地图池决定（本批为 ${mode}），不接受 mode: ${body.mode}`,
-        code: 'mode_not_supported',
-      });
-    }
-    const modeInfo = EVAL_MODES.find(item => item.id === mode);
-    if (!modeInfo?.supported) {
-      // 当前四种模式均已接入；保留分支给未来新增但未接跑批的模式。
-      return reply.code(400).send({
-        error: (modeInfo?.label ?? mode) + '尚不支持评估跑批。',
-        code: 'mode_not_supported',
-      });
-    }
+    const modeInfo = EVAL_MODES.find(item => item.id === mode)!;
     const playerCount = body.playerCount ?? 2;
     if (playerCount !== 2 && playerCount !== 3) {
       return reply.code(400).send({ error: 'playerCount 必须是 2 或 3', code: 'invalid_player_count' });

@@ -356,7 +356,6 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
       map,
       mode,
       rulesKey: rulesKey(mode),
-      evalProfileKey: evalProfileKeyOf(record.evalProfile),
       players: { ...players },
       playerCount: 3,
       rulesVersion: typeof record.rulesVersion === 'string' ? record.rulesVersion : `${mode}-3p-v1`,
@@ -371,38 +370,51 @@ function normalizeMultiplayerMatch(record, registry, mapModes, line) {
   };
 }
 
-/** 评估口径档案的规范键；旧记录没有档案返回 null。 */
-export function evalProfileKeyOf(profile) {
-  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) return null;
-  try {
-    const canonical = value => {
-      if (Array.isArray(value)) return value.map(canonical);
-      if (value && typeof value === 'object') {
-        return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
-      }
-      return value;
-    };
-    return JSON.stringify(canonical(profile));
-  } catch {
-    return null;
+/** 双人对局的规则版本：记录自带（4.1.5 起）优先，旧行按 mode × 人数推导（`<mode>-2p-v1`）。 */
+export function rulesVersionOf(record, mode) {
+  return typeof record?.rulesVersion === 'string' && record.rulesVersion
+    ? record.rulesVersion : `${mode}-2p-v1`;
+}
+
+/** 规则版本高低的比较键：`<mode>-2p-v<数字>` 按末尾数字比较（v10 高于 v2），其余写法排在规范写法之前。 */
+function ruleVersionRank(version) {
+  const match = /^(.*)-v(\d+)$/.exec(String(version ?? ''));
+  return match ? [1, match[1], Number(match[2])] : [0, String(version ?? ''), 0];
+}
+
+function compareRuleVersions(a, b) {
+  const left = ruleVersionRank(a);
+  const right = ruleVersionRank(b);
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) return left[index] < right[index] ? -1 : 1;
   }
+  return 0;
 }
 
 /**
- * 榜单只使用每个模式「最新出现的一份 evalProfile」：新旧口径重跑产生的旧局留在
- * JSONL 里，但不再和新口径同池计分。没有任何带档案记录的模式继续用全部旧局兼容。
+ * 榜单归池口径是「规则版本」，不是 evalProfile（4.1.10 起）。
+ *
+ * 同一规则轴（模式）下只保留版本号最高的 rulesVersion：规则发生不可比的变化时把版本从
+ * v1 升到 v2，旧规则对局自动退出榜单，不必手动清空。种子盐、并发数、引擎版本与内容
+ * 指纹不再参与归池——它们只决定断点续跑的名额（rl/evaluation/eval_profile.py）；
+ * 否则每换一次盐、每提交一次代码，榜单就只剩最后一批对局。没有 rulesVersion 的
+ * 旧记录按 `<mode>-2p-v1` 并入现行规则版本，历史对局继续累计。
+ *
+ * 只用于双人对局：三人榜本身按 `rulesVersion` 拆 division 并列展示，不做「只留最新」。
  */
-export function filterLatestProfiles(matches) {
+export function filterLatestRuleVersions(matches) {
   const latest = new Map();
   for (const match of matches) {
-    if (match.evalProfileKey) latest.set(match.rulesKey, match.evalProfileKey);
+    const current = latest.get(match.rulesKey);
+    if (current === undefined || compareRuleVersions(match.rulesVersion, current) > 0) {
+      latest.set(match.rulesKey, match.rulesVersion);
+    }
   }
   const kept = [];
   for (const match of matches) {
-    const wanted = latest.get(match.rulesKey);
-    if (wanted ? match.evalProfileKey === wanted : !match.evalProfileKey) kept.push(match);
+    if (match.rulesVersion === latest.get(match.rulesKey)) kept.push(match);
   }
-  return { matches: kept, dropped: matches.length - kept.length, profiles: latest };
+  return { matches: kept, dropped: matches.length - kept.length, ruleVersions: latest };
 }
 
 /**
@@ -477,13 +489,15 @@ export function loadMatches(statsFile, registry, mapModes = new Map()) {
       continue;
     }
     const map = typeof record.map === 'string' ? record.map : 'unknown';
+    // 记录自带 mode（4.1.1 起写入）优先；历史 JSONL 没有该字段，以地图配置为准，未知地图按 standard 兼容。
+    const mode = typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard');
     matches.push({
       ts: record.ts ?? null,
       map,
-      // 记录自带 mode（4.1.1 起写入）优先；历史 JSONL 没有该字段，以地图配置为准，未知地图按 standard 兼容。
-      mode: typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard'),
-      rulesKey: rulesKey(typeof record.mode === 'string' ? record.mode : (mapModes.get(map) ?? 'standard')),
-      evalProfileKey: evalProfileKeyOf(record.evalProfile),
+      mode,
+      rulesKey: rulesKey(mode),
+      // 规则版本是榜单归池口径（见 filterLatestRuleVersions）；evalProfile 只用于续跑计数，不进榜单。
+      rulesVersion: rulesVersionOf(record, mode),
       playerA: a,
       playerB: b,
       winner: record.winner,
@@ -801,14 +815,14 @@ function main() {
   }
   warnings.push(...assertCompleteInput(problems, { allowIncomplete: opts.allowIncomplete }));
 
-  // 新旧 evalProfile 不同池：每个模式只认最新出现的档案（没有任何档案的旧数据保持兼容）。
-  const twoPlayerProfile = filterLatestProfiles(matches);
-  const multiplayerProfile = filterLatestProfiles(multiplayerMatches);
-  matches = twoPlayerProfile.matches;
-  multiplayerMatches = multiplayerProfile.matches;
-  const profileFilteredDropped = twoPlayerProfile.dropped + multiplayerProfile.dropped;
-  if (profileFilteredDropped > 0) {
-    warnings.push(`evalProfile 口径过滤：排除了 ${profileFilteredDropped} 局旧口径/无档案对局`);
+  // 榜单按规则版本归池：同一模式只认版本号最高的 rulesVersion，旧规则版本的对局退出榜单。
+  // evalProfile（盐 / 并发 / 引擎指纹）不参与归池，换盐、换 jobs 或提交代码都不会清空历史对局。
+  // 三人榜按 rulesVersion 拆 division 并列展示，这里不筛。
+  const twoPlayerRules = filterLatestRuleVersions(matches);
+  matches = twoPlayerRules.matches;
+  const ruleVersionFilteredDropped = twoPlayerRules.dropped;
+  if (ruleVersionFilteredDropped > 0) {
+    warnings.push(`规则版本过滤：排除了 ${ruleVersionFilteredDropped} 局旧规则版本对局（现行 ${[...twoPlayerRules.ruleVersions].map(([key, version]) => `${key}=${version}`).join('，')}）`);
   }
 
   const playedIds = new Set(matches.flatMap(m => [m.playerA, m.playerB]));
@@ -939,7 +953,9 @@ function main() {
       totalLines,
       unknownParticipantDropped: unknownDropped,
       invalidWinnerDropped,
-      evalProfileFilteredDropped: profileFilteredDropped,
+      // 被规则版本归池排除的双人对局数（旧 rulesVersion）；0 表示现行规则版本下历史对局全部在池。
+      ruleVersionFilteredDropped,
+      rulesVersions: Object.fromEntries(twoPlayerRules.ruleVersions),
       mapDist: Object.fromEntries(maps.map(map => [map, matches.filter(m => m.map === map).length])),
       modeDist: Object.fromEntries(GAME_MODES.map(meta => [meta.id, matches.filter(m => m.rulesKey === meta.rulesKey).length])),
       targetGamesPerPair: opts.targetGamesPerPair,

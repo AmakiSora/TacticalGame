@@ -50,7 +50,7 @@ describe('algorithm registry modes', () => {
     expect(threePlayer.sort()).toEqual([
       'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'greedy', 'horizon',
       'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
-      'random-royale', 'random-sim', 'shrinkroll', 'sovereign', 'tempo', 'tempo-weave', 'threat',
+      'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'verdict', 'vortex',
     ]);
     for (const name of threePlayer) {
@@ -59,8 +59,8 @@ describe('algorithm registry modes', () => {
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 两个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
-    for (const name of ['fog-scout', 'random-fog']) {
+    // 三个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    for (const name of ['fog-scout', 'random-fog', 'sonar']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
     }
@@ -154,6 +154,27 @@ describe('algorithm registry modes', () => {
     const algorithm = await loadAlgorithm('fog-scout');
     expect(algorithm.name).toBe('fog-scout');
     expect(typeof algorithm.decide).toBe('function');
+  });
+
+  it('registers sonar for fog only with two/three-player support', async () => {
+    const { algorithmVersionedId, loadAlgorithm } = await import('../../algorithms/registry.mjs');
+    expect(ALGORITHMS['sonar']).toBe('./builtin/sonar.mjs');
+    expect(ALGORITHM_META['sonar']).toMatchObject({
+      displayName: '声呐算法',
+      version: 'v1',
+      modes: ['fog'],
+      playerCounts: [2, 3],
+    });
+    expect(algorithmVersionedId('sonar')).toBe('algo_sonar@v1');
+    expect(algorithmSupportsMode('sonar', 'fog')).toBe(true);
+    expect(algorithmSupportsMode('sonar', 'simultaneous')).toBe(false);
+    const info = listAlgorithmInfo().find(entry => entry.name === 'sonar');
+    expect(info?.modes).toEqual(['fog']);
+    expect(info?.playerCounts).toEqual([2, 3]);
+    const algorithm = await loadAlgorithm('sonar');
+    expect(algorithm.name).toBe('sonar');
+    expect(typeof algorithm.decide).toBe('function');
+    expect(typeof algorithm.playTurn).toBe('undefined');
   });
 
   it('registers shrinkroll with its own identity and profile doc', async () => {

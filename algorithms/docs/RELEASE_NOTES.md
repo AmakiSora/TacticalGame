@@ -4,7 +4,22 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.2（2026-12-30）— 新增迷雾声呐算法 sonar
+
+### 变更
+
+- **新增 `sonar`（v1，`algo_sonar@v1`）**：迷雾+同时模式的信念搜索算法。只消费服务端玩家投影，把残影 / 视野边界 / 公开补给 / 公开开局布阵汇成粒子化敌军信念（含成本口径的隐藏单位 accounting），交叉按观测在线学习的对手风格档案得到情景，在每个情景里用引擎结算镜像推演整轮行动队列做束搜索，价值函数为终局裁决分差投影 + 兵种效用 + 攻城潜力 + 威胁价值 − 暴露风险（权重全部读地图 `adjudicationWeights`）。注册表 `modes: ['fog']`、`playerCounts: [2, 3]`——迷雾算法自此达到 3 个，竞技场三人迷雾批的「≥ 3 个 fog 算法」门槛满足。详见 [档案](algorithms/sonar.md) 与 [测试报告](sonar-test-report.md)。
+- **新增 `script/sonar-arena.mjs`**：headless 交叉对战竞技场（真实引擎 + 服务端同口径投影、座位轮换、多 worker、Wilson 置信区间、逐次 decide 耗时分位数），支持 `counter:rush` / `counter:turtle` / `counter:push` 三个针对性反制对手（`tests/algorithms/sonar-counter-opponents.mjs`）与 `--params` 参数标定（`nodeBudget` 可切换为确定性模式）。
+- 迷雾算法的 decide 时间预算口径：`sonar` 内部软预算 48 ms / 硬截止 60 ms（硬性上限 100 ms，留 ~40% 给 GC / 调度停顿）；`ctx.diagnostics` 回报 `truncated` / `nodes` / `sims` / `scenarios` / `source` / `internalMs`。
+
+### 测试与验证
+
+- 对战（本机 2026-12-30，Node 24.16 / Ryzen 7 7840HS，`script/sonar-arena.mjs --jobs 4`，每图 100 局、座位轮换）：2 人图池对 `fog-scout` **88.6%** [85.5–91.1]（harbor / paths / trench 100%、standoff 85%、dual-lanes 58%）、对 `random-fog` **100%**、对 `counter-rush` / `counter-turtle` / `counter-push` 95.8% / 100% / 91.1%；3 人 `fog-crossing` / `standoff` 各 100 局，1 个 sonar 对 2 个 `fog-scout` 分别 **79.8%** / **78.0%**（随机基线 33%）。全部 0 非法动作、0 未完赛。自博弈 300 局 50.4%（对称），`dual-lanes` 存在算法 × 地图的座位偏斜（`fog-scout` 自博弈在同图偏斜方向相反）。
+- 性能：单线程整局逐次 decide（7 个地图 / 人数组合 + 最大地图满编混战的合成局面）max 61.8 ms；4 并发跑批 p99 ≤ 69 ms、max 71–82 ms。全量 `npm test`（205 文件并行）偶见单次墙钟 ~108 ms（p99 < 70 ms），为 GC / 调度停顿放大墙钟，搜索内部耗时仍受 60 ms 硬截止约束。
+- 新增单测 33 例：接口 / 合法性 / 迷雾公平性 / 记忆隔离（20）、自建结算镜像与真实引擎的 6 图差分 + 失败分支覆盖（7）、旋转 / 镜像等变与座位标签无关（4）、性能压力（9），以及注册表用例。全量 `npm run build && npm test` 结果见根 `RELEASE_NOTES.md` 4.2.2。
+- **未运行**：线上竞技场跑批（本机无 `rl/.venv`）、`standoff` 6 人布局、3 人局对反制对手。
 
 ## 4.2.1（2026-12-29）— 对峙之地开放迷雾变体（算法实现与注册表零变更）
 

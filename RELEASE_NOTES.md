@@ -4,6 +4,21 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.5
+
+### 新增
+
+- **新增迷雾+同时算法「雾弈算法」`mistgambit`（v1，`algo_mistgambit@v1`）**：只消费玩家视角投影的信念条件整轮联合规划，融合残影/轨迹概率信念、经济推断的未观测敌军、6 类对手画像与画像感知多情景、整轮联合束搜索、逐条镜像真实同步结算的模拟器、HQ 击杀竞速与风险调整；默认 72ms 软预算，实测 6738 次决策最大 56.0ms、零非法。新增 `script/fog-arena.mjs` 跨算法评测、`script/mistgambit-bench.mjs` 性能基准与 9 种不注册的陪练画像；见 [algorithms/docs/algorithms/mistgambit.md](algorithms/docs/algorithms/mistgambit.md)、[测试报告](algorithms/docs/mistgambit-test-report.md)。
+
+### 变更
+
+- 注册表新增 `mistgambit` 展示元数据；保留 4.2.2–4.2.4 既有 `sonar` / `veiled-objective` / `fog-weaver` 等算法与版本，同步更新算法索引、项目文档与注册表断言。版本号由 `npm run version 4.2.5` 统一同步。
+
+### 测试与验证
+
+- `tests/algorithms/mistgambit.test.ts`（16 例）、`mistgambit-simulator.test.ts`（7 例）、`mistgambit-selfplay.test.ts`（3 例）全部通过；`script/fog-arena.mjs` 实测：对 `fog-scout` 160 局 155 胜（2 人 100/100、3 人 36/40、6 人 19/20）、对 `random-fog` 96 局全胜、对 9 种陪练画像 144 局 135 胜（仅 2 人 `assault` 5/12 为已知快攻短板），全部零非法零未完赛；`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms、p95 22.5ms、0 次 ≥100ms。
+- `npm run build`、`npm run check-version`、`npm run check-readme` 与全量 `npx vitest run --maxWorkers=2`（213 文件 / 2601 例）均通过；详见 [测试报告](algorithms/docs/mistgambit-test-report.md)。
+
 ## 4.2.4
 
 ### 新增

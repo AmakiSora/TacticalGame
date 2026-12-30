@@ -49,7 +49,7 @@ describe('algorithm registry modes', () => {
       .filter(name => algorithmModes(name).some(mode => threePlayerModes.includes(mode)));
     expect(threePlayer.sort()).toEqual([
       'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'fog-weaver', 'greedy', 'horizon',
-      'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
+      'kriegspiel', 'matrix-eq', 'mcts', 'mistgambit', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'veiled-objective',
       'verdict', 'vortex',
@@ -60,8 +60,8 @@ describe('algorithm registry modes', () => {
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 五个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
-    for (const name of ['fog-scout', 'fog-weaver', 'random-fog', 'sonar', 'veiled-objective']) {
+    // 六个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    for (const name of ['fog-scout', 'fog-weaver', 'mistgambit', 'random-fog', 'sonar', 'veiled-objective']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
     }
@@ -141,6 +141,8 @@ describe('algorithm registry modes', () => {
     expect(algorithmSupportsMode('veiled-objective', 'simultaneous')).toBe(false);
     expect(algorithmSupportsMode('fog-weaver', 'fog')).toBe(true);
     expect(algorithmSupportsMode('fog-weaver', 'simultaneous')).toBe(false);
+    expect(algorithmSupportsMode('mistgambit', 'fog')).toBe(true);
+    expect(algorithmSupportsMode('mistgambit', 'simultaneous')).toBe(false);
   });
 
   it('registers fog-scout for fog only with two/three-player support', async () => {
@@ -213,6 +215,31 @@ describe('algorithm registry modes', () => {
     const algorithm = await loadAlgorithm('fog-weaver');
     expect(algorithm.name).toBe('fog-weaver');
     expect(typeof algorithm.decide).toBe('function');
+  });
+
+  it('registers mistgambit for fog with its own profile doc and arena participant id', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { algorithmVersionedId, loadAlgorithm } = await import('../../algorithms/registry.mjs');
+    expect(ALGORITHMS.mistgambit).toBe('./builtin/mistgambit.mjs');
+    expect(ALGORITHM_META.mistgambit).toMatchObject({
+      displayName: '雾弈算法',
+      version: 'v1',
+      modes: ['fog'],
+      playerCounts: [2, 3],
+    });
+    expect(ALGORITHM_META.mistgambit.description).toContain('信念');
+    expect(algorithmVersionedId('mistgambit')).toBe('algo_mistgambit@v1');
+    const info = listAlgorithmInfo().find(entry => entry.name === 'mistgambit');
+    expect(info?.modes).toEqual(['fog']);
+    expect(info?.playerCounts).toEqual([2, 3]);
+    const module = await loadAlgorithm('mistgambit');
+    expect(module.name).toBe('mistgambit');
+    expect(typeof module.decide).toBe('function');
+    const doc = readFileSync('algorithms/docs/algorithms/mistgambit.md', 'utf8');
+    expect(doc).toContain('## 身份与文件');
+    expect(doc).toContain('algo_mistgambit@v1');
+    const report = readFileSync('algorithms/docs/mistgambit-test-report.md', 'utf8');
+    expect(report).toContain('迷雾模式');
   });
 
   it('registers shrinkroll with its own identity and profile doc', async () => {

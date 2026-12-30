@@ -4,7 +4,20 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.5（2026-12-30）— 新增雾弈算法 mistgambit
+
+### 变更
+
+- **新增 `mistgambit`（雾弈算法，v1，`algo_mistgambit@v1`）**：迷雾+同时模式的信念条件整轮联合规划算法，注册 `modes: ['fog']`、`playerCounts: [2, 3]`（引擎与评测脚本同时支持 `standoff` 6 人 fog 布局实测）。独立实现于 `algorithms/builtin/mistgambit.mjs` 与 `algorithms/lib/fog-{core,sim,belief,opponent,planner}.mjs`：只消费玩家视角投影；信念状态维护轨迹/残影衰减、公共据点历史、敌方补给支出→部署推断、6 类策略画像权重与隐藏位置分布；按画像采样多情景并由对手画像生成整轮计划；在逐条镜像 `simultaneousResolve` 的单轮同步模拟器中评估整轮候选计划（束搜索 + 多情景风险聚合 + HQ 击杀竞速），72ms 软预算、单次决策实测最大 56.0ms（6738 次决策）。仅新增算法与评估/性能脚本，未改动游戏规则、其他模式或旧算法；详见 [档案](algorithms/mistgambit.md) 与 [测试报告](mistgambit-test-report.md)。
+- **新增评测基础设施**：`script/fog-arena.mjs`（跨算法/陪练评测：目标座位轮换、按地图/人数拆分、Wilson 95% 置信区间、逐决策 p50/p90/p95/p99/max、非法动作分列）与 `script/mistgambit-bench.mjs`（真实玩家投影下的性能基准与搜索节点/模拟次数/缓存命中/超时回退统计）；`algorithms/lib/fog-sparring.mjs` 提供 9 种不注册进大厅的陪练画像（assault / hq_raid / cp_control / defense / recon_raid / heavy_push / multi_lane / mixed / anti）。
+- 既有 `fog-scout`、`random-fog`、`sonar`、`veiled-objective`、`fog-weaver` 实现与版本均未改动；注册表新增 `mistgambit` 后迷雾+同时内置算法达到 6 个。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/mistgambit.test.ts`（16 例：守卫/动作合法与盲射/治疗/部署/缓存与拒绝重问/残影衰减/隐藏单位与隐藏队列公平性/记忆隔离/源码无旁路/确定性/旋转与镜像等变）、`mistgambit-simulator.test.ts`（7 例：与真实引擎逐值差分移动占点、同步冲突与失败连锁、attackLock、弧形治疗、部署折扣、回合上限裁决与 3 张真实地图多轮整轮）、`mistgambit-selfplay.test.ts`（3 例：8 种迷雾地图与 2/3/6 人布局整局自对弈、5 场跨算法整局、fog-crossing 3p 与 standoff 6p 性能压力）；注册表测试同步 6 个 fog 算法与三人支持。
+- 跨算法评测（`script/fog-arena.mjs`，种子 20261201 起）：对 `fog-scout` 160 局 155 胜（2 人 100/100、3 人 36/40、6 人 19/20）、对 `random-fog` 96 局 96 胜，全部零非法零未完赛；9 种陪练画像 144 局 135 胜，其中 2 人对 `assault` 5/12 为已知快攻短板。`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms、p95 22.5ms、0 次 ≥100ms。全量测试结果见根 `RELEASE_NOTES.md` 4.2.5。
 
 ## 4.2.4（2026-12-30）— 新增雾织迷雾算法 fog-weaver
 

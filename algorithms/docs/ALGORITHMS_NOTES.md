@@ -15,7 +15,7 @@
 | 同时回合图 | `standoff` / `molten-throne` / `mistpine` / `longbow-gallery`，另有多模式图 `dual-lanes` 的 simultaneous 变体（4.1.10 起进竞技场同时池） |
 | 大逃杀图 | `snowflake` / `narrow-road` / `mirror-lake`，另有多模式图 `trench-run` 的 royale 变体（4.1.10 起进竞技场歼灭+同时池；内置基线：`random-royale`；强度算法：`echelon` / `apex` / `ark` / `bastion`） |
 | 歼灭图 | `artillery-zone` / `trench-run`（内置基线：`random-annihilation`；强度算法：`shrinkroll` / `vortex` / `crucible` / `sovereign`） |
-| 迷雾图 | `fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），另有多模式图 `dual-lanes` 与 `trench-run` 的 fog 变体（各 2 人；`trench-run` fog 自 4.1.10 起进入 `script/fog-selfplay.mjs` 默认图池）（基线：`fog-scout` + `random-fog`；强度算法：`sonar`，4.2.2 新增；4.2.0 起进入竞技场「迷雾+同时」分榜，仅算法对算法，RL 模型不参评） |
+| 迷雾图 | `fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），另有多模式图 `dual-lanes` 与 `trench-run` 的 fog 变体（各 2 人；`trench-run` fog 自 4.1.10 起进入 `script/fog-selfplay.mjs` 默认图池），`standoff` fog 变体（2 / 3 / 6 人，4.2.1）；`standoff` fog 自 4.2.1 也进入默认图池（基线：`fog-scout` + `random-fog`；强度算法：`sonar`（4.2.2）、`veiled-objective`（4.2.3）；4.2.0 起进入竞技场「迷雾+同时」分榜，仅算法对算法，RL 模型不参评） |
 | 同时回合规则 | 3.8.0 起按行动点**分步结算**，不是“一单位一轮一动作” |
 | 裁决分 | 3.6.0 起为击杀价值 + 据点流量制 |
 | 已退役地图 | `forge` → `molten-throne`（3.5.11，同时回合）、`desert`（3.5.8 下线）、`four-corners`（3.5.7 下线） |
@@ -115,6 +115,12 @@ algorithms/
 `fog-scout` v1 仅参与 `fog`，大厅类型 `algo_fog-scout`，`playerCounts [2, 3]`。单文件零导入实现（`builtin/fog-scout.mjs`，策略接口 `decide`），**独立设计**：只消费服务端玩家投影（己方单位 + 视野内敌军、`fog.revealed` / `fog.lastSeen`、公开地形/总部/据点/补给）与自己的计划队列，不读 `visibleCells` 逐格计数、全量单位、观战接口、对手队列、随机数状态或地图身份。核心是五类候选统一评分、`coverageGain` 侦察收益、座位局部坐标系 tie-break 与短期撞格记忆；完整参数、验证与限制见 [单算法档案](algorithms/fog-scout.md)。
 
 **验证（开发期数据，非竞技场强度）**：2026-11-20 真实引擎自对局 480 局（`script/fog-selfplay.mjs`，4 种子 × 两图各 60 局）零非法、零未完赛；`fog-crossing` 三座 240 局 31.3% / 34.2% / 34.6%，`fog-harbor` 240 局决胜局 49.3% / 50.7%（11 平）。单测 16 例（10 + 4 + 2）。这段数据采集时 fog 尚未进入竞技场，因此没有 Elo；4.2.0 起竞技场另开「迷雾+同时」分榜（`random-fog` / `fog-scout` 算法对算法），强度以 `/arena.html` 为准。
+
+## veiled-objective：帷筹算法
+
+`veiled-objective` v1 仅参与 `fog`，大厅类型 `algo_veiled-objective`，`playerCounts [2, 3]`。单文件零导入实现（`builtin/veiled-objective.mjs`，策略接口 `decide`），**独立设计**：只消费服务端玩家投影，核心是残影信念扩散、整轮前缀投影联合校验与裁决口径（HQ 伤害×5、据点流量 0.7）反推评分、低视野门控攻防与座位局部坐标系等变 tie-break；完整参数、验证与限制见 [单算法档案](algorithms/veiled-objective.md)。
+
+**当前快照（2026-12-30，4.2.3 真实引擎，`script/fog-arena.mts`，种子基 70000 / 90000，逐局换座）**：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。短板为 `trench-run` fog 27.5%、三人第三方威胁建模；完整逐图数据、失败案例与未运行项见 [测试报告](../../docs/VEILED_OBJECTIVE_REPORT.md)。
 
 ## echelon：雁阵算法
 

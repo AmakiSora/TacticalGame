@@ -4,6 +4,22 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.3
+
+### 新增
+
+- **迷雾模式 AI 算法「帷筹算法」`veiled-objective` v1**：只消费服务端玩家视角投影，以残影信念扩散、整轮前缀合法性重放、裁决口径（HQ 伤害×5、据点流量、军力与击杀）导向评分与视野门控攻防实现迷雾+同时决策；注册 `modes: ['fog']`、`playerCounts: [2, 3]`，与 `sonar` / `fog-scout` / `random-fog` 一同支持三人迷雾批，详见 [算法档案](algorithms/docs/algorithms/veiled-objective.md)。
+- **真实引擎迷雾对战 harness `script/fog-arena.mts` 与诊断脚本 `script/fog-probe.mjs`**：逐决策强制玩家视角投影与对手队列隔离，入队走 `planning.ts` 真实校验，记录非法动作与逐次决策耗时。
+
+### 变更
+
+- 注册表新增 `veiled-objective` 展示元数据；同步更新 `tests/algorithms/registry.test.ts`、`mode-rules.test.ts`、`tests/api/arena-eval.test.ts` 与 `tests/rl/test_round_robin_modes.py` 的迷雾算法清单与三人批断言。版本号由 `npm run version 4.2.3` 统一同步。
+
+### 测试与验证
+
+- 新增 3 个测试文件共 45 例（接口、信息公平、全图整局、旋转等变、规则差分、性能压力），741 次决策 p50 0.28ms / p95 1.20ms / **max 2.42ms**、0 非法动作。真实引擎 1020 局对拍（6 张 fog 图、三人/二人、内置与 6 种自定义对手）合计 **751 胜 / 1020 局（73.6%，95% CI 70.8–76.2%）**、0 非法、单次最大 12.00ms；对 `fog-scout` 180/240（75.0%）、对 `random-fog` 240/240。详见 [测试报告](docs/VEILED_OBJECTIVE_REPORT.md)。
+- `npm run build`、`npm test`、`npm run check-version` 通过；竞技场正式跑批与 REST 端到端未在本机运行（详见报告未运行项）。
+
 ## 4.2.2
 
 ### 新增

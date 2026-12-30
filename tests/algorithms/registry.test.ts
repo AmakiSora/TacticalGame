@@ -51,6 +51,7 @@ describe('algorithm registry modes', () => {
       'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'greedy', 'horizon',
       'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
+      'veiled-objective',
       'verdict', 'vortex',
     ]);
     for (const name of threePlayer) {
@@ -59,8 +60,8 @@ describe('algorithm registry modes', () => {
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 三个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
-    for (const name of ['fog-scout', 'random-fog', 'sonar']) {
+    // 四个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    for (const name of ['fog-scout', 'random-fog', 'sonar', 'veiled-objective']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
     }
@@ -136,6 +137,8 @@ describe('algorithm registry modes', () => {
     expect(algorithmSupportsMode('fog-scout', 'fog')).toBe(true);
     expect(algorithmSupportsMode('fog-scout', 'simultaneous')).toBe(false);
     expect(algorithmSupportsMode('fog-scout', 'standard')).toBe(false);
+    expect(algorithmSupportsMode('veiled-objective', 'fog')).toBe(true);
+    expect(algorithmSupportsMode('veiled-objective', 'simultaneous')).toBe(false);
   });
 
   it('registers fog-scout for fog only with two/three-player support', async () => {
@@ -175,6 +178,21 @@ describe('algorithm registry modes', () => {
     expect(algorithm.name).toBe('sonar');
     expect(typeof algorithm.decide).toBe('function');
     expect(typeof algorithm.playTurn).toBe('undefined');
+  });
+
+  it('registers veiled-objective for fog only with two/three-player support', async () => {
+    const { algorithmVersionedId, loadAlgorithm } = await import('../../algorithms/registry.mjs');
+    expect(ALGORITHMS['veiled-objective']).toBe('./builtin/veiled-objective.mjs');
+    expect(ALGORITHM_META['veiled-objective']).toMatchObject({
+      displayName: '帷筹算法',
+      version: 'v1',
+      modes: ['fog'],
+      playerCounts: [2, 3],
+    });
+    expect(algorithmVersionedId('veiled-objective')).toBe('algo_veiled-objective@v1');
+    const algorithm = await loadAlgorithm('veiled-objective');
+    expect(algorithm.name).toBe('veiled-objective');
+    expect(typeof algorithm.decide).toBe('function');
   });
 
   it('registers shrinkroll with its own identity and profile doc', async () => {

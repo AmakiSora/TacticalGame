@@ -114,10 +114,10 @@ def test_fog_mode_discovers_only_fog_algorithms():
     if shutil.which("node") is None:
         pytest.skip("node 不在 PATH，跳过注册表发现")
     pairs = dict(round_robin.discover_algorithms(ROOT, "fog", 2))
-    assert {"random-fog", "fog-scout"} <= set(pairs)
+    assert {"random-fog", "fog-scout", "veiled-objective"} <= set(pairs)
     assert "random-sim" not in pairs and "random-royale" not in pairs
     three = dict(round_robin.discover_algorithms(ROOT, "fog", 3))
-    assert {"random-fog", "fog-scout"} <= set(three)
+    assert {"random-fog", "fog-scout", "veiled-objective"} <= set(three)
 
 
 def test_resolve_mode_infers_and_validates_requested_mode():

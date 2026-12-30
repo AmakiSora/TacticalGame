@@ -4,7 +4,20 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.3（2026-12-30）— 新增迷雾算法 veiled-objective（帷筹算法）
+
+### 变更
+
+- **新增 `veiled-objective` v1（`algo_veiled-objective@v1`）**：迷雾+同时模式裁决导向算法。只消费服务端玩家视角（隐藏敌军、对手队列、事件游标与随机数状态一律不读），由残影信念扩散与跨轮衰减、整轮前缀投影合法性重放（镜像 `planning.ts`）、终局裁决口径评分（总部伤害×5、据点流量 0.7、军力/击杀）与低视野门控攻防组成；座位局部坐标系保证旋转等变。注册表声明 `modes: ['fog']`、`playerCounts: [2, 3]`，迷雾算法增至 4 个，与 `sonar` / `fog-scout` / `random-fog` 一同参与三人迷雾批，详见 [单算法档案](algorithms/veiled-objective.md)。
+- 新增真实引擎玩家视角投影对战 harness `script/fog-arena.mts` 与诊断脚本 `script/fog-probe.mjs`；不改动既有算法、其他模式或规则。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/veiled-objective.test.ts`、`veiled-objective-equivariance.test.ts`、`veiled-objective-simulator.test.ts` 共 45 例全过（接口、公平、合法性、6 图整局、旋转等变、差分、性能）；741 次决策 p50 0.28ms / p95 1.20ms / max 2.42ms、0 非法动作。
+- 真实引擎对拍（种子基 70000 / 90000，逐局换座，6 张 fog 图，1020 局）：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。`trench-run` fog（27.5%）与三人局第三方威胁仍是已知短板；完整逐图数据与未运行项见 [测试报告](../../docs/VEILED_OBJECTIVE_REPORT.md)。
+- 全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.2.3。
 
 ## 4.2.2（2026-12-30）— 新增迷雾声呐算法 sonar
 

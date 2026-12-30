@@ -43,6 +43,7 @@ node algorithms/runner.mjs \
 - **random-sim** - 同时随机算法：从所有合法计划动作中随机选择入队，随后提交（同时回合模式）
 - **random-fog** - 迷雾随机算法：从所有合法计划动作中随机选择入队，瞄准点在视野内敌军之外加入 `fog.lastSeen` 残影格（盲射），只消费本人座位的玩家视角（迷雾+同时）；档案 [random-fog.md](../docs/algorithms/random-fog.md)
 - **fog-scout** - 迷雾侦察算法：视野内交战 + 残影盲射 + 侦察覆盖 + 座位局部 tie-break，只消费本人座位的玩家视角（迷雾+同时）；档案 [fog-scout.md](../docs/algorithms/fog-scout.md)
+- **veiled-objective** - 帷筹算法：残影信念扩散与跨轮衰减 + 整轮前缀投影联合校验 + 裁决口径评分（HQ 伤害×5、据点流量）+ 低视野门控攻防，只消费本人座位的玩家视角（迷雾+同时）；档案 [veiled-objective.md](../docs/algorithms/veiled-objective.md)
 - **dest-prob** - 落点概率算法（v2）：队列前缀投影 + 同单位多动作 + 地形寻路 + 攻击次数上限，落点分布预测射击、规避目的格冲突（同时回合模式）
 - **kriegspiel** - 兵棋推演算法（v2）：整份有序计划按行动点分步真实结算 rollout + 联合搜索 + 风险规避（同时回合模式）
 - **matrix-eq** - 矩阵均衡算法：计划组合矩阵博弈 + CFR 均衡混合 + 事件史实证校正（同时回合模式）

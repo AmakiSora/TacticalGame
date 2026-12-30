@@ -67,6 +67,7 @@ const MAP_POOL = [
   { mapId: 'fog-paths', players: 2 },
   { mapId: 'fog-crossing', players: 3 },
   { mapId: 'trench-run', players: 2 },
+  { mapId: 'dual-lanes', players: 2 },
   // 同时回合图 standoff 的 fog 变体：紧凑棋盘，视野按图压缩（见 maps/standoff.json 的 modeOverrides.fog）。
   { mapId: 'standoff', players: 2 },
 ];

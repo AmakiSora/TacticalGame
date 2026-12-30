@@ -48,7 +48,7 @@ describe('algorithm registry modes', () => {
     const threePlayer = Object.keys(ALGORITHMS)
       .filter(name => algorithmModes(name).some(mode => threePlayerModes.includes(mode)));
     expect(threePlayer.sort()).toEqual([
-      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'greedy', 'horizon',
+      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'fog-weaver', 'greedy', 'horizon',
       'kriegspiel', 'matrix-eq', 'mcts', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'veiled-objective',
@@ -60,8 +60,8 @@ describe('algorithm registry modes', () => {
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 四个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
-    for (const name of ['fog-scout', 'random-fog', 'sonar', 'veiled-objective']) {
+    // 五个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    for (const name of ['fog-scout', 'fog-weaver', 'random-fog', 'sonar', 'veiled-objective']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
     }
@@ -139,6 +139,8 @@ describe('algorithm registry modes', () => {
     expect(algorithmSupportsMode('fog-scout', 'standard')).toBe(false);
     expect(algorithmSupportsMode('veiled-objective', 'fog')).toBe(true);
     expect(algorithmSupportsMode('veiled-objective', 'simultaneous')).toBe(false);
+    expect(algorithmSupportsMode('fog-weaver', 'fog')).toBe(true);
+    expect(algorithmSupportsMode('fog-weaver', 'simultaneous')).toBe(false);
   });
 
   it('registers fog-scout for fog only with two/three-player support', async () => {
@@ -192,6 +194,24 @@ describe('algorithm registry modes', () => {
     expect(algorithmVersionedId('veiled-objective')).toBe('algo_veiled-objective@v1');
     const algorithm = await loadAlgorithm('veiled-objective');
     expect(algorithm.name).toBe('veiled-objective');
+    expect(typeof algorithm.decide).toBe('function');
+  });
+
+  it('registers fog-weaver for fog only with two/three-player support', async () => {
+    const { algorithmVersionedId, loadAlgorithm } = await import('../../algorithms/registry.mjs');
+    expect(ALGORITHMS['fog-weaver']).toBe('./builtin/fog-weaver.mjs');
+    expect(ALGORITHM_META['fog-weaver']).toMatchObject({
+      displayName: '雾织算法',
+      version: 'v1',
+      modes: ['fog'],
+      playerCounts: [2, 3],
+    });
+    expect(algorithmVersionedId('fog-weaver')).toBe('algo_fog-weaver@v1');
+    const info = listAlgorithmInfo().find(entry => entry.name === 'fog-weaver');
+    expect(info?.modes).toEqual(['fog']);
+    expect(info?.playerCounts).toEqual([2, 3]);
+    const algorithm = await loadAlgorithm('fog-weaver');
+    expect(algorithm.name).toBe('fog-weaver');
     expect(typeof algorithm.decide).toBe('function');
   });
 

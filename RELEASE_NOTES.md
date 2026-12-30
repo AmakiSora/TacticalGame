@@ -4,6 +4,22 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.4
+
+### 新增
+
+- **迷雾+同时新增雾织算法 `fog-weaver`（v1）**：只消费服务端玩家视角投影，以残影概率位置信念、按对手席位隔离的短期行为偏好、HQ / 据点 / 压力风险情景与限时联合队列束搜索（软预算默认 68ms）实现迷雾决策；注册 `modes: ['fog']`、`playerCounts: [2, 3]`，大厅 bot 类型 `algo_fog-weaver`，保留 `fog-scout` / `random-fog` / `sonar` / `veiled-objective` 等既有实现，详见 [算法档案](algorithms/docs/algorithms/fog-weaver.md)。
+- **自博弈脚本迷雾地图池补齐 `dual-lanes` fog 变体**：`script/fog-selfplay.mjs` 默认图池加入该变体，`--algo` 可直接用真实引擎跑批。
+
+### 变更
+
+- 注册表新增 `fog-weaver` 展示元数据；同步更新 `algorithms/docs/ALGORITHMS_NOTES.md`、`algorithms/builtin/README.md` 及注册表 / 模式规则 / 迷雾算法发现断言。版本号由 `npm run version 4.2.4` 统一同步。
+
+### 测试与验证
+
+- 新增 13 例独立回归与 8 组真实引擎地图矩阵 smoke（`fog-harbor` / `fog-paths` / `fog-crossing` / `trench-run` / `dual-lanes` 与 `standoff` 2 / 3 / 6 人）全部通过、0 非法动作；Node 24.16 六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms / p95 56.7ms / p99 60.7ms / **max 68.1ms**（合成 fixture，100ms 目标内，非竞技场强度数据）。
+- `npm run build`、`npm run check-version`、`npm run check-readme` 与全量 `npx vitest run --maxWorkers=2`（210 文件 / 2574 例）均通过；长局自博弈、竞技场正式对抗与 1000 局级别胜率尚未运行，不填写未采集的胜率。
+
 ## 4.2.3
 
 ### 新增

@@ -77,6 +77,7 @@ describe('mode rule axes are identical across TypeScript, Node and Python', () =
       ['random-sim', ['simultaneous']],
       ['random-royale', ['royale']],
       ['fog-scout', ['fog']],
+      ['fog-weaver', ['fog']],
       ['veiled-objective', ['fog']],
     ] as const) {
       expect(algorithmRuleKeys(name)).toEqual(modes.map(mode => rulesKeyForMode(mode)));

@@ -4,7 +4,19 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.4（2026-12-30）— 新增雾织迷雾算法 fog-weaver
+
+### 变更
+
+- **新增 `fog-weaver` v1（`algo_fog-weaver@v1`）**：迷雾+同时模式的限时联合规划算法。只消费服务端玩家投影，由残影概率位置信念集、按 `(gameId, owner)` 隔离的短期对手行为偏好、HQ / 据点 / 压力风险情景聚合、可见攻击 / 残影盲射 / 治疗 / 移动 / 部署候选与剩余行动点束搜索组成；软预算默认 68ms，到达截止时间提前提交当前队列。注册表声明 `modes: ['fog']`、`playerCounts: [2, 3]`，迷雾算法增至 5 个，详见 [单算法档案](algorithms/fog-weaver.md)。
+- 既有 `fog-scout`、`random-fog`、`sonar`、`veiled-objective` 实现与版本均未改动；`script/fog-selfplay.mjs` 默认图池加入 `dual-lanes` fog 变体。
+
+### 测试与验证
+
+- 新增 13 例独立回归与 8 组真实引擎地图矩阵 smoke（含 standoff 2 / 3 / 6 人）全过、0 非法动作；Node 24.16 六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms / p95 56.7ms / p99 60.7ms / max 68.1ms（100ms 目标内；合成 fixture，非真实对战强度）。
+- 全量 `npm run build` 与测试结果见根 `RELEASE_NOTES.md` 4.2.4；长局自博弈、竞技场正式对抗与 1000 局胜率尚未运行，不填写未采集的胜率。
 
 ## 4.2.3（2026-12-30）— 新增迷雾算法 veiled-objective（帷筹算法）
 

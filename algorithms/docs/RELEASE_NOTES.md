@@ -4,7 +4,17 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）、`penumbra` v1（4.2.6 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）、`penumbra` v1（4.2.6 新增）、`fog-lattice` v1（4.2.7 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.7（2026-12-31）— 新增雾格算法 fog-lattice
+
+### 变更
+
+- **新增 `fog-lattice`（雾格算法，v1，`algo_fog-lattice@v1`）**：迷雾+同时算法，在玩家投影内维护残影概率格、束式整轮计划与多情景对手推演，并提供真实引擎跑批脚本；注册 `modes: ['fog']`、`playerCounts: [2, 3]`，与 4.2.2–4.2.6 的既有迷雾算法并存。详见 [档案](algorithms/fog-lattice.md)。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/fog-lattice.test.ts` 与 `tests/algorithms/registry.test.ts` 注册表断言；全量 `npm run build && npm test` 结果见根 `RELEASE_NOTES.md` 4.2.7。
 
 ## 4.2.6（2026-12-31）— 新增半影算法 penumbra，迷雾支持 [2, 3, 6] 人
 

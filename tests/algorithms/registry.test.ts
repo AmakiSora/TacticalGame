@@ -48,7 +48,7 @@ describe('algorithm registry modes', () => {
     const threePlayer = Object.keys(ALGORITHMS)
       .filter(name => algorithmModes(name).some(mode => threePlayerModes.includes(mode)));
     expect(threePlayer.sort()).toEqual([
-      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'fog-weaver', 'greedy', 'horizon',
+      'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-lattice', 'fog-scout', 'fog-weaver', 'greedy', 'horizon',
       'kriegspiel', 'matrix-eq', 'mcts', 'mistgambit', 'parallax', 'penumbra', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'veiled-objective',
@@ -62,8 +62,8 @@ describe('algorithm registry modes', () => {
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 六个 [2, 3] 迷雾+同时条目都声明三人支援（penumbra 的 [2, 3, 6] 已在上方断言），模式独占 fog。
-    for (const name of ['fog-scout', 'fog-weaver', 'mistgambit', 'random-fog', 'sonar', 'veiled-objective']) {
+    // 七个 [2, 3] 迷雾+同时条目都声明三人支援（penumbra 的 [2, 3, 6] 已在上方断言），模式独占 fog。
+    for (const name of ['fog-lattice', 'fog-scout', 'fog-weaver', 'mistgambit', 'random-fog', 'sonar', 'veiled-objective']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
     }

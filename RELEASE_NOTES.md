@@ -4,6 +4,17 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.7
+
+### 新增
+
+- **新增迷雾+同时算法「雾格算法」`fog-lattice`（v1，`algo_fog-lattice@v1`）**：在服务端玩家视角投影内做残影概率格建模、束式整轮计划与多情景对手推演；注册 `modes: ['fog']`、`playerCounts: [2, 3]`，与 4.2.2–4.2.6 既有迷雾算法并存。见 [算法档案](algorithms/docs/algorithms/fog-lattice.md)。
+- **雾格算法真实引擎跑批脚本** `script/fog-lattice-arena.mjs`：记录逐次 decide 耗时、非法动作与结果。
+
+### 测试与验证
+
+- 新增 `tests/algorithms/fog-lattice.test.ts`（2 例）与注册表三人支持断言；`npm run build`、`npm run check-version`、`npm run check-readme` 通过。全量 `npx vitest run --maxWorkers=2` 220 文件 / 2639 例中 2638 例通过，唯一失败为既有 `tests/algorithms/sonar.test.ts` 的墙钟缓存计时断言（与本次改动无关）。
+
 ## 4.2.6
 
 ### 新增

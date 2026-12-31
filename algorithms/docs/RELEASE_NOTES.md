@@ -4,7 +4,20 @@
 >
 > **权威口径**：主项目完整发布说明以根 `RELEASE_NOTES.md` 为准；本文件只保留算法相关条目。2026-10-23 起补录 3.5.0–3.8.7 的算法里程碑，未列出的版本表示没有算法侧变化（3.6.1–3.6.5 只涉及前端构建、持久化、统计与大厅交互，没有算法实现或评估口径变化，故不单列）。算法强度数据必须带引擎版本、地图池、harness、局数与日期；不同 harness/规则版本的数字不可直接相减。
 >
-> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+> **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）、`penumbra` v1（4.2.6 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
+
+## 4.2.6（2026-12-31）— 新增半影算法 penumbra，迷雾支持 [2, 3, 6] 人
+
+### 变更
+
+- **新增 `penumbra`（半影算法，v1，`algo_penumbra@v1`）**：仅声明 `modes: ['fog']`，`playerCounts: [2, 3, 6]`（首个声明 6 人支持的迷雾算法）。独立新写于 `algorithms/builtin/penumbra.mjs` 与 `algorithms/lib/penumbra/`，不改动 `fog-scout` / `random-fog` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` 及任何旧算法。支持 3 人的 fog 算法现为 7 个（6 个 `[2, 3]` 加 penumbra `[2, 3, 6]`），既有三人迷雾批能力与此前版本一致。算法把残影扩散、公开出生槽先验、补给账本幽灵、视野外据点驻守先验、刚占点规则演绎、撞格记忆与 HQ 受袭隐形攻击者后验统一为概率信念，用公开行为估计 6 策略 softmax 对手模型，在与真实引擎逐值对拍的同步分步镜像上做多情景整轮联合规划与独立验证情景复核；只读本人玩家投影与 `ctx.owner`，不用 `Math.random` / `Date.now` / 环境变量 / token / 对手队列 / `seq` 差值。计划缓存按 `(game.id, owner, testParamsTag)` LRU 隔离并严格对齐 `myQueue` 前缀；完整设计、参数与局限见 [档案](algorithms/penumbra.md) 与 [实测报告](algorithms/penumbra-report.md)。
+- **评测与压测工具**：`script/fog-arena-penumbra.mts`（离线真实引擎对抗 harness；因 4.2.3 已有同名 `script/fog-arena.mts` 而另名保留，代码原样）、`script/penumbra-perf-check.mts`（独立串行双口径 ≤100ms 硬断言压测）与 `script/lib/fog-opponents.mjs`（8 种不注册进大厅的原型对手）。
+
+### 测试与验证
+
+- 新增 6 个 penumbra 测试文件（接口/缓存/LRU/重启、信息公平、模拟器与入队镜像差分、旋转等变、真实引擎 8 布局完赛与基线对抗、多维性能压测）共 34 例；`registry.test.ts`、`arena-eval.test.ts`、`tests/rl/test_round_robin_modes.py` 同步覆盖 penumbra 注册、`[2, 3, 6]` 声明、默认三人迷雾批可启动与 2/3 人算法发现。
+- 纯生产 `DEFAULT_PARAMS` 在全新测试种子段（`100000+`）离线实测合计 5,206 局：主矩阵 13 批 4,206 局 **0 非法入队、0 未完赛、0 异常/兜底**；2p 对 `random-fog` **100%**、对 `fog-scout` **99.8%**（499/500），对 8 个强原型胜率 **44.0%–81.5%**；3p 1 席对双基线 **88.1%**（双 `random-fog` 100%、双 `fog-scout` 76.25%）；6p 强原型混战 10.0% / 16.7% 为已知短板。单次 decide ≤100ms 硬指标：独立串行 5,980 次墙钟 max **69.18ms**、线程 CPU max 79ms，官方 `local-worker` 4,927 次 decide 墙钟 max **71.31ms**（0 次 ≥100ms）。完整矩阵、Wilson CI 与失败案例见 [penumbra-report.md](algorithms/penumbra-report.md)。
+- 全量 `npm run build && npm test` 结果见根 `RELEASE_NOTES.md` 4.2.6。
 
 ## 4.2.5（2026-12-30）— 新增雾弈算法 mistgambit
 

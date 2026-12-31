@@ -53,9 +53,9 @@ python rl/evaluate.py --model rl/models/model.zip
 
 多模式地图在竞技场里按「地图 × 模式」评估（4.1.10 起）：评估控制台为声明了 `supportedModes` 的地图在每个可评估模式下各列一条——默认模式条目沿用地图名，非默认变体带模式后缀（「战壕（歼灭+同时）」「双线抉择（同时模式）」），命令行用 `--mode` 选变体；不指定模式时仍按地图默认 `mode` 归榜。算法的 `modes` 隔离不变，变体对局只允许注册表声明该模式的算法入座。`matches.jsonl` 自 4.1.1 起每行记录实际对局的 `mode`，榜单读取时记录值优先、历史行回退到地图配置，同一张图的两种玩法各归各的分榜；`POST /api/arena/eval/start` 显式传入地图不支持的 `mode` 返回 `400 mode_not_supported`。迷雾变体自 4.2.0 起同样参评（见下文「迷雾+同时」）。
 
-**参赛人数也是注册表能力**：`ALGORITHM_META.playerCounts` 决定算法能否进入三人竞技场。3.9.2 起，顺序模式的 7 个算法（`greedy` / `random` / `mcts` / `threat` / `field` / `verdict` / `parallax`）、歼灭模式的 5 个算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）与同时模式的 8 个算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）声明 `[2, 3]`，可跑三人批；3.9.3 起歼灭+同时的算法（`random-royale` / `echelon` / `apex` / `ark`，3.9.9 起加上 `bastion`，现共 5 个）也声明 `[2, 3]`；4.2.0 起迷雾+同时的 `random-fog` / `fog-scout`、4.2.2 起 `sonar`、4.2.3 起 `veiled-objective`、4.2.4 起 `fog-weaver`、4.2.5 起 `mistgambit` 同样声明 `[2, 3]`，即**五个参评模式（顺序 / 歼灭 / 同时 / 歼灭+同时 / 迷雾+同时）全部有三人分榜**（迷雾三人批需 ≥ 3 个 fog 算法，4.2.2 起已满足，现共 6 个 fog 算法）。三人批只收本模式声明 3 人的算法，RL 模型是单对手观测编码，不参评。
+**参赛人数也是注册表能力**：`ALGORITHM_META.playerCounts` 决定算法能否进入三人竞技场。3.9.2 起，顺序模式的 7 个算法（`greedy` / `random` / `mcts` / `threat` / `field` / `verdict` / `parallax`）、歼灭模式的 5 个算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）与同时模式的 8 个算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）声明 `[2, 3]`，可跑三人批；3.9.3 起歼灭+同时的算法（`random-royale` / `echelon` / `apex` / `ark`，3.9.9 起加上 `bastion`，现共 5 个）也声明 `[2, 3]`；4.2.0 起迷雾+同时的 `random-fog` / `fog-scout`、4.2.2 起 `sonar`、4.2.3 起 `veiled-objective`、4.2.4 起 `fog-weaver`、4.2.5 起 `mistgambit` 同样声明 `[2, 3]`，4.2.6 起 `penumbra` 声明 `[2, 3, 6]`（现共 7 个 fog 算法，其中 6 个声明 [2, 3]、penumbra 额外覆盖 6 人布局），即**五个参评模式（顺序 / 歼灭 / 同时 / 歼灭+同时 / 迷雾+同时）全部有三人分榜**（迷雾三人批需 ≥ 3 个 fog 算法，4.2.2 起已满足）。三人批只收本模式声明 3 人的算法，RL 模型是单对手观测编码，不参评。
 
-**迷雾+同时自 4.2.0 起参评**：`fog` 只接受注册表声明 `modes` 含 `fog` 的算法（`fog-scout` / `random-fog` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit`，是否已在册一律以 `algorithms/registry.mjs` 为准）；fog 对局以 `mode: "fog"` 写入 `arena/matches.jsonl`，`/arena.html` 另开「迷雾+同时」分榜并计入竞技场玩法统计，地图池是 `fog-harbor` / `fog-paths` / `fog-crossing` 与 `trench-run` / `dual-lanes` 的 fog 变体，4.2.1 起加上 `standoff` 的 fog 变体（沿用地图的 2 / 3 / 6 人布局；没有随机迷雾图）。评估链路只让算法拿本人座位的玩家投影（`rl/training/local-worker.ts` 的 decide 通道复用服务端 `sanitizeGameForResponse`），与线上 REST runner 口径一致；RL 模型仍不参评，fog 图保持 `modelEval: false`（见 [STATS.md](STATS.md)「迷雾+同时」与 [API.md](API.md)「竞技场评估」）；回放统计看板（`stats.json` / `fun-stats.json`）自 4.0.3 起计入 fog 归档局。
+**迷雾+同时自 4.2.0 起参评**：`fog` 只接受注册表声明 `modes` 含 `fog` 的算法（`fog-scout` / `random-fog` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` / `penumbra`，是否已在册一律以 `algorithms/registry.mjs` 为准）；fog 对局以 `mode: "fog"` 写入 `arena/matches.jsonl`，`/arena.html` 另开「迷雾+同时」分榜并计入竞技场玩法统计，地图池是 `fog-harbor` / `fog-paths` / `fog-crossing` 与 `trench-run` / `dual-lanes` 的 fog 变体，4.2.1 起加上 `standoff` 的 fog 变体（沿用地图的 2 / 3 / 6 人布局；没有随机迷雾图）。评估链路只让算法拿本人座位的玩家投影（`rl/training/local-worker.ts` 的 decide 通道复用服务端 `sanitizeGameForResponse`），与线上 REST runner 口径一致；RL 模型仍不参评，fog 图保持 `modelEval: false`（见 [STATS.md](STATS.md)「迷雾+同时」与 [API.md](API.md)「竞技场评估」）；回放统计看板（`stats.json` / `fun-stats.json`）自 4.0.3 起计入 fog 归档局。
 
 当前内置算法（未标注者为顺序模式）。每条只写定位，实测战绩与评分以 `/arena.html` 榜单为准，实现细节见各自档案：
 
@@ -87,6 +87,7 @@ python rl/evaluate.py --model rl/models/model.zip
 - **迷雾侦察算法（Fog Scout，仅迷雾+同时，首个 fog 算法）**：只用本人单位、`fog.lastSeen` 残影与公开信息决策，把残影当“最后确认位置”而非当前坐标，对看不见的格子只做公开信息支撑的盲射。具体名册与定位以 `algorithms/registry.mjs` 和[算法档案](../algorithms/docs/algorithms/fog-scout.md)为准；自 4.2.0 起进入竞技场「迷雾+同时」分榜（RL 模型仍不参评）。
 - **迷雾随机算法（Random Fog，仅迷雾+同时）**：迷雾模式的随机基线——枚举与 random-sim / random-royale 同源，从合法计划动作中随机入队，攻击瞄准点在视野内敌军之外加入 `fog.lastSeen` 残影格（盲射），只消费本人座位的玩家视角。[档案](../algorithms/docs/algorithms/random-fog.md)
 - **雾弈算法（Mistgambit，仅迷雾+同时）**：4.2.5 新增的迷雾模式强算法——信念状态（轨迹/残影衰减、经济推断出的未观测敌军、策略画像与画像感知情景采样）+ 整轮联合束搜索 + 逐条镜像同步结算的多情景推演 + HQ 击杀竞速/风险调整；只消费本人座位玩家视角，默认 72ms 软预算、实测单次决策最大 <100ms。支持 2/3 人注册口径与 `standoff` 6 人布局实测。[档案](../algorithms/docs/algorithms/mistgambit.md) · [测试报告](../algorithms/docs/mistgambit-test-report.md)
+- **半影算法（Penumbra，仅迷雾+同时）**：4.2.6 新增的迷雾强度算法——概率信念（残影扩散、出生槽先验、补给账本守恒幽灵、占点规则演绎、HQ 受袭隐形攻击者后验等）与对手策略建模驱动的整轮联合规划，在逐值对拍真实引擎的多情景同步分步镜像上做全深度束搜索与独立验证情景复核，只消费本人座位的玩家投影（`playerCounts [2, 3, 6]`）。[档案](../algorithms/docs/algorithms/penumbra.md) · [测试报告](../algorithms/docs/algorithms/penumbra-report.md)
 
 添加算法 AI 时可自定义玩家名，默认预填所选算法的中文名。
 
@@ -119,7 +120,7 @@ node algorithms/runner.mjs \
 
 | 参数 | 说明 |
 |---|---|
-| `--algorithm <name>` | 算法名称（greedy, random, random-annihilation, shrinkroll, vortex, crucible, sovereign, random-royale, echelon, apex, ark, bastion, mcts, threat, field, verdict, parallax, random-sim, dest-prob, kriegspiel, matrix-eq, prism, tempo, tempo-weave, horizon, fog-scout, fog-weaver, random-fog, sonar, veiled-objective, mistgambit） |
+| `--algorithm <name>` | 算法名称（greedy, random, random-annihilation, shrinkroll, vortex, crucible, sovereign, random-royale, echelon, apex, ark, bastion, mcts, threat, field, verdict, parallax, random-sim, dest-prob, kriegspiel, matrix-eq, prism, tempo, tempo-weave, horizon, fog-scout, fog-weaver, random-fog, sonar, veiled-objective, mistgambit, penumbra） |
 | `--url <url>` | API 地址，默认 `http://localhost:3100` |
 | `--game <id>` | 游戏 ID |
 | `--token <token>` | 玩家 token |

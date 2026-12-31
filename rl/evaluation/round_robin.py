@@ -31,7 +31,8 @@
   编排器读的 apply/state 快照仍是全量。歼灭已有 random-annihilation、shrinkroll、vortex、
   crucible、sovereign 五个条目，同时回合已有 random-sim、dest-prob、kriegspiel、matrix-eq、
   prism、tempo、tempo-weave、horizon 八个条目，歼灭+同时已有 random-royale、apex 等条目，
-  迷雾+同时已有 random-fog、fog-scout 两个条目，均可组批。
+  迷雾+同时已有 random-fog、fog-scout、sonar、veiled-objective、fog-weaver、mistgambit、
+  penumbra 七个条目（penumbra 声明 [2, 3, 6]，其余 [2, 3]），2 人与 3 人批均可组批。
 - 三人（``--player-count 3``）：每阵容 × 每图固定 3 座位轮换 × 2 先手 = 6 局一个
   superblock，按模式分规则版本（standard-3p-v1 / annihilation-3p-v1 /
   simultaneous-3p-v1 / royale-3p-v1 / fog-3p-v1）各成独立分榜；不参评 RL 模型，只跑注册表
@@ -71,7 +72,7 @@
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py \
         --mode fog --maps fog-harbor,fog-paths,trench-run --games 24
 
-    # 迷雾+同时三人（只有 fog-crossing 有三人布局；需 ≥ 3 个 fog 算法，目前 2 个，启动会被拦下）
+    # 迷雾+同时三人（fog-crossing 与 standoff fog 变体有三人布局；4.2.2 起已有 ≥ 3 个支持 3 人的 fog 算法可组批）
     rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --player-count 3 \
         --mode fog --maps fog-crossing --games 6
 

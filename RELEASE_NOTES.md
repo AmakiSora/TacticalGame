@@ -4,6 +4,22 @@
 
 自 3.0.0 起按 [docs/RELEASE\_NOTES\_SPEC.md](docs/RELEASE_NOTES_SPEC.md) 编写：每个版本小节内按 **新增 / 变更 / 修复 / 移除 / 测试与验证** 分类，分类与语义化版本号（SemVer 2.0.0）递增的对应关系见规范文件。3.8.1 起已按「简洁优先」整理（每条 1-2 句、细节外链）；更早小节保留原有详细写法；3.x 各版本号沿用发布时的实际编号，为保持既有引用不回改。
 
+## 4.2.6
+
+### 新增
+
+- **新增迷雾强度算法「半影算法」`penumbra`（v1，`algo_penumbra@v1`）**：概率信念与对手策略建模驱动整轮联合规划，只消费本人玩家视角投影；注册 `modes: ['fog']`、`playerCounts: [2, 3, 6]`（首个声明 6 人支持的迷雾算法，覆盖 fog-harbor / fog-paths / fog-crossing / dual-lanes / trench-run / standoff 共 8 种 fog 布局）。算法主体位于 `algorithms/builtin/penumbra.mjs` 与 `algorithms/lib/penumbra/`，与 4.2.2–4.2.5 既有的 `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` 等实现并存且互不覆盖；见 [算法档案](algorithms/docs/algorithms/penumbra.md) 与 [测试报告](algorithms/docs/algorithms/penumbra-report.md)。
+- **评测与压测工具**：新增 `script/fog-arena-penumbra.mts`（真实引擎离线对抗 harness；交付原名为 `script/fog-arena.mts`，因与 4.2.3 既有同名脚本冲突而另存保留）、`script/penumbra-perf-check.mts`（独立串行双口径性能硬断言）与 `script/lib/fog-opponents.mjs`（8 种不注册进大厅的原型对手）。
+
+### 变更
+
+- 注册表新增 `penumbra` 展示元数据；同步更新 `algorithms/docs/ALGORITHMS_NOTES.md`、`algorithms/builtin/README.md`、`docs/AI_PLAYERS.md`、`docs/API.md`、`docs/STATS.md`、`docs/MAP_FORMAT.md`、`rl/README.md`、`rl/evaluation/round_robin.py` 注释及注册表 / 竞技场 API / RL 算法发现断言。版本号由 `npm run version 4.2.6` 统一同步。
+
+### 测试与验证
+
+- 新增 6 个 penumbra 测试文件（接口/缓存/LRU/重启、信息公平、模拟器与入队镜像差分、旋转等变、真实引擎 8 布局自博弈与基线对抗、性能压测）共 34 例；算法纯默认参数离线实测合计 **5,206 局**，主矩阵 **0 非法入队、0 未完赛、0 异常/兜底**，2p 对 `random-fog` **100%**、对 `fog-scout` **99.8%**，对 8 个强原型 **44.0%–81.5%**，3p 对双基线 **88.1%**；独立串行 5,980 次 decide 墙钟 max **69.18ms**、官方 worker 4,927 次 decide max **71.31ms**（均 ≤100ms），详见 [测试报告](algorithms/docs/algorithms/penumbra-report.md)。
+- `npm run build`、`npm run check-version`、`npm run check-readme` 与全量 `npx vitest run --maxWorkers=2`（219 文件 / 2637 例）均通过；详见 [测试报告](algorithms/docs/algorithms/penumbra-report.md)。
+
 ## 4.2.5
 
 ### 新增

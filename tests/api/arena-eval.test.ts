@@ -689,6 +689,18 @@ describe('AI 竞技场评估控制台 API', () => {
     expect([200, 409]).toContain(agreeing.statusCode);
   });
 
+  it('starts a default three-player fog batch with two/three/six-player penumbra registered', async () => {
+    // 迷雾算法池现有 7 个声明 fog 的算法，其中 6 个声明 [2, 3]，penumbra 声明 [2, 3, 6]。
+    const res = await app.inject({
+      method: 'POST', url: 'http://localhost/api/arena/eval/start',
+      payload: {
+        mode: 'fog', playerCount: 3, maps: ['standoff'], games: 6,
+      },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().status.params).toMatchObject({ mode: 'fog', playerCount: 3, maps: ['standoff'] });
+  });
+
   it('rejects models and standard-only algorithms in a simultaneous pool', async () => {
     const model = await app.inject({
       method: 'POST', url: 'http://localhost/api/arena/eval/start',

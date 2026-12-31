@@ -49,18 +49,20 @@ describe('algorithm registry modes', () => {
       .filter(name => algorithmModes(name).some(mode => threePlayerModes.includes(mode)));
     expect(threePlayer.sort()).toEqual([
       'apex', 'ark', 'bastion', 'crucible', 'dest-prob', 'echelon', 'field', 'fog-scout', 'fog-weaver', 'greedy', 'horizon',
-      'kriegspiel', 'matrix-eq', 'mcts', 'mistgambit', 'parallax', 'prism', 'random', 'random-annihilation', 'random-fog',
+      'kriegspiel', 'matrix-eq', 'mcts', 'mistgambit', 'parallax', 'penumbra', 'prism', 'random', 'random-annihilation', 'random-fog',
       'random-royale', 'random-sim', 'shrinkroll', 'sonar', 'sovereign', 'tempo', 'tempo-weave', 'threat',
       'veiled-objective',
       'verdict', 'vortex',
     ]);
     for (const name of threePlayer) {
-      expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
+      // penumbra 额外验证过 standoff fog 变体的 6 人布局，声明 [2, 3, 6]；其余声明 [2, 3]。
+      if (name === 'penumbra') expect(algorithmPlayerCounts(name), name).toEqual([2, 3, 6]);
+      else expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
     }
     for (const name of Object.keys(ALGORITHMS).filter(name => !threePlayer.includes(name))) {
       expect(algorithmPlayerCounts(name), name).toEqual([2]);
     }
-    // 六个迷雾+同时条目都声明三人支援（fog-crossing 有三人布局），模式独占 fog。
+    // 六个 [2, 3] 迷雾+同时条目都声明三人支援（penumbra 的 [2, 3, 6] 已在上方断言），模式独占 fog。
     for (const name of ['fog-scout', 'fog-weaver', 'mistgambit', 'random-fog', 'sonar', 'veiled-objective']) {
       expect(algorithmPlayerCounts(name), name).toEqual([2, 3]);
       expect(algorithmModes(name), name).toEqual(['fog']);
@@ -143,6 +145,8 @@ describe('algorithm registry modes', () => {
     expect(algorithmSupportsMode('fog-weaver', 'simultaneous')).toBe(false);
     expect(algorithmSupportsMode('mistgambit', 'fog')).toBe(true);
     expect(algorithmSupportsMode('mistgambit', 'simultaneous')).toBe(false);
+    expect(algorithmSupportsMode('penumbra', 'fog')).toBe(true);
+    expect(algorithmSupportsMode('penumbra', 'simultaneous')).toBe(false);
   });
 
   it('registers fog-scout for fog only with two/three-player support', async () => {
@@ -240,6 +244,28 @@ describe('algorithm registry modes', () => {
     expect(doc).toContain('algo_mistgambit@v1');
     const report = readFileSync('algorithms/docs/mistgambit-test-report.md', 'utf8');
     expect(report).toContain('迷雾模式');
+  });
+
+  it('registers penumbra for fog only with two/three/six-player support', async () => {
+    const { algorithmVersionedId, loadAlgorithm, algorithmSupportsRules } = await import('../../algorithms/registry.mjs');
+    expect(ALGORITHMS.penumbra).toBe('./builtin/penumbra.mjs');
+    expect(ALGORITHM_META.penumbra).toMatchObject({
+      displayName: '半影算法',
+      version: 'v1',
+      modes: ['fog'],
+      playerCounts: [2, 3, 6],
+    });
+    expect(algorithmVersionedId('penumbra')).toBe('algo_penumbra@v1');
+    expect(algorithmModes('penumbra')).toEqual(['fog']);
+    expect(algorithmSupportsMode('penumbra', 'fog')).toBe(true);
+    for (const mode of ['standard', 'annihilation', 'simultaneous', 'royale']) {
+      expect(algorithmSupportsMode('penumbra', mode)).toBe(false);
+    }
+    expect(algorithmSupportsRules('penumbra', { turn: 'simultaneous', elim: 'headquarters', fog: true })).toBe(true);
+    expect(algorithmSupportsRules('penumbra', { turn: 'simultaneous', elim: 'annihilation', fog: true })).toBe(false);
+    const algorithm = await loadAlgorithm('penumbra');
+    expect(algorithm.name).toBe('penumbra');
+    expect(typeof algorithm.decide).toBe('function');
   });
 
   it('registers shrinkroll with its own identity and profile doc', async () => {

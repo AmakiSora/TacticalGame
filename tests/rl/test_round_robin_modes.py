@@ -108,16 +108,16 @@ def test_two_player_batch_rejects_maps_without_two_player_layout():
 
 
 def test_fog_mode_discovers_only_fog_algorithms():
-    """fog 批次经 node 读注册表，只发现声明 fog 规则轴的算法；4.2.0 起已 ≥ 2 个可组批。"""
+    """fog 批次经 node 读注册表，只发现声明 fog 规则轴的算法；现有 7 个 fog 算法，2/3 人批均可组批。"""
     import shutil
 
     if shutil.which("node") is None:
         pytest.skip("node 不在 PATH，跳过注册表发现")
     pairs = dict(round_robin.discover_algorithms(ROOT, "fog", 2))
-    assert {"random-fog", "fog-scout", "fog-weaver", "veiled-objective"} <= set(pairs)
+    assert {"random-fog", "fog-scout", "fog-weaver", "veiled-objective", "sonar", "mistgambit", "penumbra"} <= set(pairs)
     assert "random-sim" not in pairs and "random-royale" not in pairs
     three = dict(round_robin.discover_algorithms(ROOT, "fog", 3))
-    assert {"random-fog", "fog-scout", "fog-weaver", "veiled-objective"} <= set(three)
+    assert {"random-fog", "fog-scout", "fog-weaver", "veiled-objective", "sonar", "mistgambit", "penumbra"} <= set(three)
 
 
 def test_resolve_mode_infers_and_validates_requested_mode():

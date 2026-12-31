@@ -540,7 +540,9 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   同 `--salt`、同 `--jobs`，且 `src/`、`algorithms/`、`maps/`、`rl/evaluation/` 自上次运行后
   没有改动。已跑满的批次直接跳过，未跑完的批次从已入档的局之后接着编号
   （`evaluate_cross --skip-games`），不重放已有对局。所以中断后重跑要带上原来的 `--salt`
-  （启动日志「seed 盐」一行）；缺省盐每次运行都不同，等于另开一轮抽样，已跑对局不计入名额。
+  （启动日志「seed 盐」一行）。`--salt` 留空时默认沿用同模式、同人数最近一条历史记录里的
+  `seedSalt`（评估控制台种子盐留空同样是这个行为），没有历史记录才生成新的「时间戳+随机」盐；
+  要另开一轮抽样或重跑 random 图换新地图，须显式传/填写新盐。
 - **归池口径**：榜单与玩法统计**不**按 `evalProfile` 归池，只看规则版本——同一模式只保留
   版本号最高的 `rulesVersion`（现行 `<mode>-2p-v1`），无该字段的旧记录按此并入。换盐、
   改并发或提交代码都不会让已有对局退出榜单；规则不可比时提升

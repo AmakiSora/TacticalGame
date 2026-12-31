@@ -1,4 +1,7 @@
 # veiled-objective — 帷筹算法
+Powered by: Hy4.1Flash-DeepseekHarness
+
+Duration: 1 hour 13 minutes 29 seconds
 
 > 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」。
 

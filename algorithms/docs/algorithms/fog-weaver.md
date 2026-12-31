@@ -1,4 +1,7 @@
 # 雾织算法（fog-weaver）
+Powered by: GPT6Luna-Web
+
+Duration: 30 minutes 45 seconds
 
 **版本：** v1  
 **模式：** `fog`（迷雾 + 同时回合）  

@@ -10,8 +10,9 @@
   与当前口径不一致的旧记录不占新名额（审计第 72 条），规则/引擎升版后自动重跑；
 - 每局完成即写入累积 JSONL（中断只丢进行中的一局），逐局进度行经 ``进度|`` 前缀
   实时透传到控制台，批次完成行与剩余耗时预估按各批预估单独计算；
-- 每次运行带随机盐 seed-prefix：重跑 random 图必产生新地图（静态图种子不生效，
-  但引擎战斗带随机伤害浮动，每局同样不重复）；
+- 种子盐：显式 --salt 优先；留空沿用同模式同人数最近一条记录的 seedSalt（默认
+  同参数重跑即可断点续跑），没有历史记录才生成时间戳+随机 hex；要另开新一批抽样
+  或重跑 random 图换新地图，须显式传新的 --salt；
 - 复用 rl/evaluation/evaluate_cross.py 子进程，原样保留其跨版本编码路由与配对换座逻辑；
 - 算法参与者的名字以 ``algo_`` 前缀 + 版本写入 matches.jsonl（如 algo_threat@v1），
   传参规格为 ``algo:<name>@<version>``（版本取 registry.mjs 的当前标注，保证
@@ -188,7 +189,8 @@ def parse_args():
     parser.add_argument("--stats-file", default=None,
                         help=f"累积 JSONL 路径（默认 {DEFAULT_STATS_FILE}）")
     parser.add_argument("--salt", default=None,
-                        help="地图种子盐（默认时间戳+随机 hex；重跑换盐才会产生新图）")
+                        help="种子盐（留空=沿用该模式同人数上次种子盐，无历史记录才生成时间戳+随机 hex；"
+                             "要另开新一批/重跑 random 图换新图需显式给新盐）")
     parser.add_argument("--jobs", type=int, default=1,
                         help="并行任务数（默认 1；每个任务独立 python+引擎进程，建议 ≤ 物理核数-2）")
     parser.add_argument("--device", default="auto", help="torch 设备：auto / cuda / cpu")
@@ -491,6 +493,57 @@ def count_existing(stats_file: Path) -> tuple[dict[tuple, int], dict[tuple, floa
         if isinstance(duration, (int, float)) and duration > 0:
             durations[key] = durations.get(key, 0.0) + float(duration)
     return counts, durations
+
+
+def last_seed_salt(stats_file: Path, mode: str, player_count: int) -> str | None:
+    """同模式、同人数最近一条带 seedSalt 的历史记录；没有匹配返回 None。
+
+    JSONL 按追加顺序写入，后出现的记录覆盖先出现的；旧记录缺少 evalProfile 或
+    seedSalt 时忽略。留空 --salt 时用它沿用上次种子盐，保持同口径续跑。
+    """
+    if not stats_file.exists():
+        return None
+    latest: str | None = None
+    for line in stats_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        profile = record.get("evalProfile")
+        if not isinstance(profile, dict):
+            continue
+        if profile.get("mode") != mode or profile.get("playerCount") != player_count:
+            continue
+        salt = profile.get("seedSalt")
+        if isinstance(salt, str) and salt:
+            latest = salt
+    return latest
+
+
+def resolve_seed_salt(requested: str | None, last_salt: str | None) -> tuple[str, str]:
+    """确定本批种子盐：显式 --salt > 同模式同人数上次种子盐 > 新生成。
+
+    返回 (salt, source)，source 为 explicit / reused / generated，供启动日志说明来源。
+    """
+    if isinstance(requested, str) and requested:
+        return requested, "explicit"
+    if isinstance(last_salt, str) and last_salt:
+        return last_salt, "reused"
+    return f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}", "generated"
+
+
+def seed_salt_note(source: str) -> str:
+    """启动日志里的种子盐来源说明。"""
+    if source == "explicit":
+        return "显式指定"
+    if source == "reused":
+        return "未指定，沿用该模式上次种子盐；同参数重跑会跳过已跑满批次，要另开一批请显式传 --salt"
+    return "未指定且该模式暂无历史记录，新生成"
 
 
 def build_command(python: str, script: Path, spec_a: str, spec_b: str,
@@ -833,7 +886,8 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
             (f"algo:{name}@{version}", f"algo_{name}@{version}")
             for name, version in algorithm_infos
         ]
-        salt = args.salt or f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
+        last_salt = None if args.salt else last_seed_salt(stats_file, mode, 3)
+        salt, salt_source = resolve_seed_salt(args.salt, last_salt)
         profile = build_eval_profile(
             mode, 3, rules_version, seed_salt=salt,
             policy_stats=False, max_rounds=100, max_actions=5000,
@@ -852,7 +906,7 @@ def run_three_player(args, root: Path, maps: list[str], mode: str, stats_file: P
     print(f"对局模式：{mode} / 三人；规则版本：{rules_version}")
     print(f"参评算法：{', '.join(name for _spec, name in participants)}")
     print(f"地图池：{', '.join(maps)}；每阵容 × 每图 {args.games} 局（六局双向 superblock）")
-    print(f"seed 盐：{salt}；manifest：{stats_file.parent / 'details' / 'manifests'}")
+    print(f"seed 盐：{salt}（{seed_salt_note(salt_source)}）；manifest：{stats_file.parent / 'details' / 'manifests'}")
     total_games = sum(task["games"] for task in tasks)
     print(f"任务：{len(tasks)} 个阵容批次，待跑 {total_games} 局（已完成 {skipped} 局）")
     estimates = [TASK_OVERHEAD_SEC_ALGO + task["games"] * THREE_PLAYER_COST_PER_GAME[mode]
@@ -947,7 +1001,8 @@ def main():
         print(f"错误：可对战参与者不足 2 个（当前 {len(participants)} 个）{hint}。", file=sys.stderr)
         return 1
 
-    salt = args.salt or f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
+    last_salt = None if args.salt else last_seed_salt(stats_file, mode, 2)
+    salt, salt_source = resolve_seed_salt(args.salt, last_salt)
     python = resolve_python(root)
     evaluate_script = root / "rl" / "evaluation" / "evaluate_cross.py"
 
@@ -972,7 +1027,7 @@ def main():
     print("地图池：" + "、".join(
         f"{map_id}（{mode} 变体）" if map_id in variants else map_id for map_id in maps))
     print(f"目标：每对 × 每图 {args.games} 局；累积文件：{stats_file}")
-    print(f"seed 盐：{salt}（断点续跑时请固定 --salt 以跳过已有局数）")
+    print(f"seed 盐：{salt}（{seed_salt_note(salt_source)}）")
 
     profile = build_eval_profile(
         mode, 2, seed_salt=salt, policy_stats=bool(args.policy_stats),

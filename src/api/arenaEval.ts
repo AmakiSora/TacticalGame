@@ -546,7 +546,7 @@ export class EvalRunner {
         if (this.state.status === 'running') {
           this.state.status = 'interrupted';
           this.state.finishedAt = this.now().toISOString();
-          this.pushNote('服务器重启，原跑批进程已脱离监控；同参数重跑可断点续跑（固定 --salt 才会跳过已有局数）。');
+          this.pushNote('服务器重启，原跑批进程已脱离监控；同参数重跑可断点续跑（种子盐留空会沿用该模式上次种子盐）。');
           this.persist();
         }
       }

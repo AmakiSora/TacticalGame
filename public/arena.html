@@ -454,8 +454,8 @@
             <input id="eval-jobs" type="number" value="1" min="1" max="16"
               title="每个任务 = 1 个 python 评估进程 + 1 个 node 引擎进程；算法批约 0.3 GB、模型批约 1.4 GB 内存，建议不超过物理核数" />
           </label>
-          <label>种子盐（固定盐 + 同参数重跑 = 断点续跑）
-            <input id="eval-salt" type="text" placeholder="留空 = 时间戳+随机" />
+          <label title="留空时沿用同模式、同人数最近一条对局记录的种子盐（无历史才新生成）；要另开新一批请显式填写新盐">种子盐（留空沿用上次；同代码同参数重跑 = 断点续跑）
+            <input id="eval-salt" type="text" placeholder="留空 = 复用该模式上次种子盐" />
           </label>
           <label class="eval-inline">
             <input id="eval-dry" type="checkbox" /> 只打印计划（试跑）

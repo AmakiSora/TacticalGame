@@ -160,6 +160,12 @@ describe('AI 竞技场按玩法模式分榜', () => {
     expect(html).toContain('带模式后缀的是多模式图的变体');
   });
 
+  it('评估控制台种子盐留空时沿用该模式上次种子盐', () => {
+    expect(html).toContain('placeholder="留空 = 复用该模式上次种子盐"');
+    expect(html).toContain('留空沿用上次');
+    expect(source).toContain('直接重跑会沿用本次种子盐');
+  });
+
   it('分榜与玩法统计给多模式图的变体补模式后缀，与评估控制台的地图条目同一写法', () => {
     expect(source).toContain('function boardMapLabel');
     expect(source).toContain('isMapVariant(mapId, modeId)');

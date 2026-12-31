@@ -11,6 +11,7 @@ Run with:  rl/.venv/Scripts/python.exe -m pytest tests/rl/test_eval_profile_coun
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -105,6 +106,38 @@ def test_count_existing_isolates_mode_rules_and_engine(tmp_path):
     assert counts[key + (eval_profile.profile_key(other_engine),)] == 1
     assert counts[key + (None,)] == 2  # 旧记录自成一桶
     assert durations[key + (eval_profile.profile_key(current),)] == 4.0
+
+
+def test_last_seed_salt_reuses_latest_same_mode_and_player_count(tmp_path):
+    std2_old = eval_profile.build_eval_profile("standard", 2, seed_salt="salt-old")
+    std2_new = eval_profile.build_eval_profile("standard", 2, seed_salt="salt-new")
+    std3 = eval_profile.build_eval_profile(
+        "standard", 3, "standard-3p-v1", seed_salt="salt-3p")
+    ann2 = eval_profile.build_eval_profile("annihilation", 2, seed_salt="salt-ann")
+    no_salt = eval_profile.build_eval_profile("standard", 2)
+    path = _write(tmp_path, [
+        _record(std2_old),
+        _record(ann2, mode="annihilation"),
+        _record(std3, mode="standard"),
+        _record(None),                 # 无档案旧记录
+        _record(no_salt),              # seedSalt 缺失，不覆盖已有
+        _record(std2_new),
+    ])
+    assert round_robin.last_seed_salt(path, "standard", 2) == "salt-new"
+    assert round_robin.last_seed_salt(path, "standard", 3) == "salt-3p"
+    assert round_robin.last_seed_salt(path, "annihilation", 2) == "salt-ann"
+    assert round_robin.last_seed_salt(path, "fog", 2) is None
+    assert round_robin.last_seed_salt(tmp_path / "missing.jsonl", "standard", 2) is None
+
+
+def test_resolve_seed_salt_prefers_explicit_then_reuses_last_and_generates_fallback():
+    assert round_robin.resolve_seed_salt("explicit", "last") == ("explicit", "explicit")
+    assert round_robin.resolve_seed_salt(None, "last") == ("last", "reused")
+    assert round_robin.resolve_seed_salt("", "last") == ("last", "reused")
+    salt, source = round_robin.resolve_seed_salt(None, None)
+    assert source == "generated"
+    assert re.fullmatch(r"\d{8}-\d{6}-[0-9a-f]{4}", salt)
+    assert round_robin.seed_salt_note("reused").startswith("未指定，沿用")
 
 
 def test_plan_tasks_only_counts_compatible_profile(tmp_path):

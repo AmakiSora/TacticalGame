@@ -1,4 +1,7 @@
 # fog-lattice - 雾格算法
+Powered by: GPT6.3Astra-medium-Codex
+
+Duration: 36 minutes 32 seconds
 
 ## 身份与命名
 

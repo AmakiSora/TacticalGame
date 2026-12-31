@@ -1307,7 +1307,7 @@ import { loadMapLabels, mapLabel, isMapVariant } from './map-labels.js';
   evalEl['eval-stop'].addEventListener('click', async () => {
     const ok = await window.UIDialog.confirm({
       title: '停止当前跑批？',
-      message: '已完成的局数已写入 JSONL；把种子盐填成本次的值后重跑，只补未完成的批次与局数。',
+      message: '已完成的局数已写入 JSONL；直接重跑会沿用本次种子盐，只补未完成的批次与局数（显式填了新盐则另开一批）。',
       confirmText: '停止跑批',
       tone: 'warning',
     });

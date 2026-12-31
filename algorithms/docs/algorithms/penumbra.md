@@ -1,4 +1,7 @@
 # penumbra — 半影算法（迷雾+同时）
+Powered by: KimiK3.2Flash-DeepseekHarness
+
+Duration: 4 hour 12 minutes 42 seconds
 
 > 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」：性能与胜率结论必须带引擎版本 / 地图池 / harness / 局数 / 种子 / 日期。本文专注设计与算法口径；完整实测数据见配套测试报告 [penumbra-report.md](penumbra-report.md)（训练 / 验证 / 测试种子分离，未运行的项目一律标「未运行」）。
 

@@ -1,4 +1,7 @@
 # mistgambit — 雾弈算法
+Powered by: DeepseekV4.1Flash-DeepseekHarness
+
+Duration: 1 hour 19 minutes 46 seconds
 
 > 迷雾+同时（`fog` 预设）的信念条件整轮联合规划算法。注册名 `mistgambit`，展示名「雾弈算法」。
 > 本文档为单算法档案；实测测试报告见 [mistgambit-test-report.md](../mistgambit-test-report.md)。

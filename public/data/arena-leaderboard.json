@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T08:29:03.599Z",
+  "generatedAt": "2026-12-31T03:44:35.261Z",
   "ratingMethod": {
     "model": "Bradley-Terry MLE (MM iteration), draw = 0.5 win",
     "scope": "per game mode; modes are never pooled together",
@@ -10,10 +10,10 @@
   },
   "source": {
     "file": "C:\\cosmos\\github\\game\\arena\\matches.jsonl",
-    "matchCount": 53275,
+    "matchCount": 55075,
     "multiplayerMatchCount": 6264,
     "retiredMatchesDropped": 0,
-    "totalLines": 59539,
+    "totalLines": 61339,
     "unknownParticipantDropped": 0,
     "invalidWinnerDropped": 0,
     "ruleVersionFilteredDropped": 0,
@@ -21,14 +21,17 @@
       "simultaneous+annihilation": "royale-2p-v1",
       "simultaneous+headquarters": "simultaneous-2p-v1",
       "sequential+annihilation": "annihilation-2p-v1",
-      "sequential+headquarters": "standard-2p-v1"
+      "sequential+headquarters": "standard-2p-v1",
+      "simultaneous+headquarters+fog": "fog-2p-v1"
     },
     "mapDist": {
       "artillery-zone": 240,
       "breach": 7803,
       "danger-close": 7806,
       "default": 7806,
-      "dual-lanes": 8473,
+      "dual-lanes": 8833,
+      "fog-harbor": 360,
+      "fog-paths": 360,
       "longbow-gallery": 672,
       "mirror-lake": 240,
       "mistpine": 672,
@@ -40,19 +43,20 @@
       "random-royale": 240,
       "random-simultaneous": 672,
       "snowflake": 240,
-      "standoff": 672,
-      "trench-run": 480,
+      "standoff": 1032,
+      "trench-run": 840,
       "whirlpool": 504
     },
     "modeDist": {
       "standard": 47323,
       "annihilation": 720,
       "simultaneous": 4032,
-      "royale": 1200
+      "royale": 1200,
+      "fog": 1800
     },
     "targetGamesPerPair": 24,
     "dateMin": "2026-10-30 14:58:27",
-    "dateMax": "2026-12-29 13:30:01"
+    "dateMax": "2026-12-31 11:43:40"
   },
   "registry": {
     "hex_ppo_v2.0.0_20260824_500K.zip": {
@@ -541,12 +545,92 @@
       "status": "builtin",
       "statusNote": null
     },
+    "algo_random-fog@v1": {
+      "kind": "algorithm",
+      "short": "迷雾随机算法",
+      "algorithm": "random-fog",
+      "version": "v1",
+      "description": "迷雾+同时：从所有合法计划动作中随机选择入队（含残影盲射），随后提交",
+      "modes": [
+        "fog"
+      ],
+      "playerCounts": [
+        2,
+        3
+      ],
+      "status": "builtin",
+      "statusNote": null
+    },
     "algo_fog-scout@v1": {
       "kind": "algorithm",
       "short": "迷雾侦察算法",
       "algorithm": "fog-scout",
       "version": "v1",
       "description": "迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防",
+      "modes": [
+        "fog"
+      ],
+      "playerCounts": [
+        2,
+        3
+      ],
+      "status": "builtin",
+      "statusNote": null
+    },
+    "algo_fog-weaver@v1": {
+      "kind": "algorithm",
+      "short": "雾织算法",
+      "algorithm": "fog-weaver",
+      "version": "v1",
+      "description": "迷雾+同时：残影概率信念、对手策略情景与限时联合队列束搜索",
+      "modes": [
+        "fog"
+      ],
+      "playerCounts": [
+        2,
+        3
+      ],
+      "status": "builtin",
+      "statusNote": null
+    },
+    "algo_mistgambit@v1": {
+      "kind": "algorithm",
+      "short": "雾弈算法",
+      "algorithm": "mistgambit",
+      "version": "v1",
+      "description": "迷雾+同时：信念条件整轮联合规划、多情景同步推演、对手画像与风险调整",
+      "modes": [
+        "fog"
+      ],
+      "playerCounts": [
+        2,
+        3
+      ],
+      "status": "builtin",
+      "statusNote": null
+    },
+    "algo_sonar@v1": {
+      "kind": "algorithm",
+      "short": "声呐算法",
+      "algorithm": "sonar",
+      "version": "v1",
+      "description": "迷雾+同时：残影回波信念定位、多情景对手推演、整轮联合计划束搜索与裁决投影风险控制",
+      "modes": [
+        "fog"
+      ],
+      "playerCounts": [
+        2,
+        3
+      ],
+      "status": "builtin",
+      "statusNote": null
+    },
+    "algo_veiled-objective@v1": {
+      "kind": "algorithm",
+      "short": "帷筹算法",
+      "algorithm": "veiled-objective",
+      "version": "v1",
+      "description": "迷雾+同时：残影信念扩散、整轮前缀联合规划与裁决导向攻防评分",
       "modes": [
         "fog"
       ],
@@ -71939,6 +72023,3464 @@
             {
               "a": "algo_echelon@v1",
               "b": "algo_random-royale@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fog",
+      "label": "迷雾+同时",
+      "rulesKey": "simultaneous+headquarters+fog",
+      "games": 1800,
+      "maps": {
+        "all": {
+          "overview": {
+            "games": 1800,
+            "pairCount": 15,
+            "draws": 9,
+            "drawRate": 0.005,
+            "avgRounds": 14.15,
+            "firstSeatWinRate": 0.4794
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1471,
+              "ratingLo": 1426,
+              "ratingHi": 1461,
+              "wilson": 0.3738,
+              "games": 600,
+              "wins": 247,
+              "losses": 352,
+              "draws": 1,
+              "winRate": 0.4117,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0.3733
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0.45
+              },
+              "avgRounds": 15.84,
+              "avgDecisionMs": 2.04,
+              "vs": {
+                "algo_mistgambit@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 120,
+                  "wins": 57,
+                  "draws": 0,
+                  "winRate": 0.475
+                },
+                "algo_random-fog@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 120,
+                  "wins": 33,
+                  "draws": 1,
+                  "winRate": 0.2792
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 120,
+                  "wins": 37,
+                  "draws": 0,
+                  "winRate": 0.3083
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 53,
+                  "draws": 0,
+                  "winRate": 0.4417
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 34,
+                  "draws": 0,
+                  "winRate": 0.2833
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 47,
+                  "draws": 0,
+                  "winRate": 0.3917
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 85,
+                  "draws": 1,
+                  "winRate": 0.7125
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 28,
+                  "draws": 0,
+                  "winRate": 0.2333
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1582,
+              "ratingLo": 1532,
+              "ratingHi": 1564,
+              "wilson": 0.4967,
+              "games": 600,
+              "wins": 319,
+              "losses": 275,
+              "draws": 6,
+              "winRate": 0.5317,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0.5033
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0.56
+              },
+              "avgRounds": 14.87,
+              "avgDecisionMs": 7.07,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 120,
+                  "wins": 63,
+                  "draws": 0,
+                  "winRate": 0.525
+                },
+                "algo_mistgambit@v1": {
+                  "games": 120,
+                  "wins": 3,
+                  "draws": 0,
+                  "winRate": 0.025
+                },
+                "algo_random-fog@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 120,
+                  "wins": 42,
+                  "draws": 6,
+                  "winRate": 0.375
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 120,
+                  "wins": 91,
+                  "draws": 0,
+                  "winRate": 0.7583
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 26,
+                  "draws": 0,
+                  "winRate": 0.2167
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 58,
+                  "draws": 0,
+                  "winRate": 0.4833
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 98,
+                  "draws": 0,
+                  "winRate": 0.8167
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 55,
+                  "draws": 5,
+                  "winRate": 0.4792
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 82,
+                  "draws": 1,
+                  "winRate": 0.6875
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2159,
+              "ratingLo": 2008,
+              "ratingHi": 2084,
+              "wilson": 0.9612,
+              "games": 600,
+              "wins": 585,
+              "losses": 13,
+              "draws": 2,
+              "winRate": 0.975,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0.9667
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0.9833
+              },
+              "avgRounds": 11.47,
+              "avgDecisionMs": 5.45,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 120,
+                  "wins": 117,
+                  "draws": 0,
+                  "winRate": 0.975
+                },
+                "algo_random-fog@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 120,
+                  "wins": 108,
+                  "draws": 2,
+                  "winRate": 0.9083
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 117,
+                  "draws": 1,
+                  "winRate": 0.9792
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 113,
+                  "draws": 1,
+                  "winRate": 0.9458
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 117,
+                  "draws": 0,
+                  "winRate": 0.975
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 118,
+                  "draws": 0,
+                  "winRate": 0.9833
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 619,
+              "ratingLo": 858,
+              "ratingHi": 874,
+              "wilson": 0,
+              "games": 600,
+              "wins": 0,
+              "losses": 600,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0
+              },
+              "avgRounds": 13.36,
+              "avgDecisionMs": 1.2,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1692,
+              "ratingLo": 1628,
+              "ratingHi": 1672,
+              "wilson": 0.6169,
+              "games": 600,
+              "wins": 389,
+              "losses": 202,
+              "draws": 9,
+              "winRate": 0.6483,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0.6267
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0.67
+              },
+              "avgRounds": 13.5,
+              "avgDecisionMs": 8.54,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 120,
+                  "wins": 86,
+                  "draws": 1,
+                  "winRate": 0.7208
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 120,
+                  "wins": 72,
+                  "draws": 6,
+                  "winRate": 0.625
+                },
+                "algo_mistgambit@v1": {
+                  "games": 120,
+                  "wins": 10,
+                  "draws": 2,
+                  "winRate": 0.0917
+                },
+                "algo_random-fog@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 120,
+                  "wins": 101,
+                  "draws": 0,
+                  "winRate": 0.8417
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 86,
+                  "draws": 1,
+                  "winRate": 0.7208
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 102,
+                  "draws": 1,
+                  "winRate": 0.8542
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 50,
+                  "draws": 0,
+                  "winRate": 0.4167
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 64,
+                  "draws": 6,
+                  "winRate": 0.5583
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 87,
+                  "draws": 1,
+                  "winRate": 0.7292
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1476,
+              "ratingLo": 1433,
+              "ratingHi": 1465,
+              "wilson": 0.3795,
+              "games": 600,
+              "wins": 251,
+              "losses": 349,
+              "draws": 0,
+              "winRate": 0.4183,
+              "firstSeat": {
+                "games": 300,
+                "winRate": 0.4067
+              },
+              "secondSeat": {
+                "games": 300,
+                "winRate": 0.43
+              },
+              "avgRounds": 15.87,
+              "avgDecisionMs": 2.02,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 120,
+                  "wins": 83,
+                  "draws": 0,
+                  "winRate": 0.6917
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 120,
+                  "wins": 29,
+                  "draws": 0,
+                  "winRate": 0.2417
+                },
+                "algo_mistgambit@v1": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 120,
+                  "wins": 19,
+                  "draws": 0,
+                  "winRate": 0.1583
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 77,
+                  "draws": 0,
+                  "winRate": 0.6417
+                },
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 52,
+                  "draws": 0,
+                  "winRate": 0.4333
+                },
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 48,
+                  "draws": 0,
+                  "winRate": 0.4
+                },
+                "trench-run": {
+                  "games": 120,
+                  "wins": 30,
+                  "draws": 0,
+                  "winRate": 0.25
+                },
+                "standoff": {
+                  "games": 120,
+                  "wins": 44,
+                  "draws": 0,
+                  "winRate": 0.3667
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 120,
+              "aWins": 0,
+              "bWins": 120,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 120,
+              "aWins": 57,
+              "bWins": 63,
+              "draws": 0,
+              "aFirstWinRate": 0.4,
+              "aSecondWinRate": 0.55,
+              "aSeatSwing": -0.15
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 120,
+              "aWins": 120,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 120,
+              "aWins": 33,
+              "bWins": 86,
+              "draws": 1,
+              "aFirstWinRate": 0.2,
+              "aSecondWinRate": 0.35,
+              "aSeatSwing": -0.15
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 120,
+              "aWins": 37,
+              "bWins": 83,
+              "draws": 0,
+              "aFirstWinRate": 0.2667,
+              "aSecondWinRate": 0.35,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 120,
+              "aWins": 3,
+              "bWins": 117,
+              "draws": 0,
+              "aFirstWinRate": 0.0333,
+              "aSecondWinRate": 0.0167,
+              "aSeatSwing": 0.0167
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 120,
+              "aWins": 120,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 120,
+              "aWins": 42,
+              "bWins": 72,
+              "draws": 6,
+              "aFirstWinRate": 0.3167,
+              "aSecondWinRate": 0.3833,
+              "aSeatSwing": -0.0667
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 120,
+              "aWins": 91,
+              "bWins": 29,
+              "draws": 0,
+              "aFirstWinRate": 0.7167,
+              "aSecondWinRate": 0.8,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 120,
+              "aWins": 120,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 120,
+              "aWins": 108,
+              "bWins": 10,
+              "draws": 2,
+              "aFirstWinRate": 0.85,
+              "aSecondWinRate": 0.95,
+              "aSeatSwing": -0.1
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 120,
+              "aWins": 120,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 120,
+              "aWins": 0,
+              "bWins": 120,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 120,
+              "aWins": 0,
+              "bWins": 120,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 120,
+              "aWins": 101,
+              "bWins": 19,
+              "draws": 0,
+              "aFirstWinRate": 0.8667,
+              "aSecondWinRate": 0.8167,
+              "aSeatSwing": 0.05
+            }
+          ]
+        },
+        "dual-lanes": {
+          "overview": {
+            "games": 360,
+            "pairCount": 15,
+            "draws": 0,
+            "drawRate": 0,
+            "avgRounds": 13.94,
+            "firstSeatWinRate": 0.4722
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1377,
+              "ratingLo": 1314,
+              "ratingHi": 1427,
+              "wilson": 0.309,
+              "games": 120,
+              "wins": 47,
+              "losses": 73,
+              "draws": 0,
+              "winRate": 0.3917,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.3
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.4833
+              },
+              "avgRounds": 14.86,
+              "avgDecisionMs": 3.2,
+              "vs": {
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 11,
+                  "draws": 0,
+                  "winRate": 0.4583
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 12,
+                  "draws": 0,
+                  "winRate": 0.5
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 47,
+                  "draws": 0,
+                  "winRate": 0.3917
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1888,
+              "ratingLo": 1852,
+              "ratingHi": 1931,
+              "wilson": 0.738,
+              "games": 120,
+              "wins": 98,
+              "losses": 22,
+              "draws": 0,
+              "winRate": 0.8167,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.8167
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.8167
+              },
+              "avgRounds": 14.16,
+              "avgDecisionMs": 14.07,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 0,
+                  "winRate": 0.0833
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 98,
+                  "draws": 0,
+                  "winRate": 0.8167
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2149,
+              "ratingLo": 2051,
+              "ratingHi": 2267,
+              "wilson": 0.9291,
+              "games": 120,
+              "wins": 117,
+              "losses": 3,
+              "draws": 0,
+              "winRate": 0.975,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.9667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.9833
+              },
+              "avgRounds": 13.07,
+              "avgDecisionMs": 7.92,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 22,
+                  "draws": 0,
+                  "winRate": 0.9167
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 117,
+                  "draws": 0,
+                  "winRate": 0.975
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 799,
+              "ratingLo": 773,
+              "ratingHi": 823,
+              "wilson": 0,
+              "games": 120,
+              "wins": 0,
+              "losses": 120,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "avgRounds": 12.96,
+              "avgDecisionMs": 1.26,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1402,
+              "ratingLo": 1346,
+              "ratingHi": 1465,
+              "wilson": 0.3324,
+              "games": 120,
+              "wins": 50,
+              "losses": 70,
+              "draws": 0,
+              "winRate": 0.4167,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.3667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.4667
+              },
+              "avgRounds": 13.87,
+              "avgDecisionMs": 11.27,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 13,
+                  "draws": 0,
+                  "winRate": 0.5417
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 12,
+                  "draws": 0,
+                  "winRate": 0.5
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 50,
+                  "draws": 0,
+                  "winRate": 0.4167
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1386,
+              "ratingLo": 1324,
+              "ratingHi": 1436,
+              "wilson": 0.3168,
+              "games": 120,
+              "wins": 48,
+              "losses": 72,
+              "draws": 0,
+              "winRate": 0.4,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.3833
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.4167
+              },
+              "avgRounds": 14.74,
+              "avgDecisionMs": 3.2,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 12,
+                  "draws": 0,
+                  "winRate": 0.5
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 12,
+                  "draws": 0,
+                  "winRate": 0.5
+                }
+              },
+              "perMap": {
+                "dual-lanes": {
+                  "games": 120,
+                  "wins": 48,
+                  "draws": 0,
+                  "winRate": 0.4
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 11,
+              "bWins": 13,
+              "draws": 0,
+              "aFirstWinRate": 0.1667,
+              "aSecondWinRate": 0.75,
+              "aSeatSwing": -0.5833
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 12,
+              "bWins": 12,
+              "draws": 0,
+              "aFirstWinRate": 0.3333,
+              "aSecondWinRate": 0.6667,
+              "aSeatSwing": -0.3333
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 2,
+              "bWins": 22,
+              "draws": 0,
+              "aFirstWinRate": 0.0833,
+              "aSecondWinRate": 0.0833,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 23,
+              "bWins": 1,
+              "draws": 0,
+              "aFirstWinRate": 0.9167,
+              "aSecondWinRate": 1,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 12,
+              "bWins": 12,
+              "draws": 0,
+              "aFirstWinRate": 0.5833,
+              "aSecondWinRate": 0.4167,
+              "aSeatSwing": 0.1667
+            }
+          ]
+        },
+        "fog-harbor": {
+          "overview": {
+            "games": 360,
+            "pairCount": 15,
+            "draws": 1,
+            "drawRate": 0.0028,
+            "avgRounds": 17.2,
+            "firstSeatWinRate": 0.4917
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1472,
+              "ratingLo": 1413,
+              "ratingHi": 1522,
+              "wilson": 0.356,
+              "games": 120,
+              "wins": 53,
+              "losses": 67,
+              "draws": 0,
+              "winRate": 0.4417,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.4333
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.45
+              },
+              "avgRounds": 19.04,
+              "avgDecisionMs": 2.09,
+              "vs": {
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 4,
+                  "draws": 0,
+                  "winRate": 0.1667
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 53,
+                  "draws": 0,
+                  "winRate": 0.4417
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1162,
+              "ratingLo": 1083,
+              "ratingHi": 1230,
+              "wilson": 0.1524,
+              "games": 120,
+              "wins": 26,
+              "losses": 94,
+              "draws": 0,
+              "winRate": 0.2167,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.2
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.2333
+              },
+              "avgRounds": 17.11,
+              "avgDecisionMs": 5.57,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 26,
+                  "draws": 0,
+                  "winRate": 0.2167
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2150,
+              "ratingLo": 2081,
+              "ratingHi": 2259,
+              "wilson": 0.9351,
+              "games": 120,
+              "wins": 117,
+              "losses": 2,
+              "draws": 1,
+              "winRate": 0.975,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.9667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.9833
+              },
+              "avgRounds": 15.14,
+              "avgDecisionMs": 4.98,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 21,
+                  "draws": 1,
+                  "winRate": 0.8958
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 117,
+                  "draws": 1,
+                  "winRate": 0.9792
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 736,
+              "ratingLo": 671,
+              "ratingHi": 782,
+              "wilson": 0,
+              "games": 120,
+              "wins": 0,
+              "losses": 120,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "avgRounds": 15.6,
+              "avgDecisionMs": 1.44,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1784,
+              "ratingLo": 1699,
+              "ratingHi": 1885,
+              "wilson": 0.6347,
+              "games": 120,
+              "wins": 86,
+              "losses": 33,
+              "draws": 1,
+              "winRate": 0.7167,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.7
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.7333
+              },
+              "avgRounds": 17.25,
+              "avgDecisionMs": 8.34,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 20,
+                  "draws": 0,
+                  "winRate": 0.8333
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 1,
+                  "winRate": 0.1042
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 17,
+                  "draws": 0,
+                  "winRate": 0.7083
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 86,
+                  "draws": 1,
+                  "winRate": 0.7208
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1696,
+              "ratingLo": 1631,
+              "ratingHi": 1761,
+              "wilson": 0.5527,
+              "games": 120,
+              "wins": 77,
+              "losses": 43,
+              "draws": 0,
+              "winRate": 0.6417,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.65
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.6333
+              },
+              "avgRounds": 19.08,
+              "avgDecisionMs": 2.08,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 7,
+                  "draws": 0,
+                  "winRate": 0.2917
+                }
+              },
+              "perMap": {
+                "fog-harbor": {
+                  "games": 120,
+                  "wins": 77,
+                  "draws": 0,
+                  "winRate": 0.6417
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 4,
+              "bWins": 20,
+              "draws": 0,
+              "aFirstWinRate": 0.0833,
+              "aSecondWinRate": 0.25,
+              "aSeatSwing": -0.1667
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 1,
+              "bWins": 23,
+              "draws": 0,
+              "aFirstWinRate": 0.0833,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0.0833
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 1,
+              "bWins": 23,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0.0833,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 1,
+              "bWins": 23,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0.0833,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 21,
+              "bWins": 2,
+              "draws": 1,
+              "aFirstWinRate": 0.8333,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 17,
+              "bWins": 7,
+              "draws": 0,
+              "aFirstWinRate": 0.75,
+              "aSecondWinRate": 0.6667,
+              "aSeatSwing": 0.0833
+            }
+          ]
+        },
+        "fog-paths": {
+          "overview": {
+            "games": 360,
+            "pairCount": 15,
+            "draws": 1,
+            "drawRate": 0.0028,
+            "avgRounds": 11.34,
+            "firstSeatWinRate": 0.4528
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1253,
+              "ratingLo": 1191,
+              "ratingHi": 1308,
+              "wilson": 0.2104,
+              "games": 120,
+              "wins": 34,
+              "losses": 86,
+              "draws": 0,
+              "winRate": 0.2833,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.2
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.3667
+              },
+              "avgRounds": 14.06,
+              "avgDecisionMs": 1.32,
+              "vs": {
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 10,
+                  "draws": 0,
+                  "winRate": 0.4167
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 34,
+                  "draws": 0,
+                  "winRate": 0.2833
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1474,
+              "ratingLo": 1413,
+              "ratingHi": 1531,
+              "wilson": 0.3958,
+              "games": 120,
+              "wins": 58,
+              "losses": 62,
+              "draws": 0,
+              "winRate": 0.4833,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.3667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.6
+              },
+              "avgRounds": 13.72,
+              "avgDecisionMs": 3.14,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 14,
+                  "draws": 0,
+                  "winRate": 0.5833
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 20,
+                  "draws": 0,
+                  "winRate": 0.8333
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 58,
+                  "draws": 0,
+                  "winRate": 0.4833
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2112,
+              "ratingLo": 2041,
+              "ratingHi": 2200,
+              "wilson": 0.8898,
+              "games": 120,
+              "wins": 113,
+              "losses": 6,
+              "draws": 1,
+              "winRate": 0.9417,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.9167
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.9667
+              },
+              "avgRounds": 8.18,
+              "avgDecisionMs": 3.26,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 17,
+                  "draws": 1,
+                  "winRate": 0.7292
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 113,
+                  "draws": 1,
+                  "winRate": 0.9458
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 769,
+              "ratingLo": 736,
+              "ratingHi": 788,
+              "wilson": 0,
+              "games": 120,
+              "wins": 0,
+              "losses": 120,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "avgRounds": 10.48,
+              "avgDecisionMs": 0.97,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1973,
+              "ratingLo": 1924,
+              "ratingHi": 2023,
+              "wilson": 0.7801,
+              "games": 120,
+              "wins": 102,
+              "losses": 17,
+              "draws": 1,
+              "winRate": 0.85,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.8333
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.8667
+              },
+              "avgRounds": 7.96,
+              "avgDecisionMs": 4.98,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 6,
+                  "draws": 1,
+                  "winRate": 0.2708
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 102,
+                  "draws": 1,
+                  "winRate": 0.8542
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1419,
+              "ratingLo": 1390,
+              "ratingHi": 1458,
+              "wilson": 0.3481,
+              "games": 120,
+              "wins": 52,
+              "losses": 68,
+              "draws": 0,
+              "winRate": 0.4333,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.4
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.4667
+              },
+              "avgRounds": 13.68,
+              "avgDecisionMs": 1.32,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 4,
+                  "draws": 0,
+                  "winRate": 0.1667
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "fog-paths": {
+                  "games": 120,
+                  "wins": 52,
+                  "draws": 0,
+                  "winRate": 0.4333
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 24,
+              "aWins": 10,
+              "bWins": 14,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0.8333,
+              "aSeatSwing": -0.8333
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 20,
+              "bWins": 4,
+              "draws": 0,
+              "aFirstWinRate": 0.6667,
+              "aSecondWinRate": 1,
+              "aSeatSwing": -0.3333
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 17,
+              "bWins": 6,
+              "draws": 1,
+              "aFirstWinRate": 0.5833,
+              "aSecondWinRate": 0.8333,
+              "aSeatSwing": -0.25
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            }
+          ]
+        },
+        "standoff": {
+          "overview": {
+            "games": 360,
+            "pairCount": 15,
+            "draws": 1,
+            "drawRate": 0.0028,
+            "avgRounds": 15.18,
+            "firstSeatWinRate": 0.4972
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1140,
+              "ratingLo": 1069,
+              "ratingHi": 1197,
+              "wilson": 0.1667,
+              "games": 120,
+              "wins": 28,
+              "losses": 92,
+              "draws": 0,
+              "winRate": 0.2333,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.25
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.2167
+              },
+              "avgRounds": 16.48,
+              "avgDecisionMs": 1.71,
+              "vs": {
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 4,
+                  "draws": 0,
+                  "winRate": 0.1667
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 28,
+                  "draws": 0,
+                  "winRate": 0.2333
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1779,
+              "ratingLo": 1723,
+              "ratingHi": 1842,
+              "wilson": 0.5998,
+              "games": 120,
+              "wins": 82,
+              "losses": 37,
+              "draws": 1,
+              "winRate": 0.6833,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.6667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.7
+              },
+              "avgRounds": 15.64,
+              "avgDecisionMs": 6.43,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 9,
+                  "draws": 1,
+                  "winRate": 0.3958
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 82,
+                  "draws": 1,
+                  "winRate": 0.6875
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2218,
+              "ratingLo": 2146,
+              "ratingHi": 2304,
+              "wilson": 0.9413,
+              "games": 120,
+              "wins": 118,
+              "losses": 2,
+              "draws": 0,
+              "winRate": 0.9833,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.9833
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.9833
+              },
+              "avgRounds": 12.43,
+              "avgDecisionMs": 5.37,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 118,
+                  "draws": 0,
+                  "winRate": 0.9833
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 696,
+              "ratingLo": 649,
+              "ratingHi": 717,
+              "wilson": 0,
+              "games": 120,
+              "wins": 0,
+              "losses": 120,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "avgRounds": 13.88,
+              "avgDecisionMs": 1.15,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1832,
+              "ratingLo": 1776,
+              "ratingHi": 1896,
+              "wilson": 0.6435,
+              "games": 120,
+              "wins": 87,
+              "losses": 32,
+              "draws": 1,
+              "winRate": 0.725,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.7
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.75
+              },
+              "avgRounds": 15.81,
+              "avgDecisionMs": 7.84,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 14,
+                  "draws": 1,
+                  "winRate": 0.6042
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 87,
+                  "draws": 1,
+                  "winRate": 0.7292
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1334,
+              "ratingLo": 1285,
+              "ratingHi": 1387,
+              "wilson": 0.2858,
+              "games": 120,
+              "wins": 44,
+              "losses": 76,
+              "draws": 0,
+              "winRate": 0.3667,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.3833
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.35
+              },
+              "avgRounds": 16.87,
+              "avgDecisionMs": 1.69,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 20,
+                  "draws": 0,
+                  "winRate": 0.8333
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "standoff": {
+                  "games": 120,
+                  "wins": 44,
+                  "draws": 0,
+                  "winRate": 0.3667
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 4,
+              "bWins": 20,
+              "draws": 0,
+              "aFirstWinRate": 0.25,
+              "aSecondWinRate": 0.0833,
+              "aSeatSwing": 0.1667
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 1,
+              "bWins": 23,
+              "draws": 0,
+              "aFirstWinRate": 0.0833,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0.0833
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 9,
+              "bWins": 14,
+              "draws": 1,
+              "aFirstWinRate": 0.25,
+              "aSecondWinRate": 0.5,
+              "aSeatSwing": -0.25
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 23,
+              "bWins": 1,
+              "draws": 0,
+              "aFirstWinRate": 0.9167,
+              "aSecondWinRate": 1,
+              "aSeatSwing": -0.0833
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            }
+          ]
+        },
+        "trench-run": {
+          "overview": {
+            "games": 360,
+            "pairCount": 15,
+            "draws": 6,
+            "drawRate": 0.0167,
+            "avgRounds": 13.09,
+            "firstSeatWinRate": 0.4833
+          },
+          "models": [
+            {
+              "id": "algo_fog-scout@v1",
+              "rating": 1729,
+              "ratingLo": 1667,
+              "ratingHi": 1822,
+              "wilson": 0.6259,
+              "games": 120,
+              "wins": 85,
+              "losses": 34,
+              "draws": 1,
+              "winRate": 0.7083,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.6833
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.7333
+              },
+              "avgRounds": 14.75,
+              "avgDecisionMs": 1.84,
+              "vs": {
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 23,
+                  "draws": 0,
+                  "winRate": 0.9583
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 18,
+                  "draws": 1,
+                  "winRate": 0.7708
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 20,
+                  "draws": 0,
+                  "winRate": 0.8333
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 85,
+                  "draws": 1,
+                  "winRate": 0.7125
+                }
+              }
+            },
+            {
+              "id": "algo_fog-weaver@v1",
+              "rating": 1487,
+              "ratingLo": 1437,
+              "ratingHi": 1539,
+              "wilson": 0.3918,
+              "games": 120,
+              "wins": 55,
+              "losses": 60,
+              "draws": 5,
+              "winRate": 0.4583,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.4667
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.45
+              },
+              "avgRounds": 13.73,
+              "avgDecisionMs": 6.75,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 1,
+                  "draws": 0,
+                  "winRate": 0.0417
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 8,
+                  "draws": 5,
+                  "winRate": 0.4375
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 22,
+                  "draws": 0,
+                  "winRate": 0.9167
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 55,
+                  "draws": 5,
+                  "winRate": 0.4792
+                }
+              }
+            },
+            {
+              "id": "algo_mistgambit@v1",
+              "rating": 2213,
+              "ratingLo": 2178,
+              "ratingHi": 2254,
+              "wilson": 0.969,
+              "games": 120,
+              "wins": 120,
+              "losses": 0,
+              "draws": 0,
+              "winRate": 1,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 1
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 1
+              },
+              "avgRounds": 8.55,
+              "avgDecisionMs": 4.91,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 120,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              }
+            },
+            {
+              "id": "algo_random-fog@v1",
+              "rating": 776,
+              "ratingLo": 722,
+              "ratingHi": 811,
+              "wilson": 0,
+              "games": 120,
+              "wins": 0,
+              "losses": 120,
+              "draws": 0,
+              "winRate": 0,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0
+              },
+              "avgRounds": 13.87,
+              "avgDecisionMs": 1.09,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              }
+            },
+            {
+              "id": "algo_sonar@v1",
+              "rating": 1566,
+              "ratingLo": 1523,
+              "ratingHi": 1627,
+              "wilson": 0.469,
+              "games": 120,
+              "wins": 64,
+              "losses": 50,
+              "draws": 6,
+              "winRate": 0.5333,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.5333
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.5333
+              },
+              "avgRounds": 12.63,
+              "avgDecisionMs": 8.91,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 5,
+                  "draws": 1,
+                  "winRate": 0.2292
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 11,
+                  "draws": 5,
+                  "winRate": 0.5625
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_veiled-objective@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 64,
+                  "draws": 6,
+                  "winRate": 0.5583
+                }
+              }
+            },
+            {
+              "id": "algo_veiled-objective@v1",
+              "rating": 1230,
+              "ratingLo": 1145,
+              "ratingHi": 1295,
+              "wilson": 0.1811,
+              "games": 120,
+              "wins": 30,
+              "losses": 90,
+              "draws": 0,
+              "winRate": 0.25,
+              "firstSeat": {
+                "games": 60,
+                "winRate": 0.2167
+              },
+              "secondSeat": {
+                "games": 60,
+                "winRate": 0.2833
+              },
+              "avgRounds": 15.01,
+              "avgDecisionMs": 1.77,
+              "vs": {
+                "algo_fog-scout@v1": {
+                  "games": 24,
+                  "wins": 4,
+                  "draws": 0,
+                  "winRate": 0.1667
+                },
+                "algo_fog-weaver@v1": {
+                  "games": 24,
+                  "wins": 2,
+                  "draws": 0,
+                  "winRate": 0.0833
+                },
+                "algo_mistgambit@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                },
+                "algo_random-fog@v1": {
+                  "games": 24,
+                  "wins": 24,
+                  "draws": 0,
+                  "winRate": 1
+                },
+                "algo_sonar@v1": {
+                  "games": 24,
+                  "wins": 0,
+                  "draws": 0,
+                  "winRate": 0
+                }
+              },
+              "perMap": {
+                "trench-run": {
+                  "games": 120,
+                  "wins": 30,
+                  "draws": 0,
+                  "winRate": 0.25
+                }
+              }
+            }
+          ],
+          "h2h": [
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_fog-weaver@v1",
+              "games": 24,
+              "aWins": 23,
+              "bWins": 1,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": 0.0833
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 18,
+              "bWins": 5,
+              "draws": 1,
+              "aFirstWinRate": 0.75,
+              "aSecondWinRate": 0.75,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-scout@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 20,
+              "bWins": 4,
+              "draws": 0,
+              "aFirstWinRate": 0.6667,
+              "aSecondWinRate": 1,
+              "aSeatSwing": -0.3333
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_mistgambit@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 8,
+              "bWins": 11,
+              "draws": 5,
+              "aFirstWinRate": 0.3333,
+              "aSecondWinRate": 0.3333,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_fog-weaver@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 22,
+              "bWins": 2,
+              "draws": 0,
+              "aFirstWinRate": 0.9167,
+              "aSecondWinRate": 0.9167,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_random-fog@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_mistgambit@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 24,
+              "bWins": 0,
+              "draws": 0,
+              "aFirstWinRate": 1,
+              "aSecondWinRate": 1,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_veiled-objective@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_random-fog@v1",
+              "b": "algo_sonar@v1",
+              "games": 24,
+              "aWins": 0,
+              "bWins": 24,
+              "draws": 0,
+              "aFirstWinRate": 0,
+              "aSecondWinRate": 0,
+              "aSeatSwing": 0
+            },
+            {
+              "a": "algo_sonar@v1",
+              "b": "algo_veiled-objective@v1",
               "games": 24,
               "aWins": 24,
               "bWins": 0,

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-29T08:29:51.342Z",
+  "generatedAt": "2026-12-31T03:45:29.059Z",
   "source": {
     "file": "C:\\cosmos\\github\\game\\arena\\matches.jsonl",
-    "matchCount": 53275,
+    "matchCount": 55075,
     "retiredMatchesDropped": 0,
     "oldFormatMatchesDropped": 0,
     "multiplayerMatchesDropped": 6264,
@@ -11,35 +11,38 @@
       "narrow-road": 240,
       "snowflake": 240,
       "random-simultaneous": 672,
-      "standoff": 672,
+      "standoff": 1032,
       "molten-throne": 672,
       "mistpine": 672,
       "random-annihilation": 240,
       "artillery-zone": 240,
-      "trench-run": 480,
+      "trench-run": 840,
       "random": 7801,
       "default": 7806,
       "breach": 7803,
       "danger-close": 7806,
-      "dual-lanes": 8473,
+      "dual-lanes": 8833,
       "multiplayer-ring": 7802,
       "whirlpool": 504,
       "mirror-lake": 240,
-      "longbow-gallery": 672
+      "longbow-gallery": 672,
+      "fog-harbor": 360,
+      "fog-paths": 360
     },
     "modeDist": {
       "standard": 47323,
       "annihilation": 720,
       "simultaneous": 4032,
-      "royale": 1200
+      "royale": 1200,
+      "fog": 1800
     },
     "dateMin": "2026-10-30 14:58:27",
-    "dateMax": "2026-12-29 13:30:01",
-    "totalLines": 59539,
+    "dateMax": "2026-12-31 11:43:40",
+    "totalLines": 61339,
     "unknownParticipantDropped": 0,
-    "detailDerived": 53275,
-    "detailFilesRead": 2238,
-    "detailNeeded": 53275,
+    "detailDerived": 55075,
+    "detailFilesRead": 2313,
+    "detailNeeded": 55075,
     "detailCoverage": 1
   },
   "gameplay": {
@@ -5148,6 +5151,592 @@
           }
         ]
       }
+    },
+    {
+      "id": "fog",
+      "label": "迷雾+同时",
+      "rulesKey": "simultaneous+headquarters+fog",
+      "games": 1800,
+      "gameplay": {
+        "overview": {
+          "games": 1800,
+          "draws": 9,
+          "drawRate": 0.005,
+          "annihilationRate": 0.6239,
+          "avgRounds": 14.15,
+          "avgDurationSec": 1.49,
+          "avgActions": 170,
+          "scoreBreakdown": {
+            "headquartersDamage": 85.78,
+            "ownHqHp": 102.22,
+            "controlPoints": 2.75,
+            "controlHold": 2.49,
+            "armyValue": 338.19,
+            "supplies": 69.07,
+            "killValue": 104.81
+          },
+          "actionMix": {
+            "byType": {
+              "move": 0.5084,
+              "deploy": 0.0793,
+              "end_turn": 0.1662,
+              "attack": 0.2372,
+              "heal": 0.0071,
+              "wait": 0.0018,
+              "demolish": 0
+            },
+            "rejectedRate": 0,
+            "forcedEndTurnRate": 0
+          },
+          "avgControlPointFlips": 7.92
+        },
+        "endReasons": [
+          {
+            "reason": "last_player_standing",
+            "count": 1123,
+            "pct": 0.6239
+          },
+          {
+            "reason": "turn_limit_score",
+            "count": 668,
+            "pct": 0.3711
+          },
+          {
+            "reason": "mutual_annihilation",
+            "count": 9,
+            "pct": 0.005
+          }
+        ],
+        "roundsDist": [
+          {
+            "bucket": "≤9",
+            "count": 270,
+            "pct": 0.1694
+          },
+          {
+            "bucket": "10–14",
+            "count": 380,
+            "pct": 0.2384
+          },
+          {
+            "bucket": "15–19",
+            "count": 637,
+            "pct": 0.3996
+          },
+          {
+            "bucket": "20–24",
+            "count": 307,
+            "pct": 0.1926
+          },
+          {
+            "bucket": "25–29",
+            "count": 0,
+            "pct": 0
+          },
+          {
+            "bucket": "30（打满）",
+            "count": 0,
+            "pct": 0
+          }
+        ],
+        "durationDist": [
+          {
+            "bucket": "<1s",
+            "count": 537,
+            "pct": 0.2983
+          },
+          {
+            "bucket": "1–2s",
+            "count": 815,
+            "pct": 0.4528
+          },
+          {
+            "bucket": "2–3s",
+            "count": 397,
+            "pct": 0.2206
+          },
+          {
+            "bucket": "3–5s",
+            "count": 49,
+            "pct": 0.0272
+          },
+          {
+            "bucket": "5–10s",
+            "count": 2,
+            "pct": 0.0011
+          },
+          {
+            "bucket": "≥10s",
+            "count": 0,
+            "pct": 0
+          }
+        ],
+        "decisionMsDist": [
+          {
+            "bucket": "<1ms",
+            "count": 8,
+            "pct": 0.0044
+          },
+          {
+            "bucket": "1–5ms",
+            "count": 1255,
+            "pct": 0.6972
+          },
+          {
+            "bucket": "5–20ms",
+            "count": 537,
+            "pct": 0.2983
+          },
+          {
+            "bucket": "20–100ms",
+            "count": 0,
+            "pct": 0
+          },
+          {
+            "bucket": "100ms–1s",
+            "count": 0,
+            "pct": 0
+          },
+          {
+            "bucket": "≥1s",
+            "count": 0,
+            "pct": 0
+          }
+        ],
+        "units": [
+          {
+            "type": "infantry",
+            "deploys": 12340,
+            "deployShare": 0.5274,
+            "losses": 2912,
+            "lossShare": 0.4161
+          },
+          {
+            "type": "scout",
+            "deploys": 5115,
+            "deployShare": 0.2186,
+            "losses": 2707,
+            "lossShare": 0.3868
+          },
+          {
+            "type": "ranger",
+            "deploys": 3670,
+            "deployShare": 0.1569,
+            "losses": 972,
+            "lossShare": 0.1389
+          },
+          {
+            "type": "support",
+            "deploys": 1947,
+            "deployShare": 0.0832,
+            "losses": 371,
+            "lossShare": 0.053
+          },
+          {
+            "type": "heavy",
+            "deploys": 324,
+            "deployShare": 0.0138,
+            "losses": 37,
+            "lossShare": 0.0053
+          }
+        ],
+        "economy": {
+          "seatCount": 3600,
+          "avgIncomeTotal": 279,
+          "controlShare": 0.6718,
+          "avgDeployCost": 349,
+          "avgCaptures": 6.71,
+          "avgSteals": 3.96,
+          "avgFirstCaptureRound": 1.8,
+          "comebackRate": 0.2794
+        },
+        "perModel": [
+          {
+            "id": "algo_fog-scout@v1",
+            "games": 600,
+            "wins": 247,
+            "losses": 352,
+            "draws": 1,
+            "winRate": 0.4117,
+            "avgScore": 955,
+            "avgDamageDealt": 446,
+            "avgDamageTaken": 359,
+            "avgKills": 2.93,
+            "avgLosses": 2.22,
+            "avgCaptures": 8.67,
+            "avgSteals": 5.26,
+            "avgIncome": 340,
+            "avgFirstCaptureRound": 1.4,
+            "avgDecisionMs": 2.04,
+            "scoreBreakdown": {
+              "headquartersDamage": 65.18,
+              "ownHqHp": 106.43,
+              "controlPoints": 3.09,
+              "controlHold": 2.86,
+              "armyValue": 368.28,
+              "supplies": 90.64,
+              "killValue": 157.46
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.4507,
+                "deploy": 0.0794,
+                "end_turn": 0.1667,
+                "attack": 0.2914,
+                "heal": 0.0119
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "infantry",
+                "count": 2638
+              },
+              {
+                "type": "scout",
+                "count": 919
+              },
+              {
+                "type": "ranger",
+                "count": 496
+              }
+            ]
+          },
+          {
+            "id": "algo_fog-weaver@v1",
+            "games": 600,
+            "wins": 319,
+            "losses": 275,
+            "draws": 6,
+            "winRate": 0.5317,
+            "avgScore": 1202,
+            "avgDamageDealt": 377,
+            "avgDamageTaken": 356,
+            "avgKills": 1.75,
+            "avgLosses": 1.59,
+            "avgCaptures": 9.07,
+            "avgSteals": 5.64,
+            "avgIncome": 335,
+            "avgFirstCaptureRound": 1.4,
+            "avgDecisionMs": 7.07,
+            "scoreBreakdown": {
+              "headquartersDamage": 96.66,
+              "ownHqHp": 99.27,
+              "controlPoints": 3.55,
+              "controlHold": 3.1,
+              "armyValue": 431.78,
+              "supplies": 35.81,
+              "killValue": 91.75
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.4951,
+                "deploy": 0.0945,
+                "end_turn": 0.1645,
+                "attack": 0.2371,
+                "heal": 0.0088
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "infantry",
+                "count": 3211
+              },
+              {
+                "type": "ranger",
+                "count": 689
+              },
+              {
+                "type": "scout",
+                "count": 639
+              }
+            ]
+          },
+          {
+            "id": "algo_mistgambit@v1",
+            "games": 600,
+            "wins": 585,
+            "losses": 13,
+            "draws": 2,
+            "winRate": 0.975,
+            "avgScore": 1617,
+            "avgDamageDealt": 379,
+            "avgDamageTaken": 288,
+            "avgKills": 1.8,
+            "avgLosses": 1.94,
+            "avgCaptures": 7.46,
+            "avgSteals": 3.77,
+            "avgIncome": 312,
+            "avgFirstCaptureRound": 1.2,
+            "avgDecisionMs": 5.45,
+            "scoreBreakdown": {
+              "headquartersDamage": 167.06,
+              "ownHqHp": 169.71,
+              "controlPoints": 4.27,
+              "controlHold": 3.89,
+              "armyValue": 371.01,
+              "supplies": 60.94,
+              "killValue": 98.3
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.4141,
+                "deploy": 0.1122,
+                "end_turn": 0.1616,
+                "attack": 0.3086,
+                "heal": 0.003,
+                "wait": 0.0004
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "infantry",
+                "count": 1977
+              },
+              {
+                "type": "scout",
+                "count": 1690
+              },
+              {
+                "type": "ranger",
+                "count": 481
+              }
+            ]
+          },
+          {
+            "id": "algo_random-fog@v1",
+            "games": 600,
+            "wins": 0,
+            "losses": 600,
+            "draws": 0,
+            "winRate": 0,
+            "avgScore": 149,
+            "avgDamageDealt": 21,
+            "avgDamageTaken": 392,
+            "avgKills": 0.02,
+            "avgLosses": 1.84,
+            "avgCaptures": 0.56,
+            "avgSteals": 0.36,
+            "avgIncome": 96,
+            "avgFirstCaptureRound": 5.91,
+            "avgDecisionMs": 1.2,
+            "scoreBreakdown": {
+              "headquartersDamage": 0.76,
+              "ownHqHp": 14.33,
+              "controlPoints": 0.17,
+              "controlHold": 0.15,
+              "armyValue": 168.33,
+              "supplies": 93.94,
+              "killValue": 0.98
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.7854,
+                "deploy": 0.0391,
+                "end_turn": 0.161,
+                "attack": 0.0131,
+                "heal": 0.0013
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "scout",
+                "count": 603
+              },
+              {
+                "type": "infantry",
+                "count": 580
+              },
+              {
+                "type": "support",
+                "count": 314
+              }
+            ]
+          },
+          {
+            "id": "algo_sonar@v1",
+            "games": 600,
+            "wins": 389,
+            "losses": 202,
+            "draws": 9,
+            "winRate": 0.6483,
+            "avgScore": 1123,
+            "avgDamageDealt": 405,
+            "avgDamageTaken": 319,
+            "avgKills": 2.2,
+            "avgLosses": 1.87,
+            "avgCaptures": 5.57,
+            "avgSteals": 3.25,
+            "avgIncome": 242,
+            "avgFirstCaptureRound": 2.01,
+            "avgDecisionMs": 8.54,
+            "scoreBreakdown": {
+              "headquartersDamage": 121.52,
+              "ownHqHp": 116.28,
+              "controlPoints": 2.28,
+              "controlHold": 2.02,
+              "armyValue": 312.62,
+              "supplies": 40.87,
+              "killValue": 118.84
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.4512,
+                "deploy": 0.0721,
+                "end_turn": 0.1774,
+                "attack": 0.2835,
+                "heal": 0.0043,
+                "wait": 0.0115,
+                "demolish": 0
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "infantry",
+                "count": 1276
+              },
+              {
+                "type": "ranger",
+                "count": 1274
+              },
+              {
+                "type": "scout",
+                "count": 373
+              }
+            ]
+          },
+          {
+            "id": "algo_veiled-objective@v1",
+            "games": 600,
+            "wins": 251,
+            "losses": 349,
+            "draws": 0,
+            "winRate": 0.4183,
+            "avgScore": 958,
+            "avgDamageDealt": 446,
+            "avgDamageTaken": 358,
+            "avgKills": 2.96,
+            "avgLosses": 2.21,
+            "avgCaptures": 8.97,
+            "avgSteals": 5.47,
+            "avgIncome": 351,
+            "avgFirstCaptureRound": 1.4,
+            "avgDecisionMs": 2.02,
+            "scoreBreakdown": {
+              "headquartersDamage": 63.5,
+              "ownHqHp": 107.3,
+              "controlPoints": 3.17,
+              "controlHold": 2.95,
+              "armyValue": 377.1,
+              "supplies": 92.24,
+              "killValue": 161.53
+            },
+            "actionMix": {
+              "byType": {
+                "move": 0.4539,
+                "deploy": 0.081,
+                "end_turn": 0.1661,
+                "attack": 0.2878,
+                "heal": 0.0112
+              },
+              "rejectedRate": 0,
+              "forcedEndTurnRate": 0
+            },
+            "policyValueMean": null,
+            "policyEntropyMean": null,
+            "topDeploys": [
+              {
+                "type": "infantry",
+                "count": 2658
+              },
+              {
+                "type": "scout",
+                "count": 891
+              },
+              {
+                "type": "ranger",
+                "count": 502
+              }
+            ]
+          }
+        ],
+        "perMap": [
+          {
+            "map": "dual-lanes",
+            "games": 360,
+            "drawRate": 0,
+            "annihilationRate": 0.3278,
+            "avgRounds": 13.94,
+            "avgDurationSec": 1.89,
+            "firstSeatWinRate": 0.4722,
+            "avgControlPointFlips": 7.99,
+            "topEndReason": "turn_limit_score"
+          },
+          {
+            "map": "fog-harbor",
+            "games": 360,
+            "drawRate": 0.0028,
+            "annihilationRate": 0.5861,
+            "avgRounds": 17.2,
+            "avgDurationSec": 2.04,
+            "firstSeatWinRate": 0.4917,
+            "avgControlPointFlips": 5.13,
+            "topEndReason": "last_player_standing"
+          },
+          {
+            "map": "fog-paths",
+            "games": 360,
+            "drawRate": 0.0028,
+            "annihilationRate": 0.8361,
+            "avgRounds": 11.34,
+            "avgDurationSec": 0.8,
+            "firstSeatWinRate": 0.4528,
+            "avgControlPointFlips": 5.91,
+            "topEndReason": "last_player_standing"
+          },
+          {
+            "map": "standoff",
+            "games": 360,
+            "drawRate": 0.0028,
+            "annihilationRate": 0.5417,
+            "avgRounds": 15.18,
+            "avgDurationSec": 1.46,
+            "firstSeatWinRate": 0.4972,
+            "avgControlPointFlips": 11.13,
+            "topEndReason": "last_player_standing"
+          },
+          {
+            "map": "trench-run",
+            "games": 360,
+            "drawRate": 0.0167,
+            "annihilationRate": 0.8278,
+            "avgRounds": 13.09,
+            "avgDurationSec": 1.25,
+            "firstSeatWinRate": 0.4833,
+            "avgControlPointFlips": 9.43,
+            "topEndReason": "last_player_standing"
+          }
+        ]
+      }
     }
   ],
   "models": [
@@ -5192,6 +5781,48 @@
       "docRef": "algorithms/docs/algorithms/parallax.md",
       "docStatus": "内置算法",
       "notes": "顺序：独立整回合行动组合搜索、反击情景检验与配置驱动的地图路径规划"
+    },
+    {
+      "id": "algo_mistgambit@v1",
+      "kind": "algorithm",
+      "short": "雾弈算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "mistgambit",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 2159,
+      "ratingLo": 2008,
+      "ratingHi": 2084,
+      "winRate": 0.975,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 2159,
+          "ratingLo": 2008,
+          "ratingHi": 2084,
+          "winRate": 0.975,
+          "games": 600,
+          "wins": 585,
+          "losses": 13,
+          "draws": 2
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/mistgambit.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：信念条件整轮联合规划、多情景同步推演、对手画像与风险调整"
     },
     {
       "id": "algo_apex@v1",
@@ -5656,6 +6287,48 @@
       "notes": "连续势场塑形：斥力井+引力井，风筝走位、分头抢点"
     },
     {
+      "id": "algo_sonar@v1",
+      "kind": "algorithm",
+      "short": "声呐算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "sonar",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 1692,
+      "ratingLo": 1628,
+      "ratingHi": 1672,
+      "winRate": 0.6483,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 1692,
+          "ratingLo": 1628,
+          "ratingHi": 1672,
+          "winRate": 0.6483,
+          "games": 600,
+          "wins": 389,
+          "losses": 202,
+          "draws": 9
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/sonar.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：残影回波信念定位、多情景对手推演、整轮联合计划束搜索与裁决投影风险控制"
+    },
+    {
       "id": "algo_shrinkroll@v1",
       "kind": "algorithm",
       "short": "缩圈推演算法",
@@ -5866,6 +6539,48 @@
       "notes": "v3.0.3-5M 续训 360 万帧（breach/desert 加权 0.10）。交付候选经互打筛选定为 8.44M 断点（对训练期 best 累计 157:131/288 局，2026-09-12 加赛复核后落选文件已删）。对 v3.0.3 全图 480 局总分 273:207（56.9%，下界 52.4%）：breach/desert 双 48:0 修复、random 57:39，但 dual-lanes 0:48 双座全崩（一票否决）；danger-close/default/forge 纯座位锁各平"
     },
     {
+      "id": "algo_fog-weaver@v1",
+      "kind": "algorithm",
+      "short": "雾织算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "fog-weaver",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 1582,
+      "ratingLo": 1532,
+      "ratingHi": 1564,
+      "winRate": 0.5317,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 1582,
+          "ratingLo": 1532,
+          "ratingHi": 1564,
+          "winRate": 0.5317,
+          "games": 600,
+          "wins": 319,
+          "losses": 275,
+          "draws": 6
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/fog-weaver.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：残影概率信念、对手策略情景与限时联合队列束搜索"
+    },
+    {
       "id": "hex_ppo_v3.2.0_20260918_9.8M.zip",
       "kind": "model",
       "short": "v3.2.0@9.8M",
@@ -6074,6 +6789,90 @@
       "docRef": "algorithms/docs/algorithms/bastion.md",
       "docStatus": "内置算法",
       "notes": "歼灭+同时：击杀价值与位置安全的效用权衡，威胁暴露与缩圈炮火约束下的逐拍规划"
+    },
+    {
+      "id": "algo_veiled-objective@v1",
+      "kind": "algorithm",
+      "short": "帷筹算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "veiled-objective",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 1476,
+      "ratingLo": 1433,
+      "ratingHi": 1465,
+      "winRate": 0.4183,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 1476,
+          "ratingLo": 1433,
+          "ratingHi": 1465,
+          "winRate": 0.4183,
+          "games": 600,
+          "wins": 251,
+          "losses": 349,
+          "draws": 0
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/veiled-objective.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：残影信念扩散、整轮前缀联合规划与裁决导向攻防评分"
+    },
+    {
+      "id": "algo_fog-scout@v1",
+      "kind": "algorithm",
+      "short": "迷雾侦察算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "fog-scout",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 1471,
+      "ratingLo": 1426,
+      "ratingHi": 1461,
+      "winRate": 0.4117,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 1471,
+          "ratingLo": 1426,
+          "ratingHi": 1461,
+          "winRate": 0.4117,
+          "games": 600,
+          "wins": 247,
+          "losses": 352,
+          "draws": 1
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/fog-scout.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防"
     },
     {
       "id": "hex_ppo_v2.7.0_20260901_4M.zip",
@@ -6958,6 +7757,48 @@
       "notes": "歼灭+同时：从所有合法计划动作中随机入队，随后提交"
     },
     {
+      "id": "algo_random-fog@v1",
+      "kind": "algorithm",
+      "short": "迷雾随机算法",
+      "version": "v1",
+      "trainDate": null,
+      "trainMap": null,
+      "opponentType": null,
+      "steps": null,
+      "algorithm": "random-fog",
+      "modes": [
+        "fog"
+      ],
+      "status": "builtin",
+      "statusNote": null,
+      "rated": true,
+      "sizeMB": null,
+      "rating": 619,
+      "ratingLo": 858,
+      "ratingHi": 874,
+      "winRate": 0,
+      "games": 600,
+      "ratings": [
+        {
+          "mode": "fog",
+          "modeLabel": "迷雾+同时",
+          "rating": 619,
+          "ratingLo": 858,
+          "ratingHi": 874,
+          "winRate": 0,
+          "games": 600,
+          "wins": 0,
+          "losses": 600,
+          "draws": 0
+        }
+      ],
+      "ratingMode": "fog",
+      "ratingModeLabel": "迷雾+同时",
+      "docRef": "algorithms/docs/algorithms/random-fog.md",
+      "docStatus": "内置算法",
+      "notes": "迷雾+同时：从所有合法计划动作中随机选择入队（含残影盲射），随后提交"
+    },
+    {
       "id": "algo_random-annihilation@v1",
       "kind": "algorithm",
       "short": "歼灭随机算法",
@@ -6998,35 +7839,6 @@
       "docRef": "algorithms/docs/algorithms/random-annihilation.md",
       "docStatus": "内置算法",
       "notes": "歼灭：从所有合法动作中随机选择，跳过炮火危险区内的部署与治疗"
-    },
-    {
-      "id": "algo_fog-scout@v1",
-      "kind": "algorithm",
-      "short": "迷雾侦察算法",
-      "version": "v1",
-      "trainDate": null,
-      "trainMap": null,
-      "opponentType": null,
-      "steps": null,
-      "algorithm": "fog-scout",
-      "modes": [
-        "fog"
-      ],
-      "status": "builtin",
-      "statusNote": null,
-      "rated": true,
-      "sizeMB": null,
-      "rating": null,
-      "ratingLo": null,
-      "ratingHi": null,
-      "winRate": null,
-      "games": 0,
-      "ratings": [],
-      "ratingMode": null,
-      "ratingModeLabel": null,
-      "docRef": "algorithms/docs/algorithms/fog-scout.md",
-      "docStatus": "内置算法",
-      "notes": "迷雾+同时：视野内交战与残影盲射，侦察前压、据点争夺与总部攻防"
     },
     {
       "id": "hex_ppo_v1.0.0_20260824_120K.zip",

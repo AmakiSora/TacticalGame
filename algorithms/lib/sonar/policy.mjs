@@ -307,6 +307,8 @@ export function generateCandidates(ctx, w, p, style, proj, options = {}) {
       for (const e of foes.units) aimPoints.set(cellIndex(e.q, e.r), { q: e.q, r: e.r });
       for (const h of foes.hqs) aimPoints.set(cellIndex(h.q, h.r), { q: h.q, r: h.r });
       for (const [cell, pt] of aimPoints) {
+        // 己方：当前可见的空格不能因模拟情景里的预测敌军而成为攻击目标；真实可见敌军 / 敌方总部不受限。
+        if (isMe && options.realTargetCells && ctx.visible[cell] === 1 && !options.realTargetCells.has(cell)) continue;
         const count = aimCells(fromQ, fromR, spec.attackShape, 'attackShape', pt.q, pt.r, u.range, AIM);
         if (count < 0) continue;
         const targets = targetsInCells(ctx, w, p, AIM, count);

@@ -63,7 +63,17 @@ const algorithm = {
       const next = cached.plan[queue.length];
       if (!next) return null;
       const action = toAction(next);
-      if (strictLegal(game, owner, queue, action)) return action;
+      if (strictLegal(game, owner, queue, action)) {
+        if (ctx?.diagnostics && typeof ctx.diagnostics === 'object') {
+          ctx.diagnostics.cacheHit = 1;
+          ctx.diagnostics.cacheMiss = 0;
+        }
+        return action;
+      }
+    }
+    if (ctx?.diagnostics && typeof ctx.diagnostics === 'object') {
+      ctx.diagnostics.cacheHit = 0;
+      ctx.diagnostics.cacheMiss = 1;
     }
 
     const context = buildContext(game, owner, memory);

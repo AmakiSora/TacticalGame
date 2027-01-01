@@ -29,6 +29,9 @@ import {
 
 loadMaps();
 
+// 覆盖率模式只验证功能与统计门，不对时间上限做断言（V8 插桩会放大算法 CPU 耗时）。
+const UNDER_COVERAGE = process.env.TACTICAL_VITEST_COVERAGE === '1';
+
 const key = (pos: { q: number; r: number }) => `${pos.q},${pos.r}`;
 const ALL_MAPS: [string, number][] = [
   ['fog-harbor', 2], ['fog-paths', 2], ['fog-crossing', 3], ['trench-run', 2], ['dual-lanes', 2], ['standoff', 2],
@@ -47,8 +50,7 @@ interface PlayResult {
   rounds: number;
   maxQueue: number;
   actionLimit: number;
-  decideMs: number[];
-  internalMs: number[];
+  cpuMs: number[];
 }
 
 /** 按真实引擎计划/提交循环跑一局（或 maxRounds 轮），sonar 坐 player_a，fog-scout 坐其余座位。 */
@@ -57,8 +59,7 @@ async function play(mapId: string, players: number, seed: number, maxRounds = In
   const scout = (await import('../../algorithms/builtin/fog-scout.mjs')).default;
   const illegal: string[] = [];
   const attacks: PlayResult['attacks'] = [];
-  const decideMs: number[] = [];
-  const internalMs: number[] = [];
+  const cpuMs: number[] = [];
   const diag: Record<string, unknown> = {};
   let actions = 0;
   let passes = 0;
@@ -76,13 +77,13 @@ async function play(mapId: string, players: number, seed: number, maxRounds = In
         if (game.phase !== 'active') break;
         if ((game.plan?.committed ?? []).includes(seat)) break;
         const snapshot = playerView(game, seat);
-        const started = performance.now();
+        const cpuStarted = isSonar ? process.threadCpuUsage() : null;
         const action = isSonar
           ? await sonar.decide(snapshot, utils, { owner: seat, diagnostics: diag })
           : await scout.decide(snapshot, utils, { owner: seat });
         if (isSonar) {
-          decideMs.push(performance.now() - started);
-          if (typeof diag.internalMs === 'number') internalMs.push(diag.internalMs as number);
+          const cpuUsed = process.threadCpuUsage();
+          cpuMs.push(((cpuUsed.user - cpuStarted!.user) + (cpuUsed.system - cpuStarted!.system)) / 1000);
         }
         if (!action) break;
         if (isSonar && action.type === 'attack') {
@@ -126,7 +127,7 @@ async function play(mapId: string, players: number, seed: number, maxRounds = In
       if (!committed.ok) illegal.push(`${seat}:commit:${committed.code ?? 'unknown'}`);
     }
   }
-  return { illegal, actions, attacks, finished: game.phase === 'game_over', rounds: game.turn.roundNumber, maxQueue, actionLimit: ap, decideMs, internalMs };
+  return { illegal, actions, attacks, finished: game.phase === 'game_over', rounds: game.turn.roundNumber, maxQueue, actionLimit: ap, cpuMs };
 }
 
 describe('sonar 接口边界', () => {
@@ -189,27 +190,24 @@ describe('sonar 接口边界', () => {
     }
   });
 
-  it('计划缓存：同一轮内后续 decide 直接取缓存计划，几乎零耗时且前缀一致', async () => {
+  it('计划缓存：同一轮内后续 decide 直接取缓存计划且前缀一致', async () => {
     const { game } = makeFogGame('fog-harbor', 2, 13);
     const seat = game.turn.turnOrder[0] as string;
-    const times: number[] = [];
+    const hits: boolean[] = [];
     const queued: any[] = [];
     for (let step = 0; step < game.config.balance.actionsPerTurn; step++) {
-      const started = performance.now();
-      const action = await sonar.decide(playerView(game, seat), utils, { owner: seat });
-      times.push(performance.now() - started);
+      const diag: Record<string, unknown> = {};
+      const action = await sonar.decide(playerView(game, seat), utils, { owner: seat, diagnostics: diag });
+      hits.push(diag.cacheHit === 1);
       if (!action) break;
       expect(enqueueAction(game, seat, action).ok).toBe(true);
       queued.push(action);
     }
     expect(queued.length).toBeGreaterThan(0);
-    // 首次 decide 做搜索，后续命中缓存（远小于一次搜索的耗时）。
-    for (let i = 1; i < times.length; i++) expect(times[i]).toBeLessThan(times[0] + 5);
-    // 墙钟只断言多数缓存命中为亚 5ms（全量套件并行时 GC / 调度可能放大个别调用；
-    // 算法内部耗时由 sonar-perf 断言）。缓存若失效，每次都会重新搜索，不会有多数 <5ms。
-    const cachedTimes = times.slice(1);
-    expect(cachedTimes[Math.floor(cachedTimes.length / 2)]).toBeLessThan(5);
-    expect(cachedTimes.filter(ms => ms < 5).length).toBeGreaterThanOrEqual(Math.ceil(cachedTimes.length / 2));
+    // 首次 decide 搜完整轮计划，后续 step 直接命中缓存，不再依赖墙钟耗时判断（并发下会被调度放大）。
+    expect(hits[0]).toBe(false);
+    // 缓存计划耗尽后的最后一次调用会重新搜索并返回 null，只对成功返回动作的后续步骤断言命中。
+    for (let i = 1; i < queued.length; i++) expect(hits[i]).toBe(true);
   });
 });
 
@@ -229,9 +227,9 @@ describe('sonar 决策合法性', () => {
     expect(result.finished).toBe(true);
     expect(result.rounds).toBeGreaterThan(3);
     for (const attack of result.attacks) expect(attack.allowed).toBe(true);
-    // 算法内部耗时（从 decide 入口到搜索结束）必须 < 100ms；墙钟在全量套件并行下会被 GC / 调度停顿放大。
-    for (const ms of result.internalMs) expect(ms).toBeLessThan(100);
-    expect(result.internalMs.length).toBeGreaterThan(0);
+    // 算法自身的线程 CPU 耗时必须 < 100ms；墙钟在全量套件并行下会被 OS 抢占调度放大，不作为断言口径。
+    if (!UNDER_COVERAGE) for (const ms of result.cpuMs) expect(ms).toBeLessThan(100);
+    expect(result.cpuMs.length).toBeGreaterThan(0);
   }, 180000);
 });
 

@@ -15,12 +15,13 @@
 - **测试报告位置统一**：`sonar-test-report.md`、`mistgambit-test-report.md`、`docs/VEILED_OBJECTIVE_REPORT.md` 与 `penumbra-report.md` 统一移到独立的 `algorithms/docs/reports/<name>-report.md`（当前 5 份：fog-lattice / mistgambit / penumbra / sonar / veiled-objective），不强制每个算法都有，单算法档案目录只保留 `<name>.md`；全部链接已回改。
 - **单算法档案统一**：8 份 `algorithms/docs/algorithms/<name>.md` 统一标题、实现记录与标准章节；`fog-lattice.md` 按统一模板重写并补齐验证 / 限制 / 版本沿革。
 - **迷雾脚本与测试清理**：修复 `script/fog-arena.mts`、`script/fog-probe.mjs`、`script/sonar-arena.mjs` 与 sonar 测试中既有未使用导入 / 变量，`npm run lint` 全仓 316 文件通过。
+- **确定性修复与并发测试口径**：`penumbra` 暖启动墙钟安全闸改为 `max(12ms, softBudgetMs × 0.25)`（默认不变），测试放宽 `softBudgetMs` 时同比放宽，修复固定 12ms 截断下固定种子整局重放漂移；`sonar` 诊断补充 `cacheHit/cacheMiss`，攻击候选按真实视野过滤可见空格中的预测敌军目标以消除截断搜索下的偶发空刀，并发 / 覆盖率下 `sonar` / `penumbra` / `mistgambit` 的 100ms 上限改按线程 CPU 时间计量（覆盖率模式跳过时间断言），`vitest` worker 上限设为 3。
 
 ### 测试与验证
 
 - `tests/algorithms/fog-lattice.test.ts` 由 2 例扩充为 **19 例**（接口守卫、源码只读投影、隐藏单位无关性、6 种布局两轮与整局零非法、standoff 3p 整局、性能）；`tests/rl/test_round_robin_modes.py` 19 例通过。
-- `npm run build`、`npm run lint`、`npm run check-version`、`npm run check-readme` 与全量 `npx vitest run --maxWorkers=2`（220 文件 / 2657 例）通过；全量测试结果见根 `RELEASE_NOTES.md` 4.2.8。
-- 顺带修复 `sonar.test.ts` 的缓存墙钟断言：由「>5ms 调用数 <2」改为「多数缓存命中 <5ms 且中位数 <5ms」，避免全量并行 GC / 调度抖动误报，仍能拦截缓存失效（缓存失效时每次 decide 都要重新搜索）。
+- `npm run build`、`npm run lint`、`npm run check-version`、`npm run check-readme` 与全量 `npm test`（默认并发，220 文件 / 2657 例）及 `npm run test:coverage`（3 workers）通过；全量测试结果见根 `RELEASE_NOTES.md` 4.2.8。
+- 并发定时断言口径：`sonar` / `penumbra` / `mistgambit` 的 100ms 上限改按线程 CPU 时间断言，`sonar` 计划缓存改按 `cacheHit/cacheMiss` 诊断判断而非墙钟；`penumbra` 胜率统计回归使用放宽后的确定性预算。V8 覆盖率插桩会放大算法耗时，覆盖率运行跳过时间上限断言，墙钟 100ms 硬断言由非覆盖率 `npm test` 与独立串行压测负责。
 
 ## 4.2.7（2026-12-31）— 新增雾格算法 fog-lattice
 

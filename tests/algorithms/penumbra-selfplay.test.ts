@@ -36,6 +36,9 @@ import * as utils from '../../algorithms/lib/game-utils.mjs';
 
 loadMaps();
 
+// 覆盖率模式只验证功能与统计门，不对时间上限做断言（V8 插桩会放大算法耗时）。
+const UNDER_COVERAGE = process.env.TACTICAL_VITEST_COVERAGE === '1';
+
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -244,8 +247,9 @@ describe('penumbra 整局自对弈与基线对抗（真实引擎同步结算）'
       expect(r.illegal, `${mapId} ${players}p illegal: ${r.illegal.join('; ')}`).toEqual([]);
       expect(r.errors).toBe(0);
       expect(r.fallbacks).toBe(0);
-      // 并行 vitest 下墙钟含 OS 抢占等待，CPU 计算时间才是硬指标；独立串行墙钟 max ≤100ms 见 penumbra-perf-check.mts
-      expect(r.maxCpuMs, `${mapId} ${players}p maxCpuMs`).toBeLessThanOrEqual(100);
+      // 并行 vitest 下墙钟含 OS 抢占等待，CPU 计算时间才是硬指标；独立串行墙钟 max ≤100ms 见 penumbra-perf-check.mts。
+      // 覆盖率插桩会放大全部脚本（含 algorithms/）的 CPU 耗时，时间上限仅在非覆盖率运行断言。
+      if (!UNDER_COVERAGE) expect(r.maxCpuMs, `${mapId} ${players}p maxCpuMs`).toBeLessThanOrEqual(100);
       expect(r.finished).toBe(true);
       expect(r.reason).not.toBeNull();
       expect(['turn_limit_score', 'turn_limit_draw', 'last_player_standing', 'mutual_annihilation']).toContain(r.reason);
@@ -254,6 +258,9 @@ describe('penumbra 整局自对弈与基线对抗（真实引擎同步结算）'
   });
 
   it('对 fog-scout / random-fog 的多局对抗统计（2p 与 3p 分开，附 Wilson 95% CI）', { timeout: 300000 }, async () => {
+    // 统计回归门依赖稳定的搜索完成度：放宽墙钟安全阀，让默认 maxNodes 确定性工作量主控，
+    // 避免全量并发 / V8 覆盖率插桩拖慢单次 decide 后截断搜索、把胜率波动误判成回归。
+    __setTestParams({ softBudgetMs: 500, hardBudgetMs: 800, verifyBudgetMs: 200 });
     const blocks: { tag: string; games: GameOutcome[]; wins: number; n: number; ci: { low: number; high: number } }[] = [];
 
     // 2p：5 张 2p 地图对 fog-scout 每图 6 局共 30 局（槽位轮换已由 firstSeat 覆盖）

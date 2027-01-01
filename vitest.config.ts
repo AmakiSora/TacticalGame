@@ -1,7 +1,13 @@
 import { defineConfig } from 'vitest/config';
 
+// --coverage 会由 V8 对全部已加载脚本（含 algorithms/ 热循环）插桩计数，
+// 100ms 级性能断言的测量值不再代表生产性能。通过 test.env 把覆盖率模式传给
+// 测试，仅跳过时间上限断言；功能/合法性/确定性断言照常执行。
+const coverageRun = process.argv.includes('--coverage');
+
 export default defineConfig({
   test: {
+    env: coverageRun ? { TACTICAL_VITEST_COVERAGE: '1' } : {},
     globals: true,
     environment: 'node',
     include: ['tests/**/*.test.ts'],
@@ -10,8 +16,12 @@ export default defineConfig({
     // 120–300s）会挤占真实 socket/文件 I/O 用例，默认 5s testTimeout /
     // 10s hookTimeout 出现假失败（单文件重跑即过）。放宽到 15s/30s 给
     // I/O 用例留足余量；自博弈等慢用例的显式超时不受影响，仍是各自上限。
-    // 不限制 maxWorkers：总 CPU 工作量不变，限并发只拉长全量墙钟；
-    // 代价仅是真挂死的用例 15s 才报失败（原 5s）。
+    // 并发上限：套件里有 sonar / penumbra / mistgambit 的 100ms 级耗时断言
+    // 与真实 socket 用例。fork 数接近逻辑核数时，线程 CPU 时间也会被内核
+    // 记账放大到 100–200ms，15s 的 I/O 用例同样会被挤到超时；限 3 个 worker
+    // 让每个重任务独占物理核，覆盖率采集下全量 220 文件稳定通过。CLI 可用
+    // --maxWorkers 覆盖本值。
+    maxWorkers: 3,
     testTimeout: 15_000,
     hookTimeout: 30_000,
 

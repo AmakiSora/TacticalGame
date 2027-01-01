@@ -11,12 +11,13 @@
 - **评估种子盐留空默认沿用上次**：`round_robin.py`（双人/三人）与评估控制台在未填写 `--salt` 时，沿用同模式、同人数最近一条对局记录里的 `seedSalt`（无历史记录才生成时间戳+随机 hex），同代码同参数重跑默认断点续跑；要另开一批抽样或让随机图换新地图需显式填新盐，升级或改代码后首次空白运行仍按新口径重跑一批。
 - **迷雾竞技场数据刷新为最新口径**：按新口径重跑一轮完整迷雾 2 人评估（8 个算法 × 5 图 × 每对 24 局，140 批 / 3360 局 / 0 失败），清理旧迷雾 8520 局后只保留最新一轮，榜单与统计已重算、8 个算法各 840 局。
 - **迷雾算法档案补记作者信息**：6 份迷雾算法档案补充实现模型与耗时标注。
-- **迷雾算法文档、测试与代码结构统一整理**：统一 8 个 fog 算法的档案模板、信息边界、目录与报告规范；测试报告统一移到独立的 `algorithms/docs/reports/<name>-report.md`（不强制每个算法都有），单算法档案目录只保留 `<name>.md`；`mistgambit` 与 `fog-lattice` 私有库收拢到 `algorithms/lib/<algorithm>/`，并补齐 `fog-lattice` 的接口 / 公平 / 整局 / 性能测试；同步修正各文档仍按 7 个迷雾算法口径的清单，清理迷雾脚本 / 测试中 11 处既有 lint 问题，并修复 `sonar` 缓存墙钟断言在并行 GC 抖动下的偶发误报。
+- **迷雾算法文档、测试与代码结构统一整理**：统一 8 个 fog 算法的档案模板、信息边界、目录与报告规范；测试报告统一移到独立的 `algorithms/docs/reports/<name>-report.md`（不强制每个算法都有），单算法档案目录只保留 `<name>.md`；`mistgambit` 与 `fog-lattice` 私有库收拢到 `algorithms/lib/<algorithm>/`，并补齐 `fog-lattice` 的接口 / 公平 / 整局 / 性能测试；同步修正各文档仍按 7 个迷雾算法口径的清单，清理迷雾脚本 / 测试中 11 处既有 lint 问题。
+- **迷雾算法确定性与并发测试口径修复**：`penumbra` 暖启动墙钟上限改为随 `softBudgetMs` 等比缩放（默认仍 12ms），修复放宽预算后固定 12ms 截断导致的固定种子整局重放不一致；`sonar` 增加计划缓存 `cacheHit/cacheMiss` 诊断并按真实视野过滤可见空格中的预测敌军攻击目标，消除截断搜索下的偶发空刀；并发 / 覆盖率下 `sonar`、`penumbra`、`mistgambit` 的 100ms 耗时断言改按线程 CPU 时间计量并在覆盖率采集时跳过时间上限，全量套件 worker 上限收紧为 3。
 
 ### 测试与验证
 
 - 种子盐复用新增 2 例 pytest 与 1 例前端静态断言；4 个相关 pytest 文件 49 例、2 个竞技场 vitest 文件 87 例通过，CLI dry-run 验证留空沿用上次盐且已跑满批次直接跳过。
-- 将 `fog-lattice` 测试扩充为 19 例；全量 `npx vitest run --maxWorkers=2` **220 文件 / 2657 例全部通过**。默认并行 `npm test` 下有 7 个既有迷雾性能 / 缓存墙钟断言因 221 worker 争抢超时，4 个相关文件单 worker 复跑 **35 例全部通过**；`tests/rl/test_round_robin_modes.py` 19 例通过。`npm run build`、`npm run lint`（316 文件）、`npm run check-version`、`npm run check-readme` 通过。
+- 将 `fog-lattice` 测试扩充为 19 例；全量 `npm test`（默认并发，220 文件 / 2657 例）与 `npm run test:coverage`（3 workers）全部通过；`npm run build`、`npm run lint`、`npm run check-version`、`npm run check-readme` 通过；`tests/rl/test_round_robin_modes.py` 19 例通过。
 
 ## 4.2.7
 

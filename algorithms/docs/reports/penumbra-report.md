@@ -402,7 +402,7 @@ penumbra 在该 6 人阵容中的各槽位表现（每槽 10 局）：
 | 6p 拥挤中盘高频压测 | 36 / 6 | 66.7% | 0.064 / 59.943 / 63.776 / 63.776 | 47 / 62 | 0 / 0 |
 | 2p 长局稳态（80% 预期缓存命中） | 240 / 40 | 83.3% | 0.058 / 63.6 / 68.116 / 78.959 | 62 / 78 | 0 / 0 |
 
-该轮 `penumbra-perf.test.ts` 3 个用例与 `penumbra-selfplay.test.ts` 4 个用例在 219 文件全量并发 `npx vitest run --maxWorkers=2` 中**全部通过**。`penumbra-perf.test.ts` 对每次调用硬断言线程 CPU ≤100ms 且对墙钟 p99 ≤100ms（同时打印 max），`penumbra-selfplay.test.ts` 对整局 penumbra 调用硬断言 `maxCpuMs ≤100ms` 与 0 非法/0 异常/0 兜底，文件注释中写明了并行 vitest 下 OS 抢占影响墙钟 max 的原因；无并发抢占下的逐次墙钟 ≤100ms 硬断言由上方 9.3 独立脚本负责。
+该轮 `penumbra-perf.test.ts` 3 个用例与 `penumbra-selfplay.test.ts` 4 个用例在 219 文件全量并发 `npx vitest run --maxWorkers=2` 中**全部通过**。`penumbra-perf.test.ts` 对每次调用硬断言线程 CPU ≤100ms（同时打印墙钟 max），`penumbra-selfplay.test.ts` 对整局 penumbra 调用硬断言 `maxCpuMs ≤100ms` 与 0 非法/0 异常/0 兜底，文件注释中写明了并行 vitest 下 OS 抢占影响墙钟 max 的原因；无并发抢占下的逐次墙钟 ≤100ms 硬断言由上方 9.3 独立脚本负责。4.2.8 起并发运行的墙钟不再设断言、覆盖率插桩模式跳过时间上限断言，见 4.2.8 发布说明。
 
 ## 10. 自动化测试、构建与官方通道验证结果
 
@@ -425,7 +425,7 @@ penumbra 在该 6 人阵容中的各槽位表现（每槽 10 局）：
 |---|---:|---|
 | `tests/algorithms/penumbra.test.ts` | 8 | 单元与集成：注册元数据、决策确定性、只读输入深冻结不变性、缓存一致性与前缀对齐、缓存命中首动作一致性、attack/demolish/heal/deploy 等候选产出与真实 planning 入队复核 |
 | `tests/algorithms/penumbra-equivariance.test.ts` | 3 | 60° 旋转与三方座位置换等变性（含出生槽坐标与内部整数等变键排序），排除座位/朝向偏置 |
-| `tests/algorithms/penumbra-perf.test.ts` | 3 | 性能压测：heavy-3p 30+ 单位多重信念合成高压、6p standoff 拥挤中盘、2p 长局持续稳态（含缓存命中率、CPU 硬上限、墙钟 p99 与完整分位数统计） |
+| `tests/algorithms/penumbra-perf.test.ts` | 3 | 性能压测：heavy-3p 30+ 单位多重信念合成高压、6p standoff 拥挤中盘、2p 长局持续稳态（含缓存命中率、CPU 硬上限与完整墙钟分位数统计） |
 | `tests/algorithms/penumbra-sim.test.ts` | 9 | 模拟器差分测试：全部 8 种 fog 布局多轮整轮逐值对拍真实引擎（prngState、位置/HP/存活、HQ、补给、CP、stats、冻结分、outcomes 类型/状态/原因/顺序零偏差）；planning 3,600 随机候选合法性 100% 一致；attackLock 追踪/逃逸、冲突级联、折扣部署、爆破步序、先奶后攻/互杀/HQ 淘汰/裁决终局语义 |
 | `tests/algorithms/penumbra-fairness.test.ts` | 7 | 公平性与信息隔离：源码正则禁 env/globalThis/Math.random/Date.now/rngState/他人队列字段/地图与座位硬编码；运行期扰动敌方秘密队列、隐藏单位、rngState/tokens 等后玩家投影与 penumbra 输出逐字节不变 |
 | `tests/algorithms/penumbra-selfplay.test.ts` | 4 | 真实引擎同步结算整局自对弈与基线对抗：全 8 种 fog 布局整局完赛 0 非法/0 异常兜底、对 fog-scout/random-fog 胜率（2p/3p 分开并附 Wilson CI）、固定种子 + 相同实体 UUID 序列 + 工作量预算下整局逐动作精确重放（消除引擎 randomUUID 平局 tie-break 与基线跨局记忆噪声） |

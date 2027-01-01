@@ -202,7 +202,7 @@
 
 ### 8.3 搜索流程 `synthesizePlan`
 
-1. **暖启动**：`greedyRollout` 在 2 个训练情景上做贪心 1 步前瞻 rollout（固定候选上限 `warmCands`，并由固定候选评估次数上限 `warmMaxEvals` 控制工作量，使暖启动不受墙钟抖动影响），从根节点起逐步选出局部评分最高的后缀动作直到填满整轮，再用全部训练情景完整重放打分得到初始 `bestPlan`。
+1. **暖启动**：`greedyRollout` 在 2 个训练情景上做贪心 1 步前瞻 rollout（固定候选上限 `warmCands`，并由固定候选评估次数上限 `warmMaxEvals` 控制工作量），从根节点起逐步选出局部评分最高的后缀动作直到填满整轮，再用全部训练情景完整重放打分得到初始 `bestPlan`。暖启动墙钟安全闸为 `max(12ms, softBudgetMs × 0.25)`（默认 12ms，仅作过载保护）；测试通过 `__setTestParams` 放宽 `softBudgetMs` 时该安全闸同比放宽，避免固定 12ms 截断导致确定性工作量预算下的整局重放轨迹漂移。
 2. **逐层多情景束搜索**：
    - 维护宽度 `beamWidth` 的节点束（每个节点记录后缀 `suffix`、计划投影 `proj` 和各训练情景推进到该层末的世界列表 `worlds`）；
    - 每层从当前束各节点生成候选，用 `scoreCandidateAction` 把「父节点 world 原位拷入暂存 world → 模拟本动作步（含各对手在该步的对手策略动作）→ 计算 `scoreScenarioUtility`」零分配快速打分；若节点是叶层（`layer === maxSuffix`），动作真实终局时给胜负大奖分；
@@ -254,7 +254,7 @@
 | `candPerNode2p` / `candPerNodeMulti` | 14 / 14 | 每束节点生成的候选上限（v1 紧凑配额合并） |
 | `sCount` | 3 | 训练情景数（实测 3 比 4 在相同工作量预算下更强、更稳） |
 | `maxNodes` / `maxNodes3p` / `maxNodesMulti` | 320 / 260 / 120 | 2 / 3 / 4+ 人局整轮候选节点工作量预算（逐层均摊、全深度推进，确定性主控量） |
-| `warmMaxEvals` / `fillMaxEvals` | 56 / 40 | 暖启动与补全贪心 rollout 的固定候选评估次数上限（确定性工作量控制） |
+| `warmMaxEvals` / `fillMaxEvals` | 56 / 40 | 暖启动与补全贪心 rollout 的固定候选评估次数上限（确定性工作量控制）；暖启动墙钟安全闸固定为 `max(12ms, softBudgetMs × 0.25)` |
 | `riskWeight` | 0.15 | 下尾情景（CVaR）混合权重（小样本情景下防止纯 min 主导，宜 0.1–0.2） |
 | `linearScoreWeight` | 0.06 | 线性分差项权重（防止胜率饱和后躺平） |
 | `exchangeIncomingFactor` / `exchangeOutgoingFactor` | 0.40 / 0.32 | 下一轮火力交换估值中的受击/输出折减系数 |

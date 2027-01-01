@@ -1335,8 +1335,11 @@ export function synthesizePlan(pctx, params) {
 
   pctx.repeatMovePenalty = params?.repeatMovePenalty ?? 0;
 
-  // 1) 暖启动：固定候选评估次数的快速贪心 rollout（墙钟仅作安全上限）
-  const warmDeadline = Math.min(safetyDeadlineMs, performance.now() + 12);
+  // 1) 暖启动：固定候选评估次数的快速贪心 rollout（墙钟仅作安全上限）。
+  //    暖启动上限随软预算同比缩放（默认 48ms → 12ms），测试放宽 softBudgetMs 时
+  //    不能仍被固定的 12ms 截断，否则确定性工作量预算下重放轨迹会随机器负载漂移。
+  const warmBudgetMs = Math.max(12, Math.round((pctx.softBudgetMs ?? 48) * 0.25));
+  const warmDeadline = Math.min(safetyDeadlineMs, performance.now() + warmBudgetMs);
   const warmNode = greedyRollout(pctx, rootNode, rootNode, Math.min(2, sCount), params?.warmCands ?? 10, warmDeadline, stats, params?.warmMaxEvals ?? 56);
   let bestPlan = warmNode;
   stats.warmStartMs = Number((performance.now() - startMs).toFixed(3));

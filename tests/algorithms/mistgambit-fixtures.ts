@@ -103,7 +103,7 @@ export interface GameRunOptions {
   idPrefix?: string;
   maxRounds?: number;
   maxDecisions?: number;
-  onDecision?: (info: { seat: string; elapsedMs: number; action: any; round: number }) => void;
+  onDecision?: (info: { seat: string; elapsedMs: number; cpuMs: number; action: any; round: number }) => void;
 }
 
 /**
@@ -117,6 +117,7 @@ export async function playFogGame(options: GameRunOptions) {
   const perSeatActions: Record<string, number> = {};
   const actionMix: Record<string, number> = {};
   const timings: number[] = [];
+  const cpuTimings: number[] = [];
   const decisionsBySeat: Record<string, number> = {};
   const maxQueueLengths: Record<string, number> = {};
   let decisions = 0;
@@ -136,13 +137,17 @@ export async function playFogGame(options: GameRunOptions) {
         if ((game.plan?.committed ?? []).includes(seat)) break;
         if (options.maxDecisions !== undefined && decisions >= options.maxDecisions) break;
         const view = fogView(game, seat);
+        const cpuStarted = process.threadCpuUsage();
         const started = performance.now();
         const action = await algo.decide(view, options.utils, { owner: seat });
         const elapsedMs = performance.now() - started;
+        const cpuUsed = process.threadCpuUsage();
+        const cpuMs = ((cpuUsed.user - cpuStarted.user) + (cpuUsed.system - cpuStarted.system)) / 1000;
         decisions++;
         decisionsBySeat[seat] = (decisionsBySeat[seat] ?? 0) + 1;
         timings.push(elapsedMs);
-        options.onDecision?.({ seat, elapsedMs, action, round: game.turn.roundNumber });
+        cpuTimings.push(cpuMs);
+        options.onDecision?.({ seat, elapsedMs, cpuMs, action, round: game.turn.roundNumber });
         if (!action) break;
         const result = enqueue(game, seat, action);
         if (!result.ok) {
@@ -172,7 +177,7 @@ export async function playFogGame(options: GameRunOptions) {
   }
   return {
     game, illegal, decisions, actions, actionMix, perSeatActions,
-    timings, decisionsBySeat, maxQueueLengths, passes,
+    timings, cpuTimings, decisionsBySeat, maxQueueLengths, passes,
     finished: game.phase === 'game_over',
     reason: game.result?.reason ?? null,
     rounds: game.turn.roundNumber,

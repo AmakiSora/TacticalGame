@@ -208,7 +208,17 @@ export function planRound(ctx, belief, options = {}) {
     for (const c of candidates.slice(0, 10)) blindCells.push(c);
   }
   const coverage = makeCoverage(ctx, game);
-  const candOptions = { blindCells, presenceValue: belief.presenceValue, coverage };
+  // 真实玩家视角里当前可见的敌军 / 敌方总部格：除此之外的可见空格在本轮开局是明知的空地，
+  // 即使情景模拟把隐藏敌军预测移动进去也不应作为攻击候选（否则时间截断改变搜索路径时
+  // 会偶发把「空刀」选进计划）。不可见格仍可按信念质量盲射。
+  const realTargetCells = new Set();
+  for (const u of ctx.game?.units ?? []) {
+    if (u && u.alive !== false && u.owner !== ctx.owner) realTargetCells.add(cellIndex(u.q, u.r));
+  }
+  for (const hq of Object.values(ctx.game?.headquarters ?? {})) {
+    if (hq && hq.alive !== false && hq.owner !== ctx.owner) realTargetCells.add(cellIndex(hq.q, hq.r));
+  }
+  const candOptions = { blindCells, presenceValue: belief.presenceValue, coverage, realTargetCells };
 
   // ---- 贪心兜底计划（含前缀）
   const prefix = queue.map(candFromPending);

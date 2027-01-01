@@ -10,12 +10,12 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 代码版本 | 4.0.1 |
+| 代码版本 | 4.2.8 |
 | 标准图池 | `default` / `breach` / `danger-close` / `dual-lanes` / `multiplayer-ring` / `whirlpool` |
 | 同时回合图 | `standoff` / `molten-throne` / `mistpine` / `longbow-gallery`，另有多模式图 `dual-lanes` 的 simultaneous 变体（4.1.10 起进竞技场同时池） |
 | 大逃杀图 | `snowflake` / `narrow-road` / `mirror-lake`，另有多模式图 `trench-run` 的 royale 变体（4.1.10 起进竞技场歼灭+同时池；内置基线：`random-royale`；强度算法：`echelon` / `apex` / `ark` / `bastion`） |
 | 歼灭图 | `artillery-zone` / `trench-run`（内置基线：`random-annihilation`；强度算法：`shrinkroll` / `vortex` / `crucible` / `sovereign`） |
-| 迷雾图 | `fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），另有多模式图 `dual-lanes` 与 `trench-run` 的 fog 变体（各 2 人；`trench-run` fog 自 4.1.10 起进入 `script/fog-selfplay.mjs` 默认图池），`standoff` fog 变体（2 / 3 / 6 人，4.2.1）；`standoff` fog 自 4.2.1 也进入默认图池（基线：`fog-scout` + `random-fog`；强度算法：`sonar`（4.2.2）、`veiled-objective`（4.2.3）、`fog-weaver`（4.2.4）、`mistgambit`（4.2.5）、`penumbra`（4.2.6，声明 `[2, 3, 6]`）；4.2.0 起进入竞技场「迷雾+同时」分榜，仅算法对算法，RL 模型不参评） |
+| 迷雾图 | `fog-harbor`（2 人）/ `fog-paths`（2 人）/ `fog-crossing`（3 人），另有多模式图 `dual-lanes` 与 `trench-run` 的 fog 变体（各 2 人；`trench-run` fog 自 4.1.10 起进入 `script/fog-selfplay.mjs` 默认图池），`standoff` fog 变体（2 / 3 / 6 人，4.2.1）；`standoff` fog 自 4.2.1 也进入默认图池。基线：`fog-scout` + `random-fog`；强度算法：`sonar`（4.2.2）、`veiled-objective`（4.2.3）、`fog-weaver`（4.2.4）、`mistgambit`（4.2.5）、`penumbra`（4.2.6，声明 `[2, 3, 6]`）、`fog-lattice`（4.2.7，声明 `[2, 3]`）。4.2.0 起进入竞技场「迷雾+同时」分榜，仅算法对算法，RL 模型不参评 |
 | 同时回合规则 | 3.8.0 起按行动点**分步结算**，不是“一单位一轮一动作” |
 | 裁决分 | 3.6.0 起为击杀价值 + 据点流量制 |
 | 已退役地图 | `forge` → `molten-throne`（3.5.11，同时回合）、`desert`（3.5.8 下线）、`four-corners`（3.5.7 下线） |
@@ -51,8 +51,11 @@ algorithms/
 │   ├── verdict.mjs       # 裁决线算法（标准模式）
 │   ├── parallax.mjs      # 视差算法（标准模式）
 │   ├── random-sim.mjs    # 同时随机算法（同时回合模式）
+│   ├── random-fog.mjs    # 迷雾随机算法（迷雾+同时）
 │   ├── fog-scout.mjs     # 迷雾侦察算法（迷雾模式）
+│   ├── fog-lattice.mjs   # 雾格算法（迷雾模式；模型在 lib/fog-lattice/）
 │   ├── fog-weaver.mjs    # 雾织算法（迷雾模式）
+│   ├── veiled-objective.mjs # 帷筹算法（迷雾模式）
 │   ├── mistgambit.mjs    # 雾弈算法（迷雾+同时）
 │   ├── penumbra.mjs      # 半影算法（迷雾模式；概率信念+多情景束搜索）
 │   ├── sonar.mjs         # 声呐算法（迷雾模式；模块在 lib/sonar/）
@@ -70,18 +73,15 @@ algorithms/
 │   ├── interfaces.mjs    # 算法接口适配器
 │   ├── random-turn.mjs   # 轮流模式随机枚举（random / random-annihilation）
 │   ├── royale-model.mjs # 大逃杀分步结算与轮界模型
-│   ├── random-plan.mjs   # 计划模式随机枚举（random-sim / random-royale）
-│   ├── fog-core.mjs      # mistgambit：几何/精确 LOS/形状瞄准/座位坐标系
-│   ├── fog-sim.mjs       # mistgambit：单轮同步结算模拟器
-│   ├── fog-belief.mjs    # mistgambit：迷雾信念/对手画像/情景采样
-│   ├── fog-opponent.mjs  # mistgambit：策略画像对手计划生成
-│   ├── fog-planner.mjs   # mistgambit：投影/束搜索/评估/合法性校验
-│   ├── fog-sparring.mjs  # 陪练画像（不注册进大厅）
-│   └── penumbra/         # 半影算法专用库（board / sim / belief / opponent / planner）
+│   ├── random-plan.mjs   # 计划模式随机枚举（random-sim / random-royale / random-fog）
+│   ├── mistgambit/       # mistgambit 私有库（core / sim / belief / opponent / planner / sparring）
+│   ├── sonar/            # sonar 私有库（board / config / sim / context / belief / policy / evaluate / search / learn）
+│   ├── penumbra/         # penumbra 私有库（board / sim / belief / opponent / planner）
+│   └── fog-lattice/      # fog-lattice 私有模型（index.mjs，复用 horizon 规则内核）
 ├── docs/                 # 算法文档
 │   ├── ALGORITHMS_NOTES.md   # 本文件
 │   ├── RELEASE_NOTES.md      # 版本发布记录
-│   └── algorithms/           # 单算法详细档案
+│   ├── algorithms/           # 单算法详细档案
 │       ├── greedy.md
 │       ├── random.md
 │       ├── random-annihilation.md
@@ -107,12 +107,21 @@ algorithms/
 │       ├── echelon.md
 │       ├── ark.md
 │       ├── bastion.md
+│       ├── random-fog.md
 │       ├── fog-scout.md
+│       ├── fog-lattice.md
 │       ├── fog-weaver.md
+│       ├── veiled-objective.md
 │       ├── mistgambit.md
 │       ├── penumbra.md
+│       ├── sonar.md
+│       └── veiled-objective.md
+│   └── reports/              # 迷雾算法独立测试报告（5 份，不强制每算法都有）
+│       ├── fog-lattice-report.md
+│       ├── mistgambit-report.md
 │       ├── penumbra-report.md
-│       └── sonar.md
+│       ├── sonar-report.md
+│       └── veiled-objective-report.md
 ├── registry.mjs          # 算法注册表与 ALGORITHM_META
 ├── registry.d.mts        # 注册表 TypeScript 类型声明
 └── runner.mjs            # 通用运行器
@@ -120,39 +129,51 @@ algorithms/
 
 ## sonar：声呐算法
 
-`sonar` v1 仅参与 `fog`，大厅类型 `algo_sonar`，`playerCounts [2, 3]`，4.2.2 新增。入口 `builtin/sonar.mjs`，实现拆在 `lib/sonar/`（几何 / 结算镜像 / 信念 / 候选 / 评估 / 搜索 / 学习）。只消费服务端玩家投影：把残影、视野边界、公开补给与开局布阵汇成粒子化敌军信念（含成本口径的隐藏单位 accounting），交叉对手风格档案（attack / capture / defend，按观测在线学习）得到情景，在每个情景里用引擎结算镜像推演**整轮队列**做束搜索，以「终局裁决分差投影 + 兵种效用 + 攻城潜力 + 威胁价值 − 暴露风险」为价值做风险调整；所有权重从地图 `adjudicationWeights` 读取。每次 decide 内部预算 48/60 ms（硬上限 100 ms）。对战、性能与已知短板（`dual-lanes`）见 [单算法档案](algorithms/sonar.md) 与 [测试报告](sonar-test-report.md)。
+`sonar` v1 仅参与 `fog`，大厅类型 `algo_sonar`，`playerCounts [2, 3]`，4.2.2 新增。入口 `builtin/sonar.mjs`，实现拆在 `lib/sonar/`（几何 / 结算镜像 / 信念 / 候选 / 评估 / 搜索 / 学习）。只消费服务端玩家投影：把残影、视野边界、公开补给与开局布阵汇成粒子化敌军信念（含成本口径的隐藏单位 accounting），交叉对手风格档案（attack / capture / defend，按观测在线学习）得到情景，在每个情景里用引擎结算镜像推演**整轮队列**做束搜索，以「终局裁决分差投影 + 兵种效用 + 攻城潜力 + 威胁价值 − 暴露风险」为价值做风险调整；所有权重从地图 `adjudicationWeights` 读取。每次 decide 内部预算 48/60 ms（硬上限 100 ms）。对战、性能与已知短板（`dual-lanes`）见 [单算法档案](algorithms/sonar.md) 与 [测试报告](reports/sonar-report.md)。
 
-**验证（当前快照，2026-12-30）**：`script/sonar-arena.mjs` 真实引擎 + 服务端同口径投影，每图 100 局、座位轮换：2 人图池对 `fog-scout` 88.6% [85.5–91.1]、对 `random-fog` 100%、对三个针对性反制对手 91–100%；3 人 `fog-crossing` / `standoff` 对两个 `fog-scout` 分别 79.8% / 78.0%；全部 0 非法、0 未完赛。单线程逐次 decide max 61.8 ms，4 并发 p99 ≤ 69 ms。单测 33 例 + 注册表 1 例。
+**验证（当前快照，2026-12-30）**：`script/sonar-arena.mjs` 真实引擎 + 服务端同口径投影，每图 100 局、座位轮换：2 人图池对 `fog-scout` 88.6% [85.5–91.1]、对 `random-fog` 100%、对三个针对性反制对手 91–100%；3 人 `fog-crossing` / `standoff` 对两个 `fog-scout` 分别 79.8% / 78.0%；全部 0 非法、0 未完赛。单线程逐次 decide max 61.8 ms，4 并发 p99 ≤ 69 ms。单测 33 例 + 注册表 1 例。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1524、胜率 48.9%、平均决策 8.68 ms。
 
 ## fog-scout：迷雾侦察算法
 
 `fog-scout` v1 仅参与 `fog`，大厅类型 `algo_fog-scout`，`playerCounts [2, 3]`。单文件零导入实现（`builtin/fog-scout.mjs`，策略接口 `decide`），**独立设计**：只消费服务端玩家投影（己方单位 + 视野内敌军、`fog.revealed` / `fog.lastSeen`、公开地形/总部/据点/补给）与自己的计划队列，不读 `visibleCells` 逐格计数、全量单位、观战接口、对手队列、随机数状态或地图身份。核心是五类候选统一评分、`coverageGain` 侦察收益、座位局部坐标系 tie-break 与短期撞格记忆；完整参数、验证与限制见 [单算法档案](algorithms/fog-scout.md)。
 
-**验证（开发期数据，非竞技场强度）**：2026-11-20 真实引擎自对局 480 局（`script/fog-selfplay.mjs`，4 种子 × 两图各 60 局）零非法、零未完赛；`fog-crossing` 三座 240 局 31.3% / 34.2% / 34.6%，`fog-harbor` 240 局决胜局 49.3% / 50.7%（11 平）。单测 16 例（10 + 4 + 2）。这段数据采集时 fog 尚未进入竞技场，因此没有 Elo；4.2.0 起竞技场另开「迷雾+同时」分榜（`random-fog` / `fog-scout` 算法对算法），强度以 `/arena.html` 为准。
+**验证（开发期数据，非竞技场强度）**：2026-11-20 真实引擎自对局 480 局（`script/fog-selfplay.mjs`，4 种子 × 两图各 60 局）零非法、零未完赛；`fog-crossing` 三座 240 局 31.3% / 34.2% / 34.6%，`fog-harbor` 240 局决胜局 49.3% / 50.7%（11 平）。单测 16 例（10 + 4 + 2）。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1288、胜率 28.4%（239W/599L/2D）、平均决策 1.98 ms；以 `/arena.html` 为准。
+
+## random-fog：迷雾随机算法
+
+`random-fog` v1 仅参与 `fog`，大厅类型 `algo_random-fog`，`playerCounts [2, 3]`，4.2.0 新增。入口 `builtin/random-fog.mjs`，复用共享 `lib/random-plan.mjs`，只多做一件事：把 `fog.lastSeen` 残影格与可见敌军 / 敌方总部一起纳入随机瞄准点（残影不是目标，只有格是合法盲射点）。只消费服务端玩家投影；非 fog 局盲射候选恒空，random-sim / random-royale 行为不变。完整决策与使用见 [单算法档案](algorithms/random-fog.md)。
+
+**验证**：`tests/algorithms/random-fog.test.ts` 覆盖残影盲射、过期 / 己方 / 揭雾过滤、隐藏单位不可瞄准、真实 `fog-harbor` 整轮入队零拒绝；`tests/rl/local-worker.test.ts` 覆盖 fog decide 通道按座位投影。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 512、胜率 0%（0W/840L）、平均决策 1.20 ms，作为随机基线。
+
+## fog-lattice：雾格算法
+
+`fog-lattice` v1 仅参与 `fog`，大厅类型 `algo_fog-lattice`，`playerCounts [2, 3]`，4.2.7 新增。入口 `builtin/fog-lattice.mjs`，私有模型在 `lib/fog-lattice/index.mjs`：把残影按一轮保留规则扩散成概率格，按行动点展开束宽 7 的整轮计划搜索，再用 4 个敌方情景（当前可见 / 残影众数 / 前压 / 无残影）调用 `horizon` 的同步结算内核重排整轮计划；软截止 48ms，只消费玩家投影，不按地图名分支。完整架构、参数与限制见 [单算法档案](algorithms/fog-lattice.md) 与 [测试报告](reports/fog-lattice-report.md)。
+
+**验证**：`tests/algorithms/fog-lattice.test.ts` 覆盖接口守卫、只读投影源码断言、隐藏单位无关性、真实引擎 2 人 / 3 人整轮与整局零非法、性能 < 100ms。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 2206、胜率 95.8%（805W/33L/2D）、平均决策 1.61 ms；以 `/arena.html` 为准。
 
 ## veiled-objective：帷筹算法
 
 `veiled-objective` v1 仅参与 `fog`，大厅类型 `algo_veiled-objective`，`playerCounts [2, 3]`。单文件零导入实现（`builtin/veiled-objective.mjs`，策略接口 `decide`），**独立设计**：只消费服务端玩家投影，核心是残影信念扩散、整轮前缀投影联合校验与裁决口径（HQ 伤害×5、据点流量 0.7）反推评分、低视野门控攻防与座位局部坐标系等变 tie-break；完整参数、验证与限制见 [单算法档案](algorithms/veiled-objective.md)。
 
-**当前快照（2026-12-30，4.2.3 真实引擎，`script/fog-arena.mts`，种子基 70000 / 90000，逐局换座）**：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。短板为 `trench-run` fog 27.5%、三人第三方威胁建模；完整逐图数据、失败案例与未运行项见 [测试报告](../../docs/VEILED_OBJECTIVE_REPORT.md)。
+**当前快照（2026-12-30，4.2.3 真实引擎，`script/fog-arena.mts`，种子基 70000 / 90000，逐局换座）**：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。短板为 `trench-run` fog 27.5%、三人第三方威胁建模；完整逐图数据、失败案例与未运行项见 [测试报告](reports/veiled-objective-report.md)。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1328、胜率 31.9%、平均决策 2.02 ms。
 
 ## fog-weaver：雾织算法
 
 `fog-weaver` v1 仅参与 `fog`，大厅类型 `algo_fog-weaver`，`playerCounts [2, 3]`，4.2.4 新增。单文件零导入实现（`builtin/fog-weaver.mjs`，策略接口 `decide`），**独立设计**：只消费服务端玩家投影，核心是残影概率位置信念集、按 `(gameId, owner)` 隔离的短期对手行为偏好、HQ / 据点 / 压力风险情景、可见攻击 / 残影盲射 / 治疗 / 移动 / 部署候选与剩余行动点束搜索（软预算默认 68ms，到达截止时间提前提交）；完整参数、验证与限制见 [单算法档案](algorithms/fog-weaver.md)。
 
-**验证（2026-12-30，Node 24.16 真实引擎）**：13 例独立回归与 8 组真实引擎地图矩阵 smoke（`fog-harbor` / `fog-paths` / `fog-crossing` / `trench-run` / `dual-lanes` 与 `standoff` 2 / 3 / 6 人）全过、0 非法动作；六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms、p95 56.7ms、p99 60.7ms、max 68.1ms（合成 fixture，非竞技场强度或胜率数据）。长局自博弈与竞技场正式对抗尚未运行。
+**验证（2026-12-30，Node 24.16 真实引擎）**：13 例独立回归与 8 组真实引擎地图矩阵 smoke（`fog-harbor` / `fog-paths` / `fog-crossing` / `trench-run` / `dual-lanes` 与 `standoff` 2 / 3 / 6 人）全过、0 非法动作；六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms、p95 56.7ms、p99 60.7ms、max 68.1ms（合成 fixture）。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1461、胜率 43.2%、平均决策 7.15 ms。
 
 ## mistgambit：雾弈算法
 
-`mistgambit` v1 仅参与 `fog`，大厅类型 `algo_mistgambit`，`playerCounts [2, 3]`，4.2.5 新增。入口 `builtin/mistgambit.mjs`，共享模块拆在 `lib/fog-{core,sim,belief,opponent,planner}.mjs`，另有不注册进大厅的陪练画像 `lib/fog-sparring.mjs`。只消费服务端玩家投影：残影/轨迹概率信念、经济推断的未观测敌军、6 类对手画像与画像感知多情景、逐条镜像同步结算的整轮联合束搜索、HQ 击杀竞速与风险调整；默认 72ms 软预算。完整参数、验证与限制见 [单算法档案](algorithms/mistgambit.md) 与 [测试报告](mistgambit-test-report.md)。
+`mistgambit` v1 仅参与 `fog`，大厅类型 `algo_mistgambit`，`playerCounts [2, 3]`，4.2.5 新增。入口 `builtin/mistgambit.mjs`，私有模块拆在 `lib/mistgambit/{core,sim,belief,opponent,planner}.mjs`，另有不注册进大厅的陪练画像 `lib/mistgambit/sparring.mjs`。只消费服务端玩家投影：残影/轨迹概率信念、经济推断的未观测敌军、6 类对手画像与画像感知多情景、逐条镜像同步结算的整轮联合束搜索、HQ 击杀竞速与风险调整；默认 72ms 软预算。完整参数、验证与限制见 [单算法档案](algorithms/mistgambit.md) 与 [测试报告](reports/mistgambit-report.md)。
 
-**验证（2026-12-30，Node 24.16）**：新增 `tests/algorithms/mistgambit.test.ts`、`mistgambit-simulator.test.ts`、`mistgambit-selfplay.test.ts` 共 26 例；`script/fog-arena.mjs` 跨算法对拍对 `fog-scout` 160 局 155 胜、对 `random-fog` 96 局全胜、对 9 种陪练画像 144 局 135 胜，全部 0 非法、0 未完赛；`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms、0 次 ≥100ms。长局自博弈与竞技场正式批跑结果以测试报告为准。
+**验证（2026-12-30，Node 24.16）**：新增 `tests/algorithms/mistgambit.test.ts`、`mistgambit-simulator.test.ts`、`mistgambit-selfplay.test.ts` 共 26 例；`script/fog-arena.mjs` 跨算法对拍对 `fog-scout` 160 局 155 胜、对 `random-fog` 96 局全胜、对 9 种陪练画像 144 局 135 胜，全部 0 非法、0 未完赛；`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms、0 次 ≥100ms。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1979、胜率 84.4%、平均决策 5.40 ms。
 
 ## penumbra：半影算法
 
 `penumbra` v1 仅参与 `fog`，大厅类型 `algo_penumbra`，注册参与者 id `algo_penumbra@v1`，`playerCounts [2, 3, 6]`，4.2.6 新增。模块位于 `algorithms/builtin/penumbra.mjs` 与 `algorithms/lib/penumbra/`，**独立新写**，只消费服务端投影给本人的视图与 `ctx.owner`（不读隐藏单位、对手队列、随机数状态、token 或事件序号差值，也不用 `Math.random` / `Date.now`）。核心为：残影扩散、公开出生槽绑定、补给账本守恒幽灵、视野外据点驻守先验、刚占点规则演绎、撞格记忆与 HQ 受袭隐形攻击者后验统一建成概率信念；公开行为估计 6 策略 softmax 对手模型；在逐值对拍真实引擎的分步同步镜像上做多情景整轮联合规划与独立验证情景复核，并通过入队合法性镜像校验确保 0 非法。完整设计与参数见 [单算法档案](algorithms/penumbra.md)。
 
-**验证（2026-12-31，Node 24.16 / Windows x64）**：新增 6 个测试文件 34 例全过；纯默认参数离线实测合计 5,206 局，主矩阵 13 批 4,206 局 0 非法 / 0 未完赛 / 0 异常；2p 对 `random-fog` 100%、对 `fog-scout` 99.8%（499/500），对 8 个强原型 44.0%–81.5%；3p 对双基线 88.1%；6p 强原型混战 10.0% / 16.7% 为已知短板。独立串行 5,980 次 decide 墙钟 max 69.18ms、官方 worker 4,927 次 decide max 71.31ms（均 ≤100ms）。完整报告与复现命令见 [penumbra-report.md](algorithms/penumbra-report.md)。
+**验证（2026-12-31，Node 24.16 / Windows x64）**：新增 6 个测试文件 34 例全过；纯默认参数离线实测合计 5,206 局，主矩阵 13 批 4,206 局 0 非法 / 0 未完赛 / 0 异常；2p 对 `random-fog` 100%、对 `fog-scout` 99.8%（499/500），对 8 个强原型 44.0%–81.5%；3p 对双基线 88.1%；6p 强原型混战 10.0% / 16.7% 为已知短板。独立串行 5,980 次 decide 墙钟 max 69.18ms、官方 worker 4,927 次 decide max 71.31ms（均 ≤100ms）。完整报告与复现命令见 [penumbra-report.md](reports/penumbra-report.md)。4.2.8 竞技场迷雾榜（每算法 840 局）：评分 1701、胜率 65.1%、平均决策 6.68 ms。
 
 ## echelon：雁阵算法
 
@@ -484,7 +505,7 @@ export const ALGORITHM_META = {
 ```
 
 - `modes` 缺省为 `['standard']`；大厅 bot 接口、runner、`rl/training/local-worker.ts` 与 `rl/evaluation/round_robin.py` 都按它校验/过滤。`/api/arena/participants` 返回包含 `modes` 的完整清单，由客户端按模式过滤，启动接口再次校验兼容性。
-- `playerCounts` 缺省为 `[2]`（`algorithmPlayerCounts()` 统一兜底）：三人竞技场只收同时满足 `modes` 含当前模式且 `playerCounts` 含 `3` 的算法，RL 模型是单对手观测编码、不参评三人局；`/api/arena/participants` 与评估控制台按它过滤，启动接口再校验一次（算法不足 3 个或同一算法重复占座返回 `invalid_participants`）。3.9.0 起 7 个标准模式算法（`parallax` / `greedy` / `random` / `mcts` / `threat` / `field` / `verdict`）声明 `[2, 3]`；3.9.1 起 5 个歼灭算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）也声明 `[2, 3]`；3.9.2 起 8 个同时回合算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）同样声明 `[2, 3]`；3.9.3 起 4 个大逃杀算法（`random-royale` / `echelon` / `apex` / `ark`）同样声明 `[2, 3]`；4.2.0 起 2 个迷雾算法（`fog-scout` / `random-fog`）同样声明 `[2, 3]`，4.2.2 起 `sonar` 也声明 `[2, 3]`（迷雾算法达到 3 个，三人迷雾批的「≥ 3 个 fog 算法」门槛自此满足），4.2.3 起 `veiled-objective`、4.2.4 起 `fog-weaver`、4.2.5 起 `mistgambit` 也声明 `[2, 3]`，4.2.6 起 `penumbra` 声明 `[2, 3, 6]`（迷雾算法达到 7 个；首个声明 6 人支持的算法）；五种**参评**模式（standard / annihilation / simultaneous / royale / fog）全部可跑三人批。
+- `playerCounts` 缺省为 `[2]`（`algorithmPlayerCounts()` 统一兜底）：三人竞技场只收同时满足 `modes` 含当前模式且 `playerCounts` 含 `3` 的算法，RL 模型是单对手观测编码、不参评三人局；`/api/arena/participants` 与评估控制台按它过滤，启动接口再校验一次（算法不足 3 个或同一算法重复占座返回 `invalid_participants`）。3.9.0 起 7 个标准模式算法（`parallax` / `greedy` / `random` / `mcts` / `threat` / `field` / `verdict`）声明 `[2, 3]`；3.9.1 起 5 个歼灭算法（`random-annihilation` / `shrinkroll` / `vortex` / `crucible` / `sovereign`）也声明 `[2, 3]`；3.9.2 起 8 个同时回合算法（`random-sim` / `dest-prob` / `kriegspiel` / `matrix-eq` / `prism` / `tempo` / `tempo-weave` / `horizon`）同样声明 `[2, 3]`；3.9.3 起 4 个大逃杀算法（`random-royale` / `echelon` / `apex` / `ark`）同样声明 `[2, 3]`；4.2.0 起 2 个迷雾算法（`fog-scout` / `random-fog`）同样声明 `[2, 3]`，4.2.2 起 `sonar` 也声明 `[2, 3]`（迷雾算法达到 3 个，三人迷雾批的「≥ 3 个 fog 算法」门槛自此满足），4.2.3 起 `veiled-objective`、4.2.4 起 `fog-weaver`、4.2.5 起 `mistgambit`、4.2.7 起 `fog-lattice` 也声明 `[2, 3]`，4.2.6 起 `penumbra` 声明 `[2, 3, 6]`（迷雾算法达到 8 个，其中 7 个声明 `[2, 3]`、`penumbra` 首个额外支持 6 人）；五种**参评**模式（standard / annihilation / simultaneous / royale / fog）全部可跑三人批。
 - `version` 是算法的“当前版本”标注。算法行为被改进后应升版（如 `v1` → `v2`）；竞技场参与者 id 是 `algo_<name>@<version>`，历史对局仍归属旧版本 id。
 - 升版时必须按下面的“版本升级的文档要求”更新单算法档案，不能只改代码和 `version`。
 - 线上 bot type 是 `algo_<name>`，永远指向当前实现；`src/api/bots.ts` 的 `ALGORITHM_BOTS` 由注册表自动生成，前端下拉从 `/api/algorithms` 动态拉取。**不要再手工维护第二份算法清单。**
@@ -581,14 +602,15 @@ export const ALGORITHM_META = {
 | **tempo** | simultaneous | v1 | 逐拍排程/威胁时间线 | O(单位×候选×拍×威胁投影) | 3.8.4 真实引擎进程内标定（每对 60 局 = standoff 40 + molten-throne 20，2026-10-24，零非法）：对 random-sim **100%**、dest-prob **55.0%**、kriegspiel **50.0%**、matrix-eq **43.3%**（molten-throne 85–90%、standoff 32–40%）；3.8.5 竞技场 288 局 134W/154L、评分 1444 | 结算拍序决策、同时回合通用基线 |
 | **tempo-weave** | simultaneous | v1 | 任务排程/期限约束 | O(单位×任务×束宽×行动点×镜像步) | 3.8.2 真实引擎（两图 ×4 对手 ×30 局，2026-10-24）：对 random-sim / dest-prob / kriegspiel / matrix-eq **全部 30:0（240/240）**；多席位 standoff 3 人 15/15、6 人 24/6；3.8.5 集成抽样复验 8:0；竞技场 288 局 **288:0**、评分 **2355** 第一 | 任务级行动点预算、多席位回防 |
 | **horizon** | simultaneous | v1 | 分步结算镜像 + 终局投影胜率评估 + 同构对手场景 + 束搜索 + 对抗探针 | O(行动点×束宽×候选×场景×单轮结算) | 3.8.2 真实引擎（`script/horizon-arena.mts`，standoff / molten-throne 各 30 局 ×4 对手，种子基 20261026，2026-10-26）：random-sim 30:0 / 30:0、dest-prob 30:0 / 30:0、kriegspiel 30:0 / 30:0、matrix-eq 29:1 / 27:3，合计 **236:4（98.3%）**、零非法；molten-throne 据点流量低于 dest-prob / kriegspiel（7 vs 12），胜利来自斩首；多席位只做抽样（6 人局对 matrix-eq 两次复测 1:5 / 9:3 互相矛盾）；单轮规划（单进程）standoff p50 154ms、molten-throne p50 233ms、6 人 p50 529ms | 同时回合多轮视界规划、强基线 |
-| **fog-scout** | fog | v1 | 启发式（视野内交战 + 残影盲射 + 侦察覆盖 + 座位局部 tie-break） | O(单位×可达格×候选) | 2026-11-20 真实引擎自对局（`script/fog-selfplay.mjs`，4 种子 × 两图各 60 局）**480 局零非法、零未完赛**；`fog-crossing` 三座 240 局 31.3% / 34.2% / 34.6%，`fog-harbor` 240 局决胜局 49.3% / 50.7%（11 平）；4.2.0 起进入竞技场迷雾+同时分榜（采集此行时尚未接入，**无 Elo**），详见 [档案](algorithms/fog-scout.md) | 迷雾模式基线、投影视角合法性与旋转等变回归 |
-| **fog-weaver** | fog | v1 | 残影概率信念 + 逐对手行为偏好 + 风险情景聚合 + 限时联合队列束搜索 | O(地图格×单位 + 单位×候选×束宽×节点上限) | 2026-12-30 Node 24 真实引擎矩阵 smoke（6 图与 standoff 2/3/6 人）全过、0 非法；六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms、p95 56.7ms、p99 60.7ms、max 68.1ms（合成 fixture）；长局自博弈与竞技场胜率未运行，详见 [档案](algorithms/fog-weaver.md) | 迷雾模式限时联合规划、投影视角合法性与旋转等变回归 |
-| **mistgambit** | fog | v1 | 迷雾信念/对手画像多情景 + 整轮束搜索 + 同步结算模拟 + HQ 击杀竞速/风险聚合 | O(信念格×轨迹 + 束宽×候选×AP + 计划×情景×AP×单位×格)（72ms 预算截断） | 4.2.5 新增；`script/fog-arena.mjs`（种子 20261201，全部 8 种迷雾地图/人数布局）对 fog-scout 160 局 155 胜（2 人 100/100、3 人 36/40、6 人 19/20）、对 random-fog 96 局 96 胜、零非法零未完赛；`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms；详见 [档案](algorithms/mistgambit.md) 与 [测试报告](mistgambit-test-report.md) | 迷雾模式强算法、信念/多情景推演与 100ms 性能约束基线 |
-| **penumbra** | fog | v1 | 概率信念 + 对手策略建模 + 多情景同步分步模拟全深度束搜索 | O(maxNodes × sCount × 单步模拟 + 复核池×verifyCount×整轮重放) | 4.2.6 新增；支持 `[2, 3, 6]` 人；模拟器全 8 布局 120+ 整轮与真实引擎逐值对拍零偏差、3,600 随机前缀入队合法性 100% 一致；纯默认参数测试段 2p 对 `random-fog` 100% / `fog-scout` 99.8%，对 8 强原型 44.0%–81.5%，3p 对双基线 88.1%；独立串行与官方 worker 单次 decide 墙钟 max 69.18 / 71.31ms（均 ≤100ms）。完整离线矩阵见 [测试报告](penumbra-report.md)，正式竞技场 Elo 待跑批后以 `/arena.html` 为准 | 迷雾高强度通用算法、6 人布局支持、半影信念建模参考 |
-| **sonar** | fog | v1 | 信念 + 搜索（粒子信念 + 成本口径幽灵 accounting × 对手风格情景，整轮束搜索，裁决投影评估） | O(束宽 × 情景 × 短名单 × 行动点 × 单位²) | 2026-12-30 真实引擎交叉对战（`script/sonar-arena.mjs --jobs 4`，每图 100 局）2 人图池对 fog-scout **88.6%**、对 random-fog **100%**、对 rush / turtle / push 反制对手 95.8% / 100% / 91.1%；3 人 fog-crossing / standoff 对两个 fog-scout 79.8% / 78.0%；全部 0 非法、0 未完赛；单线程 decide max 61.8 ms。已知短板 dual-lanes（58%），详见 [档案](algorithms/sonar.md) / [报告](sonar-test-report.md) | 迷雾模式强度算法、模拟器差分与旋转等变回归 |
-| **random-fog** | fog | v1 | 随机基线（random-plan 枚举 + 残影格盲射） | O(单位×可达格×候选) | 4.2.0 新增；与 random-sim / random-royale 同源枚举，只多把 `fog.lastSeen` 残影格纳入随机瞄准点；竞技场冒烟 fog-harbor 单局 20 回合 / 274 动作正常完赛，正式战绩待跑批后以 `/arena.html` 为准，详见 [档案](algorithms/random-fog.md) | 迷雾模式对照基线、decide 通道投影视角合法性与模式隔离冒烟 |
+| **fog-lattice** | fog | v1 | 残影概率格扩散 + 束式整轮计划 + 多情景同步推演 | O(地图格² + 束宽×候选×AP×情景)（48ms 预算截断） | 4.2.7 新增；`tests/algorithms/fog-lattice.test.ts` 接口 / 公平 / 2·3 人整局 / 性能；4.2.8 竞技场迷雾榜（每算法 840 局）评分 2206、胜率 95.8%、平均决策 1.61ms；详见 [档案](algorithms/fog-lattice.md) 与 [测试报告](reports/fog-lattice-report.md) | 迷雾模式概率格规划、轻量限时束搜索 |
+| **fog-scout** | fog | v1 | 启发式（视野内交战 + 残影盲射 + 侦察覆盖 + 座位局部 tie-break） | O(单位×可达格×候选) | 2026-11-20 真实引擎自对局（`script/fog-selfplay.mjs`，4 种子 × 两图各 60 局）**480 局零非法、零未完赛**；`fog-crossing` 三座 240 局 31.3% / 34.2% / 34.6%，`fog-harbor` 240 局决胜局 49.3% / 50.7%（11 平）；4.2.8 竞技场迷雾榜（每算法 840 局）评分 1288、胜率 28.4%、平均决策 1.98ms，详见 [档案](algorithms/fog-scout.md) | 迷雾模式基线、投影视角合法性与旋转等变回归 |
+| **fog-weaver** | fog | v1 | 残影概率信念 + 逐对手行为偏好 + 风险情景聚合 + 限时联合队列束搜索 | O(地图格×单位 + 单位×候选×束宽×节点上限) | 2026-12-30 Node 24 真实引擎矩阵 smoke（6 图与 standoff 2/3/6 人）全过、0 非法；六人 / 40 可见敌军合成压力 120 次采样 p50 52.4ms、p95 56.7ms、p99 60.7ms、max 68.1ms（合成 fixture）；4.2.8 竞技场迷雾榜（每算法 840 局）评分 1461、胜率 43.2%、平均决策 7.15ms，详见 [档案](algorithms/fog-weaver.md) | 迷雾模式限时联合规划、投影视角合法性与旋转等变回归 |
+| **mistgambit** | fog | v1 | 迷雾信念/对手画像多情景 + 整轮束搜索 + 同步结算模拟 + HQ 击杀竞速/风险聚合 | O(信念格×轨迹 + 束宽×候选×AP + 计划×情景×AP×单位×格)（72ms 预算截断） | 4.2.5 新增；`script/fog-arena.mjs`（种子 20261201，全部 8 种迷雾地图/人数布局）对 fog-scout 160 局 155 胜（2 人 100/100、3 人 36/40、6 人 19/20）、对 random-fog 96 局 96 胜、零非法零未完赛；`script/mistgambit-bench.mjs` 6738 次决策最大 56.0ms；4.2.8 竞技场迷雾榜（每算法 840 局）评分 1979、胜率 84.4%、平均决策 5.40ms；详见 [档案](algorithms/mistgambit.md) 与 [测试报告](reports/mistgambit-report.md) | 迷雾模式强算法、信念/多情景推演与 100ms 性能约束基线 |
+| **penumbra** | fog | v1 | 概率信念 + 对手策略建模 + 多情景同步分步模拟全深度束搜索 | O(maxNodes × sCount × 单步模拟 + 复核池×verifyCount×整轮重放) | 4.2.6 新增；支持 `[2, 3, 6]` 人；模拟器全 8 布局 120+ 整轮与真实引擎逐值对拍零偏差、3,600 随机前缀入队合法性 100% 一致；纯默认参数测试段 2p 对 `random-fog` 100% / `fog-scout` 99.8%，对 8 强原型 44.0%–81.5%，3p 对双基线 88.1%；独立串行与官方 worker 单次 decide 墙钟 max 69.18 / 71.31ms（均 ≤100ms）。完整离线矩阵见 [测试报告](reports/penumbra-report.md)；4.2.8 竞技场迷雾榜（每算法 840 局）评分 1701、胜率 65.1%、平均决策 6.68ms | 迷雾高强度通用算法、6 人布局支持、半影信念建模参考 |
+| **sonar** | fog | v1 | 信念 + 搜索（粒子信念 + 成本口径幽灵 accounting × 对手风格情景，整轮束搜索，裁决投影评估） | O(束宽 × 情景 × 短名单 × 行动点 × 单位²) | 2026-12-30 真实引擎交叉对战（`script/sonar-arena.mjs --jobs 4`，每图 100 局）2 人图池对 fog-scout **88.6%**、对 random-fog **100%**、对 rush / turtle / push 反制对手 95.8% / 100% / 91.1%；3 人 fog-crossing / standoff 对两个 fog-scout 79.8% / 78.0%；全部 0 非法、0 未完赛；单线程 decide max 61.8 ms。已知短板 dual-lanes（58%），4.2.8 竞技场迷雾榜（每算法 840 局）评分 1524、胜率 48.9%、平均决策 8.68ms，详见 [档案](algorithms/sonar.md) / [报告](reports/sonar-report.md) | 迷雾模式强度算法、模拟器差分与旋转等变回归 |
+| **random-fog** | fog | v1 | 随机基线（random-plan 枚举 + 残影格盲射） | O(单位×可达格×候选) | 4.2.0 新增；与 random-sim / random-royale 同源枚举，只多把 `fog.lastSeen` 残影格纳入随机瞄准点；4.2.8 竞技场迷雾榜（每算法 840 局）评分 512、胜率 0% / 840 局、平均决策 1.20ms，详见 [档案](algorithms/random-fog.md) | 迷雾模式对照基线、decide 通道投影视角合法性与模式隔离冒烟 |
 
-> 表中 standard 行的 arena 数字来自 `public/data/arena-leaderboard.json`（2026-11-10 重新生成，standard 池与 2026-10-31 一致：7 图，算法每人约 3,745 局、模型 3,600 局）；simultaneous 行来自 2026-10-24 生成的 1,008 局分区（7 名参与者，tempo / tempo-weave 已入榜）；其中 prism 的 192 局 / 1977 是 3.8.3 首战快照，当前为 288 局 / 1,839。评分是 Bradley-Terry 混合池，胜率包含不同对手，不能与单图对拍数字直接比较；模式之间也不可混比。
+> 表中 standard 行的 arena 数字来自 `public/data/arena-leaderboard.json`（2026-11-10 重新生成，standard 池与 2026-10-31 一致：7 图，算法每人约 3,745 局、模型 3,600 局）；simultaneous 行来自 2026-10-24 生成的 1,008 局分区（7 名参与者，tempo / tempo-weave 已入榜）；其中 prism 的 192 局 / 1977 是 3.8.3 首战快照，当前为 288 局 / 1,839。fog 行的「4.2.8 竞技场迷雾榜」统一来自 2026-12-31 刷新的 `public/data/arena-leaderboard.json`（8 个算法各 840 局，5 图混合池）。评分是 Bradley-Terry 混合池，胜率包含不同对手，不能与单图对拍数字直接比较；模式之间也不可混比。
 >
 > 历史数字采集于 3.5.x 地图池与 3.6.0 之前的裁决分口径；`forge`、`desert` 已不在当前池，详见“历史标定”。
 
@@ -600,7 +622,7 @@ export const ALGORITHM_META = {
 | simultaneous | 8 | random-sim / dest-prob / kriegspiel / matrix-eq / prism / tempo / tempo-weave / horizon |
 | annihilation | 5 | random-annihilation（逐人轮流 + 炮火区部署/治疗镜像）/ shrinkroll（束搜索 + 缩圈时间线投影 + 轮界裁决投影）/ vortex（效用 AI + 收缩圈疏散）/ crucible（整回合束搜索 + 对抗集火回推 + 缩圈逃逸推演）/ sovereign（概率齐射竞价 + 多轮炮火逃逸 + 协同让行与移动爆破） |
 | royale | 5 | random-royale（同时回合计划队列，与 random-sim 同源枚举）/ echelon（效用 AI + 落点扩散预报 + 炮火圈调度 + 爆破距离场）/ apex（多情境束搜索 + 缩圈时空寻路）/ ark（二分图安全格匹配 + 逐行动点竞价 + 缩圈增援评估）/ bastion（逐行动点束搜索 + 存活/进攻双向位置价值 + 逐步合法性重放） |
-| fog | 7 | penumbra（概率信念 + 对手策略建模 + 多情景同步分步模拟全深度束搜索，4.2.6，`[2, 3, 6]`）/ mistgambit（信念 + 多情景 + 整轮联合规划，4.2.5）/ fog-weaver（残影概率信念 + 逐对手行为偏好 + 风险情景 + 限时束搜索，4.2.4）/ veiled-objective（残影信念扩散 + 整轮前缀重放 + 裁决导向评分，4.2.3）/ sonar（粒子信念 + 多情景整轮束搜索，4.2.2）/ fog-scout（视野内交战 + 残影盲射 + `coverageGain` 侦察 + 座位局部 tie-break）/ random-fog（随机计划枚举 + 残影格盲射，与 random-sim 同源）；4.2.0 起进竞技场迷雾+同时分榜 |
+| fog | 8 | fog-lattice（残影概率格扩散 + 束式整轮计划 + 4 情景同步推演，4.2.7，`[2, 3]`）/ penumbra（概率信念 + 对手策略建模 + 多情景同步分步模拟全深度束搜索，4.2.6，`[2, 3, 6]`）/ mistgambit（信念 + 多情景 + 整轮联合规划，4.2.5）/ fog-weaver（残影概率信念 + 逐对手行为偏好 + 风险情景 + 限时束搜索，4.2.4）/ veiled-objective（残影信念扩散 + 整轮前缀重放 + 裁决导向评分，4.2.3）/ sonar（粒子信念 + 多情景整轮束搜索，4.2.2）/ fog-scout（视野内交战 + 残影盲射 + `coverageGain` 侦察 + 座位局部 tie-break）/ random-fog（随机计划枚举 + 残影格盲射，与 random-sim 同源）；4.2.0 起进竞技场迷雾+同时分榜 |
 
 > 四个随机基线是**独立条目**：注册名、展示名、版本与竞技场参与者 id 全部分开
 > （`algo_random@v1` / `algo_random-annihilation@v1` / `algo_random-royale@v1` / `algo_random-fog@v1`），

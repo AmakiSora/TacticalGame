@@ -751,7 +751,7 @@ export default {
 | 交付物 | 对应文件（相对仓库根） | 状态与说明 |
 |---|---|---|
 | **A. 算法源码与注册** | 新增 `algorithms/builtin/penumbra.mjs`（入口、`DEFAULT_PARAMS`、`decide`、缓存与 `__setTestParams` 测试钩子）<br>新增 `algorithms/lib/penumbra/board.mjs`（地形/几何/出生槽与目标 `goalCis`/等变坐标键 `compareFramePos`）<br>新增 `algorithms/lib/penumbra/sim.mjs`（同步分步结算镜像、`attackLock` 追踪、移动冲突级联、先奶后攻、淘汰与裁决计分，字段 `prngState`）<br>新增 `algorithms/lib/penumbra/belief.mjs`（残影扩散、占位/视野硬排除、补给守恒幽灵、驻守先验、刚占点演绎、HQ 受袭后验、确定性分层分位情景抽样、轨迹规范排序）<br>新增 `algorithms/lib/penumbra/opponent.mjs`（6 策略对手建模、假想敌受限视野感知缓存与策略 rollout）<br>新增 `algorithms/lib/penumbra/planner.mjs`（确定性逐层节点预算全深度束搜索、固定次数暖启动 rollout、`verifyCount` 独立验证情景复核 `rerankPlans`、合法补全）<br>修改 `algorithms/registry.mjs`（注册 `penumbra` → `./builtin/penumbra.mjs`，`ALGORITHM_META` 声明 `displayName: 半影算法`、`version: v1`、`modes: ["fog"]`、`playerCounts: [2, 3, 6]`） | 已完成并实测；源码零 `process.env` / `globalThis` / `Math.random` / `Date.now` / 非本人队列读取 / 地图 ID 硬编码 |
-| **B. 算法档案与说明文档** | 新增 `algorithms/docs/algorithms/penumbra.md`（规则假设、信念模型、模拟器、搜索与复核、参数表与定版值、局限性）<br>新增 `algorithms/docs/algorithms/penumbra-report.md`（本报告）<br>修改 `algorithms/docs/ALGORITHMS_NOTES.md`、`algorithms/docs/RELEASE_NOTES.md`、`algorithms/builtin/README.md`、`RELEASE_NOTES.md`、`docs/AI_PLAYERS.md`、`docs/API.md`、`docs/STATS.md`、`docs/MAP_FORMAT.md`、`rl/README.md`（同步新算法条目、参数与三人迷雾组批事实） | 已完成，过 `check-version` / `check-readme` |
+| **B. 算法档案与说明文档** | 新增 `algorithms/docs/algorithms/penumbra.md`（规则假设、信念模型、模拟器、搜索与复核、参数表与定版值、局限性）<br>新增 `algorithms/docs/reports/penumbra-report.md`（本报告）<br>修改 `algorithms/docs/ALGORITHMS_NOTES.md`、`algorithms/docs/RELEASE_NOTES.md`、`algorithms/builtin/README.md`、`RELEASE_NOTES.md`、`docs/AI_PLAYERS.md`、`docs/API.md`、`docs/STATS.md`、`docs/MAP_FORMAT.md`、`rl/README.md`（同步新算法条目、参数与三人迷雾组批事实） | 已完成，过 `check-version` / `check-readme` |
 | **C. 测试代码与测试陪练** | 新增 6 个 `tests/algorithms/penumbra*.test.ts`（构成与例数见 10.1 节表格，共 34 个新用例）<br>修改 `tests/algorithms/registry.test.ts`（+1 用例及三人声明断言）<br>修改 `tests/api/arena-eval.test.ts`（+1 三人迷雾默认可启动正向用例，保留仅 2 个指定算法的拒绝断言）<br>修改 `tests/rl/test_round_robin_modes.py`（fog 2p/3p 发现断言含 `penumbra`）<br>新增 `script/lib/fog-opponents.mjs`（8 种多样化原型对手，仅离线测试用，不进注册表） | 4.2.6 基线整合后全量 `npx vitest run --maxWorkers=2` 219 文件 / 2,637 例全过；`test:rl` 483 passed 为 4.2.1 交付时记录 |
 | **D. 离线测试矩阵、性能压测与实测报告** | 新增 `script/fog-arena-penumbra.mts`（离线真实引擎同步结算跑批 harness：支持 `--suite 2p/3p/all`、`--mode melee --players N --lineup`、`file:` 外部模块对手、槽位轮换、`jobs` 并发、墙钟/线程 CPU 双口径计时、逐局 `.jsonl`、失败案例详情 JSON、非法/兜底/截断统计）<br>新增 `script/penumbra-perf-check.mts`（独立串行双口径 ≤100ms 硬断言压测脚本）<br>离线报告 JSON/JSONL/失败详情位于 gitignored `temp/final-eval/`（全部索引与汇总已写入本报告） | 主矩阵 13 批 + 标尺 + 外部池对照 + 独立压测 + 官方 `local-worker` 56 局全部实测完成 |
 | **E. 修改清单与复现步骤** | 本报告第 12 节（完整复现命令、生产 `DEFAULT_PARAMS`、历史超参模块源码）与本节（git 原始状态与逐文件改动说明） | 已给出 |
@@ -765,7 +765,7 @@ export default {
 
 ### 13.3 原始 `git status --short` 与 `git diff --stat`
 
-以下为生成器运行时实时采集的 `git status --short` 与 `git diff --stat`（本报告 `algorithms/docs/algorithms/penumbra-report.md` 已在未跟踪列表中；`git diff --stat` 只统计已跟踪文件的改动，不含未跟踪新文件）：
+以下为生成器运行时实时采集的 `git status --short` 与 `git diff --stat`（本报告 `algorithms/docs/reports/penumbra-report.md` 已在未跟踪列表中；`git diff --stat` 只统计已跟踪文件的改动，不含未跟踪新文件）：
 
 ```text
  M RELEASE_NOTES.md
@@ -783,7 +783,7 @@ export default {
  M tests/api/arena-eval.test.ts
  M tests/rl/test_round_robin_modes.py
 ?? algorithms/builtin/penumbra.mjs
-?? algorithms/docs/algorithms/penumbra-report.md
+?? algorithms/docs/reports/penumbra-report.md
 ?? algorithms/docs/algorithms/penumbra.md
 ?? algorithms/lib/penumbra/
 ?? script/fog-arena-penumbra.mts

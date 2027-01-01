@@ -19,7 +19,6 @@
 //   --measure      把每次 decide 的耗时单独记录（默认开启）
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadMaps } from '../src/config/loader.js';
 import { addLobbyPlayer, createLobby } from '../src/state/store.js';
 import { buildAdjudicationScores, buildAdjudicationSnapshot, startGame } from '../src/engine/engine.js';

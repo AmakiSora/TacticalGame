@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import mistgambit, { __internals } from '../../algorithms/builtin/mistgambit.mjs';
 import * as utils from '../../algorithms/lib/game-utils.mjs';
-import { geometryFor } from '../../algorithms/lib/fog-core.mjs';
-import { buildBelief, __beliefInternals } from '../../algorithms/lib/fog-belief.mjs';
-import { validateActionPlanning, generateOwnCandidates, createProjection, buildPlanningContext } from '../../algorithms/lib/fog-planner.mjs';
+import { geometryFor } from '../../algorithms/lib/mistgambit/core.mjs';
+import { buildBelief, __beliefInternals } from '../../algorithms/lib/mistgambit/belief.mjs';
+import { validateActionPlanning, generateOwnCandidates, createProjection, buildPlanningContext } from '../../algorithms/lib/mistgambit/planner.mjs';
 import {
   fogView, enqueue, createFogGame,
 } from './mistgambit-fixtures.js';
@@ -387,11 +387,11 @@ describe('mistgambit 迷雾公平性与残影', () => {
   it('源码不读取隐藏信息/观战字段，不使用 Math.random 或外部 I/O', () => {
     const files = [
       'algorithms/builtin/mistgambit.mjs',
-      'algorithms/lib/fog-core.mjs',
-      'algorithms/lib/fog-sim.mjs',
-      'algorithms/lib/fog-belief.mjs',
-      'algorithms/lib/fog-opponent.mjs',
-      'algorithms/lib/fog-planner.mjs',
+      'algorithms/lib/mistgambit/core.mjs',
+      'algorithms/lib/mistgambit/sim.mjs',
+      'algorithms/lib/mistgambit/belief.mjs',
+      'algorithms/lib/mistgambit/opponent.mjs',
+      'algorithms/lib/mistgambit/planner.mjs',
     ];
     const source = files.map(file => readFileSync(file, 'utf8')).join('\n');
     for (const forbidden of [

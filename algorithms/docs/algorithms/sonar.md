@@ -1,7 +1,6 @@
 # sonar — 声呐算法
-Powered by: GLM5.4-max-Zcode
 
-Duration: 2 hour 51 minutes 6 seconds
+> 实现记录：模型 GLM5.4-max-Zcode；耗时 2 小时 51 分钟 6 秒。
 
 > 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」：性能表必须带引擎版本 / 地图池 / harness / 局数 / 日期，并标注「当前快照」或「开发期数据」；没测到的写「暂无 / 未标定」。
 
@@ -183,7 +182,7 @@ decide(game, utils, ctx)
 
 ### 对战强度（当前快照）
 
-见 [sonar 测试报告](../sonar-test-report.md)。摘要（本机 2026-12-30，Node 24.16 / Ryzen 7 7840HS，`script/sonar-arena.mjs --jobs 4`，真实引擎 + 服务端同口径投影，每图 100 局、座位轮换）：
+见 [sonar 测试报告](../reports/sonar-report.md)。摘要（本机 2026-12-30，Node 24.16 / Ryzen 7 7840HS，`script/sonar-arena.mjs --jobs 4`，真实引擎 + 服务端同口径投影，每图 100 局、座位轮换）：
 
 | 对手 | 2 人图池（5 图 × 100） | 3 人 fog-crossing | 3 人 standoff |
 |---|---:|---:|---:|

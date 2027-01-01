@@ -1,7 +1,6 @@
 # veiled-objective — 帷筹算法
-Powered by: Hy4.1Flash-DeepseekHarness
 
-Duration: 1 hour 13 minutes 29 seconds
+> 实现记录：模型 Hy4.1Flash-DeepseekHarness；耗时 1 小时 13 分钟 29 秒。
 
 > 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」。
 
@@ -94,10 +93,10 @@ Duration: 1 hour 13 minutes 29 seconds
 | 暴露惩罚 | 固定 `exposure×DANGER_WEIGHT` | ×1.25 强化，降低低视野图无谓损耗 |
 | 侦察覆盖 | `coverageGain×14` | 侦察兵 `coverageGain×22` |
 
-## 验证摘要
+## 验证
 
 - 自动化测试：`tests/algorithms/veiled-objective.test.ts`、`veiled-objective-equivariance.test.ts`、`veiled-objective-simulator.test.ts` 共 **45 例全过**（接口、公平、合法性、全部 fog 图整局、旋转等变、规则差分、性能压力）；
-- 真实引擎对抗（`script/fog-arena.mts`，独立种子基 70000，每图每对手 40 局、换座）：详见根测试报告 `docs/VEILED_OBJECTIVE_REPORT.md`；**0 非法动作**，单次决策最大耗时 < 10ms。
+- 真实引擎对抗（`script/fog-arena.mts`，独立种子基 70000，每图每对手 40 局、换座）：详见 [veiled-objective-report.md](../reports/veiled-objective-report.md)；**0 非法动作**，单次决策最大耗时 12.00ms。
 
 ## 已知局限与未来改进
 

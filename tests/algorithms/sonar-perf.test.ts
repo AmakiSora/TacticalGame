@@ -50,7 +50,7 @@ function summarize(timing: Timing) {
 
 /** 跑一局（sonar 坐 player_a，其余 fog-scout），逐次 decide 计时。 */
 async function timedGame(mapId: string, players: number, seed: number, maxRounds = Infinity, beforeStart?: (game: any) => void): Promise<Timing> {
-  const { game, bus } = makeFogGame(mapId, players, seed);
+  const { game } = makeFogGame(mapId, players, seed);
   if (beforeStart) beforeStart(game);
   const scout = (await import('../../algorithms/builtin/fog-scout.mjs')).default;
   const timing: Timing = { ms: [], internal: [], nodes: [], sims: [], truncated: 0 };

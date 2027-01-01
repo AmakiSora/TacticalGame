@@ -1,6 +1,6 @@
 # sonar 算法测试报告（4.2.2）
 
-> 算法档案见 [algorithms/sonar.md](algorithms/sonar.md)。本报告只写实际执行过的测试；未运行的组合标为「未运行」。所有强度数据都来自真实引擎 + 与线上 `GET /api/games/:id` 同口径的服务端玩家投影，不是简化模拟。
+> 算法档案见 [sonar.md](../algorithms/sonar.md)。本报告只写实际执行过的测试；未运行的组合标为「未运行」。所有强度数据都来自真实引擎 + 与线上 `GET /api/games/:id` 同口径的服务端玩家投影，不是简化模拟。
 
 ## 测试环境
 

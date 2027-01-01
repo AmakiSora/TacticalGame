@@ -1,5 +1,5 @@
 // tests/algorithms/mistgambit-simulator.test.ts
-// 自建单轮同步结算器（algorithms/lib/fog-sim.mjs）与真实引擎 simultaneousResolve.ts 的
+// 自建单轮同步结算器（algorithms/lib/mistgambit/sim.mjs）与真实引擎 simultaneousResolve.ts 的
 // 差分测试：伤害/治疗方差置 0 时逐值对比回合结束状态（单位位置/HP/存活、总部、据点、
 // 补给、回合号、统计/终局裁决）。覆盖：移动与占点、同格冲突与失败连锁、attackLock
 // 锁定随动/脱逃、弧形治疗、部署与据点折扣、收入/维修、回合上限终局裁决、真实地图
@@ -13,11 +13,11 @@ import {
   queueAttackAction, queueDeployAction, queueHealAction, queueMoveAction, queueWaitAction,
 } from '../../src/engine/planning.js';
 import { EventBus } from '../../src/events/bus.js';
-import { geometryFor } from '../../algorithms/lib/fog-core.mjs';
+import { geometryFor } from '../../algorithms/lib/mistgambit/core.mjs';
 import {
   createSimStateFromView, simulateRound,
-} from '../../algorithms/lib/fog-sim.mjs';
-import { normalizeQueueAction } from '../../algorithms/lib/fog-planner.mjs';
+} from '../../algorithms/lib/mistgambit/sim.mjs';
+import { normalizeQueueAction } from '../../algorithms/lib/mistgambit/planner.mjs';
 import mistgambit, { __internals } from '../../algorithms/builtin/mistgambit.mjs';
 import * as utils from '../../algorithms/lib/game-utils.mjs';
 import { createFogGame, fogView, enqueue } from './mistgambit-fixtures.js';

@@ -1,4 +1,4 @@
-// algorithms/lib/fog-planner.mjs
+// algorithms/lib/mistgambit/planner.mjs
 //
 // mistgambit 的整轮联合规划器：
 //   1. 候选动作生成（与 planning.ts 入队校验同口径：地形 BFS、队列前缀投影、
@@ -14,10 +14,10 @@
 import {
   HEX_DIRS, hexDistance, coveredCells, reachableIdx, distFromState,
   visionRadiusFor, parseKey, clamp, visibleFromSources,
-} from './fog-core.mjs';
-import { cloneSimState, createSimStateFromView, pushSimUnit, simulateRoundInPlace, computeAdjudicationScores } from './fog-sim.mjs';
-import { buildScenarioTemplates, sampleScenarioHidden } from './fog-belief.mjs';
-import { generateEnemyPlan } from './fog-opponent.mjs';
+} from './core.mjs';
+import { cloneSimState, createSimStateFromView, pushSimUnit, simulateRoundInPlace, computeAdjudicationScores } from './sim.mjs';
+import { buildScenarioTemplates, sampleScenarioHidden } from './belief.mjs';
+import { generateEnemyPlan } from './opponent.mjs';
 
 const TACT_ARMY = 1.35;
 const TACT_KILL = 1.7;

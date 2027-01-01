@@ -242,7 +242,7 @@ describe('algorithm registry modes', () => {
     const doc = readFileSync('algorithms/docs/algorithms/mistgambit.md', 'utf8');
     expect(doc).toContain('## 身份与文件');
     expect(doc).toContain('algo_mistgambit@v1');
-    const report = readFileSync('algorithms/docs/mistgambit-test-report.md', 'utf8');
+    const report = readFileSync('algorithms/docs/reports/mistgambit-report.md', 'utf8');
     expect(report).toContain('迷雾模式');
   });
 

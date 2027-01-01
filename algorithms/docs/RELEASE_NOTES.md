@@ -6,6 +6,22 @@
 >
 > **当前算法版本**：`random-sim` v2、`dest-prob` v2、`kriegspiel` v2、`matrix-eq` v2、`prism` v1、`tempo` v1、`tempo-weave` v1、`horizon` v1、`shrinkroll` v1、`vortex` v1、`echelon` v1、`apex` v1、`crucible` v1、`sovereign` v1、`ark` v1、`bastion` v1、`fog-scout` v1、`random-fog` v1（4.2.0 新增）、`sonar` v1（4.2.2 新增）、`veiled-objective` v1（4.2.3 新增）、`fog-weaver` v1（4.2.4 新增）、`mistgambit` v1（4.2.5 新增）、`penumbra` v1（4.2.6 新增）、`fog-lattice` v1（4.2.7 新增）；标准模式算法 greedy / random / mcts / threat / field / parallax 与 3.8.10 新增的 `random-annihilation` / `random-royale` 均为 v1，`verdict` 自 3.8.21 起为 v2。
 
+## 4.2.8（2026-12-31）— 迷雾算法文档、测试与代码结构统一整理
+
+### 变更
+
+- **迷雾算法档案与文档口径统一**：统一 8 个 `modes: ['fog']` 算法的档案模板、信息边界、目录与报告规范；同步修正 `ALGORITHMS_NOTES.md`、`docs/AI_PLAYERS.md`、`docs/API.md`、`docs/STATS.md`、`rl/README.md`、`algorithms/builtin/README.md` 仍按 7 个雾算法口径的清单并补入 `fog-lattice`。
+- **算法私有库归属统一**：`mistgambit` 的 `algorithms/lib/fog-{core,sim,belief,opponent,planner,sparring}.mjs` 迁入 `algorithms/lib/mistgambit/{core,sim,belief,opponent,planner,sparring}.mjs`；`fog-lattice` 私有模型迁入 `algorithms/lib/fog-lattice/index.mjs`，与 `lib/sonar/`、`lib/penumbra/` 口径一致。仅移动路径与更新引用，不改算法行为、不升版本。
+- **测试报告位置统一**：`sonar-test-report.md`、`mistgambit-test-report.md`、`docs/VEILED_OBJECTIVE_REPORT.md` 与 `penumbra-report.md` 统一移到独立的 `algorithms/docs/reports/<name>-report.md`（当前 5 份：fog-lattice / mistgambit / penumbra / sonar / veiled-objective），不强制每个算法都有，单算法档案目录只保留 `<name>.md`；全部链接已回改。
+- **单算法档案统一**：8 份 `algorithms/docs/algorithms/<name>.md` 统一标题、实现记录与标准章节；`fog-lattice.md` 按统一模板重写并补齐验证 / 限制 / 版本沿革。
+- **迷雾脚本与测试清理**：修复 `script/fog-arena.mts`、`script/fog-probe.mjs`、`script/sonar-arena.mjs` 与 sonar 测试中既有未使用导入 / 变量，`npm run lint` 全仓 316 文件通过。
+
+### 测试与验证
+
+- `tests/algorithms/fog-lattice.test.ts` 由 2 例扩充为 **19 例**（接口守卫、源码只读投影、隐藏单位无关性、6 种布局两轮与整局零非法、standoff 3p 整局、性能）；`tests/rl/test_round_robin_modes.py` 19 例通过。
+- `npm run build`、`npm run lint`、`npm run check-version`、`npm run check-readme` 与全量 `npx vitest run --maxWorkers=2`（220 文件 / 2657 例）通过；全量测试结果见根 `RELEASE_NOTES.md` 4.2.8。
+- 顺带修复 `sonar.test.ts` 的缓存墙钟断言：由「>5ms 调用数 <2」改为「多数缓存命中 <5ms 且中位数 <5ms」，避免全量并行 GC / 调度抖动误报，仍能拦截缓存失效（缓存失效时每次 decide 都要重新搜索）。
+
 ## 4.2.7（2026-12-31）— 新增雾格算法 fog-lattice
 
 ### 变更
@@ -20,21 +36,21 @@
 
 ### 变更
 
-- **新增 `penumbra`（半影算法，v1，`algo_penumbra@v1`）**：仅声明 `modes: ['fog']`，`playerCounts: [2, 3, 6]`（首个声明 6 人支持的迷雾算法）。独立新写于 `algorithms/builtin/penumbra.mjs` 与 `algorithms/lib/penumbra/`，不改动 `fog-scout` / `random-fog` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` 及任何旧算法。支持 3 人的 fog 算法现为 7 个（6 个 `[2, 3]` 加 penumbra `[2, 3, 6]`），既有三人迷雾批能力与此前版本一致。算法把残影扩散、公开出生槽先验、补给账本幽灵、视野外据点驻守先验、刚占点规则演绎、撞格记忆与 HQ 受袭隐形攻击者后验统一为概率信念，用公开行为估计 6 策略 softmax 对手模型，在与真实引擎逐值对拍的同步分步镜像上做多情景整轮联合规划与独立验证情景复核；只读本人玩家投影与 `ctx.owner`，不用 `Math.random` / `Date.now` / 环境变量 / token / 对手队列 / `seq` 差值。计划缓存按 `(game.id, owner, testParamsTag)` LRU 隔离并严格对齐 `myQueue` 前缀；完整设计、参数与局限见 [档案](algorithms/penumbra.md) 与 [实测报告](algorithms/penumbra-report.md)。
+- **新增 `penumbra`（半影算法，v1，`algo_penumbra@v1`）**：仅声明 `modes: ['fog']`，`playerCounts: [2, 3, 6]`（首个声明 6 人支持的迷雾算法）。独立新写于 `algorithms/builtin/penumbra.mjs` 与 `algorithms/lib/penumbra/`，不改动 `fog-scout` / `random-fog` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` 及任何旧算法。支持 3 人的 fog 算法现为 7 个（6 个 `[2, 3]` 加 penumbra `[2, 3, 6]`），既有三人迷雾批能力与此前版本一致。算法把残影扩散、公开出生槽先验、补给账本幽灵、视野外据点驻守先验、刚占点规则演绎、撞格记忆与 HQ 受袭隐形攻击者后验统一为概率信念，用公开行为估计 6 策略 softmax 对手模型，在与真实引擎逐值对拍的同步分步镜像上做多情景整轮联合规划与独立验证情景复核；只读本人玩家投影与 `ctx.owner`，不用 `Math.random` / `Date.now` / 环境变量 / token / 对手队列 / `seq` 差值。计划缓存按 `(game.id, owner, testParamsTag)` LRU 隔离并严格对齐 `myQueue` 前缀；完整设计、参数与局限见 [档案](algorithms/penumbra.md) 与 [实测报告](reports/penumbra-report.md)。
 - **评测与压测工具**：`script/fog-arena-penumbra.mts`（离线真实引擎对抗 harness；因 4.2.3 已有同名 `script/fog-arena.mts` 而另名保留，代码原样）、`script/penumbra-perf-check.mts`（独立串行双口径 ≤100ms 硬断言压测）与 `script/lib/fog-opponents.mjs`（8 种不注册进大厅的原型对手）。
 
 ### 测试与验证
 
 - 新增 6 个 penumbra 测试文件（接口/缓存/LRU/重启、信息公平、模拟器与入队镜像差分、旋转等变、真实引擎 8 布局完赛与基线对抗、多维性能压测）共 34 例；`registry.test.ts`、`arena-eval.test.ts`、`tests/rl/test_round_robin_modes.py` 同步覆盖 penumbra 注册、`[2, 3, 6]` 声明、默认三人迷雾批可启动与 2/3 人算法发现。
-- 纯生产 `DEFAULT_PARAMS` 在全新测试种子段（`100000+`）离线实测合计 5,206 局：主矩阵 13 批 4,206 局 **0 非法入队、0 未完赛、0 异常/兜底**；2p 对 `random-fog` **100%**、对 `fog-scout` **99.8%**（499/500），对 8 个强原型胜率 **44.0%–81.5%**；3p 1 席对双基线 **88.1%**（双 `random-fog` 100%、双 `fog-scout` 76.25%）；6p 强原型混战 10.0% / 16.7% 为已知短板。单次 decide ≤100ms 硬指标：独立串行 5,980 次墙钟 max **69.18ms**、线程 CPU max 79ms，官方 `local-worker` 4,927 次 decide 墙钟 max **71.31ms**（0 次 ≥100ms）。完整矩阵、Wilson CI 与失败案例见 [penumbra-report.md](algorithms/penumbra-report.md)。
+- 纯生产 `DEFAULT_PARAMS` 在全新测试种子段（`100000+`）离线实测合计 5,206 局：主矩阵 13 批 4,206 局 **0 非法入队、0 未完赛、0 异常/兜底**；2p 对 `random-fog` **100%**、对 `fog-scout` **99.8%**（499/500），对 8 个强原型胜率 **44.0%–81.5%**；3p 1 席对双基线 **88.1%**（双 `random-fog` 100%、双 `fog-scout` 76.25%）；6p 强原型混战 10.0% / 16.7% 为已知短板。单次 decide ≤100ms 硬指标：独立串行 5,980 次墙钟 max **69.18ms**、线程 CPU max 79ms，官方 `local-worker` 4,927 次 decide 墙钟 max **71.31ms**（0 次 ≥100ms）。完整矩阵、Wilson CI 与失败案例见 [penumbra-report.md](reports/penumbra-report.md)。
 - 全量 `npm run build && npm test` 结果见根 `RELEASE_NOTES.md` 4.2.6。
 
 ## 4.2.5（2026-12-30）— 新增雾弈算法 mistgambit
 
 ### 变更
 
-- **新增 `mistgambit`（雾弈算法，v1，`algo_mistgambit@v1`）**：迷雾+同时模式的信念条件整轮联合规划算法，注册 `modes: ['fog']`、`playerCounts: [2, 3]`（引擎与评测脚本同时支持 `standoff` 6 人 fog 布局实测）。独立实现于 `algorithms/builtin/mistgambit.mjs` 与 `algorithms/lib/fog-{core,sim,belief,opponent,planner}.mjs`：只消费玩家视角投影；信念状态维护轨迹/残影衰减、公共据点历史、敌方补给支出→部署推断、6 类策略画像权重与隐藏位置分布；按画像采样多情景并由对手画像生成整轮计划；在逐条镜像 `simultaneousResolve` 的单轮同步模拟器中评估整轮候选计划（束搜索 + 多情景风险聚合 + HQ 击杀竞速），72ms 软预算、单次决策实测最大 56.0ms（6738 次决策）。仅新增算法与评估/性能脚本，未改动游戏规则、其他模式或旧算法；详见 [档案](algorithms/mistgambit.md) 与 [测试报告](mistgambit-test-report.md)。
-- **新增评测基础设施**：`script/fog-arena.mjs`（跨算法/陪练评测：目标座位轮换、按地图/人数拆分、Wilson 95% 置信区间、逐决策 p50/p90/p95/p99/max、非法动作分列）与 `script/mistgambit-bench.mjs`（真实玩家投影下的性能基准与搜索节点/模拟次数/缓存命中/超时回退统计）；`algorithms/lib/fog-sparring.mjs` 提供 9 种不注册进大厅的陪练画像（assault / hq_raid / cp_control / defense / recon_raid / heavy_push / multi_lane / mixed / anti）。
+- **新增 `mistgambit`（雾弈算法，v1，`algo_mistgambit@v1`）**：迷雾+同时模式的信念条件整轮联合规划算法，注册 `modes: ['fog']`、`playerCounts: [2, 3]`（引擎与评测脚本同时支持 `standoff` 6 人 fog 布局实测）。独立实现于 `algorithms/builtin/mistgambit.mjs` 与 `algorithms/lib/mistgambit/{core,sim,belief,opponent,planner}.mjs`：只消费玩家视角投影；信念状态维护轨迹/残影衰减、公共据点历史、敌方补给支出→部署推断、6 类策略画像权重与隐藏位置分布；按画像采样多情景并由对手画像生成整轮计划；在逐条镜像 `simultaneousResolve` 的单轮同步模拟器中评估整轮候选计划（束搜索 + 多情景风险聚合 + HQ 击杀竞速），72ms 软预算、单次决策实测最大 56.0ms（6738 次决策）。仅新增算法与评估/性能脚本，未改动游戏规则、其他模式或旧算法；详见 [档案](algorithms/mistgambit.md) 与 [测试报告](reports/mistgambit-report.md)。
+- **新增评测基础设施**：`script/fog-arena.mjs`（跨算法/陪练评测：目标座位轮换、按地图/人数拆分、Wilson 95% 置信区间、逐决策 p50/p90/p95/p99/max、非法动作分列）与 `script/mistgambit-bench.mjs`（真实玩家投影下的性能基准与搜索节点/模拟次数/缓存命中/超时回退统计）；`algorithms/lib/mistgambit/sparring.mjs` 提供 9 种不注册进大厅的陪练画像（assault / hq_raid / cp_control / defense / recon_raid / heavy_push / multi_lane / mixed / anti）。
 - 既有 `fog-scout`、`random-fog`、`sonar`、`veiled-objective`、`fog-weaver` 实现与版本均未改动；注册表新增 `mistgambit` 后迷雾+同时内置算法达到 6 个。
 
 ### 测试与验证
@@ -64,14 +80,14 @@
 ### 测试与验证
 
 - 新增 `tests/algorithms/veiled-objective.test.ts`、`veiled-objective-equivariance.test.ts`、`veiled-objective-simulator.test.ts` 共 45 例全过（接口、公平、合法性、6 图整局、旋转等变、差分、性能）；741 次决策 p50 0.28ms / p95 1.20ms / max 2.42ms、0 非法动作。
-- 真实引擎对拍（种子基 70000 / 90000，逐局换座，6 张 fog 图，1020 局）：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。`trench-run` fog（27.5%）与三人局第三方威胁仍是已知短板；完整逐图数据与未运行项见 [测试报告](../../docs/VEILED_OBJECTIVE_REPORT.md)。
+- 真实引擎对拍（种子基 70000 / 90000，逐局换座，6 张 fog 图，1020 局）：对 `fog-scout` 180/240（75.0%，95% CI 69.2–80.1%）、对 `random-fog` 240/240、对 6 种自定义策略画像 217/300（72.3%）；合计 751/1020（73.6%，95% CI 70.8–76.2%），0 非法动作，单次决策最大 12.00ms。`trench-run` fog（27.5%）与三人局第三方威胁仍是已知短板；完整逐图数据与未运行项见 [测试报告](reports/veiled-objective-report.md)。
 - 全量 `npm test` 结果见根 `RELEASE_NOTES.md` 4.2.3。
 
 ## 4.2.2（2026-12-30）— 新增迷雾声呐算法 sonar
 
 ### 变更
 
-- **新增 `sonar`（v1，`algo_sonar@v1`）**：迷雾+同时模式的信念搜索算法。只消费服务端玩家投影，把残影 / 视野边界 / 公开补给 / 公开开局布阵汇成粒子化敌军信念（含成本口径的隐藏单位 accounting），交叉按观测在线学习的对手风格档案得到情景，在每个情景里用引擎结算镜像推演整轮行动队列做束搜索，价值函数为终局裁决分差投影 + 兵种效用 + 攻城潜力 + 威胁价值 − 暴露风险（权重全部读地图 `adjudicationWeights`）。注册表 `modes: ['fog']`、`playerCounts: [2, 3]`——迷雾算法自此达到 3 个，竞技场三人迷雾批的「≥ 3 个 fog 算法」门槛满足。详见 [档案](algorithms/sonar.md) 与 [测试报告](sonar-test-report.md)。
+- **新增 `sonar`（v1，`algo_sonar@v1`）**：迷雾+同时模式的信念搜索算法。只消费服务端玩家投影，把残影 / 视野边界 / 公开补给 / 公开开局布阵汇成粒子化敌军信念（含成本口径的隐藏单位 accounting），交叉按观测在线学习的对手风格档案得到情景，在每个情景里用引擎结算镜像推演整轮行动队列做束搜索，价值函数为终局裁决分差投影 + 兵种效用 + 攻城潜力 + 威胁价值 − 暴露风险（权重全部读地图 `adjudicationWeights`）。注册表 `modes: ['fog']`、`playerCounts: [2, 3]`——迷雾算法自此达到 3 个，竞技场三人迷雾批的「≥ 3 个 fog 算法」门槛满足。详见 [档案](algorithms/sonar.md) 与 [测试报告](reports/sonar-report.md)。
 - **新增 `script/sonar-arena.mjs`**：headless 交叉对战竞技场（真实引擎 + 服务端同口径投影、座位轮换、多 worker、Wilson 置信区间、逐次 decide 耗时分位数），支持 `counter:rush` / `counter:turtle` / `counter:push` 三个针对性反制对手（`tests/algorithms/sonar-counter-opponents.mjs`）与 `--params` 参数标定（`nodeBudget` 可切换为确定性模式）。
 - 迷雾算法的 decide 时间预算口径：`sonar` 内部软预算 48 ms / 硬截止 60 ms（硬性上限 100 ms，留 ~40% 给 GC / 调度停顿）；`ctx.diagnostics` 回报 `truncated` / `nodes` / `sims` / `scenarios` / `source` / `internalMs`。
 

@@ -2,7 +2,7 @@
 
 > 本报告只记录实际执行过的测试与实测数据；未运行的测试明确标注「未运行」。
 > 测试对象是迷雾模式（`fog`，迷雾+同时）算法 **mistgambit v1**。
-> 对应算法档案：[mistgambit.md](algorithms/mistgambit.md)。
+> 对应算法档案：[mistgambit.md](../algorithms/mistgambit.md)。
 
 ## 1. 测试环境与代码版本
 
@@ -33,7 +33,7 @@
 ### 2.2 对手
 
 - 现有内置迷雾算法：`fog-scout`（基线启发式）、`random-fog`（随机基线）。
-- 新增独立陪练画像（`algorithms/lib/fog-sparring.mjs`，不注册进大厅，逐动作效用策略，被测算法看不到其源码/内部状态）：`assault` 激进进攻、`hq_raid` 总部突袭、`cp_control` 据点控制、`defense` 防守反击、`recon_raid` 侦察骚扰、`heavy_push` 重装推进、`multi_lane` 多路并进、`mixed` 混合策略、`anti` 反制。
+- 新增独立陪练画像（`algorithms/lib/mistgambit/sparring.mjs`，不注册进大厅，逐动作效用策略，被测算法看不到其源码/内部状态）：`assault` 激进进攻、`hq_raid` 总部突袭、`cp_control` 据点控制、`defense` 防守反击、`recon_raid` 侦察骚扰、`heavy_push` 重装推进、`multi_lane` 多路并进、`mixed` 混合策略、`anti` 反制。
 - 镜像自对弈：`mistgambit@v1` vs `mistgambit@v1`。
 
 ### 2.3 种子、座位与置信区间
@@ -226,16 +226,16 @@ node script/fog-selfplay.mjs --algo algorithms/builtin/mistgambit.mjs --games 1
 新增：
 
 - `algorithms/builtin/mistgambit.mjs` — 新算法入口/注册元数据之外的主流程（守卫、记忆、计划缓存与拒绝重问、时间预算、性能计数）。
-- `algorithms/lib/fog-core.mjs` — 几何/精确 LOS/形状瞄准/地形 BFS/座位坐标系/几何缓存。
-- `algorithms/lib/fog-sim.mjs` — 单轮同步结算模拟器（含部署/移动/爆破/攻击/锁定/治疗/死亡/占点/收入维修/回合上限/胜负）。
-- `algorithms/lib/fog-belief.mjs` — 信念状态、残影/轨迹、经济推断、对手画像、情景模板、画像感知隐藏采样。
-- `algorithms/lib/fog-opponent.mjs` — 策略画像对手整轮计划生成。
-- `algorithms/lib/fog-planner.mjs` — 投影/候选/整轮束搜索/启发式评估/情景模拟评估/风险聚合/HQ 击杀竞速/单动作合法性校验。
-- `algorithms/lib/fog-sparring.mjs` — 9 种陪练画像（不注册进大厅）。
+- `algorithms/lib/mistgambit/core.mjs` — 几何/精确 LOS/形状瞄准/地形 BFS/座位坐标系/几何缓存。
+- `algorithms/lib/mistgambit/sim.mjs` — 单轮同步结算模拟器（含部署/移动/爆破/攻击/锁定/治疗/死亡/占点/收入维修/回合上限/胜负）。
+- `algorithms/lib/mistgambit/belief.mjs` — 信念状态、残影/轨迹、经济推断、对手画像、情景模板、画像感知隐藏采样。
+- `algorithms/lib/mistgambit/opponent.mjs` — 策略画像对手整轮计划生成。
+- `algorithms/lib/mistgambit/planner.mjs` — 投影/候选/整轮束搜索/启发式评估/情景模拟评估/风险聚合/HQ 击杀竞速/单动作合法性校验。
+- `algorithms/lib/mistgambit/sparring.mjs` — 9 种陪练画像（不注册进大厅）。
 - `script/fog-arena.mjs` — 跨算法迷雾评测脚本（座位轮换、置信区间、耗时、非法动作）。
 - `script/mistgambit-bench.mjs` — 迷雾算法性能基准与内部搜索统计。
 - `algorithms/docs/algorithms/mistgambit.md` — 算法说明档案。
-- `algorithms/docs/mistgambit-test-report.md` — 本测试报告。
+- `algorithms/docs/reports/mistgambit-report.md` — 本测试报告。
 - `tests/algorithms/mistgambit-fixtures.ts`、`mistgambit.test.ts`、`mistgambit-simulator.test.ts`、`mistgambit-selfplay.test.ts` — 夹具与三组测试。
 
 修改：

@@ -103,7 +103,7 @@
 |---|---|
 | `algorithms/builtin/veiled-objective.mjs` | 帷筹算法 v1 源码（零 import） |
 | `algorithms/docs/algorithms/veiled-objective.md` | 算法说明文档 |
-| `docs/VEILED_OBJECTIVE_REPORT.md` | 本报告 |
+| `algorithms/docs/reports/veiled-objective-report.md` | 本报告 |
 | `script/fog-arena.mts` | 真实引擎玩家视角投影对战 harness |
 | `script/fog-probe.mjs` | 开发诊断脚本（逐轮盘面与计划） |
 | `tests/algorithms/veiled-objective.test.ts` | 接口/公平/合法性/整局/性能测试（13 例） |

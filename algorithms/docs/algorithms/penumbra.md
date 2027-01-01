@@ -1,9 +1,8 @@
-# penumbra — 半影算法（迷雾+同时）
-Powered by: KimiK3.2Flash-DeepseekHarness
+# penumbra — 半影算法
 
-Duration: 4 hour 12 minutes 42 seconds
+> 实现记录：模型 KimiK3.2Flash-DeepseekHarness；耗时 4 小时 12 分钟 42 秒。
 
-> 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」：性能与胜率结论必须带引擎版本 / 地图池 / harness / 局数 / 种子 / 日期。本文专注设计与算法口径；完整实测数据见配套测试报告 [penumbra-report.md](penumbra-report.md)（训练 / 验证 / 测试种子分离，未运行的项目一律标「未运行」）。
+> 单算法档案，遵循 `ALGORITHMS_NOTES.md` 的「阅读须知：当前口径」：性能与胜率结论必须带引擎版本 / 地图池 / harness / 局数 / 种子 / 日期。本文专注设计与算法口径；完整实测数据见配套测试报告 [penumbra-report.md](../reports/penumbra-report.md)（训练 / 验证 / 测试种子分离，未运行的项目一律标「未运行」）。
 
 ## 1. 命名含义与身份
 
@@ -244,7 +243,7 @@ Duration: 4 hour 12 minutes 42 seconds
 
 ## 11. 关键参数（`DEFAULT_PARAMS`）
 
-> 参数默认值以最终定版源码 `algorithms/builtin/penumbra.mjs` 的 `DEFAULT_PARAMS` 为准；离线调参由测试或离线评估脚本在测试进程内调用导出钩子 `__setTestParams` 完成（`script/fog-arena-penumbra.mts` 的 worker 读取 `PENUMBRA_PARAMS_JSON` 环境变量后转调该测试钩子，未设置时传 `null` 恢复纯生产 `DEFAULT_PARAMS`），**生产 `decide` 及 `algorithms/` 下所有模块均不读取 `process.env`、不读取 `globalThis` 可变参数**。
+> 参数默认值以最终定版源码 `algorithms/builtin/penumbra.mjs` 的 `DEFAULT_PARAMS` 为准；离线调参由测试或离线评估脚本在测试进程内调用导出钩子 `__setTestParams` 完成（`script/fog-arena-penumbra.mts` 的 worker 读取 `PENUMBRA_PARAMS_JSON` 环境变量后转调该测试钩子，未设置时传 `null` 恢复纯生产 `DEFAULT_PARAMS`），**`penumbra` 自身（入口与 `algorithms/lib/penumbra/`）不读取 `process.env`、不读取 `globalThis` 可变参数**（与 `mistgambit` 的 `MISTGAMBIT_*` 环境变量调参例外不同）。
 
 | 参数 | 当前默认值 | 作用与标定说明 |
 |---|---|---|
@@ -288,3 +287,9 @@ Duration: 4 hour 12 minutes 42 seconds
 5. **6 人局视界与宽度受限**：6 人局 5 个对手使单步模拟成本数倍于 2 人局，受 100ms 单次硬预算约束，`maxNodesMulti` 与束宽必须收窄；6 人复杂混战下规划深度/宽度不如 2 人局充分。
 6. **软/硬时间预算与负载**：内部主控采用确定性节点预算 `maxNodes` 与固定暖启动评估次数，正常机器上不受 CPU 抖动影响；但在极端机器过载或冷启动 JIT 编译超慢导致墙钟触及 `softBudgetMs` / `hardDeadlineMs` 安全闸时，会退化为部分层搜索 + 补全计划（并置 `diagnostics.truncated`），动作依然经严格镜像校验保持 100% 合法。若外层宿主把多个 worker 超卖调度在更少物理核上，进程墙钟可能包含 OS 抢占等待（详见测试报告同时列出的墙钟与线程 CPU 双口径数据）。
 7. **跨对局重放与 `randomUUID` 平局 tie-break**：`penumbra` 自身不调用任何随机数 API（给定同一 `view` 与同一 `ctx` 输入，单点决策完全确定）；但 `canonicalSuffixCompare` 在「目标坐标、动作类型、`unitType` 均相同且计划效用同分」的最后平局裁决中会用到 `unitId`/`fromId` 字符串字典序，而引擎每次新建大厅用 `randomUUID()` 分配实体 ID，对手基线也可能按单位 ID 打破平局。因此在「同一 `seed`、不同次新建大厅（不同随机 UUID）」的跨进程重跑中，少数同分路线会不同（800 局实测重跑约 93.25% 局胜方相同、总胜场与平局数完全不变）；若固定实体 ID 序列并放宽墙钟安全阀，则整局逐动作轨迹 100% 可精确重放（交付单测 `penumbra-selfplay.test.ts` 已按此口径断言）。
+
+## 14. 版本沿革
+
+| 版本 | 日期 | 变化 |
+|---|---|---|
+| v1 | 2026-12-31 | 随 4.2.6 新增：概率信念（残影扩散、出生槽先验、补给守恒幽灵、占点规则演绎、HQ 受袭后验）、6 策略对手模型、逐值对拍引擎的同步分步镜像、多情景整轮联合规划与独立验证情景复核；注册 `modes: ['fog']`、`playerCounts: [2, 3, 6]`。4.2.8 仅统一档案 / 报告 / 测试口径，算法行为与版本号未变。 |

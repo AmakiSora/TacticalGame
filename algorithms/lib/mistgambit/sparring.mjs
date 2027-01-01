@@ -1,4 +1,4 @@
-// algorithms/lib/fog-sparring.mjs
+// algorithms/lib/mistgambit/sparring.mjs
 //
 // 迷雾模式陪练算法族（评测 / 回归测试用，不注册进线上算法注册表）：
 // 采用独立于 mistgambit 的轻量逐动作策略，只消费玩家视角投影，覆盖多种可观察风格，
@@ -14,7 +14,7 @@
 import {
   HEX_DIRS, hexDistance, coveredCells, reachableIdx, visionRadiusFor, seatFrame, hashString,
   geometryFor,
-} from './fog-core.mjs';
+} from './core.mjs';
 
 export const SPARRING_PROFILES = [
   'assault', 'hq_raid', 'cp_control', 'defense', 'recon_raid',

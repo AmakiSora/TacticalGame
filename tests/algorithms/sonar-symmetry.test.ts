@@ -8,16 +8,13 @@
 //    ctx.owner 与公开布局取座位，不读玩家 id 的字典序）。
 import { describe, expect, it } from 'vitest';
 import { loadMaps } from '../../src/config/loader.js';
-import { startGame } from '../../src/engine/engine.js';
-import { queueAttackAction, queueDeployAction, queueHealAction, queueMoveAction, queueWaitAction } from '../../src/engine/planning.js';
-import { EventBus } from '../../src/events/bus.js';
 // @ts-expect-error 算法模块为 ESM .mjs，无类型声明
 import sonar from '../../algorithms/builtin/sonar.mjs';
 // @ts-expect-error 算法库为 ESM .mjs，无类型声明
 import { clearMemory } from '../../algorithms/lib/sonar/memory.mjs';
 // @ts-expect-error 工具库为 ESM .mjs，无类型声明
 import * as utils from '../../algorithms/lib/game-utils.mjs';
-import { makeFogGame, playerView, enqueueAction, mulberry32 } from './sonar-harness.js';
+import { makeFogGame, playerView, enqueueAction } from './sonar-harness.js';
 
 loadMaps();
 

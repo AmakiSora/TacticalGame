@@ -97,7 +97,6 @@ function parseArgs(argv) {
 
 async function runWorker(task) {
   const { playFogGame } = await import('../tests/algorithms/sonar-harness.ts');
-  const { loadAlgorithm } = await import('../algorithms/registry.mjs');
   const { setParams } = await import('../algorithms/lib/sonar/context.mjs');
   const { clearMemory } = await import('../algorithms/lib/sonar/memory.mjs');
   (await import('../src/config/loader.js')).loadMaps();
@@ -255,7 +254,7 @@ async function main() {
   let allDraws = 0;
   let allLosses = 0;
   let allGames = 0;
-  for (const [key, group] of byMap) {
+  for (const [_key, group] of byMap) {
     let wins = 0;
     let draws = 0;
     let losses = 0;

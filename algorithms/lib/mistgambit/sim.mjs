@@ -1,4 +1,4 @@
-// algorithms/lib/fog-sim.mjs
+// algorithms/lib/mistgambit/sim.mjs
 //
 // mistgambit 的单轮同步结算模拟器：逐条镜像 src/engine/simultaneousResolve.ts 的
 // 分步结算语义（级联预检 → 到达判定/链式腾格 → 部署 → 移动 → 爆破 → 等待 →
@@ -13,7 +13,7 @@
 import {
   HEX_DIRS, cellKey, hexDistance, coveredCells, visionRadiusFor,
   reachableIdx, distFromState, losClearWithOverride,
-} from './fog-core.mjs';
+} from './core.mjs';
 
 const T_PLAIN = 0;
 

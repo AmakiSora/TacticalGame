@@ -10,23 +10,23 @@
 // 不读观战/全量状态、隐藏单位、对手队列、随机数内部状态，也不用事件序号差等旁路。
 //
 // 架构：
-//   1. fog-core：精确 LOS/视野、形状瞄准、地形 BFS、座位局部坐标系；
-//   2. fog-sim：逐条镜像 simultaneousResolve 的分步同步结算器；
-//   3. fog-belief：轨迹/残影记忆、敌方部署支出推断、策略画像权重、隐藏单位情景采样；
-//   4. fog-opponent：六种策略画像的对手整轮计划生成；
-//   5. fog-planner：队列前缀投影、候选生成、整轮束搜索、启发式战略评估、多情景模拟、
+//   1. mistgambit/core：精确 LOS/视野、形状瞄准、地形 BFS、座位局部坐标系；
+//   2. mistgambit/sim：逐条镜像 simultaneousResolve 的分步同步结算器；
+//   3. mistgambit/belief：轨迹/残影记忆、敌方部署支出推断、策略画像权重、隐藏单位情景采样；
+//   4. mistgambit/opponent：六种策略画像的对手整轮计划生成；
+//   5. mistgambit/planner：队列前缀投影、候选生成、整轮束搜索、启发式战略评估、多情景模拟、
 //      风险调整聚合与单动作合法性防护；
 //   6. 本文件：入口守卫、按 (gameId, owner) 隔离的短期记忆、计划缓存与拒绝重问防护、
 //      80ms 软预算/100ms 硬上限时间控制、性能计数。
 //
 // 注册名：mistgambit（展示名「雾弈算法」），仅支持 fog，支持 2/3/6 人。
 
-import { geometryFor, makeRng, hashString } from '../lib/fog-core.mjs';
-import { ensureMemory, buildBelief } from '../lib/fog-belief.mjs';
+import { geometryFor, makeRng, hashString } from '../lib/mistgambit/core.mjs';
+import { ensureMemory, buildBelief } from '../lib/mistgambit/belief.mjs';
 import {
   buildPlanningContext, normalizeQueueAction, actionKey, choosePlan,
   validateActionPlanning, createProjection, generateOwnCandidates,
-} from '../lib/fog-planner.mjs';
+} from '../lib/mistgambit/planner.mjs';
 
 const clock = () => performance.now();
 

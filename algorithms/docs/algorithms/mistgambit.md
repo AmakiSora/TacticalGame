@@ -1,10 +1,9 @@
 # mistgambit — 雾弈算法
-Powered by: DeepseekV4.1Flash-DeepseekHarness
 
-Duration: 1 hour 19 minutes 46 seconds
+> 实现记录：模型 DeepseekV4.1Flash-DeepseekHarness；耗时 1 小时 19 分钟 46 秒。
 
 > 迷雾+同时（`fog` 预设）的信念条件整轮联合规划算法。注册名 `mistgambit`，展示名「雾弈算法」。
-> 本文档为单算法档案；实测测试报告见 [mistgambit-test-report.md](../mistgambit-test-report.md)。
+> 本文档为单算法档案；实测测试报告见 [mistgambit-report.md](../reports/mistgambit-report.md)。
 
 ## 身份与文件
 
@@ -18,8 +17,8 @@ Duration: 1 hour 19 minutes 46 seconds
 | 支持模式 | 仅 `fog`（`ALGORITHM_META.modes = ['fog']`） |
 | 支持人数 | 注册表 `playerCounts: [2, 3]`（沿用迷雾算法口径，用于竞技场 2/3 人组批）；引擎与评测脚本同时支持 `standoff` 的 6 人 fog 布局（`script/fog-arena.mjs --map standoff --players 6`、`script/mistgambit-bench.mjs`、`tests/algorithms/mistgambit-selfplay.test.ts` 均覆盖 6 人） |
 | 接口 | 策略接口 `decide(game, utils, ctx)`；每次返回一个动作入队，`null` 表示提交计划 |
-| 主要文件 | `algorithms/builtin/mistgambit.mjs`（入口/守卫/记忆/计划缓存/时间控制）<br>`algorithms/lib/fog-core.mjs`（几何、精确 LOS、形状瞄准、地形 BFS、座位坐标系）<br>`algorithms/lib/fog-sim.mjs`（单轮同步结算模拟器）<br>`algorithms/lib/fog-belief.mjs`（信念与对手建模、隐藏单位情景采样）<br>`algorithms/lib/fog-opponent.mjs`（策略画像对手计划生成）<br>`algorithms/lib/fog-planner.mjs`（投影、候选、束搜索、启发式评估、情景模拟评估、合法性校验） |
-| 陪练/评测工具 | `script/fog-arena.mjs`（跨算法评测，座位轮换/耗时/置信区间）<br>`script/mistgambit-bench.mjs`（性能基准与内部搜索统计）<br>`algorithms/lib/fog-sparring.mjs`（不注册进大厅的 9 种陪练画像） |
+| 主要文件 | `algorithms/builtin/mistgambit.mjs`（入口/守卫/记忆/计划缓存/时间控制）<br>`algorithms/lib/mistgambit/core.mjs`（几何、精确 LOS、形状瞄准、地形 BFS、座位坐标系）<br>`algorithms/lib/mistgambit/sim.mjs`（单轮同步结算模拟器）<br>`algorithms/lib/mistgambit/belief.mjs`（信念与对手建模、隐藏单位情景采样）<br>`algorithms/lib/mistgambit/opponent.mjs`（策略画像对手计划生成）<br>`algorithms/lib/mistgambit/planner.mjs`（投影、候选、束搜索、启发式评估、情景模拟评估、合法性校验） |
+| 陪练/评测工具 | `script/fog-arena.mjs`（跨算法评测，座位轮换/耗时/置信区间）<br>`script/mistgambit-bench.mjs`（性能基准与内部搜索统计）<br>`algorithms/lib/mistgambit/sparring.mjs`（不注册进大厅的 9 种陪练画像） |
 | 依赖 | 零第三方依赖、无网络/文件读取、无训练、无 GPU；仅用 Node 内置 `performance.now()` 与本地确定性 PRNG |
 | 作者 | DeepseekV4.1Flash1214-DSH |
 ## 命名含义
@@ -44,25 +43,25 @@ Duration: 1 hour 19 minutes 46 seconds
  ├─ 守卫：owner/mode=phase/active/committed/AP 上限
  ├─ 记忆按 (gameId, owner) 隔离，LRU 64；计划缓存命中直接吐下一条
  ├─ 拒绝重问防护：同一队列签名重复询问 → 禁用上次动作并重排
- └─ 未命中：buildBelief [fog-belief]
+└─ 未命中：buildBelief [mistgambit/belief]
        ├─ 轨迹/残影记忆、公共据点历史、敌方补给支出推断
        ├─ 对手策略画像权重（assault/capture/defend/raid/brute/unknown）
        ├─ 隐藏位置概率分布、格子占用概率图、下一轮威胁图、HQ 多轮威胁
-       └─ buildPlanningContext [fog-planner]
+└─ buildPlanningContext [mistgambit/planner]
              ├─ 队列前缀投影：站位/攻击次数/已花费补给/爆破地形/HQ 生命/治疗
              ├─ 整轮束搜索（beam search）：候选动作 → 投影 → 启发式局面价值
-             ├─ 情景构建：策略画像模板 × 对手整轮计划生成 [fog-opponent]
-             └─ 多情景同步模拟 [fog-sim] → 风险调整聚合 → 最佳完整计划
+├─ 情景构建：策略画像模板 × 对手整轮计划生成 [mistgambit/opponent]
+└─ 多情景同步模拟 [mistgambit/sim] → 风险调整聚合 → 最佳完整计划
 ```
 
-### 1. 规则镜像与几何（`fog-core.mjs`）
+### 1. 规则镜像与几何（`core.mjs`）
 
 - 精确 `hexLineBetween` 与 `lineOfSightClear`：逐字对齐 `src/engine/fog.ts`，`blocker` 挡视线、`water` 不挡、URL/单位/据点不挡；地图几何按「mapId + 格数 + 格子坐标哈希 + 非平原地形签名」缓存，视野/LOS/全源 BFS 距离可跨对局复用。旋转/镜像变换下几何与缓存键一致。
 - 形状瞄准 `coveredCells` 对齐 `planning.ts`：`single`（射程内单格，攻击不可打本格）、`line`（正六方向 1..min(length, range) 直线）、`arc`（相邻格定向覆盖中心+左右共 3 格）。
 - 计划期可达格只按地形寻路（水/障碍挡路，单位与总部不挡路），支持计划内 `demolish` 的临时地形覆盖；`attackLock`（游侠锁定）按计划时站位语义在模拟器中实现。
 - 座位局部坐标系 tie-break：原点=己方总部，极轴=总部→棋盘重心；`dot/cross` 在棋盘整体旋转时不变，保证不同座位的同构候选排序一致。
 
-### 2. 迷雾信念模型（`fog-belief.mjs`）
+### 2. 迷雾信念模型（`belief.mjs`）
 
 **轨迹与残影**
 
@@ -86,7 +85,7 @@ Duration: 1 hour 19 minutes 46 seconds
 - 敌军站在/靠近未占据点 → capture 上升；站在自己据点 → defend 上升；
 - 可见重装/支援或兵力规模领先 → brute 上升。
 
-### 3. 多情景采样与对手计划（`fog-belief.mjs` / `fog-opponent.mjs`）
+### 3. 多情景采样与对手计划（`belief.mjs` / `opponent.mjs`）
 
 **情景模板**（按权重降序选取；2 人 7 个、3 人 5 个、6 人 3 个）：
 
@@ -98,7 +97,7 @@ Duration: 1 hour 19 minutes 46 seconds
 
 **对手整轮计划生成**：每个敌方座位在情景状态中生成 ≤ AP 的开环计划（按行动点逐步贪心），只使用该座位在情景里能看见的敌军 + 公开 HQ/据点；候选覆盖移动/攻击/治疗/部署，画像权重决定目标优先级（HQ 推进、据点、防守、追猎、部署顺序）并扣除暴露。支持 `attackLock`（锁定随动命中）与形状覆盖。所有候选/排序用敌方座位局部坐标系 + 确定性 PRNG，旋转等变。
 
-### 4. 战略 / 战术评估（`fog-planner.mjs`）
+### 4. 战略 / 战术评估（`planner.mjs`）
 
 **局面投影**：`createProjection` 顺序应用己方已入队前缀与候选动作，跟踪单位投影站位、部署占位/花费、每单位攻击次数、预计击杀/伤害、HQ 伤害/血量、治疗后的血量、爆破后的地形覆盖，以及未花补给在剩余行动点内的可转化军力（精确少量背包 `maxConvertibleSpend`）。
 
@@ -116,7 +115,7 @@ Duration: 1 hour 19 minutes 46 seconds
 
 **攻击投影中的拆家威胁加权**：贴近己方 HQ 的敌军单位（地形距离 12 内）的伤害与击杀按 `1 + 1.6·exp(-d/3.5)` 加权，确保束搜索候选包含「先清门口敌人」。
 
-### 5. 整轮联合规划与搜索（`fog-planner.mjs`）
+### 5. 整轮联合规划与搜索（`planner.mjs`）
 
 1. **候选动作生成**（所有合法性镜像 `planning.ts`）：
    - 移动：地形 BFS（忽略占位；排除己方投影占位/总部/已确认可见敌军格），每单位按局部评分保留前 `movesPerUnit` 个，并额外保留可直达未占据点的移动；
@@ -126,7 +125,7 @@ Duration: 1 hour 19 minutes 46 seconds
    - 爆破：重装相邻 blocker，评估拆除后到敌方据点/总部的路径缩短与隐藏占位风险；
    - 等待：始终保留（允许跨行动点对齐时机；若最终计划只剩等待则按空计划提交）。
 2. **束搜索整轮计划**：节点=从当前队列前缀开始的完整动作序列 + 投影 + 启发式价值。每层对束内每个节点取候选（先按「兵种/单位」分组各保留最优再补高分，保证多样性），展开后按节点价值排序；束选择先按「首个剩余动作分组」各保留最优节点再补足，且纯部署/等待前缀按部署集合去重，避免高价单兵种或排列组合占满束宽。零单位开局的部署轮自动加宽束（18/12）。搜索途中保存所有层节点作为「可提前结束」的完整计划候选。
-3. **多情景同步模拟**：对启发式前若干完整计划（2 人 12、3 人 8、6 人 4 个），与各情景对手计划在 `fog-sim` 中逐行动点同步结算；若时间不足会提前停止传入剩余预算并保留已有最佳。
+3. **多情景同步模拟**：对启发式前若干完整计划（2 人 12、3 人 8、6 人 4 个），与各情景对手计划在 `mistgambit/sim` 中逐行动点同步结算；若时间不足会提前停止传入剩余预算并保留已有最佳。
 4. **情景收益与风险聚合**：每个情景结果计算：
    - 终局：己方胜 → 大额正分；己方败 → 大额负分；平局按分差；其他未终局进入投影；
    - 非终局：投影终局分差（同上含据点/军力/经济/未来收入期望，安全度用双方单位到据点的地形距离评估）；被毁的敌座退出竞争；
@@ -179,7 +178,7 @@ Duration: 1 hour 19 minutes 46 seconds
 
 ## 验证概况
 
-详细测试、对手、地图、种子、置信区间与性能统计见 [mistgambit-test-report.md](../mistgambit-test-report.md)。摘要（4.2.5，本机 Node v24.16.0，`script/fog-arena.mjs`，同种子 20261201 起）：
+详细测试、对手、地图、种子、置信区间与性能统计见 [mistgambit-report.md](../reports/mistgambit-report.md)。摘要（4.2.5，本机 Node v24.16.0，`script/fog-arena.mjs`，同种子 20261201 起）：
 
 - `fog-scout`：全部 8 种地图/人数布局各 20 局共 160 局，**155 胜 5 负（96.9%）**；2 人 100/100、3 人 36/40（90.0%）、6 人 19/20（95.0%）；零非法、零未完赛。
 - `random-fog`：全部 8 种布局各 12 局共 96 局，**96 胜（100%）**；零非法。

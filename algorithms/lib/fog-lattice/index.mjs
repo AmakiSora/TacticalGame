@@ -1,6 +1,8 @@
 // 复用 horizon 的格子索引、队列校验和同步结算；本模块只构造玩家可知的局面。
-import { __internals as rules } from '../builtin/horizon.mjs';
-import { hexDistance } from './game-utils.mjs';
+// algorithms/lib/fog-lattice/index.mjs
+// fog-lattice（雾格算法）专用模型：只把玩家投影整理成局面模型与公开残影信念。
+import { __internals as rules } from '../../builtin/horizon.mjs';
+import { hexDistance } from '../game-utils.mjs';
 
 export const cellKey = p => p.q + ',' + p.r;
 export const dist = (m, a, b) => hexDistance(m.game.cells[a], m.game.cells[b]);

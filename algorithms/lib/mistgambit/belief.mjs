@@ -1,4 +1,4 @@
-// algorithms/lib/fog-belief.mjs
+// algorithms/lib/mistgambit/belief.mjs
 //
 // 迷雾信念状态（Belief State）与对手模型：
 // 只消费玩家视角（units = 己方 + 视野内敌军；fog.visibleCells / fog.lastSeen 由服务端投影；
@@ -18,7 +18,7 @@
 import {
   cellKey, parseKey, hexDistance, geometryFor, seatFrame, makeRng, hashString,
   visionRadiusFor, visibleFromSources, clamp,
-} from './fog-core.mjs';
+} from './core.mjs';
 
 export const PROFILES = ['assault', 'capture', 'defend', 'raid', 'brute', 'unknown'];
 

@@ -43,10 +43,12 @@ node algorithms/runner.mjs \
 - **random-sim** - 同时随机算法：从所有合法计划动作中随机选择入队，随后提交（同时回合模式）
 - **random-fog** - 迷雾随机算法：从所有合法计划动作中随机选择入队，瞄准点在视野内敌军之外加入 `fog.lastSeen` 残影格（盲射），只消费本人座位的玩家视角（迷雾+同时）；档案 [random-fog.md](../docs/algorithms/random-fog.md)
 - **fog-scout** - 迷雾侦察算法：视野内交战 + 残影盲射 + 侦察覆盖 + 座位局部 tie-break，只消费本人座位的玩家视角（迷雾+同时）；档案 [fog-scout.md](../docs/algorithms/fog-scout.md)
+- **sonar** - 声呐算法：粒子化敌方信念 + 对手风格情景 + 整轮队列束搜索 + 裁决投影评估，只消费本人座位的玩家视角（迷雾+同时）；档案 [sonar.md](../docs/algorithms/sonar.md)，测试报告 [sonar-report.md](../docs/reports/sonar-report.md)
+- **veiled-objective** - 帷筹算法：残影信念扩散与跨轮衰减 + 整轮前缀投影联合校验 + 裁决口径评分（HQ 伤害×5、据点流量）+ 低视野门控攻防，只消费本人座位的玩家视角（迷雾+同时）；档案 [veiled-objective.md](../docs/algorithms/veiled-objective.md)，测试报告 [veiled-objective-report.md](../docs/reports/veiled-objective-report.md)
 - **fog-weaver** - 雾织算法：残影概率信念 + 逐对手行为偏好 + 风险情景聚合 + 限时联合队列束搜索，只消费本人座位的玩家视角（迷雾+同时）；档案 [fog-weaver.md](../docs/algorithms/fog-weaver.md)
-- **mistgambit** - 雾弈算法：迷雾信念 + 对手策略画像多情景 + 整轮联合束搜索 + 同步结算镜像 + HQ 击杀竞速与风险聚合，只消费本人座位的玩家视角（迷雾+同时，2/3 人注册口径并支持 6 人布局实测）；档案 [mistgambit.md](../docs/algorithms/mistgambit.md)
-- **penumbra** - 半影算法：概率信念与对手策略建模、多情景同步分步模拟的确定性节点预算全深度联合规划与风险约束（迷雾+同时，`playerCounts [2, 3, 6]`）；档案 [penumbra.md](../docs/algorithms/penumbra.md)，测试报告 [penumbra-report.md](../docs/algorithms/penumbra-report.md)
-- **veiled-objective** - 帷筹算法：残影信念扩散与跨轮衰减 + 整轮前缀投影联合校验 + 裁决口径评分（HQ 伤害×5、据点流量）+ 低视野门控攻防，只消费本人座位的玩家视角（迷雾+同时）；档案 [veiled-objective.md](../docs/algorithms/veiled-objective.md)
+- **mistgambit** - 雾弈算法：迷雾信念 + 对手策略画像多情景 + 整轮联合束搜索 + 同步结算镜像 + HQ 击杀竞速与风险聚合，只消费本人座位的玩家视角（迷雾+同时，2/3 人注册口径并支持 6 人布局实测）；档案 [mistgambit.md](../docs/algorithms/mistgambit.md)，测试报告 [mistgambit-report.md](../docs/reports/mistgambit-report.md)
+- **penumbra** - 半影算法：概率信念与对手策略建模、多情景同步分步模拟的确定性节点预算全深度联合规划与风险约束（迷雾+同时，`playerCounts [2, 3, 6]`）；档案 [penumbra.md](../docs/algorithms/penumbra.md)，测试报告 [penumbra-report.md](../docs/reports/penumbra-report.md)
+- **fog-lattice** - 雾格算法：残影概率格扩散 + 束式整轮计划 + 4 情景同步推演（迷雾+同时，软截止 48ms）；档案 [fog-lattice.md](../docs/algorithms/fog-lattice.md)，测试报告 [fog-lattice-report.md](../docs/reports/fog-lattice-report.md)
 - **dest-prob** - 落点概率算法（v2）：队列前缀投影 + 同单位多动作 + 地形寻路 + 攻击次数上限，落点分布预测射击、规避目的格冲突（同时回合模式）
 - **kriegspiel** - 兵棋推演算法（v2）：整份有序计划按行动点分步真实结算 rollout + 联合搜索 + 风险规避（同时回合模式）
 - **matrix-eq** - 矩阵均衡算法：计划组合矩阵博弈 + CFR 均衡混合 + 事件史实证校正（同时回合模式）

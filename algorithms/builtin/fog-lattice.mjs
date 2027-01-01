@@ -1,6 +1,6 @@
 // 雾格：按行动点展开束搜索，再用多个敌方情景重排整轮计划。
 import { __internals as rules } from './horizon.mjs';
-import { modelFor, profiles, scenarioModel, forecast, path, dist, cellKey } from '../lib/fog-lattice.mjs';
+import { modelFor, profiles, scenarioModel, forecast, path, dist, cellKey } from '../lib/fog-lattice/index.mjs';
 import { deployOrigins, effectiveDeployCost } from '../lib/game-utils.mjs';
 
 const cache = new Map();

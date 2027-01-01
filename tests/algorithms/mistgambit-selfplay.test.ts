@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import mistgambit, { __internals } from '../../algorithms/builtin/mistgambit.mjs';
 import randomFog from '../../algorithms/builtin/random-fog.mjs';
 import fogScout from '../../algorithms/builtin/fog-scout.mjs';
-import { createSparringAlgorithm } from '../../algorithms/lib/fog-sparring.mjs';
+import { createSparringAlgorithm } from '../../algorithms/lib/mistgambit/sparring.mjs';
 import * as utils from '../../algorithms/lib/game-utils.mjs';
 import { playFogGame } from './mistgambit-fixtures.js';
 

@@ -1,4 +1,4 @@
-// algorithms/lib/fog-core.mjs
+// algorithms/lib/mistgambit/core.mjs
 //
 // mistgambit（雾弈算法）的规则几何底座：
 // - 六角几何、精确 line-of-sight（逐字镜像 src/engine/fog.ts 的 hexLineBetween 与

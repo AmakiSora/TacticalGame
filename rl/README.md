@@ -477,7 +477,7 @@ evaluate_cross 默认为每个批次在 `arena/details/<批次>.jsonl` 落盘一
 （含 `trench-run` / `dual-lanes` 的 fog 变体）。顺序模式跑「模型 × 算法」；其余四种模式只跑注册表声明
 该模式的算法（现有 RL 模型仅覆盖顺序模式），同一批不允许混模式。其中 standard / annihilation
 逐动作执行（歼灭的炮火缩圈与淘汰由引擎在轮界结算），simultaneous / royale / fog 走计划入队与
-统一结算。迷雾自 4.2.0 起接入：`--mode fog` 只收 `random-fog` / `fog-scout` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` / `penumbra` 等声明 fog 的算法，地图池为
+统一结算。迷雾自 4.2.0 起接入：`--mode fog` 只收 `random-fog` / `fog-scout` / `sonar` / `veiled-objective` / `fog-weaver` / `mistgambit` / `penumbra` / `fog-lattice` 等声明 fog 的算法，地图池为
 fog-harbor / fog-paths / fog-crossing 及 `trench-run` / `dual-lanes` / `standoff` 的 fog 变体（无随机迷雾图），保密由 `rl/training/local-worker.ts` 的 decide 通道在
 fog 局按座位复用服务端 `sanitizeGameForResponse` 投影保证——算法只拿本人视角，编排器读的快照仍是全量。
 榜单按对局记录的 `mode` 分成顺序/歼灭/同时/歼灭+同时/迷雾+同时独立评分池，不同模式不混榜；五种模式都支持三人跑批（`--player-count 3`，迷雾有 `fog-crossing` 与 `standoff` fog 变体两种三人布局，4.2.2 起已有 ≥ 3 个声明支持 3 人的 fog 算法），评分与双人榜完全分离，见下文要点：
@@ -586,10 +586,10 @@ rl/.venv/Scripts/python.exe rl/evaluation/round_robin.py --maps random-royale --
   计划队列），RL 模型不参评非顺序模式。歼灭+同时可选择 random-royale、echelon、apex、ark 与 bastion，
   歼灭可选择 random-annihilation、shrinkroll、vortex、crucible 与 sovereign，同时回合可选择
   random-sim、dest-prob、kriegspiel、matrix-eq、prism、tempo、tempo-weave 与 horizon，
-  迷雾+同时可选择 random-fog、fog-scout、sonar、veiled-objective、fog-weaver、mistgambit 与 penumbra（4.2.6 新增，`playerCounts [2, 3, 6]`；地图池 fog-harbor / fog-paths / fog-crossing 与
+  迷雾+同时可选择 random-fog、fog-scout、sonar、veiled-objective、fog-weaver、mistgambit、penumbra（4.2.6 新增，`playerCounts [2, 3, 6]`）与 fog-lattice（4.2.7 新增，`playerCounts [2, 3]`；地图池 fog-harbor / fog-paths / fog-crossing 与
   trench-run / dual-lanes / standoff 的 fog 变体）；
   控制台在所选算法
-  不足 2 个时禁用启动并给出说明。参赛人数可切三人，五种模式都支持三人跑批（歼灭+同时三人图池只有 `snowflake`；迷雾有 `fog-crossing` 与 `standoff` fog 变体，声明支持 3 人的 fog 算法已达 7 个）。
+  不足 2 个时禁用启动并给出说明。参赛人数可切三人，五种模式都支持三人跑批（歼灭+同时三人图池只有 `snowflake`；迷雾有 `fog-crossing` 与 `standoff` fog 变体，声明支持 3 人的 fog 算法已达 8 个）。
 - **按模式随机图**：四种模式各有一个虚拟随机图地图 id——`random`（顺序，历史 `--map random`
   口径不变）、`random-annihilation`、`random-simultaneous`、`random-royale`。批次里给
   `--map random-annihilation` 即每局现生成一张该模式的对称随机图；歼灭+同时随机图自动带

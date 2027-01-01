@@ -1,5 +1,7 @@
 # random-fog — 迷雾随机算法
 
+> 实现记录：模型未记录；耗时未记录。
+
 > 单算法档案，遵循 `ALGORITHMS_NOTES.md` 固定模板。
 
 ## 身份与文件
@@ -8,7 +10,7 @@
 |---|---|
 | 文件 | `algorithms/builtin/random-fog.mjs` |
 | 算法名 | `random-fog` |
-| 注册键 | `algo_random-fog` |
+| 注册键 | `random-fog`（`ALGORITHMS['random-fog']`） |
 | 竞技场参与者 id | `algo_random-fog@v1`（4.2.0 起进竞技场「迷雾+同时」分榜） |
 | 显示名称 | 迷雾随机算法（Random Fog） |
 | 定位 | 迷雾+同时模式的最弱基准算法，用于对照测试、模式隔离冒烟与 decide 通道投影回归 |
@@ -33,6 +35,18 @@
 
 本文件不做任何反推：不根据公开信息猜隐藏单位的位置，不读取视野外的任何敌军数据，也不使用
 炮火/贴目等非 fog 机制。
+
+## 信息边界
+
+只消费服务端投影后的玩家视角与 `ctx.owner`：
+
+- `game.units` 只含己方全部单位与当前视野内敌军，隐藏敌军不在数组里；
+- `game.fog.lastSeen` 是己方残影快照，只把残影**所在的格**作为盲射候选，不把残影当作目标或活单位；
+- `game.fog.revealed` 为真、残影过期（`seenRound < round - 1`）、属于己方或 `hp <= 0` 时不瞄准；
+- 公开地形、总部、据点、资源、配置与本人 `plan.myQueue`；不读全量 / 观战接口、`rngState` / `tokens` /
+  `lastEventSeq` / 对手队列，也不按地图 id 分支。
+
+随机选择优先使用 `ctx.rng`（评估链路由 `decisionSeed` 派生），未注入时以 `Math.random` 作为基线回退。
 
 ## 决策逻辑
 
@@ -93,7 +107,7 @@ return allActions[Math.floor(rng() * allActions.length)];  // ctx.rng 优先，�
 - `tests/rl/local-worker.test.ts`：decide 通道在 fog 局喂给算法的是本人座位的玩家投影
   （视野外敌军一个都不在 `units` 里、服务端私有状态与对手计划队列被剥掉），编排器读的
   `state` 快照仍是全量；`trench-run` 与 `standoff` 的 fog 变体同样可跑。
-- `tests/rl/test_round_robin_modes.py`：`--mode fog` 只发现 `random-fog` / `fog-scout`，
+- `tests/rl/test_round_robin_modes.py`：`--mode fog` 只发现注册表声明 `fog` 的算法（当前 8 个），
   `fog-harbor` 按地图默认模式归为 fog，三人 manifest 登记为 `fog-3p-v1`。
 - 竞技场冒烟：`evaluate_cross.py --player-a algo:fog-scout@v1 --player-b algo:random-fog@v1
   --map fog-harbor --games 1` 正常完赛（20 回合 / 274 动作，fog-scout 胜），记录带
@@ -102,8 +116,9 @@ return allActions[Math.floor(rng() * allActions.length)];  // ctx.rng 优先，�
 
 ## 性能表现
 
-暂无正式对局与标定（4.2.0 首版，竞技场冒烟 1 局），不作为选型依据。作为迷雾+同时模式的
-性能下界基准，任何有意义的迷雾算法都应远胜于它。
+4.2.8 迷雾竞技场（8 算法 × 840 局，真实引擎 + 服务端投影）：评分 512、胜率 0.0%（0W / 840L / 0D）、
+平均决策耗时 1.20ms。作为迷雾+同时模式的随机下界基准，任何有意义的迷雾算法都应远胜于它；
+该快照为混合对手池数据，实时以 `/arena.html` 为准。
 
 ## 兼容性
 
@@ -132,3 +147,16 @@ node algorithms/runner.mjs --algorithm random-fog \
 迷雾随机算法 = 同时回合计划队列的均匀随机入队（与 random-sim 共用枚举库）+ 把 `fog.lastSeen`
 残影格纳入随机瞄准点，只消费本人座位的玩家视角，独立注册为 `algo_random-fog@v1`，是迷雾+同时
 模式的随机基线。
+
+## 已知限制
+
+- 无任何信念推断、搜索或威胁评估，盲射命中率完全取决于残影是否仍然有效；
+- 随机入队不保证队列内动作协同，移动 / 部署仍可能因隐藏敌军占位或碰撞在结算期失败；
+- 线上未注入 `ctx.rng` 时使用 `Math.random`，同一视角的决策不可复现（评估 / 测试应注入种子）；
+- 仅作为基线，不用于强度宣称；新迷雾地图需通过真实引擎整局合法性与三观者投影回归验证。
+
+## 版本沿革
+
+| 版本 | 日期 | 变化 |
+|---|---|---|
+| v1 | 2026-12-29 | 随 4.2.0 新增：复用 `lib/random-plan.mjs` 枚举并加入 `fog.lastSeen` 残影格盲射；注册 `modes: ['fog']`、`playerCounts: [2, 3]`。4.2.8 仅统一档案 / 报告 / 测试口径，行为与版本号未变。 |

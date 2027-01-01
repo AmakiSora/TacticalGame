@@ -178,9 +178,9 @@ function wilson(wins, n, z = 1.959963984540054) {
 
 async function loadAlgoSpec(spec, deps, projectRoot) {
   if (spec.startsWith('sparring:')) {
-    const module = await import(pathToFileURL(resolvePath(projectRoot, 'algorithms/lib/fog-sparring.mjs')).href);
+  const module = await import(pathToFileURL(resolvePath(projectRoot, 'algorithms/lib/mistgambit/sparring.mjs')).href);
     const profile = spec.slice('sparring:'.length);
-    if (typeof module.createSparringAlgorithm !== 'function') throw new Error('fog-sparring 模块缺少 createSparringAlgorithm');
+    if (typeof module.createSparringAlgorithm !== 'function') throw new Error('mistgambit/sparring 模块缺少 createSparringAlgorithm');
     const algorithm = module.createSparringAlgorithm(profile);
     if (!algorithm?.decide) throw new Error(`未知陪练画像: ${profile}`);
     return algorithm;

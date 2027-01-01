@@ -13,7 +13,7 @@ import {
 } from '../src/engine/planning.js';
 import { fogProjectionFor, unitsForViewer } from '../src/engine/fog.js';
 import { globalEventBus } from '../src/events/bus.js';
-import { ALGORITHM_META, loadAlgorithm } from '../algorithms/registry.mjs';
+import { loadAlgorithm } from '../algorithms/registry.mjs';
 import * as utils from '../algorithms/lib/game-utils.mjs';
 
 loadMaps();

@@ -1,4 +1,4 @@
-// algorithms/lib/fog-opponent.mjs
+// algorithms/lib/mistgambit/opponent.mjs
 //
 // 对手策略画像的整轮计划生成器（仅用于 mistgambit 的多情景推演 / 离线陪练）：
 // 输入一个「情景状态」（含按信念采样出的隐藏敌军），为某个敌方座位生成一份
@@ -19,7 +19,7 @@
 import {
   hexDistance, coveredCells, reachableIdx, visibleFromSources, visionRadiusFor,
   seatFrame, cellKey,
-} from './fog-core.mjs';
+} from './core.mjs';
 
 const PROFILE_HQ_PRIORITY = {
   assault: 1.35, capture: 0.35, defend: 0.35, raid: 0.7, brute: 0.9, unknown: 0.7,
